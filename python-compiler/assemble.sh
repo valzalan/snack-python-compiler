@@ -1,1 +1,0 @@
-nasm -f macho64 Output/hi.nasm && gcc -arch x86_64 -o Output/hi Output/hi.o && ./Output/hi

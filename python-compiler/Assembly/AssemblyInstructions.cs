@@ -33,15 +33,18 @@ public class AssemblyInstructions
         var instructions = TextSectionStr + "\n";
         foreach (var expr in astRoot.Expressions)
         {
-            instructions += GenerateInstructionsForExpression(expr);
+            if (expr is FunctionCall functionCall)
+            {
+                instructions += GenerateInstructionsForFunctionCall(functionCall);
+            }
         }
 
         var data = DataSectionStr + "\n";
 
         foreach (var label in _variables)
         {
-            var stringConstant = label.Constant as StringConstant;
-            data += GetDataLabelStr(HiLabelName, stringConstant.Value);
+            var stringConstant = label.Constant as string;
+            data += GetDataLabelStr(HiLabelName, stringConstant);
         }
         
         return PreprocessorStr + "\n" + instructions + "\n" + data;
@@ -49,28 +52,27 @@ public class AssemblyInstructions
 
     static List<Variable> _variables = [];
 
-    public static string GenerateInstructionsForExpression(Expression expression)
+    public static string GenerateInstructionsForFunctionCall(FunctionCall functionCall)
     {
-        if (expression is FunctionCall functionCall)
+        var function = functionCall.FunctionNode;
+        //TODO: Builtin special cases
+        if (function.Name == "print")
         {
-            var function = functionCall.FunctionNode;
-            //TODO: Builtin special cases
-            if (function.Name == "print")
+            var resultStr = "";
+            foreach (var arg in function.Arguments)
             {
-                var resultStr = "";
-                foreach (var arg in function.Arguments)
-                {
-                    _variables.Add(arg);
-                    // var dataLabelName = arg.Name;
-                    var dataLabelName = HiLabelName;
-                    resultStr += GetPrintStr(dataLabelName);
-                    resultStr += "\n      ret\n";
-                }
-                return resultStr;
+                _variables.Add(arg);
+                // var dataLabelName = arg.Name;
+                var dataLabelName = HiLabelName;
+                resultStr += GetPrintStr(dataLabelName);
+                resultStr += "\n      ret\n";
             }
+            return resultStr;
         }
-
-        return "";
+        else
+        {
+            return "";
+        }
     }
 
     public static string GetHelloWorldInstructions()
