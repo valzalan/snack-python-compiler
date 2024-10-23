@@ -8,14 +8,17 @@ class Program
 {
     static void Main(string[] args)
     {
-        var path = Path.Combine(Environment.CurrentDirectory, "Input/read-ast.py");
+        //TODO: Proper way of getting project dir????
+        var projectDir = "/Users/zalan/Projects/python-compiler/PythonCompiler/";
+        
+        var path = Path.Combine(projectDir, "Input/read-ast.py");
         var content = File.ReadAllText(path);
         var pyAst = GetPythonAst(content);
         Console.Write(pyAst);
         
         var assemblyStr = AssemblyInstructions.GenerateAssembly(pyAst);
         Console.Write(assemblyStr);
-        var nasmFilePath = Path.Combine(Environment.CurrentDirectory, "Output/hi.nasm");
+        var nasmFilePath = Path.Combine(projectDir, "Output/hi.nasm");
         File.WriteAllText(nasmFilePath, assemblyStr);
     }
     

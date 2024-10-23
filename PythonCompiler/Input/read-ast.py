@@ -1,6 +1,7 @@
 import ast
 
-path = "/Users/zalan/Projects/python-compiler-dotnet/python-compiler/Input/test-script.py"
+# TODO use project dir
+path = "/Users/zalan/Projects/python-compiler/PythonCompiler/Input/test-script.py"
 file = open(path, "r")
 content = file.read()
 astResult = ast.parse(content)
