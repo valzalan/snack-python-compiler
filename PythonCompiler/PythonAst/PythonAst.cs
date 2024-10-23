@@ -6,6 +6,18 @@ namespace PythonCompiler.PythonAst;
 
 public class Node
 {
+    public static List<Node> ConvertPyObjectList(PyObject pyListObject)
+    {
+        var result = new List<Node>();
+        for (var i = 0; i < pyListObject.Length(); i++)
+        {
+            var pyItem = pyListObject.GetItem(i);
+            var node = ConvertPyObject(pyItem);
+            result.Add(node);
+        }
+        return result;
+    }
+    
     public static Node ConvertPyObject(PyObject pyObject)
     {
         var typeName = pyObject.GetPythonType().Name;

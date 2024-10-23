@@ -8,14 +8,8 @@ public class Module : Node
     public Module(PyObject pyModuleObject)
     {
         var body = pyModuleObject.GetAttr("body");
-
-        for (var i = 0; i < body.Length(); i++)
-        {
-            var pyNodeObject = body.GetItem(i);
-            var node = ConvertPyObject(pyNodeObject);
-            Statements.Add(node);
-        }
+        Statements = ConvertPyObjectList(body);
     }
 
-    public List<Node> Statements { get; set; } = [];
+    public List<Node> Statements { get; set; }
 }

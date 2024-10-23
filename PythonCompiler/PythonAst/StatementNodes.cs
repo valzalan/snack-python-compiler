@@ -8,19 +8,13 @@ public class Assign : Node
     public Assign(PyObject pyAssignObject)
     {
         var pyTargets = pyAssignObject.GetAttr("targets");
-       
-        for (var i = 0; i < pyTargets.Length(); i++)
-        {
-            var pyNode = pyTargets.GetItem(i);
-            var node = ConvertPyObject(pyNode);
-            Targets.Add(node);
-        }
+        Targets = ConvertPyObjectList(pyTargets);
 
         var pyValue = pyAssignObject.GetAttr("value");
         Value = ConvertPyObject(pyValue);
     }
 
-    public List<Node> Targets = [];
+    public List<Node> Targets;
 
     public Node Value;
 }

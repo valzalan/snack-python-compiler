@@ -155,27 +155,17 @@ public class Call : Node
         Func = ConvertPyObject(pyFunc);
         
         var pyArgs = pyCallObject.GetAttr("args");
-        for (var i = 0; i < pyArgs.Length(); i++)
-        {
-            var item = pyArgs.GetItem(i);
-            var argNode = ConvertPyObject(item);
-            Args.Add(argNode);
-        }
+        Args = ConvertPyObjectList(pyArgs);
         
         var pyKeywords = pyCallObject.GetAttr("keywords");
-        for (var i = 0; i < pyKeywords.Length(); i++)
-        {
-            var item = pyKeywords.GetItem(i);
-            var keywordNode = ConvertPyObject(item);
-            Keywords.Add(keywordNode);
-        }
+        Keywords = ConvertPyObjectList(pyKeywords);
     }
 
     //TODO: FunctionDef type instead?
     // NOTE: 'Name' or 'Attribute'
     public Node Func;
-    public List<Node> Args = [];
-    public List<Node> Keywords = [];
+    public List<Node> Args;
+    public List<Node> Keywords;
 }
 
 public class IfExp : Node
