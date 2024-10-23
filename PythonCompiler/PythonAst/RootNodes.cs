@@ -7,8 +7,7 @@ public class Module : Node
     // https://docs.python.org/3/library/ast.html#ast.Module
     public Module(PyObject pyModuleObject)
     {
-        var body = pyModuleObject.GetAttr("body");
-        Statements = ConvertPyObjectList(body);
+        Statements = ConvertPyObjectList(pyModuleObject, "body");
     }
 
     public List<Node> Statements { get; set; }

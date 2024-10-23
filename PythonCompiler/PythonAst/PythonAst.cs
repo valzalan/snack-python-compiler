@@ -6,22 +6,33 @@ namespace PythonCompiler.PythonAst;
 
 public class Node
 {
-    public static List<Node> ConvertPyObjectList(PyObject pyListObject)
+    public static List<Node> ConvertPyObjectList(PyObject pyListObject, string attrName = null)
     {
-        var result = new List<Node>();
-        for (var i = 0; i < pyListObject.Length(); i++)
+        var targetObj = pyListObject;
+        if (attrName != null)
         {
-            var pyItem = pyListObject.GetItem(i);
+            targetObj = pyListObject.GetAttr(attrName);
+        }
+        
+        var result = new List<Node>();
+        for (var i = 0; i < targetObj.Length(); i++)
+        {
+            var pyItem = targetObj.GetItem(i);
             var node = ConvertPyObject(pyItem);
             result.Add(node);
         }
         return result;
     }
     
-    public static Node ConvertPyObject(PyObject pyObject)
+    public static Node ConvertPyObject(PyObject pyObject, string attrName = null)
     {
-        var typeName = pyObject.GetPythonType().Name;
+        var targetObj = pyObject;
+        if (attrName != null)
+        {
+            targetObj = pyObject.GetAttr(attrName);
+        }
 
+        var typeName = targetObj.GetPythonType().Name;
         switch (typeName)
         {
             // RootNodes

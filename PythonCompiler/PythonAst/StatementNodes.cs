@@ -7,11 +7,8 @@ public class Assign : Node
     // https://docs.python.org/3/library/ast.html#ast.Assign
     public Assign(PyObject pyAssignObject)
     {
-        var pyTargets = pyAssignObject.GetAttr("targets");
-        Targets = ConvertPyObjectList(pyTargets);
-
-        var pyValue = pyAssignObject.GetAttr("value");
-        Value = ConvertPyObject(pyValue);
+        Targets = ConvertPyObjectList(pyAssignObject, "targets");
+        Value = ConvertPyObject(pyAssignObject, "value");
     }
 
     public List<Node> Targets;

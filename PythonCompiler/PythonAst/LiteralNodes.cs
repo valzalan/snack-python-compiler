@@ -7,8 +7,7 @@ public class Constant : Node
     // https://docs.python.org/3/library/ast.html#ast.Constant
     public Constant(PyObject pyConstantObject)
     {
-        var value = pyConstantObject.GetAttr("value");
-        Value = ConvertPyObject(value);
+        Value = ConvertPyObject(pyConstantObject, "value");
     }
 
     public Node Value;

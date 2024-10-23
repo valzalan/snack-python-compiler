@@ -7,8 +7,7 @@ public class Expr : Node
     // https://docs.python.org/3/library/ast.html#ast.Expr
     public Expr(PyObject pyExprObject)
     {
-        var pyValue = pyExprObject.GetAttr("value");
-        Value = ConvertPyObject(pyValue);
+        Value = ConvertPyObject(pyExprObject, "value");
     }
 
     public Node Value;
@@ -151,14 +150,9 @@ public class Call : Node
     // https://docs.python.org/3/library/ast.html#ast.Call
     public Call(PyObject pyCallObject)
     {
-        var pyFunc = pyCallObject.GetAttr("func");
-        Func = ConvertPyObject(pyFunc);
-        
-        var pyArgs = pyCallObject.GetAttr("args");
-        Args = ConvertPyObjectList(pyArgs);
-        
-        var pyKeywords = pyCallObject.GetAttr("keywords");
-        Keywords = ConvertPyObjectList(pyKeywords);
+        Func = ConvertPyObject(pyCallObject, "func");
+        Args = ConvertPyObjectList(pyCallObject, "args");
+        Keywords = ConvertPyObjectList(pyCallObject, "keywords");
     }
 
     //TODO: FunctionDef type instead?

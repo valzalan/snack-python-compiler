@@ -14,7 +14,6 @@ class Program
         var path = Path.Combine(projectDir, "Input/read-ast.py");
         var content = File.ReadAllText(path);
         var pyAst = GetPythonAst(content);
-        Console.Write(pyAst);
         
         var assemblyStr = AssemblyInstructions.GenerateAssembly(pyAst);
         Console.Write(assemblyStr);
