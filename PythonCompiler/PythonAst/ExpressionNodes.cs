@@ -15,7 +15,21 @@ public class Expr : Node
 
 public class UnaryOp : Node
 {
+    // https://docs.python.org/3/library/ast.html#ast.UnaryOp
+    public UnaryOp(PyObject pyObject)
+    {
+        Operator = ConvertPyObject(pyObject, "op");
+        Operand = ConvertPyObject(pyObject, "operand");
+    }
+
+    // NOTE: UnaryOperatorToken
+    public Node Operator;
+
+    // NOTE: Expression node
+    public Node Operand;
 }
+
+#region UnaryOperatorTokens
 
 public class UAdd : Node
 {
@@ -33,9 +47,25 @@ public class Invert : Node
 {
 }
 
+#endregion
+
 public class BinOp : Node
 {
+    // https://docs.python.org/3/library/ast.html#ast.BinOp
+    public BinOp(PyObject pyObject)
+    {
+        Operator = ConvertPyObject(pyObject, "op");
+        Left = ConvertPyObject(pyObject, "left");
+        Right = ConvertPyObject(pyObject, "right");
+    }
+
+    // NOTE: BinaryOperatorToken
+    public Node Operator;
+    public Node Left;
+    public Node Right;
 }
+
+#region BinaryOperatorTokens
 
 public class Add : Node
 {
@@ -89,9 +119,23 @@ public class MatMult : Node
 {
 }
 
+#endregion
+
 public class BoolOp : Node
 {
+    // https://docs.python.org/3/library/ast.html#ast.BoolOp
+    public BoolOp(PyObject pyObject)
+    {
+        Operator = ConvertPyObject(pyObject, "op");
+        Values = ConvertPyObjectList(pyObject, "values");
+    }
+
+    // NOTE: BooleanOperatorToken
+    public Node Operator;
+    public List<Node> Values;
 }
+
+#region BooleanOperatorTokens
 
 public class And : Node
 {
@@ -101,9 +145,29 @@ public class Or : Node
 {
 }
 
+#endregion
+
 public class Compare : Node
 {
+    // https://docs.python.org/3/library/ast.html#ast.Compare
+    public Compare(PyObject pyObject)
+    {
+        Left = ConvertPyObject(pyObject, "left");
+        Operators = ConvertPyObjectList(pyObject, "ops");
+        Comparators = ConvertPyObjectList(pyObject, "comparators");
+    }
+
+    // NOTE: First value in the comparison
+    public Node Left;
+
+    // NOTE: ComparisonOperatorTokens
+    public List<Node> Operators;
+    
+    // NOTE: list of values after the first element in the comparison.
+    public List<Node> Comparators;
 }
+
+#region ComparisonOperatorTokens
 
 public class Eq : Node
 {
@@ -145,14 +209,16 @@ public class NotIn : Node
 {
 }
 
+#endregion
+
 public class Call : Node
 {
     // https://docs.python.org/3/library/ast.html#ast.Call
-    public Call(PyObject pyCallObject)
+    public Call(PyObject pyObject)
     {
-        Func = ConvertPyObject(pyCallObject, "func");
-        Args = ConvertPyObjectList(pyCallObject, "args");
-        Keywords = ConvertPyObjectList(pyCallObject, "keywords");
+        Func = ConvertPyObject(pyObject, "func");
+        Args = ConvertPyObjectList(pyObject, "args");
+        Keywords = ConvertPyObjectList(pyObject, "keywords");
     }
 
     //TODO: FunctionDef type instead?
@@ -164,6 +230,17 @@ public class Call : Node
 
 public class IfExp : Node
 {
+    // https://docs.python.org/3/library/ast.html#ast.IfExp
+    public IfExp(PyObject pyObject)
+    {
+        Test = ConvertPyObject(pyObject, "test");
+        Body = ConvertPyObject(pyObject, "body");
+        OrElse = ConvertPyObject(pyObject, "orelse");
+    }
+
+    public Node Test;
+    public Node Body;
+    public Node OrElse;
 }
 
 public class Attribute : Node
