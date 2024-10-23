@@ -1,7 +1,21 @@
+using Python.Runtime;
+
 namespace python_compiler_dotnet;
 
 public class Name : Node
 {
+    // https://docs.python.org/3/library/ast.html#ast.Name
+    public Name(PyObject pyNameObject)
+    {
+        Id = pyNameObject.GetAttr("id").ToString();
+    }
+
+    public string Id;
+
+    // NOTE: Can be 'Load', 'Store', 'Del'
+    // Variable references can be used to load the value of a variable, to assign a new value to it, or to delete it.
+    // Variable references are given a context to distinguish these cases.
+    public Node Ctx;
 }
 
 public class Load : Node
@@ -18,17 +32,4 @@ public class Del : Node
 
 public class Starred : Node
 {
-}
-
-//TODO:
-public class Variable
-{
-    public Variable(string name, object constant)
-    {
-        Name = name;
-        Constant = constant;
-    }
-    
-    public string Name { get; set; }
-    public object Constant { get; set; }
 }

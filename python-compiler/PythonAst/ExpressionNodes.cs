@@ -4,6 +4,14 @@ namespace python_compiler_dotnet;
 
 public class Expr : Node
 {
+    // https://docs.python.org/3/library/ast.html#ast.Expr
+    public Expr(PyObject pyExprObject)
+    {
+        var pyValue = pyExprObject.GetAttr("value");
+        Value = PythonAst.ConvertPyObject(pyValue);
+    }
+
+    public Node Value;
 }
 
 public class UnaryOp : Node
@@ -140,6 +148,34 @@ public class NotIn : Node
 
 public class Call : Node
 {
+    // https://docs.python.org/3/library/ast.html#ast.Call
+    public Call(PyObject pyCallObject)
+    {
+        var pyFunc = pyCallObject.GetAttr("func");
+        Func = PythonAst.ConvertPyObject(pyFunc);
+        
+        var pyArgs = pyCallObject.GetAttr("args");
+        for (var i = 0; i < pyArgs.Length(); i++)
+        {
+            var item = pyArgs.GetItem(i);
+            var argNode = PythonAst.ConvertPyObject(item);
+            Args.Add(argNode);
+        }
+        
+        var pyKeywords = pyCallObject.GetAttr("keywords");
+        for (var i = 0; i < pyKeywords.Length(); i++)
+        {
+            var item = pyKeywords.GetItem(i);
+            var keywordNode = PythonAst.ConvertPyObject(item);
+            Keywords.Add(keywordNode);
+        }
+    }
+
+    //TODO: FunctionDef type instead?
+    // NOTE: 'Name' or 'Attribute'
+    public Node Func;
+    public List<Node> Args = [];
+    public List<Node> Keywords = [];
 }
 
 public class IfExp : Node
@@ -164,40 +200,4 @@ public class YieldFrom : Node
 
 public class Await : Node
 {
-}
-
-//TODO:
-public class Assignment : Expr
-{
-    public Assignment(string name, object value)
-    {
-        Name = name;
-        Value = value;
-    }
-    
-    public string Name;
-    public object Value;
-}
-
-public class Function
-{
-    public Function(string name)
-    {
-        Name = name;
-    }
-    
-    public string Name { get; set; }
-    public List<Variable> Arguments { get; set; } = [];
-    public List<Variable> ScopedVariables { get; set; } = [];
-    public List<Expr> Expressions { get; set; } = [];
-}
-
-public class FunctionCall : Expr
-{
-    public FunctionCall(Function functionNode)
-    {
-        FunctionNode = functionNode;
-    }
-    
-    public Function FunctionNode { get; set; }
 }
