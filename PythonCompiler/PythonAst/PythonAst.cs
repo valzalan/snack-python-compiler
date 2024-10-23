@@ -37,25 +37,25 @@ public class Node
         {
             // RootNodes
             case "Module":
-                return new Module(pyObject);
+                return new Module(targetObj);
             
             // LiteralNodes
             case "Constant":
-                return new Constant(pyObject);
+                return new Constant(targetObj);
             case "int":
-                return new IntConstant(pyObject);
+                return new IntConstant(targetObj);
             case "str":
-                return new StringConstant(pyObject);
+                return new StringConstant(targetObj);
             
             // VariableNodes
             case "Name":
-                return new Name(pyObject);
+                return new Name(targetObj);
             
             // ExpressionNodes
             case "Expr":
-                return new Expr(pyObject);
+                return new Expr(targetObj);
             case "Call":
-                return new Call(pyObject);
+                return new Call(targetObj);
             
             // SubscriptNodes
             
@@ -63,7 +63,7 @@ public class Node
             
             // StatementNodes
             case "Assign":
-                return new Assign(pyObject);
+                return new Assign(targetObj);
             
             // ImportNodes
             
@@ -74,6 +74,8 @@ public class Node
             // TypeParameterNodes
             
             // DefinitionNodes
+            case "FunctionDef":
+                return new FunctionDef(targetObj);
             
             default:
                 throw new ArgumentException();

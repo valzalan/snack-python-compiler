@@ -1,26 +1,34 @@
+using Python.Runtime;
+
 namespace PythonCompiler.PythonAst;
 
 public class FunctionDef : Node
 {
-// public class Function
-// {
-//     public Function(string name)
-//     {
-//         Name = name;
-//     }
-//     
-//     public string Name { get; set; }
-//     public List<Variable> Arguments { get; set; } = [];
-//     public List<Variable> ScopedVariables { get; set; } = [];
-//     public List<Expr> Expressions { get; set; } = [];
-// }
+    // https://docs.python.org/3/library/ast.html#ast.FunctionDef
+    public FunctionDef(PyObject pyFunctionDefObject)
+    {
+        Name = ConvertPyObject(pyFunctionDefObject, "Name").ToString();
+        Args = ConvertPyObject(pyFunctionDefObject, "args");
+        Body = ConvertPyObjectList(pyFunctionDefObject, "body");
+        DecoratorList = ConvertPyObjectList(pyFunctionDefObject, "decorator_list");
+        Returns = ConvertPyObject(pyFunctionDefObject, "returns");
+        TypeParams = ConvertPyObjectList(pyFunctionDefObject, "type_params");
+    }
 
-// public static Function ConvertPyFunction(PyObject pyObject)
-// {
-//     var name = pyObject.GetAttr("id");
-//     var result = new Function(name.ToString());
-//     return result;
-// }
+    public string Name;
+    
+    //TODO: 'Arguments' node type?
+    public Node Args;
+    
+    public List<Node> Body;
+    
+    // decorator_list is the list of decorators to be applied, stored outermost first (i.e. the first in the list will be applied last).
+    public List<Node> DecoratorList;
+    
+    public Node Returns;
+    
+    //TODO:?
+    public List<Node> TypeParams;
 }
 
 public class Lambda : Node
