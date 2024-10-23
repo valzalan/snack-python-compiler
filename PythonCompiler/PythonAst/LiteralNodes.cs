@@ -1,6 +1,6 @@
 using Python.Runtime;
 
-namespace python_compiler_dotnet;
+namespace PythonCompiler.PythonAst;
 
 public class Constant : Node
 {
@@ -8,7 +8,7 @@ public class Constant : Node
     public Constant(PyObject pyConstantObject)
     {
         var value = pyConstantObject.GetAttr("value");
-        Value = PythonAst.ConvertPyObject(value);
+        Value = ConvertPyObject(value);
     }
 
     public Node Value;

@@ -1,14 +1,10 @@
 using Python.Runtime;
 
-namespace python_compiler_dotnet;
+namespace PythonCompiler.PythonAst;
 
 // https://docs.python.org/3/library/ast.html
 
 public class Node
-{
-}
-
-public static class PythonAst
 {
     public static Node ConvertPyObject(PyObject pyObject)
     {

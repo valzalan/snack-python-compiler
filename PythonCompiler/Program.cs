@@ -1,7 +1,8 @@
-﻿using python_compiler_dotnet.Assembly;
-using Python.Runtime;
+﻿using Python.Runtime;
+using PythonCompiler.Assembly;
+using PythonCompiler.PythonAst;
 
-namespace python_compiler_dotnet;
+namespace PythonCompiler;
 
 class Program
 {
@@ -30,6 +31,6 @@ class Program
                 pyObject = scope.Get<PyObject>("astResult");
             }
         }
-        return PythonAst.ConvertPyObject(pyObject) as Module;
+        return Node.ConvertPyObject(pyObject) as Module;
     }
 }

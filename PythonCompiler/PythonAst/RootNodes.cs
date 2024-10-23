@@ -1,6 +1,6 @@
 using Python.Runtime;
 
-namespace python_compiler_dotnet;
+namespace PythonCompiler.PythonAst;
 
 public class Module : Node
 {
@@ -12,7 +12,7 @@ public class Module : Node
         for (var i = 0; i < body.Length(); i++)
         {
             var pyNodeObject = body.GetItem(i);
-            var node = PythonAst.ConvertPyObject(pyNodeObject);
+            var node = ConvertPyObject(pyNodeObject);
             Statements.Add(node);
         }
     }

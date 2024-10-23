@@ -1,6 +1,6 @@
 using Python.Runtime;
 
-namespace python_compiler_dotnet;
+namespace PythonCompiler.PythonAst;
 
 public class Expr : Node
 {
@@ -8,7 +8,7 @@ public class Expr : Node
     public Expr(PyObject pyExprObject)
     {
         var pyValue = pyExprObject.GetAttr("value");
-        Value = PythonAst.ConvertPyObject(pyValue);
+        Value = ConvertPyObject(pyValue);
     }
 
     public Node Value;
@@ -152,13 +152,13 @@ public class Call : Node
     public Call(PyObject pyCallObject)
     {
         var pyFunc = pyCallObject.GetAttr("func");
-        Func = PythonAst.ConvertPyObject(pyFunc);
+        Func = ConvertPyObject(pyFunc);
         
         var pyArgs = pyCallObject.GetAttr("args");
         for (var i = 0; i < pyArgs.Length(); i++)
         {
             var item = pyArgs.GetItem(i);
-            var argNode = PythonAst.ConvertPyObject(item);
+            var argNode = ConvertPyObject(item);
             Args.Add(argNode);
         }
         
@@ -166,7 +166,7 @@ public class Call : Node
         for (var i = 0; i < pyKeywords.Length(); i++)
         {
             var item = pyKeywords.GetItem(i);
-            var keywordNode = PythonAst.ConvertPyObject(item);
+            var keywordNode = ConvertPyObject(item);
             Keywords.Add(keywordNode);
         }
     }

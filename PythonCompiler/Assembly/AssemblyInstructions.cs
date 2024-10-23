@@ -1,4 +1,6 @@
-namespace python_compiler_dotnet.Assembly;
+using PythonCompiler.PythonAst;
+
+namespace PythonCompiler.Assembly;
 
 public class AssemblyInstructions
 {

@@ -1,6 +1,6 @@
 using Python.Runtime;
 
-namespace python_compiler_dotnet;
+namespace PythonCompiler.PythonAst;
 
 public class Name : Node
 {

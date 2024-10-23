@@ -1,6 +1,6 @@
 using Python.Runtime;
 
-namespace python_compiler_dotnet;
+namespace PythonCompiler.PythonAst;
 
 public class Assign : Node
 {
@@ -12,12 +12,12 @@ public class Assign : Node
         for (var i = 0; i < pyTargets.Length(); i++)
         {
             var pyNode = pyTargets.GetItem(i);
-            var node = PythonAst.ConvertPyObject(pyNode);
+            var node = ConvertPyObject(pyNode);
             Targets.Add(node);
         }
 
         var pyValue = pyAssignObject.GetAttr("value");
-        Value = PythonAst.ConvertPyObject(pyValue);
+        Value = ConvertPyObject(pyValue);
     }
 
     public List<Node> Targets = [];

@@ -1,4 +1,4 @@
-namespace python_compiler_dotnet;
+namespace PythonCompiler.PythonAst;
 
 //TODO: Organize doc comments
 // https://docs.python.org/3/library/ast.html#node-classes
