@@ -1,2 +1,2 @@
-x = "testing"
+x = 5
 print(x)

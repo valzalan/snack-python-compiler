@@ -15,7 +15,7 @@ class Program
         var content = File.ReadAllText(path);
         var pyAst = GetPythonAst(content);
         
-        var assemblyStr = AssemblyInstructions.GenerateAssembly(pyAst);
+        var assemblyStr = Generator.GenerateInstructions(pyAst);
         Console.Write(assemblyStr);
         var nasmFilePath = Path.Combine(projectDir, "Output/hi.nasm");
         File.WriteAllText(nasmFilePath, assemblyStr);
