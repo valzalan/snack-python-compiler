@@ -5,9 +5,9 @@ namespace PythonCompiler.PythonAst;
 public class Name : Node
 {
     // https://docs.python.org/3/library/ast.html#ast.Name
-    public Name(PyObject pyNameObject)
+    public Name(PyObject pyObject)
     {
-        Id = pyNameObject.GetAttr("id").ToString();
+        Id = pyObject.GetAttr("id").ToString();
     }
 
     public string Id;

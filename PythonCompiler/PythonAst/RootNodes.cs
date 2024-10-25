@@ -5,9 +5,9 @@ namespace PythonCompiler.PythonAst;
 public class Module : Node
 {
     // https://docs.python.org/3/library/ast.html#ast.Module
-    public Module(PyObject pyModuleObject)
+    public Module(PyObject pyObject)
     {
-        Statements = ConvertPyObjectList(pyModuleObject, "body");
+        Statements = ConvertPyObjectList(pyObject, "body");
     }
 
     public List<Node> Statements { get; set; }

@@ -5,14 +5,14 @@ namespace PythonCompiler.PythonAst;
 public class FunctionDef : Node
 {
     // https://docs.python.org/3/library/ast.html#ast.FunctionDef
-    public FunctionDef(PyObject pyFunctionDefObject)
+    public FunctionDef(PyObject pyObject)
     {
-        Name = ConvertPyObject(pyFunctionDefObject, "Name").ToString();
-        Args = ConvertPyObject(pyFunctionDefObject, "args");
-        Body = ConvertPyObjectList(pyFunctionDefObject, "body");
-        DecoratorList = ConvertPyObjectList(pyFunctionDefObject, "decorator_list");
-        Returns = ConvertPyObject(pyFunctionDefObject, "returns");
-        TypeParams = ConvertPyObjectList(pyFunctionDefObject, "type_params");
+        Name = ConvertPyObject(pyObject, "Name").ToString();
+        Args = ConvertPyObject(pyObject, "args");
+        Body = ConvertPyObjectList(pyObject, "body");
+        DecoratorList = ConvertPyObjectList(pyObject, "decorator_list");
+        Returns = ConvertPyObject(pyObject, "returns");
+        TypeParams = ConvertPyObjectList(pyObject, "type_params");
     }
 
     public string Name;

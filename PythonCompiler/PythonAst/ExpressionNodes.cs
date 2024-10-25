@@ -5,9 +5,9 @@ namespace PythonCompiler.PythonAst;
 public class Expr : Node
 {
     // https://docs.python.org/3/library/ast.html#ast.Expr
-    public Expr(PyObject pyExprObject)
+    public Expr(PyObject pyObject)
     {
-        Value = ConvertPyObject(pyExprObject, "value");
+        Value = ConvertPyObject(pyObject, "value");
     }
 
     public Node Value;
@@ -18,32 +18,31 @@ public class UnaryOp : Node
     // https://docs.python.org/3/library/ast.html#ast.UnaryOp
     public UnaryOp(PyObject pyObject)
     {
-        Operator = ConvertPyObject(pyObject, "op");
-        Operand = ConvertPyObject(pyObject, "operand");
+        Operator = (UnaryOperator) ConvertPyObject(pyObject, "op");
+        Operand = (Expr) ConvertPyObject(pyObject, "operand");
     }
 
-    // NOTE: UnaryOperatorToken
-    public Node Operator;
-
-    // NOTE: Expression node
-    public Node Operand;
+    public UnaryOperator Operator;
+    public Expr Operand;
 }
 
-#region UnaryOperatorTokens
+#region UnaryOperators
 
-public class UAdd : Node
+public class UnaryOperator : Node { }
+
+public class UAdd : UnaryOperator
 {
 }
 
-public class USub : Node
+public class USub : UnaryOperator
 {
 }
 
-public class Not : Node
+public class Not : UnaryOperator
 {
 }
 
-public class Invert : Node
+public class Invert : UnaryOperator
 {
 }
 
@@ -54,68 +53,69 @@ public class BinOp : Node
     // https://docs.python.org/3/library/ast.html#ast.BinOp
     public BinOp(PyObject pyObject)
     {
-        Operator = ConvertPyObject(pyObject, "op");
+        Operator = (BinaryOperator) ConvertPyObject(pyObject, "op");
         Left = ConvertPyObject(pyObject, "left");
         Right = ConvertPyObject(pyObject, "right");
     }
 
-    // NOTE: BinaryOperatorToken
-    public Node Operator;
+    public BinaryOperator Operator;
     public Node Left;
     public Node Right;
 }
 
-#region BinaryOperatorTokens
+#region BinaryOperators
 
-public class Add : Node
+public class BinaryOperator : Node { }
+
+public class Add : BinaryOperator
 {
 }
 
-public class Sub : Node
+public class Sub : BinaryOperator
 {
 }
 
-public class Mult : Node
+public class Mult : BinaryOperator
 {
 }
 
-public class Div : Node
+public class Div : BinaryOperator
 {
 }
 
-public class FloorDiv : Node
+public class FloorDiv : BinaryOperator
 {
 }
 
-public class Mod : Node
+public class Mod : BinaryOperator
 {
 }
 
-public class Pow : Node
+public class Pow : BinaryOperator
 {
 }
 
-public class LShift : Node
+public class LShift : BinaryOperator
 {
 }
 
-public class RShift : Node
+public class RShift : BinaryOperator
 {
 }
 
-public class BitOr : Node
+public class BitOr : BinaryOperator
 {
 }
 
-public class BitXor : Node
+public class BitXor : BinaryOperator
 {
 }
 
-public class BitAnd : Node
+public class BitAnd : BinaryOperator
 {
 }
 
-public class MatMult : Node
+public class MatMult : BinaryOperator
 {
 }
 
@@ -126,22 +126,23 @@ public class BoolOp : Node
     // https://docs.python.org/3/library/ast.html#ast.BoolOp
     public BoolOp(PyObject pyObject)
     {
-        Operator = ConvertPyObject(pyObject, "op");
+        Operator = (BooleanOperator) ConvertPyObject(pyObject, "op");
         Values = ConvertPyObjectList(pyObject, "values");
     }
 
-    // NOTE: BooleanOperatorToken
-    public Node Operator;
+    public BooleanOperator Operator;
     public List<Node> Values;
 }
 
-#region BooleanOperatorTokens
+#region BooleanOperators
 
-public class And : Node
+public class BooleanOperator : Node { }
+
+public class And : BooleanOperator
 {
 }
 
-public class Or : Node
+public class Or : BooleanOperator
 {
 }
 
@@ -153,59 +154,61 @@ public class Compare : Node
     public Compare(PyObject pyObject)
     {
         Left = ConvertPyObject(pyObject, "left");
-        Operators = ConvertPyObjectList(pyObject, "ops");
+        Operators = ConvertPyObjectList(pyObject, "ops")
+            .Cast<ComparisonOperator>().ToList();
         Comparators = ConvertPyObjectList(pyObject, "comparators");
     }
 
     // NOTE: First value in the comparison
     public Node Left;
 
-    // NOTE: ComparisonOperatorTokens
-    public List<Node> Operators;
+    public List<ComparisonOperator> Operators;
     
     // NOTE: list of values after the first element in the comparison.
     public List<Node> Comparators;
 }
 
-#region ComparisonOperatorTokens
+#region ComparisonOperators
 
-public class Eq : Node
+public class ComparisonOperator : Node { }
+
+public class Eq : ComparisonOperator
 {
 }
 
-public class NotEq : Node
+public class NotEq : ComparisonOperator
 {
 }
 
-public class Lt : Node
+public class Lt : ComparisonOperator
 {
 }
 
-public class LtE : Node
+public class LtE : ComparisonOperator
 {
 }
 
-public class Gt : Node
+public class Gt : ComparisonOperator
 {
 }
 
-public class GtE : Node
+public class GtE : ComparisonOperator
 {
 }
 
-public class Is : Node
+public class Is : ComparisonOperator
 {
 }
 
-public class IsNot : Node
+public class IsNot : ComparisonOperator
 {
 }
 
-public class In : Node
+public class In : ComparisonOperator
 {
 }
 
-public class NotIn : Node
+public class NotIn : ComparisonOperator
 {
 }
 
@@ -216,14 +219,13 @@ public class Call : Node
     // https://docs.python.org/3/library/ast.html#ast.Call
     public Call(PyObject pyObject)
     {
-        Func = ConvertPyObject(pyObject, "func");
+        Func = ConvertPyObject(pyObject, "func") as FunctionDef;
         Args = ConvertPyObjectList(pyObject, "args");
         Keywords = ConvertPyObjectList(pyObject, "keywords");
     }
-
-    //TODO: FunctionDef type instead?
-    // NOTE: 'Name' or 'Attribute'
-    public Node Func;
+    
+    // NOTE?: 'Name' or 'Attribute'
+    public FunctionDef Func;
     public List<Node> Args;
     public List<Node> Keywords;
 }

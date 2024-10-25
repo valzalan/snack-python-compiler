@@ -5,9 +5,9 @@ namespace PythonCompiler.PythonAst;
 public class Constant : Node
 {
     // https://docs.python.org/3/library/ast.html#ast.Constant
-    public Constant(PyObject pyConstantObject)
+    public Constant(PyObject pyObject)
     {
-        Value = ConvertPyObject(pyConstantObject, "value");
+        Value = ConvertPyObject(pyObject, "value");
     }
 
     public Node Value;
