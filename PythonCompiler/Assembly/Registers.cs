@@ -1,12 +1,50 @@
 namespace PythonCompiler.Assembly;
 
+public abstract class Location
+{
+}
+
+public abstract class Register : Location
+{
+    public abstract string Name { get; }
+    
+    public override string ToString() => Name;
+}
+
+public class MemoryLocation : Location
+{
+    public MemoryLocation(Location baseLocation, int offset)
+    {
+        Base = baseLocation;
+        Offset = offset;
+    }
+    
+    public Location Base;
+    public int Offset;
+    
+    public override string ToString() => $"[{Base}{(Offset == 0 ? "" : Offset.ToString())}]";
+}
+
 public static class Registers
 {
     #region SpecialPurpose
-        
-    public static string ReturnValue => "rax";
-    public static string FramePointer => "rbp";
-    public static string StackPointer => "rsp";
+
+    public class Return : Register
+    {
+        public override string Name => "rax";
+    }
+    
+    // NOTE: points to the base of the current stack frame
+    public class FramePointer : Register
+    {
+        public override string Name => "rbp";
+    }
+    
+    // NOTE: points to the top of the current stack frame
+    public class StackPointer : Register
+    {
+        public override string Name => "rsp";
+    }
     
     public static string FirstIntArg => "rdi";
     public static string SecondIntArg => "rsi";
