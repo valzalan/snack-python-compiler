@@ -53,7 +53,7 @@ public class BinOp : Node
     // https://docs.python.org/3/library/ast.html#ast.BinOp
     public BinOp(PyObject pyObject)
     {
-        Operator = (BinaryOperator) ConvertPyObject(pyObject, "op");
+        Operator = ConvertPyObject<BinaryOperator>(pyObject, "op");
         Left = ConvertPyObject(pyObject, "left");
         Right = ConvertPyObject(pyObject, "right");
     }
@@ -126,7 +126,7 @@ public class BoolOp : Node
     // https://docs.python.org/3/library/ast.html#ast.BoolOp
     public BoolOp(PyObject pyObject)
     {
-        Operator = (BooleanOperator) ConvertPyObject(pyObject, "op");
+        Operator = ConvertPyObject<BooleanOperator>(pyObject, "op");
         Values = ConvertPyObjectList(pyObject, "values");
     }
 
@@ -154,8 +154,7 @@ public class Compare : Node
     public Compare(PyObject pyObject)
     {
         Left = ConvertPyObject(pyObject, "left");
-        Operators = ConvertPyObjectList(pyObject, "ops")
-            .Cast<ComparisonOperator>().ToList();
+        Operators = ConvertPyObjectList<ComparisonOperator>(pyObject, "ops");
         Comparators = ConvertPyObjectList(pyObject, "comparators");
     }
 
@@ -219,13 +218,13 @@ public class Call : Node
     // https://docs.python.org/3/library/ast.html#ast.Call
     public Call(PyObject pyObject)
     {
-        Func = ConvertPyObject(pyObject, "func") as FunctionDef;
+        Func = ConvertPyObject(pyObject, "func");
         Args = ConvertPyObjectList(pyObject, "args");
         Keywords = ConvertPyObjectList(pyObject, "keywords");
     }
     
-    // NOTE?: 'Name' or 'Attribute'
-    public FunctionDef Func;
+    // NOTE: 'Name' or 'Attribute'
+    public Node Func;
     public List<Node> Args;
     public List<Node> Keywords;
 }

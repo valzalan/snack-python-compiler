@@ -6,6 +6,11 @@ namespace PythonCompiler.PythonAst;
 
 public class Node
 {
+    public static List<T> ConvertPyObjectList<T>(PyObject pyListObject, string attrName = null) where T : Node
+    {
+        return ConvertPyObjectList(pyListObject, attrName).Cast<T>().ToList();
+    }
+    
     public static List<Node> ConvertPyObjectList(PyObject pyListObject, string attrName = null)
     {
         var targetObj = pyListObject;
@@ -22,6 +27,11 @@ public class Node
             result.Add(node);
         }
         return result;
+    }
+
+    public static T ConvertPyObject<T>(PyObject pyObject, string attrName = null) where T : Node
+    {
+        return (T) ConvertPyObject(pyObject, attrName);
     }
     
     public static Node ConvertPyObject(PyObject pyObject, string attrName = null)
@@ -58,7 +68,10 @@ public class Node
                 return new Expr(targetObj);
             case "Call":
                 return new Call(targetObj);
-            
+            case "BinOp":
+                return new BinOp(targetObj);
+            case "Add":
+                return new Add();
             // SubscriptNodes
             
             // ComprehensionNodes
@@ -66,6 +79,8 @@ public class Node
             // StatementNodes
             case "Assign":
                 return new Assign(targetObj);
+            case "Return":
+                return new Return(targetObj);
             
             // ImportNodes
             
@@ -78,6 +93,8 @@ public class Node
             // DefinitionNodes
             case "FunctionDef":
                 return new FunctionDef(targetObj);
+            case "arguments":
+                return new Arguments(targetObj);
             
             default:
                 throw new ArgumentException();
