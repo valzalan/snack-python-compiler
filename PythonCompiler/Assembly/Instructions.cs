@@ -1,8 +1,6 @@
 namespace PythonCompiler.Assembly;
 
-//TODO: Check everything
 //NOTE: 64bit
-
 public abstract class Instruction
 {
     public abstract string OpCode { get; }
@@ -14,21 +12,21 @@ public abstract class Instruction
 //TODO: Name properly
 public abstract class SrcDestInstruction : Instruction
 {
-    public SrcDestInstruction(Register destination, Register source)
+    public SrcDestInstruction(Location destination, Location source)
     {
         Destination = destination;
         Source = source;
     }
         
-    public SrcDestInstruction(Register destination, int immediateValue)
+    public SrcDestInstruction(Location destination, int immediateValue)
     {
         Destination = destination;
         ImmediateValue = immediateValue;
         OperandSize = Instructions.Size.DWord;
     }
     
-    public Register Destination;
-    public Register? Source;
+    public Location Destination;
+    public Location? Source;
     public int ImmediateValue;
     public Instructions.Size OperandSize;
 
@@ -66,11 +64,11 @@ public static class Instructions
     
     public class Mov : SrcDestInstruction
     {
-        public Mov(Register destination, Register source) : base(destination, source)
+        public Mov(Location destination, Location source) : base(destination, source)
         {
         }
 
-        public Mov(Register destination, int immediateValue) : base(destination, immediateValue)
+        public Mov(Location destination, int immediateValue) : base(destination, immediateValue)
         {
         }
 
@@ -131,11 +129,11 @@ public static class Instructions
 
     public class Add : SrcDestInstruction
     {
-        public Add(Register destination, Register source) : base(destination, source)
+        public Add(Location destination, Location source) : base(destination, source)
         {
         }
 
-        public Add(Register destination, int immediateValue) : base(destination, immediateValue)
+        public Add(Location destination, int immediateValue) : base(destination, immediateValue)
         {
         }
         
@@ -144,11 +142,11 @@ public static class Instructions
     
     public class Sub : SrcDestInstruction
     {
-        public Sub(Register destination, Register source) : base(destination, source)
+        public Sub(Location destination, Location source) : base(destination, source)
         {
         }
 
-        public Sub(Register destination, int immediateValue) : base(destination, immediateValue)
+        public Sub(Location destination, int immediateValue) : base(destination, immediateValue)
         {
         }
 
