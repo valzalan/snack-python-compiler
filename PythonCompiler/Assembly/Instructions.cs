@@ -24,17 +24,46 @@ public abstract class SrcDestInstruction : Instruction
     {
         Destination = destination;
         ImmediateValue = immediateValue;
+        OperandSize = Instructions.Size.DWord;
     }
     
     public Register Destination;
     public Register? Source;
     public int ImmediateValue;
+    public Instructions.Size OperandSize;
 
-    public override string Operand => $"{Destination} {(Source != null ? Source.ToString() : ImmediateValue.ToString())}";
+    public override string Operand
+    {
+        get
+        {
+            if (Source == null)
+            {
+                var sizeStr = Enum.GetName(OperandSize).ToUpper() + " PTR";
+                return $"{sizeStr} {Destination}, {ImmediateValue}";
+            }
+            else
+            {
+                return $"{Destination}, {Source}";
+            }
+        }
+    }
 }
 
 public static class Instructions
 {
+    public enum Size
+    {
+        None,
+        // 8
+        Byte,
+        // 16
+        Word,
+        // 32
+        DWord,
+        // 64
+        QWord
+    }
+    
     public class Mov : SrcDestInstruction
     {
         public Mov(Register destination, Register source) : base(destination, source)
@@ -91,6 +120,11 @@ public static class Instructions
         }
 
         public override string OpCode => "pop";
+    }
+    
+    public class Ret : Instruction
+    {
+        public override string OpCode => "ret";
     }
 
     #region Arithmetic
