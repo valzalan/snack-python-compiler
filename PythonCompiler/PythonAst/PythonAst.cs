@@ -46,6 +46,8 @@ public class Node
                 return new IntConstant(targetObj);
             case "str":
                 return new StringConstant(targetObj);
+            case "NoneType":
+                return new NoneConstant();
             
             // VariableNodes
             case "Name":

@@ -38,6 +38,11 @@ public class StringConstant : Node
     public string StringValue;
 }
 
+// NOTE: Not officially defined.
+public class NoneConstant : Node
+{
+}
+
 public class FormattedValue : Node
 {
 }
