@@ -1,6 +1,6 @@
 namespace PythonCompiler.Assembly;
 
-//NOTE: 64bit
+//NOTE: NASM, 64bit 
 public abstract class Instruction
 {
     public abstract string OpCode { get; }
@@ -22,13 +22,14 @@ public abstract class SrcDestInstruction : Instruction
     {
         Destination = destination;
         ImmediateValue = immediateValue;
-        OperandSize = Instructions.Size.DWord;
     }
     
     public Location Destination;
     public Location? Source;
     public int ImmediateValue;
-    public Instructions.Size OperandSize;
+    
+    // TODO: Might not be needed for generating nasm?
+    // public Instructions.Size OperandSize;
 
     public override string Operand
     {
@@ -36,8 +37,7 @@ public abstract class SrcDestInstruction : Instruction
         {
             if (Source == null)
             {
-                var sizeStr = Enum.GetName(OperandSize).ToUpper() + " PTR";
-                return $"{sizeStr} {Destination}, {ImmediateValue}";
+                return $"{Destination}, {ImmediateValue}";
             }
             else
             {
@@ -51,7 +51,6 @@ public static class Instructions
 {
     public enum Size
     {
-        None,
         // 8
         Byte,
         // 16
