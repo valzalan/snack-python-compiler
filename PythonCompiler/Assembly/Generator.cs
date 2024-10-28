@@ -5,164 +5,97 @@ namespace PythonCompiler.Assembly;
 //NOTE: x86-64 Intel CoreI7 MacOs
 public static class Generator
 {
-    //TODO: Create context object?
+    public static Dictionary<string, Subroutine> Subroutines = [];
+    public static Dictionary<string, string> StringConstants = [];
 
-    public class Subroutine
+    public static string EntryPointLabel = "_main";
+
+    //TODO: add exit instr?
+    public static void ProcessModule(Module module)
     {
-        public Subroutine(string label, List<Instruction> instructions)
+        //TODO: Add other def types
+        module.Body.Where(node => node is FunctionDef)
+            .Cast<FunctionDef>()
+            .ToList()
+            .ForEach(CreateSubroutine);
+
+        var scope = new Scope();
+        //TODO: Refine node type filter
+        var topLevelStatements = module.Body.Where(node => node is not FunctionDef).ToList();
+        var entryInstructions = new List<Instruction>();
+        foreach (var node in topLevelStatements)
         {
-            Label = label;
-            Instructions = instructions;
+            entryInstructions.AddRange(CreateInstructions(node, scope));
         }
-
-        public string Label;
-        public List<Instruction> Instructions;
-
-        public override string ToString()
+        var entrySubroutine = new Subroutine(EntryPointLabel, entryInstructions);
+        Subroutines.Add(EntryPointLabel, entrySubroutine);
+    }
+    
+    public static string GenerateAssemblyFileContent()
+    {
+        var result = PreprocessorStr;
+        
+        result += TextSectionStr;
+        foreach (var subroutine in Subroutines.Values)
         {
-            var result = $"{Label}:";
-            foreach (var instr in Instructions)
+            result += $"{subroutine.Label}:\n";
+            foreach (var instr in subroutine.Instructions)
             {
-                result += $"    {instr}";
+                result += instr.ToString();
             }
-            return result;
         }
-    }
-    
-    public class Scope
-    {
-        
-    }
-    
-    public static string GenerateInstructions(Node node)
-    {
-        // Root nodes
-        if (node is Module module)
-        {
-            return GenerateInstructionsForModule(module);
-        }
-        // Import nodes
-        
-        // Expression nodes
-        if (node is Expr expr)
-        {
-            return GenerateInstructionsForExpr(expr);
-        }
-        if (node is Call call)
-        {
-            return GenerateInstructionsForCall(call);
-        }
-        // Statement nodes
-        if (node is UnaryOp unaryOp)
-        {
-            return GenerateInstructionsForUnaryOp(unaryOp);
-        }
-        if (node is BinOp binOp)
-        {
-            return GenerateInstructionsForBinOp(binOp);
-        }
-        if (node is Assign assign)
-        {
-            return GenerateInstructionsForAssign(assign);
-        }
-        // Definition nodes
-        if (node is FunctionDef functionDef)
-        {
-            return GenerateInstructionsForFunctionDef(functionDef);
-        }
-        // Control flow nodes
-        
-        
-        throw new ArgumentException();
-    }
 
-    public static string GenerateInstructionsForModule(Module module)
-    {
-        var result = "";
-        foreach (var node in module.Statements)
+        result += DataSectionStr;
+        foreach (var pair in StringConstants)
         {
-            result += GenerateInstructions(node);
+            result += GetDataLabelStr(pair.Key, pair.Value);
         }
         return result;
     }
     
-    public static string GenerateInstructionsForExpr(Expr expr)
+    public static void CreateSubroutine(FunctionDef functionDef)
     {
-        return null;
-    }
-    
-    public static string GenerateInstructionsForCall(Call call)
-    {
-        //TODO: possible name collisions?
-        // Needed?: mov     eax, 0 
-        return new Instructions.Call(call.Func.Name).ToString();
-    }
-    
-    public static string GenerateInstructionsForBinOp(BinOp binOp)
-    {
-        if (binOp.Operator is Add)
+        var instructions = new List<Instruction>();
+        var scope = new Scope();
+        foreach (var node in functionDef.Body)
         {
-            // return new Instructions.Add("", "");
+            instructions.AddRange(CreateInstructions(node, scope));
+        }
+        var subroutine = new Subroutine(functionDef.Name, instructions);
+        Subroutines.Add(functionDef.Name, subroutine);
+    }
+
+    public static List<Instruction> CreateInstructions(Node node, Scope scope)
+    {
+        if (node is Call call)
+        {
+            return call.GenerateInstructions();
+        }
+        if (node is BinOp binOp)
+        {
+            return binOp.GenerateInstructions(scope);
+        }
+        if (node is Assign assign)
+        {
+            return assign.GenerateInstructions(scope);
+        }
+        if (node is Return retNode)
+        {
+            return retNode.GenerateInstructions();
         }
 
-        if (binOp.Operator is Sub)
-        {
-            // return Instructions.Sub("", "");
-        }
-
-        if (binOp.Operator is Mult)
-        {
-            var multResult = "";
-            //TODO: binOp.Left
-            for (var i = 0; i < 1; i++)
-            {
-                // multResult += Instructions.Add("", "");
-            }
-            return multResult;
-        }
-
-        if (binOp.Operator is Div)
-        {
-            
-        }
-        
-        if (binOp.Operator is Mod)
-        {
-            
-        }
-
-        return null;
+        throw new NotImplementedException();
     }
     
-    public static string GenerateInstructionsForUnaryOp(UnaryOp unaryOp)
-    {
-        return null;
-    }
-    
-    public static string GenerateInstructionsForAssign(Assign assign)
-    {
-        return null;
-    }
-    
-    public static string GenerateInstructionsForFunctionDef(FunctionDef functionDef)
-    {
-        return null;
-    }
-    
-    //TODO: add exit instr.
-    public const string PreprocessorStr = 
-        """
-        global _main
+    public static string PreprocessorStr = 
+        $"""
+        global {EntryPointLabel}
         extern _puts
+        
         """;
 
-    public const string TextSectionStr = 
-        """
-        section .text
-            _main:
-        """;
-
-    public const string DataSectionStr = "section .data";
+    public static string TextSectionStr = "section .text\n";
+    public static string DataSectionStr = "section .data\n";
 
     public static string GetDataLabelStr(string labelName, string labelValue) => 
         $"""
@@ -171,16 +104,50 @@ public static class Generator
             db "{labelValue}", 0
          """;
     
-    public static string CreateStackFrame(string body)
+    public static List<Instruction> StoreLocalIntVariable(Scope scope, string name, int value)
     {
-        //TODO: Check stack pointers
-        return $"""
-               push    rbp
-               mov     rbp, rsp
-               {body}
-               pop     rbp
-               ret
-               """;
+        var result = new List<Instruction>();
+        var int32Size = 4;
+        
+        // Make room for a 4-byte local variable
+        result.Add(new Instructions.Sub(Registers.StackPointer_RSP, int32Size));
+
+        var offset = (scope.LocalVariables.Count + 1) * int32Size * -1;
+        
+        var address = new MemoryLocation(Registers.FramePointer_RBP, offset);
+        // Store value in the local variable
+        result.Add(new Instructions.Mov(address, value));
+        
+        scope.LocalVariables.Add(name, new IntVariable(name, value, address));
+        
+        return result;
+    }
+
+    public static List<Instruction> LoadLocalIntVariable(Scope scope, Register destination, string name)
+    {
+        var address = scope.LocalVariables[name].Location;
+        return [new Instructions.Mov(destination, address)];
+    }
+    
+    public static List<Instruction> CreateStackFrame(List<Instruction> body)
+    {
+        var result = new List<Instruction>();
+        
+        // Save the old base pointer
+        result.Add(new Instructions.Push(Registers.FramePointer_RBP));
+        // Set the new base pointer
+        result.Add(new Instructions.Mov(Registers.FramePointer_RBP, Registers.StackPointer_RSP));
+        
+        result.AddRange(body);
+        
+        // Clean up local variables
+        result.Add(new Instructions.Mov(Registers.StackPointer_RSP, Registers.FramePointer_RBP));
+        // Restore the old base pointer
+        result.Add(new Instructions.Pop(Registers.FramePointer_RBP));
+        // Return
+        result.Add(new Instructions.Ret());
+        
+        return result;
     }
     
     public static string GetPrintStr(string labelName) => 
@@ -190,4 +157,45 @@ public static class Generator
                  call _puts
                  add rsp, 8
          """;
+}
+
+public class Subroutine
+{
+    public Subroutine(string label, List<Instruction> instructions)
+    {
+        Label = label;
+        Instructions = instructions;
+    }
+
+    public string Label;
+    public List<Instruction> Instructions;
+
+    public override string ToString()
+    {
+        var result = $"{Label}:";
+        foreach (var instr in Instructions)
+        {
+            result += $"    {instr}";
+        }
+        return result;
+    }
+}
+
+public class Scope
+{
+    public Dictionary<string, IntVariable> LocalVariables = [];
+}
+
+public class IntVariable
+{
+    public IntVariable(string name, int value, MemoryLocation location)
+    {
+        Name = name;
+        Value = value;
+        Location = location;
+    }
+
+    public string Name;
+    public int Value;
+    public MemoryLocation Location;
 }
