@@ -34,13 +34,13 @@ public static class Registers
 {
     #region SpecialPurpose
 
-    public static Register Return = new("rax");
+    public static Register Return_RAX = new("rax");
     
     // NOTE: points to the base of the current stack frame
-    public static Register FramePointer = new("rbp");
+    public static Register FramePointer_RBP = new("rbp");
     
     // NOTE: points to the top of the current stack frame
-    public static Register StackPointer = new("rsp");
+    public static Register StackPointer_RSP = new("rsp");
     
     public static string FirstIntArg => "rdi";
     public static string SecondIntArg => "rsi";
