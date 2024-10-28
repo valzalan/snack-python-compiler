@@ -11,8 +11,10 @@ public class Assign : Node
         Value = ConvertPyObject(pyObject, "value");
     }
 
+    //TODO: Name nodes?
     public List<Node> Targets;
 
+    //TODO: 'Constant' or 'Name' or anything?
     public Node Value;
 }
 
