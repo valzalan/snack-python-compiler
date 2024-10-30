@@ -3,6 +3,8 @@ namespace PythonCompiler.Assembly;
 public class Scope
 {
     private Dictionary<string, IntVariable> _localVariables = [];
+
+    private int _tempVariableCount;
     
     public MemoryLocation SetVariable(string name, int value)
     {
@@ -11,16 +13,21 @@ public class Scope
             _localVariables[name].Value = value;
             return _localVariables[name].Location;
         }
-        else
+
+        if (name == NextTempVariableName)
         {
-            var offset = CalculateNextOffset();
-            var address = new MemoryLocation(Registers.FramePointer_RBP, offset);
-            var variable = new IntVariable(name, value, address);
-            _localVariables.Add(variable.Name, variable);
-            return address;
+            _tempVariableCount++;
         }
+        
+        var offset = CalculateNextOffset();
+        var address = new MemoryLocation(Registers.FramePointer_RBP, offset);
+        var variable = new IntVariable(name, value, address);
+        _localVariables.Add(variable.Name, variable);
+        return address;
     }
 
+    public string NextTempVariableName => $"~temp{_tempVariableCount}";
+    
     public IntVariable GetVariable(string name)
     {
         return _localVariables[name];
