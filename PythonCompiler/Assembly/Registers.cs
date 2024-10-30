@@ -42,32 +42,32 @@ public static class Registers
     // NOTE: points to the top of the current stack frame
     public static Register StackPointer_RSP = new("rsp");
     
-    public static string FirstIntArg => "rdi";
-    public static string SecondIntArg => "rsi";
-    public static string ThirdIntArg => "rdx";
-    public static string FourthIntArg => "rcx";
-    public static string FifthIntArg => "r8";
-    public static string SixthIntArg => "r9";
+    public static Register FirstIntArg => new("rdi");
+    public static Register SecondIntArg => new("rsi");
+    public static Register ThirdIntArg => new("rdx");
+    public static Register FourthIntArg => new("rcx");
+    public static Register FifthIntArg => new("r8");
+    public static Register SixthIntArg => new("r9");
         
     #endregion
 
     #region GeneralPurpose
 
-    public static string Rbx => "rbx";
+    public static Register Rbx => new("rbx");
         
     #region CalleeOwned
         
-    public static string R10 => "r10";
-    public static string R11 => "r11";
+    public static Register R10 => new("r10");
+    public static Register R11 => new("r11");
         
     #endregion
         
     #region CallerOwned
         
-    public static string R12 => "r12";
-    public static string R13 => "r13";
-    public static string R14 => "r14";
-    public static string R15 => "r15";
+    public static Register R12 => new("r12");
+    public static Register R13 => new("r13");
+    public static Register R14 => new("r14");
+    public static Register R15 => new("r15");
         
     #endregion
 
