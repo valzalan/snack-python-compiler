@@ -24,6 +24,8 @@ public class IntConstant : Node
     }
 
     public int IntValue;
+
+    public override string ToString() => IntValue.ToString();
 }
 
 // NOTE: Not officially defined.
@@ -36,6 +38,8 @@ public class StringConstant : Node
     }
 
     public string StringValue;
+
+    public override string ToString() => StringValue;
 }
 
 // NOTE: Not officially defined.
