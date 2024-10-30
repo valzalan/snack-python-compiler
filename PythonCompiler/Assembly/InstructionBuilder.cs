@@ -4,82 +4,83 @@ namespace PythonCompiler.Assembly;
 
 public class InstructionBuilder
 {
-    public InstructionBuilder(Scope scope)
-    {
-        Scope = scope;
-    }
-
-    public Scope Scope;
+    public Scope Scope = new();
     
     public List<Instruction> Instructions = [];
 
     public void AddInstructions(Assign assignNode)
     {
         //TODO: Handle multiple targets
-        var targetName = assignNode.Targets[0] as Name;
-            
-        if (assignNode.Value is Constant constant)
-        {
-            //TODO: Other value types
-            var valueNode = constant.Value as IntConstant;
-            StoreLocalIntVariable(targetName.Id, valueNode.IntValue);
-        }
-        
-        if (assignNode.Value is Name srcName)
-        {
-            var srcVariable = Scope.GetVariable(srcName.Id);
-            StoreLocalIntVariable(targetName.Id, srcVariable.Value);
-        }
+        var targetName = (assignNode.Targets[0] as Name).Id;
 
-        //TODO: Assume binOp is always +
-        if (assignNode.Value is BinOp binOpNode)
+        switch (assignNode.Value)
         {
-            AddInstructions(binOpNode, targetName.Id);
-        }
-        
-        throw new NotImplementedException();
-    }
-
-    public void AddInstructions(BinOp binOpNode, string targetName)
-    {
-        if (binOpNode.Left is IntConstant left && binOpNode.Right is IntConstant right)
-        {
-            StoreLocalIntVariable(targetName, left.IntValue + right.IntValue);
-        }
-        
-        if (binOpNode.Right is Name rightName)
-        {
-            // var src = Scope.LocalVariables[rightName.Id].Location;
-            // Instructions.Add(new Instructions.Add(dest, src));
-        }
-        else if (binOpNode.Right is IntConstant rightConstant)
-        {
-            // Instructions.Add(new Instructions.Add(dest, rightConstant.IntValue));
+            case Constant constant:
+                //TODO: Other value types
+                var value = ((IntConstant)constant.Value).IntValue;
+                StoreLocalIntVariable(targetName, value);
+                break;
+            case Name name:
+                var srcVariable = Scope.GetVariable(name.Id);
+                StoreLocalIntVariable(targetName, srcVariable.Value);
+                break;
+            case BinOp binOp:
+                AddInstructions(binOp, targetName);
+                break;
+            case Call call:
+                AddInstructions(call);
+                break;
+            default:
+                throw new NotImplementedException();
         }
     }
 
-    public void AddBinOpInstructions(Name nameNode, IntConstant constant)
+    public int GetNodeValue(Node node)
     {
-        //TODO: Check if available
-        var destRegister = Registers.R12;
-        LoadLocalIntVariable(destRegister, nameNode.Id);
-        Instructions.Add(new Instructions.Add(destRegister, constant.IntValue));
+        switch (node)
+        {
+            case Name name:
+                return Scope.GetVariable(name.Id).Value;
+            case Constant constant:
+                var intConstant = constant.Value as IntConstant;
+                return intConstant.IntValue;
+            case BinOp binOp:
+                return AddInstructions(binOp, Scope.NextTempVariableName);
+            default:
+                throw new NotImplementedException();
+        }
     }
-    
-    public void AddBinOpInstructions(Name firstName, Name secondName)
-    {
-        //TODO: Check if available
-        var destRegister1 = Registers.R12;
-        var destRegister2 = Registers.R13;
 
-        LoadLocalIntVariable(destRegister1, firstName.Id);
-        LoadLocalIntVariable(destRegister2, secondName.Id);
-        Instructions.Add(new Instructions.Add(destRegister1, destRegister2));
+    public int AddInstructions(BinOp binOpNode, string targetName)
+    {
+        var resultValue = GetBinOpValue(binOpNode);
+        StoreLocalIntVariable(targetName, resultValue);
+        return resultValue;
+    }
+
+    public int GetBinOpValue(BinOp binOp)
+    {
+        var leftValue = GetNodeValue(binOp.Left);
+        var rightValue = GetNodeValue(binOp.Right);
+        switch (binOp.Operator)
+        {
+            case Add:
+                return leftValue + rightValue;
+            case Sub:
+                return leftValue - rightValue;
+            case Mult:
+                return leftValue * rightValue;
+            case Div:
+                return leftValue / rightValue;
+            case Mod:
+                return leftValue % rightValue;
+            default:
+                throw new NotImplementedException();
+        }
     }
 
     public void AddInstructions(Call callNode)
     {
-        // Needed?: mov     eax, 0
         if (callNode.Func is Name name)
         {
             Instructions.Add(new Instructions.Call(name.Id));
@@ -96,19 +97,23 @@ public class InstructionBuilder
         {
             Instructions.Add(new Instructions.Mov(Registers.Return_RAX, intConstant.IntValue));
         }
-        else
+        else if (returnNode.Value is BinOp binOp)
+        {
+            Instructions.Add(new Instructions.Mov(Registers.Return_RAX, GetBinOpValue(binOp)));
+        }
+        else if (returnNode.Value is not NoneConstant)
         {
             throw new NotImplementedException();
         }
-        Instructions.Add(new Instructions.Ret());
     }
     
     public void StoreLocalIntVariable(string name, int value)
     {
         var int32Size = 4;
         
+        //TODO: Check if needed for every stack addition
         // Make room for a 4-byte local variable
-        Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, int32Size));
+        // Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, int32Size));
         
         var address = Scope.SetVariable(name, value);
         Instructions.Add(new Instructions.Mov(address, value));

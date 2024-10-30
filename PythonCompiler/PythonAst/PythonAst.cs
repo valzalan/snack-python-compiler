@@ -72,6 +72,14 @@ public class Node
                 return new BinOp(targetObj);
             case "Add":
                 return new Add();
+            case "Sub":
+                return new Sub();
+            case "Div":
+                return new Div();
+            case "Mult":
+                return new Mult();
+            case "Mod":
+                return new Mod();
             // SubscriptNodes
             
             // ComprehensionNodes

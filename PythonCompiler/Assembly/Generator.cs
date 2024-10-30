@@ -19,15 +19,14 @@ public static class Generator
             .ToList()
             .ForEach(CreateSubroutine);
 
-        var scope = new Scope();
+        var builder = new InstructionBuilder();
         //TODO: Refine node type filter
         var topLevelStatements = module.Body.Where(node => node is not FunctionDef).ToList();
-        var entryInstructions = new List<Instruction>();
         foreach (var node in topLevelStatements)
         {
-            entryInstructions.AddRange(CreateInstructions(node, scope));
+            CreateInstructions(builder, node);
         }
-        var entrySubroutine = new Subroutine(EntryPointLabel, entryInstructions);
+        var entrySubroutine = new Subroutine(EntryPointLabel, builder.Instructions);
         Subroutines.Add(EntryPointLabel, entrySubroutine);
     }
     
@@ -55,36 +54,34 @@ public static class Generator
     
     public static void CreateSubroutine(FunctionDef functionDef)
     {
-        var instructions = new List<Instruction>();
-        var scope = new Scope();
+        var builder = new InstructionBuilder();
+        //TODO: Around call instruction instead?
+        builder.BeginStackFrame();
         foreach (var node in functionDef.Body)
         {
-            instructions.AddRange(CreateInstructions(node, scope));
+            CreateInstructions(builder, node);
         }
-        var subroutine = new Subroutine(functionDef.Name, instructions);
+        builder.EndStackFrame();
+        var subroutine = new Subroutine(functionDef.Name, builder.Instructions);
         Subroutines.Add(functionDef.Name, subroutine);
     }
 
-    public static List<Instruction> CreateInstructions(Node node, Scope scope)
+    public static void CreateInstructions(InstructionBuilder builder, Node node)
     {
-        var instructionBuilder = new InstructionBuilder(scope);
-        if (node is Call callNode)
+        switch (node)
         {
-            instructionBuilder.AddInstructions(callNode);
+            case Call call:
+                builder.AddInstructions(call);
+                break;
+            case Assign assign:
+                builder.AddInstructions(assign);
+                break;
+            case Return ret:
+                builder.AddInstructions(ret);
+                break;
+            default:
+                throw new NotImplementedException();
         }
-        else if (node is Assign assignNode)
-        {
-            instructionBuilder.AddInstructions(assignNode);
-        }
-        else if (node is Return retNode)
-        {
-            instructionBuilder.AddInstructions(retNode);
-        }
-        else
-        {
-            throw new NotImplementedException();
-        }
-        return instructionBuilder.Instructions;
     }
     
     public static string PreprocessorStr = 
