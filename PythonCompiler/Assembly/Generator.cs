@@ -67,24 +67,24 @@ public static class Generator
 
     public static List<Instruction> CreateInstructions(Node node, Scope scope)
     {
-        if (node is Call call)
+        var instructionBuilder = new InstructionBuilder(scope);
+        if (node is Call callNode)
         {
-            return call.GenerateInstructions();
+            instructionBuilder.AddInstructions(callNode);
         }
-        if (node is BinOp binOp)
+        else if (node is Assign assignNode)
         {
-            return binOp.GenerateInstructions(scope);
+            instructionBuilder.AddInstructions(assignNode);
         }
-        if (node is Assign assign)
+        else if (node is Return retNode)
         {
-            return assign.GenerateInstructions(scope);
+            instructionBuilder.AddInstructions(retNode);
         }
-        if (node is Return retNode)
+        else
         {
-            return retNode.GenerateInstructions();
+            throw new NotImplementedException();
         }
-
-        throw new NotImplementedException();
+        return instructionBuilder.Instructions;
     }
     
     public static string PreprocessorStr = 
@@ -104,52 +104,6 @@ public static class Generator
             db "{labelValue}", 0
          """;
     
-    public static List<Instruction> StoreLocalIntVariable(Scope scope, string name, int value)
-    {
-        var result = new List<Instruction>();
-        var int32Size = 4;
-        
-        // Make room for a 4-byte local variable
-        result.Add(new Instructions.Sub(Registers.StackPointer_RSP, int32Size));
-
-        var offset = (scope.LocalVariables.Count + 1) * int32Size * -1;
-        
-        var address = new MemoryLocation(Registers.FramePointer_RBP, offset);
-        // Store value in the local variable
-        result.Add(new Instructions.Mov(address, value));
-        
-        scope.LocalVariables.Add(name, new IntVariable(name, value, address));
-        
-        return result;
-    }
-
-    public static List<Instruction> LoadLocalIntVariable(Scope scope, Register destination, string name)
-    {
-        var address = scope.LocalVariables[name].Location;
-        return [new Instructions.Mov(destination, address)];
-    }
-    
-    public static List<Instruction> CreateStackFrame(List<Instruction> body)
-    {
-        var result = new List<Instruction>();
-        
-        // Save the old base pointer
-        result.Add(new Instructions.Push(Registers.FramePointer_RBP));
-        // Set the new base pointer
-        result.Add(new Instructions.Mov(Registers.FramePointer_RBP, Registers.StackPointer_RSP));
-        
-        result.AddRange(body);
-        
-        // Clean up local variables
-        result.Add(new Instructions.Mov(Registers.StackPointer_RSP, Registers.FramePointer_RBP));
-        // Restore the old base pointer
-        result.Add(new Instructions.Pop(Registers.FramePointer_RBP));
-        // Return
-        result.Add(new Instructions.Ret());
-        
-        return result;
-    }
-    
     public static string GetPrintStr(string labelName) => 
         $"""
                  sub rsp, 8
@@ -157,45 +111,4 @@ public static class Generator
                  call _puts
                  add rsp, 8
          """;
-}
-
-public class Subroutine
-{
-    public Subroutine(string label, List<Instruction> instructions)
-    {
-        Label = label;
-        Instructions = instructions;
-    }
-
-    public string Label;
-    public List<Instruction> Instructions;
-
-    public override string ToString()
-    {
-        var result = $"{Label}:";
-        foreach (var instr in Instructions)
-        {
-            result += $"    {instr}";
-        }
-        return result;
-    }
-}
-
-public class Scope
-{
-    public Dictionary<string, IntVariable> LocalVariables = [];
-}
-
-public class IntVariable
-{
-    public IntVariable(string name, int value, MemoryLocation location)
-    {
-        Name = name;
-        Value = value;
-        Location = location;
-    }
-
-    public string Name;
-    public int Value;
-    public MemoryLocation Location;
 }
