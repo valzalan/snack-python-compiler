@@ -186,6 +186,16 @@ public static class Instructions
         public override string OpCode => "cmp";
     } 
     
+    //TODO: Check later for actual opcodes
+    // NOTE: Jump instr opcodes are copied from here:
+    // https://math.hws.edu/eck/cs220/f22/registers.html#:~:text=Basic%20x86%2D64%20Instructions
+    // je ⟨label⟩
+    // jne ⟨label⟩
+    // jg ⟨label⟩
+    // jge ⟨label⟩
+    // jl ⟨label⟩
+    // jle ⟨label⟩
+    
     // NOTE: Cmp flag is zero
     public class JumpIfEqual : SingleOperandInstruction
     {
@@ -205,11 +215,42 @@ public static class Instructions
 
         public override string OpCode => "jne";
     }
+
+    public class JumpIfGreater : SingleOperandInstruction
+    {
+        public JumpIfGreater(string label) : base(label)
+        {
+        }
+
+        public override string OpCode => "jg";
+    }
     
-    // JA  - Will jump if the first thing is greater.
-    public static string JumpIfGreater(string label) => $"ja {label}\n";
-    // JB  - Will jump if the first thing is less.
-    public static string JumpIfLess(string label) => $"jb {label}\n";
+    public class JumpIfGreaterOrEqual : SingleOperandInstruction
+    {
+        public JumpIfGreaterOrEqual(string label) : base(label)
+        {
+        }
+
+        public override string OpCode => "jge";
+    }
+
+    public class JumpIfLess : SingleOperandInstruction
+    {
+        public JumpIfLess(string label) : base(label)
+        {
+        }
+
+        public override string OpCode => "jl";
+    }
+
+    public class JumpIfLessOrEqual : SingleOperandInstruction
+    {
+        public JumpIfLessOrEqual(string label) : base(label)
+        {
+        }
+
+        public override string OpCode => "jle";
+    }
 
     #endregion
 }
