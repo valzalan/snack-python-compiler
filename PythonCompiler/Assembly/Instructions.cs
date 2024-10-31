@@ -4,21 +4,32 @@ namespace PythonCompiler.Assembly;
 public abstract class Instruction
 {
     public abstract string OpCode { get; }
-    public virtual string Operand { get; set; }
+    public override string ToString() => $"{OpCode}\n";
+}
 
+public abstract class SingleOperandInstruction : Instruction
+{
+    protected SingleOperandInstruction(string operand)
+    {
+        Operand = operand;
+    }
+
+    public string Operand { get; set; }
+    
     public override string ToString() => $"{OpCode} {Operand}\n";
 }
 
-//TODO: Name properly
-public abstract class SrcDestInstruction : Instruction
+public abstract class DoubleOperandInstruction : SingleOperandInstruction
 {
-    public SrcDestInstruction(Location destination, Location source)
+    public DoubleOperandInstruction(Location destination, Location source) 
+        : base($"{destination}, {source}")
     {
         Destination = destination;
         Source = source;
     }
         
-    public SrcDestInstruction(Location destination, int immediateValue)
+    public DoubleOperandInstruction(Location destination, int immediateValue) 
+        : base($"{destination}, {immediateValue}")
     {
         Destination = destination;
         ImmediateValue = immediateValue;
@@ -30,21 +41,6 @@ public abstract class SrcDestInstruction : Instruction
     
     // TODO: Might not be needed for generating nasm?
     // public Instructions.Size OperandSize;
-
-    public override string Operand
-    {
-        get
-        {
-            if (Source == null)
-            {
-                return $"{Destination}, {ImmediateValue}";
-            }
-            else
-            {
-                return $"{Destination}, {Source}";
-            }
-        }
-    }
 }
 
 public static class Instructions
@@ -61,7 +57,7 @@ public static class Instructions
         QWord
     }
     
-    public class Mov : SrcDestInstruction
+    public class Mov : DoubleOperandInstruction
     {
         public Mov(Location destination, Location source) : base(destination, source)
         {
@@ -74,46 +70,40 @@ public static class Instructions
         public override string OpCode => "mov";
     }
 
-    public class Call : Instruction
+    public class Call : SingleOperandInstruction
     {
-        public Call(string label)
+        public Call(string label) : base(label)
         {
-            Operand = label;
         }
 
         public override string OpCode => "call";
     }
     
-    public class Push : Instruction
+    public class Push : SingleOperandInstruction
     {
-        public Push(int immediateValue)
+        public Push(int immediateValue) : base(immediateValue.ToString())
         {
-            Operand = immediateValue.ToString();
         }
         
-        public Push(Register register)
+        public Push(Register register) : base(register.ToString())
         {
-            Operand = register.ToString();
         }
 
-        public Push(MemoryLocation memoryLocation)
+        public Push(MemoryLocation memoryLocation) : base(memoryLocation.ToString())
         {
-            Operand = memoryLocation.ToString();
         }
         
         public override string OpCode => "push";
     }
     
-    public class Pop : Instruction
+    public class Pop : SingleOperandInstruction
     {
-        public Pop(Register destination)
+        public Pop(Register register) : base(register.ToString())
         {
-            Operand = destination.ToString();
         }
         
-        public Pop(MemoryLocation destination)
+        public Pop(MemoryLocation memoryLocation) : base(memoryLocation.ToString())
         {
-            Operand = destination.ToString();
         }
 
         public override string OpCode => "pop";
@@ -126,7 +116,7 @@ public static class Instructions
 
     #region Arithmetic
 
-    public class Add : SrcDestInstruction
+    public class Add : DoubleOperandInstruction
     {
         public Add(Location destination, Location source) : base(destination, source)
         {
@@ -139,7 +129,7 @@ public static class Instructions
         public override string OpCode => "add";
     }
     
-    public class Sub : SrcDestInstruction
+    public class Sub : DoubleOperandInstruction
     {
         public Sub(Location destination, Location source) : base(destination, source)
         {
@@ -174,15 +164,48 @@ public static class Instructions
 
     #region Jumps
 
-    public static string Jump(string label) => $"jmp {label}\n";
-    public static string Compare(string dest, string src) => $"cmp {dest} {src}\n";
-            
-    //TODO: Check
+    public class Jump : SingleOperandInstruction
+    {
+        public Jump(string label) : base(label)
+        {
+        }
+
+        public override string OpCode => "jmp";
+    }
+
+    public class Compare : DoubleOperandInstruction
+    {
+        public Compare(Location destination, Location source) : base(destination, source)
+        {
+        }
+
+        public Compare(Location destination, int immediateValue) : base(destination, immediateValue)
+        {
+        }
+
+        public override string OpCode => "cmp";
+    } 
+    
     // NOTE: Cmp flag is zero
-    public static string JumpIfEqual(string label) => $"je {label}\n";
+    public class JumpIfEqual : SingleOperandInstruction
+    {
+        public JumpIfEqual(string label) : base(label)
+        {
+        }
+
+        public override string OpCode => "je";
+    }
+    
     // NOTE: Cmp flag is not zero
-    public static string JumpIfNotEqual(string label) => $"jne {label}\n";
-            
+    public class JumpIfNotEqual : SingleOperandInstruction
+    {
+        public JumpIfNotEqual(string label) : base(label)
+        {
+        }
+
+        public override string OpCode => "jne";
+    }
+    
     // JA  - Will jump if the first thing is greater.
     public static string JumpIfGreater(string label) => $"ja {label}\n";
     // JB  - Will jump if the first thing is less.
