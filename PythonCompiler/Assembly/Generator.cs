@@ -22,25 +22,21 @@ public static class Generator
         var builder = new InstructionBuilder();
         //TODO: Refine node type filter
         var topLevelStatements = module.Body.Where(node => node is not FunctionDef).ToList();
-        foreach (var node in topLevelStatements)
-        {
-            CreateInstructions(builder, node);
-        }
-        var entrySubroutine = new Subroutine(EntryPointLabel, builder.Instructions);
+        builder.AddInstructions(topLevelStatements);
+        var entrySubroutine = new Subroutine(EntryPointLabel, builder.Instructions, builder.LocalIfSubroutines);
         Subroutines.Add(EntryPointLabel, entrySubroutine);
     }
     
     public static string GenerateAssemblyFileContent()
     {
         var result = PreprocessorStr;
-        
         result += TextSectionStr;
         foreach (var subroutine in Subroutines.Values)
         {
-            result += $"{subroutine.Label}:\n";
-            foreach (var instr in subroutine.Instructions)
+            result = AppendSubroutineInstructions(result, subroutine);
+            foreach (var localSubroutine in subroutine.LocalSubroutines)
             {
-                result += instr.ToString();
+                result = AppendSubroutineInstructions(result, localSubroutine);
             }
         }
 
@@ -51,37 +47,26 @@ public static class Generator
         }
         return result;
     }
+
+    public static string AppendSubroutineInstructions(string content, Subroutine subroutine)
+    {
+        content += $"{subroutine.Label}:\n";
+        foreach (var instr in subroutine.Instructions)
+        {
+            content += instr.ToString();
+        }
+        return content;
+    }
     
     public static void CreateSubroutine(FunctionDef functionDef)
     {
         var builder = new InstructionBuilder();
         //TODO: Around call instruction instead?
         builder.BeginStackFrame();
-        foreach (var node in functionDef.Body)
-        {
-            CreateInstructions(builder, node);
-        }
+        builder.AddInstructions(functionDef.Body);
         builder.EndStackFrame();
         var subroutine = new Subroutine(functionDef.Name, builder.Instructions);
         Subroutines.Add(functionDef.Name, subroutine);
-    }
-
-    public static void CreateInstructions(InstructionBuilder builder, Node node)
-    {
-        switch (node)
-        {
-            case Call call:
-                builder.AddInstructions(call);
-                break;
-            case Assign assign:
-                builder.AddInstructions(assign);
-                break;
-            case Return ret:
-                builder.AddInstructions(ret);
-                break;
-            default:
-                throw new NotImplementedException();
-        }
     }
     
     public static string PreprocessorStr = 

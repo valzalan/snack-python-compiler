@@ -4,10 +4,105 @@ namespace PythonCompiler.Assembly;
 
 public class InstructionBuilder
 {
-    public Scope Scope = new();
+    public InstructionBuilder()
+    {
+        Scope = new Scope();
+    }
+
+    public InstructionBuilder(Scope scope)
+    {
+        Scope = scope;
+    }
+
+    public Scope Scope;
     
     public List<Instruction> Instructions = [];
 
+    public List<Subroutine> LocalIfSubroutines = [];
+
+    public void AddInstructions(If ifNode)
+    {
+        //TODO: Other Test node types?
+        if (ifNode.Test is Compare compare)
+        {
+            var loadAddrs = LoadCompareValues(compare);
+            Instructions.Add(new Instructions.Compare(loadAddrs.Item1, loadAddrs.Item2));
+            
+            var builder = new InstructionBuilder(Scope);
+            builder.AddInstructions(ifNode.Body);
+            var ifLabel = AddNewIfSubroutine(builder.Instructions);
+            
+            //TODO: Handle multiple operators
+            switch (compare.Operators[0])
+            {
+                case Eq:
+                    Instructions.Add(new Instructions.JumpIfEqual(ifLabel));
+                    break;
+                case NotEq:
+                    Instructions.Add(new Instructions.JumpIfNotEqual(ifLabel));
+                    break;
+                case Lt:
+                    Instructions.Add(new Instructions.JumpIfLess(ifLabel));
+                    break;
+                case LtE:
+                    Instructions.Add(new Instructions.JumpIfLessOrEqual(ifLabel));
+                    break;
+                case Gt:
+                    Instructions.Add(new Instructions.JumpIfGreater(ifLabel));
+                    break;
+                case GtE:
+                    Instructions.Add(new Instructions.JumpIfGreaterOrEqual(ifLabel));
+                    break;
+                default:
+                    throw new NotImplementedException();
+            }
+        }
+    }
+    
+    public Tuple<Register, Register> LoadCompareValues(Compare compare)
+    {
+        var leftReg = LoadNodeValue(compare.Left);
+        var rightReg = LoadNodeValue(compare.Comparators[0]);
+        return new Tuple<Register, Register>(leftReg, rightReg);
+    }
+
+    public string AddNewIfSubroutine(List<Instruction> instructions)
+    {
+        var label = $".LocalIf{LocalIfSubroutines.Count}";
+        var subroutine = new Subroutine(label, instructions);
+        LocalIfSubroutines.Add(subroutine);
+        return label;
+    }
+
+    public void AddInstructions(List<Node> nodes)
+    {
+        foreach (var node in nodes)
+        {
+            AddInstruction(node);
+        }
+    }
+
+    public void AddInstruction(Node node)
+    {
+        switch (node)
+        {
+            case Call call:
+                AddInstructions(call);
+                break;
+            case Assign assign:
+                AddInstructions(assign);
+                break;
+            case If ifNode:
+                AddInstructions(ifNode);
+                break;
+            case Return ret:
+                AddInstructions(ret);
+                break;
+            default:
+                throw new NotImplementedException();
+        }
+    }
+    
     public void AddInstructions(Assign assignNode)
     {
         //TODO: Handle multiple targets
@@ -21,11 +116,12 @@ public class InstructionBuilder
                 StoreLocalIntVariable(targetName, value);
                 break;
             case Name name:
-                var srcVariable = Scope.GetVariable(name.Id);
-                StoreLocalIntVariable(targetName, srcVariable.Value);
+                var srcAddress = Scope.GetVariableAddress(name.Id);
+                StoreLocalIntVariable(targetName, srcAddress);
                 break;
             case BinOp binOp:
-                AddInstructions(binOp, targetName);
+                var resultReg = AddInstructions(binOp, targetName);
+                Scope.FreeRegister(resultReg);
                 break;
             case Call call:
                 AddInstructions(call);
@@ -35,45 +131,58 @@ public class InstructionBuilder
         }
     }
 
-    public int GetNodeValue(Node node)
+    public Register AddInstructions(BinOp binOpNode, string targetName)
     {
-        switch (node)
-        {
-            case Name name:
-                return Scope.GetVariable(name.Id).Value;
-            case Constant constant:
-                var intConstant = constant.Value as IntConstant;
-                return intConstant.IntValue;
-            case BinOp binOp:
-                return AddInstructions(binOp, Scope.NextTempVariableName);
-            default:
-                throw new NotImplementedException();
-        }
+        var resultReg = LoadBinOpValue(binOpNode);
+        StoreLocalIntVariable(targetName, resultReg);
+        return resultReg;
     }
 
-    public int AddInstructions(BinOp binOpNode, string targetName)
+    public Register LoadBinOpValue(BinOp binOp)
     {
-        var resultValue = GetBinOpValue(binOpNode);
-        StoreLocalIntVariable(targetName, resultValue);
-        return resultValue;
-    }
-
-    public int GetBinOpValue(BinOp binOp)
-    {
-        var leftValue = GetNodeValue(binOp.Left);
-        var rightValue = GetNodeValue(binOp.Right);
+        var leftReg = LoadNodeValue(binOp.Left);
+        var rightReg = LoadNodeValue(binOp.Right);
+        
         switch (binOp.Operator)
         {
             case Add:
-                return leftValue + rightValue;
+                Instructions.Add(new Instructions.Add(leftReg, rightReg));
+                Scope.FreeRegister(rightReg);
+                break;
             case Sub:
-                return leftValue - rightValue;
-            case Mult:
-                return leftValue * rightValue;
-            case Div:
-                return leftValue / rightValue;
-            case Mod:
-                return leftValue % rightValue;
+                Instructions.Add(new Instructions.Sub(leftReg, rightReg));
+                Scope.FreeRegister(rightReg);
+                break;
+            //TODO:
+            // case Mult:
+            //     return leftValue * rightValue;
+            // case Div:
+            //     return leftValue / rightValue;
+            // case Mod:
+            //     return leftValue % rightValue;
+            default:
+                throw new NotImplementedException();
+        }
+
+        return leftReg;
+    }
+    
+    public Register LoadNodeValue(Node node)
+    {
+        //TODO: Dangling for BinOp case?
+        var loadAddr = Scope.ReserveNextRegister();
+        
+        switch (node)
+        {
+            case Name name:
+                LoadLocalIntVariable(loadAddr, name.Id);
+                return loadAddr;
+            case Constant constant:
+                var intConstant = constant.Value as IntConstant;
+                Instructions.Add(new Instructions.Mov(loadAddr, intConstant.IntValue));
+                return loadAddr;
+            case BinOp binOp:
+                return AddInstructions(binOp, Scope.NextTempVariableName);
             default:
                 throw new NotImplementedException();
         }
@@ -99,7 +208,7 @@ public class InstructionBuilder
         }
         else if (returnNode.Value is BinOp binOp)
         {
-            Instructions.Add(new Instructions.Mov(Registers.Return_RAX, GetBinOpValue(binOp)));
+            Instructions.Add(new Instructions.Mov(Registers.Return_RAX, LoadBinOpValue(binOp)));
         }
         else if (returnNode.Value is not NoneConstant)
         {
@@ -109,19 +218,30 @@ public class InstructionBuilder
     
     public void StoreLocalIntVariable(string name, int value)
     {
-        var int32Size = 4;
-        
         //TODO: Check if needed for every stack addition
+        // var int32Size = 4;
         // Make room for a 4-byte local variable
         // Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, int32Size));
-        
-        var address = Scope.SetVariable(name, value);
+
+        var address = Scope.StoreVariable(name);
         Instructions.Add(new Instructions.Mov(address, value));
+    }
+    
+    public void StoreLocalIntVariable(string name, Location location)
+    {
+        //TODO: Check if needed for every stack addition
+        // var int32Size = 4;
+        // Make room for a 4-byte local variable
+        // Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, int32Size));
+
+        var address = Scope.StoreVariable(name);
+        //TODO: indirection?
+        Instructions.Add(new Instructions.Mov(address, location));
     }
 
     public void LoadLocalIntVariable(Register destination, string name)
     {
-        var address = Scope.GetVariable(name).Location;
+        var address = Scope.GetVariableAddress(name);
         Instructions.Add(new Instructions.Mov(destination, address));
     }
     

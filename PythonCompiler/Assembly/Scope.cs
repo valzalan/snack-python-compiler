@@ -2,33 +2,41 @@ namespace PythonCompiler.Assembly;
 
 public class Scope
 {
-    private Dictionary<string, IntVariable> _localVariables = [];
+    private Dictionary<string, MemoryLocation> _localVariables = [];
 
     private int _tempVariableCount;
+
+    //TODO: Better solution?
+    //TODO: Handle case when more needed
+    // true == not yet used
+    private Dictionary<Register, bool> _registerDict = new()
+    {
+        { Registers.R12, true },
+        { Registers.R13, true },
+        { Registers.R14, true },
+        { Registers.R15, true },
+    };
     
-    public MemoryLocation SetVariable(string name, int value)
+    public MemoryLocation StoreVariable(string name)
     {
         if (_localVariables.ContainsKey(name))
         {
-            _localVariables[name].Value = value;
-            return _localVariables[name].Location;
+            return _localVariables[name];
         }
-
+        
         if (name == NextTempVariableName)
         {
             _tempVariableCount++;
         }
-        
-        var offset = CalculateNextOffset();
-        var address = new MemoryLocation(Registers.FramePointer_RBP, offset);
-        var variable = new IntVariable(name, value, address);
-        _localVariables.Add(variable.Name, variable);
+
+        var address = GetNextStackAddress();
+        _localVariables.Add(name, address);
         return address;
     }
 
     public string NextTempVariableName => $"~temp{_tempVariableCount}";
     
-    public IntVariable GetVariable(string name)
+    public MemoryLocation GetVariableAddress(string name)
     {
         return _localVariables[name];
     }
@@ -38,18 +46,22 @@ public class Scope
         var int32Size = 4;
         return (_localVariables.Count + 1) * int32Size * -1;
     }
-}
 
-public class IntVariable
-{
-    public IntVariable(string name, int value, MemoryLocation location)
+    public MemoryLocation GetNextStackAddress()
     {
-        Name = name;
-        Value = value;
-        Location = location;
+        var offset = CalculateNextOffset();
+        return new MemoryLocation(Registers.FramePointer_RBP, offset);
+    }
+    
+    public Register ReserveNextRegister()
+    {
+        var register = _registerDict.First(pair => pair.Value).Key;
+        _registerDict[register] = false;
+        return register;
     }
 
-    public string Name;
-    public int Value;
-    public MemoryLocation Location;
+    public void FreeRegister(Register register)
+    {
+        _registerDict[register] = true;
+    }
 }

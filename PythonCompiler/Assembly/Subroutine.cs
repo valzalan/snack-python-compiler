@@ -8,9 +8,18 @@ public class Subroutine
         Instructions = instructions;
     }
 
+    public Subroutine(string label, List<Instruction> instructions, List<Subroutine> localSubroutines)
+    {
+        Label = label;
+        Instructions = instructions;
+        LocalSubroutines = localSubroutines;
+    }
+
     public string Label;
     public List<Instruction> Instructions;
+    public List<Subroutine> LocalSubroutines = [];
 
+    //TODO: Nicer formatting
     public override string ToString()
     {
         var result = $"{Label}:";

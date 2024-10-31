@@ -80,6 +80,20 @@ public class Node
                 return new Mult();
             case "Mod":
                 return new Mod();
+            case "Compare":
+                return new Compare(targetObj);
+            case "Eq":
+                return new Eq();
+            case "NotEq":
+                return new NotEq();
+            case "Lt":
+                return new Lt();
+            case "LtE":
+                return new LtE();
+            case "Gt":
+                return new Gt();
+            case "GtE":
+                return new GtE();
             // SubscriptNodes
             
             // ComprehensionNodes
@@ -93,7 +107,8 @@ public class Node
             // ImportNodes
             
             // ControlFlowNodes
-            
+            case "If":
+                return new If(targetObj);
             // PatternMatchingNodes
             
             // TypeParameterNodes
@@ -105,7 +120,7 @@ public class Node
                 return new Arguments(targetObj);
             
             default:
-                throw new ArgumentException();
+                throw new NotImplementedException();
         }
     }
 }
