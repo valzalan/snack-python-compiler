@@ -262,6 +262,15 @@ public static class Instructions
     }
     
     #endregion
+    
+    public class Lea : DoubleOperandInstruction
+    {
+        public Lea(Register destination, MemoryLocation source) : base(destination, source)
+        {
+        }
+
+        public override string OpCode => "lea";
+    }
 
     public class SysCall : Instruction
     {

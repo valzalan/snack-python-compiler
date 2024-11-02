@@ -2,13 +2,15 @@ using PythonCompiler.PythonAst;
 
 namespace PythonCompiler.Assembly;
 
-//NOTE: x86-64 Intel CoreI7 MacOs
+// NOTE: x86-64 Intel CoreI7 MacOs
 public static class Generator
 {
     public static Dictionary<string, Subroutine> Subroutines = [];
     public static Dictionary<string, string> StringConstants = [];
 
     public static string EntryPointLabel = "_main";
+    // TODO: Use non-colliding name
+    public static string ExitPointLabel = "exit";
 
     //TODO: 'LOCK' prefix for atomic exec? check where necessary
     public static void ProcessModule(Module module)

@@ -18,7 +18,53 @@ public class InstructionBuilder
     
     public List<Instruction> Instructions = [];
 
-    public List<Subroutine> LocalIfSubroutines = [];
+    //TODO:
+    public void AddInstructions(For forNode)
+    {
+        int rangeStart = 0;
+        int rangeEnd = 0;
+        
+        if (forNode.Iter is Call call)
+        {
+            if (call.Func is Name funcName)
+            {
+                //TODO: implement other range configurations
+                if (funcName.Id == "range")
+                {
+                    rangeStart = ((IntConstant) ((Constant) call.Args[0]).Value).IntValue; 
+                    rangeEnd = ((IntConstant) ((Constant) call.Args[1]).Value).IntValue;
+                    Instructions.Add(new Instructions.Mov(Registers.R15, 0));
+                }
+            }
+        }
+        
+        if (forNode.Target is Name name)
+        {
+            // var loopVarAddr = StoreLocalIntVariable(name.Id, rangeStart);
+            var builder = new InstructionBuilder(Scope);
+            builder.AddInstructions(forNode.Body);
+            var forLabel = AddNewLoopSubroutine(builder.Instructions/*, loopVarAddr*/);
+            Instructions.Add(new Instructions.Jump(forLabel));
+        }
+    }
+    
+    //TODO:
+    public string AddNewLoopSubroutine(List<Instruction> loopInstructions/*, Location loopVariableAddress*/)
+    {
+        var label = $".Loop{LoopSubroutines.Count}";
+        var reg = Scope.ReserveNextRegister();
+        // loopInstructions.Add(new Instructions.Mov(reg, loopVariableAddress));
+        //TODO: Decrement for reverse order?
+        // loopInstructions.Add(new Instructions.Add(reg, 1));
+        // loopInstructions.Add(new Instructions.Mov(loopVariableAddress, reg));
+        loopInstructions.Add(new Instructions.Compare(Registers.R15, 3));
+        loopInstructions.Add(new Instructions.JumpIfEqual(Generator.ExitPointLabel));
+        loopInstructions.Add(new Instructions.Add(Registers.R15, 1));
+        loopInstructions.Add(new Instructions.Jump(label));
+        var subroutine = new Subroutine(label, loopInstructions);
+        LoopSubroutines.Add(subroutine);
+        return label;
+    }
 
     public void AddExitInstructions()
     {
