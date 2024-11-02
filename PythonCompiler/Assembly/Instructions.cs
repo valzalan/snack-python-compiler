@@ -158,7 +158,16 @@ public static class Instructions
     public static string And(string dest, string src) => $"and {dest} {src}\n";
     public static string Or(string dest, string src) => $"or {dest} {src}\n";
     public static string Not(string dest) => $"not {dest}\n";
-    public static string Xor(string dest, string src) => $"xor {dest} {src}\n";
+
+    //TODO: check
+    public class Xor : DoubleOperandInstruction
+    {
+        public Xor(Location destination, Location source) : base(destination, source)
+        {
+        }
+
+        public override string OpCode => "xor";
+    }
     
     #endregion
 
@@ -251,6 +260,11 @@ public static class Instructions
 
         public override string OpCode => "jle";
     }
-
+    
     #endregion
+
+    public class SysCall : Instruction
+    {
+        public override string OpCode => "syscall";
+    }
 }

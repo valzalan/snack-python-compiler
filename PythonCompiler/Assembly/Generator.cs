@@ -10,7 +10,7 @@ public static class Generator
 
     public static string EntryPointLabel = "_main";
 
-    //TODO: add exit instr?
+    //TODO: 'LOCK' prefix for atomic exec? check where necessary
     public static void ProcessModule(Module module)
     {
         //TODO: Add other def types
@@ -25,8 +25,12 @@ public static class Generator
         builder.AddInstructions(topLevelStatements);
         var entrySubroutine = new Subroutine(EntryPointLabel, builder.Instructions, builder.LocalIfSubroutines);
         Subroutines.Add(EntryPointLabel, entrySubroutine);
+
+        var exitBuilder = new InstructionBuilder();
+        exitBuilder.AddExitInstructions();
+        Subroutines.Add(ExitPointLabel, new Subroutine(ExitPointLabel, exitBuilder.Instructions));
     }
-    
+
     public static string GenerateAssemblyFileContent()
     {
         var result = PreprocessorStr;

@@ -20,6 +20,16 @@ public class InstructionBuilder
 
     public List<Subroutine> LocalIfSubroutines = [];
 
+    public void AddExitInstructions()
+    {
+        // System call for exit
+        Instructions.Add(new Instructions.Mov(Registers.Return_RAX, 0x02000001));
+        // Exit code 0
+        Instructions.Add(new Instructions.Xor(Registers.RDI, Registers.RDI));
+        // Invoke operating system to exit
+        Instructions.Add(new Instructions.SysCall());
+    }
+    
     public void AddInstructions(If ifNode)
     {
         //TODO: Other Test node types?
