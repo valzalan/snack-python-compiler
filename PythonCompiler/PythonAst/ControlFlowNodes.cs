@@ -31,10 +31,12 @@ public class For : Node
         OrElse = ConvertPyObjectList(pyObject, "orelse");
     }
 
+    // Holds the variable(s) the loop assigns to
     public Node Target;
+    // Holds the item to be looped over
     public Node Iter;
     public List<Node> Body;
-    // NOTE: Executed if the loop finishes normally, rather than via a break statement.
+    // Executed if the loop finishes normally, rather than via a break statement.
     public List<Node> OrElse;
 
     //TODO:
