@@ -18,7 +18,7 @@ class Program
         Generator.ProcessModule(pyAst);
         var assemblyStr = Generator.GenerateAssemblyFileContent();
         Console.Write(assemblyStr);
-        var nasmFilePath = Path.Combine(projectDir, "Output/hi.nasm");
+        var nasmFilePath = Path.Combine(projectDir, "Output/program.nasm");
         File.WriteAllText(nasmFilePath, assemblyStr);
     }
     
