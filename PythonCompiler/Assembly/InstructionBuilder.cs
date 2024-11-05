@@ -17,13 +17,20 @@ public class InstructionBuilder
     public Scope Scope;
     
     public List<Instruction> Instructions = [];
+    public List<Subroutine> IfSubroutines = [];
+    public List<Subroutine> LoopSubroutines = [];
+
+    public List<Subroutine> GetAllLocalSubroutines()
+    {
+        var result = new List<Subroutine>();
+        result.AddRange(IfSubroutines);
+        result.AddRange(LoopSubroutines);
+        return result;
+    }
 
     //TODO:
     public void AddInstructions(For forNode)
     {
-        int rangeStart = 0;
-        int rangeEnd = 0;
-        
         if (forNode.Iter is Call call)
         {
             if (call.Func is Name funcName)
@@ -31,38 +38,80 @@ public class InstructionBuilder
                 //TODO: implement other range configurations
                 if (funcName.Id == "range")
                 {
-                    rangeStart = ((IntConstant) ((Constant) call.Args[0]).Value).IntValue; 
-                    rangeEnd = ((IntConstant) ((Constant) call.Args[1]).Value).IntValue;
-                    Instructions.Add(new Instructions.Mov(Registers.R15, 0));
+                    var range = GetRangeValues(call);
+                    if (forNode.Target is Name name)
+                    {
+                        var forLabel = AddNewLoopSubroutine(forNode.Body, name.Id, range);
+                        Instructions.Add(new Instructions.Jump(forLabel));
+                    }
                 }
             }
         }
-        
-        if (forNode.Target is Name name)
-        {
-            // var loopVarAddr = StoreLocalIntVariable(name.Id, rangeStart);
-            var builder = new InstructionBuilder(Scope);
-            builder.AddInstructions(forNode.Body);
-            var forLabel = AddNewLoopSubroutine(builder.Instructions/*, loopVarAddr*/);
-            Instructions.Add(new Instructions.Jump(forLabel));
-        }
+    }
+
+    public class RangeValues
+    {
+        public int Start;
+        public int End;
+        public int Increment = 1;
     }
     
-    //TODO:
-    public string AddNewLoopSubroutine(List<Instruction> loopInstructions/*, Location loopVariableAddress*/)
+    public RangeValues GetRangeValues(Call rangeFuncCall)
+    {
+        var args = rangeFuncCall.Args;
+
+        if (args.Count == 1)
+        {
+            return new RangeValues
+            {
+                End = args[0].ToInt() - 1
+            };
+        }
+
+        if (args.Count == 2)
+        {
+            return new RangeValues
+            {
+                Start = args[0].ToInt(),
+                End = args[1].ToInt() - 1
+            };
+        }
+
+        if (args.Count == 3)
+        {
+            return new RangeValues
+            {
+                Start = args[0].ToInt(),
+                End = args[1].ToInt() - 1,
+                Increment = args[2].ToInt()
+            };
+        }
+
+        throw new NotImplementedException();
+    }
+    
+    //TODO: Decrement for reverse order?
+    public string AddNewLoopSubroutine(List<Node> body, string loopVarName, RangeValues range)
     {
         var label = $".Loop{LoopSubroutines.Count}";
+        var loopVar = Scope.StoreIntVariable(Instructions, loopVarName, range.Start);
+        
+        var builder = new InstructionBuilder(Scope);
+        builder.AddInstructions(body);
+        
         var reg = Scope.ReserveNextRegister();
-        // loopInstructions.Add(new Instructions.Mov(reg, loopVariableAddress));
-        //TODO: Decrement for reverse order?
-        // loopInstructions.Add(new Instructions.Add(reg, 1));
-        // loopInstructions.Add(new Instructions.Mov(loopVariableAddress, reg));
-        loopInstructions.Add(new Instructions.Compare(Registers.R15, 3));
-        loopInstructions.Add(new Instructions.JumpIfEqual(Generator.ExitPointLabel));
-        loopInstructions.Add(new Instructions.Add(Registers.R15, 1));
-        loopInstructions.Add(new Instructions.Jump(label));
-        var subroutine = new Subroutine(label, loopInstructions);
+        
+        builder.Instructions.Add(new Instructions.Mov(reg, loopVar));
+        builder.Instructions.Add(new Instructions.Compare(reg, range.End));
+        //TODO:
+        builder.Instructions.Add(new Instructions.JumpIfGreaterOrEqual(Generator.ExitPointLabel));
+        builder.Instructions.Add(new Instructions.Add(reg, range.Increment));
+        builder.Instructions.Add(new Instructions.Mov(loopVar, reg));
+        builder.Instructions.Add(new Instructions.Jump(label));
+        
+        var subroutine = new Subroutine(label, builder.Instructions);
         LoopSubroutines.Add(subroutine);
+        
         return label;
     }
 
@@ -122,11 +171,11 @@ public class InstructionBuilder
         return new Tuple<Register, Register>(leftReg, rightReg);
     }
 
-    public string AddNewIfSubroutine(List<Instruction> instructions)
+    public string AddNewIfSubroutine(List<Instruction> ifInstructions)
     {
-        var label = $".LocalIf{LocalIfSubroutines.Count}";
-        var subroutine = new Subroutine(label, instructions);
-        LocalIfSubroutines.Add(subroutine);
+        var label = $".If{IfSubroutines.Count}";
+        var subroutine = new Subroutine(label, ifInstructions);
+        IfSubroutines.Add(subroutine);
         return label;
     }
 
@@ -140,7 +189,10 @@ public class InstructionBuilder
 
     public void AddInstruction(Node node)
     {
-        switch (node)
+        var target = node;
+        if (node is Expr expr) target = expr.Value;
+        
+        switch (target)
         {
             case Call call:
                 AddInstructions(call);
@@ -150,6 +202,9 @@ public class InstructionBuilder
                 break;
             case If ifNode:
                 AddInstructions(ifNode);
+                break;
+            case For forNode:
+                AddInstructions(forNode);
                 break;
             case Return ret:
                 AddInstructions(ret);
@@ -168,12 +223,12 @@ public class InstructionBuilder
         {
             case Constant constant:
                 //TODO: Other value types
-                var value = ((IntConstant)constant.Value).IntValue;
-                StoreLocalIntVariable(targetName, value);
+                var value = constant.ToInt();
+                Scope.StoreIntVariable(Instructions, targetName, value);
                 break;
             case Name name:
                 var srcAddress = Scope.GetVariableAddress(name.Id);
-                StoreLocalIntVariable(targetName, srcAddress);
+                Scope.StoreIntVariable(Instructions, targetName, srcAddress);
                 break;
             case BinOp binOp:
                 var resultReg = AddInstructions(binOp, targetName);
@@ -190,7 +245,7 @@ public class InstructionBuilder
     public Register AddInstructions(BinOp binOpNode, string targetName)
     {
         var resultReg = LoadBinOpValue(binOpNode);
-        StoreLocalIntVariable(targetName, resultReg);
+        Scope.StoreIntVariable(Instructions, targetName, resultReg);
         return resultReg;
     }
 
@@ -225,18 +280,12 @@ public class InstructionBuilder
     
     public Register LoadNodeValue(Node node)
     {
-        //TODO: Dangling for BinOp case?
-        var loadAddr = Scope.ReserveNextRegister();
-        
         switch (node)
         {
             case Name name:
-                LoadLocalIntVariable(loadAddr, name.Id);
-                return loadAddr;
+                return Scope.LoadIntVariable(Instructions, name.Id);
             case Constant constant:
-                var intConstant = constant.Value as IntConstant;
-                Instructions.Add(new Instructions.Mov(loadAddr, intConstant.IntValue));
-                return loadAddr;
+                return Scope.LoadIntValue(Instructions, constant.ToInt());
             case BinOp binOp:
                 return AddInstructions(binOp, Scope.NextTempVariableName);
             default:
@@ -244,11 +293,37 @@ public class InstructionBuilder
         }
     }
 
+    //TODO: Handle builtins properly
     public void AddInstructions(Call callNode)
     {
         if (callNode.Func is Name name)
         {
-            Instructions.Add(new Instructions.Call(name.Id));
+            switch (name.Id)
+            {
+                case "print":
+                {
+                    var printArgNode = callNode.Args[0];
+                    if (printArgNode is Constant constNode)
+                    {
+                        if (constNode.Value is StringConstant strConst)
+                        {
+                            Print(strConst.StringValue);
+                        }
+                        else if (constNode.Value is IntConstant intConst)
+                        {
+                            Print(intConst.IntValue);
+                        }
+                    }
+                    else if (printArgNode is Name argName)
+                    {
+                        Print(Scope.GetVariableAddress(argName.Id), true);
+                    }
+                    break;
+                }
+                default:
+                    Instructions.Add(new Instructions.Call(name.Id));
+                    break;
+            }
         }
         else
         {
@@ -272,33 +347,43 @@ public class InstructionBuilder
         }
     }
     
-    public void StoreLocalIntVariable(string name, int value)
+    public void Print(string value)
     {
-        //TODO: Check if needed for every stack addition
-        // var int32Size = 4;
-        // Make room for a 4-byte local variable
-        // Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, int32Size));
+        var label = $"strConst{Generator.StringConstants.Count}";
+        Generator.StringConstants.Add(label, value);
+        var constAddr = new MemoryLocation(label);
+        AddPrintInstructions(constAddr);
+    }
 
-        var address = Scope.StoreVariable(name);
-        Instructions.Add(new Instructions.Mov(address, value));
+    public void Print(int value)
+    {
+        var addr = Scope.StoreIntVariable(Instructions, value + 48);
+        AddPrintInstructions(addr);
     }
     
-    public void StoreLocalIntVariable(string name, Location location)
+    public void Print(MemoryLocation location, bool isInteger)
     {
-        //TODO: Check if needed for every stack addition
-        // var int32Size = 4;
-        // Make room for a 4-byte local variable
-        // Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, int32Size));
-
-        var address = Scope.StoreVariable(name);
-        //TODO: indirection?
-        Instructions.Add(new Instructions.Mov(address, location));
+        var register = Scope.LoadIntVariable(Instructions, location);
+        if (isInteger) Instructions.Add(new Instructions.Add(register, 48));
+        AddPrintInstructions(register);
+        Scope.FreeRegister(register);
     }
-
-    public void LoadLocalIntVariable(Register destination, string name)
+    
+    public void AddPrintInstructions(Location address)
     {
-        var address = Scope.GetVariableAddress(name);
-        Instructions.Add(new Instructions.Mov(destination, address));
+        Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, 8));
+        //TODO: Print stored value
+        // if (address is MemoryLocation memoryLocation)
+        // {
+        //     Instructions.Add(new Instructions.Lea(Registers.RDI, memoryLocation));
+        // }
+        // else if (address is Register register)
+        // {
+        //     Instructions.Add(new Instructions.Mov(Registers.RDI, register));
+        // }
+        Instructions.Add(new Instructions.Lea(Registers.RDI, address));
+        Instructions.Add(new Instructions.Call("_puts"));
+        Instructions.Add(new Instructions.Add(Registers.StackPointer_RSP, 8));
     }
     
     public void BeginStackFrame()

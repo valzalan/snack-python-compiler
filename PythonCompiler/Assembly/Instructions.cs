@@ -35,12 +35,26 @@ public abstract class DoubleOperandInstruction : SingleOperandInstruction
         ImmediateValue = immediateValue;
     }
     
+    //TODO: Remove?
     public Location Destination;
     public Location? Source;
     public int ImmediateValue;
     
-    // TODO: Might not be needed for generating nasm?
-    // public Instructions.Size OperandSize;
+    //TODO:
+    public Instructions.Size OperandSize = Instructions.Size.DWord;
+    
+    //TODO: Check definitive rules (again)
+    public override string ToString()
+    {
+        if (Source == null && Destination is MemoryLocation)
+        {
+            return $"{OpCode} {Enum.GetName(OperandSize).ToUpper()} {Operand}\n";
+        }
+        else
+        {
+            return base.ToString();
+        }
+    }
 }
 
 public static class Instructions
@@ -265,7 +279,7 @@ public static class Instructions
     
     public class Lea : DoubleOperandInstruction
     {
-        public Lea(Register destination, MemoryLocation source) : base(destination, source)
+        public Lea(Register destination, Location source) : base(destination, source)
         {
         }
 

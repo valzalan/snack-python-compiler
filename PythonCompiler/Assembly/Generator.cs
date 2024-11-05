@@ -9,7 +9,7 @@ public static class Generator
     public static Dictionary<string, string> StringConstants = [];
 
     public static string EntryPointLabel = "_main";
-    // TODO: Use non-colliding name
+    // TODO: Avoid name collisions later
     public static string ExitPointLabel = "exit";
 
     //TODO: 'LOCK' prefix for atomic exec? check where necessary
@@ -25,7 +25,7 @@ public static class Generator
         //TODO: Refine node type filter
         var topLevelStatements = module.Body.Where(node => node is not FunctionDef).ToList();
         builder.AddInstructions(topLevelStatements);
-        var entrySubroutine = new Subroutine(EntryPointLabel, builder.Instructions, builder.LocalIfSubroutines);
+        var entrySubroutine = new Subroutine(EntryPointLabel, builder.Instructions, builder.GetAllLocalSubroutines());
         Subroutines.Add(EntryPointLabel, entrySubroutine);
 
         var exitBuilder = new InstructionBuilder();
@@ -85,18 +85,11 @@ public static class Generator
     public static string TextSectionStr = "section .text\n";
     public static string DataSectionStr = "section .data\n";
 
+    // TODO:
     public static string GetDataLabelStr(string labelName, string labelValue) => 
         $"""
             {labelName}:
             default rel
             db "{labelValue}", 0
-         """;
-    
-    public static string GetPrintStr(string labelName) => 
-        $"""
-                 sub rsp, 8
-                 lea rdi, [{labelName}]
-                 call _puts
-                 add rsp, 8
          """;
 }

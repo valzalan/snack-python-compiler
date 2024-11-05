@@ -23,11 +23,29 @@ public class MemoryLocation : Location
         Base = baseLocation;
         Offset = offset;
     }
-    
-    public Location Base;
+
+    public MemoryLocation(string dataLabel)
+    {
+        DataLabel = dataLabel;
+    }
+
+    public string? DataLabel;
+    public Location? Base;
     public int Offset;
     
-    public override string ToString() => $"[{Base}{(Offset == 0 ? "" : Offset.ToString())}]";
+    public override string ToString()
+    {
+        if (Base != null)
+        {
+            return $"[{Base}{(Offset == 0 ? "" : Offset.ToString())}]";
+        }
+        if (DataLabel != null)
+        {
+            return $"[{DataLabel}]";
+        }
+
+        throw new Exception();
+    }
 }
 
 public static class Registers
@@ -36,18 +54,24 @@ public static class Registers
 
     public static Register Return_RAX = new("rax");
     
-    // NOTE: points to the base of the current stack frame
+    // Points to the base of the current stack frame
     public static Register FramePointer_RBP = new("rbp");
     
-    // NOTE: points to the top of the current stack frame
+    // Points to the top of the current stack frame
     public static Register StackPointer_RSP = new("rsp");
     
-    public static Register FirstIntArg => new("rdi");
-    public static Register SecondIntArg => new("rsi");
-    public static Register ThirdIntArg => new("rdx");
-    public static Register FourthIntArg => new("rcx");
-    public static Register FifthIntArg => new("r8");
-    public static Register SixthIntArg => new("r9");
+    // First int arg
+    public static Register RDI => new("rdi");
+    // Second int arg
+    public static Register RSI => new("rsi");
+    // Third int arg
+    public static Register RDX => new("rdx");
+    // Fourth int arg, loop counter?
+    public static Register RCX => new("rcx");
+    // Fifth int arg
+    public static Register R8 => new("r8");
+    // Sixth int arg
+    public static Register R9 => new("r9");
         
     #endregion
 

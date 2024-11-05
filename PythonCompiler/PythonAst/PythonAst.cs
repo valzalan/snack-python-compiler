@@ -109,6 +109,8 @@ public class Node
             // ControlFlowNodes
             case "If":
                 return new If(targetObj);
+            case "For":
+                return new For(targetObj);
             // PatternMatchingNodes
             
             // TypeParameterNodes
@@ -122,5 +124,18 @@ public class Node
             default:
                 throw new NotImplementedException();
         }
+    }
+}
+
+public static class PythonAstExtensions
+{
+    public static int ToInt(this Node node)
+    {
+        return ((IntConstant) ((Constant) node).Value).IntValue;
+    }
+    
+    public static string ToString(this Node node)
+    {
+        return ((StringConstant) ((Constant) node).Value).StringValue;
     }
 }
