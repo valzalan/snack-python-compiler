@@ -18,12 +18,12 @@ public class UnaryOp : Node
     // https://docs.python.org/3/library/ast.html#ast.UnaryOp
     public UnaryOp(PyObject pyObject)
     {
-        Operator = (UnaryOperator) ConvertPyObject(pyObject, "op");
-        Operand = (Expr) ConvertPyObject(pyObject, "operand");
+        Operator = ConvertPyObject<UnaryOperator>(pyObject, "op");
+        Operand = ConvertPyObject(pyObject, "operand");
     }
 
     public UnaryOperator Operator;
-    public Expr Operand;
+    public Node Operand;
 }
 
 #region UnaryOperators

@@ -68,6 +68,10 @@ public class Node
                 return new Expr(targetObj);
             case "Call":
                 return new Call(targetObj);
+            case "UnaryOp":
+                return new UnaryOp(targetObj);
+            case "USub":
+                return new USub();
             case "BinOp":
                 return new BinOp(targetObj);
             case "Add":

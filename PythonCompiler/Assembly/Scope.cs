@@ -8,7 +8,7 @@ public class Scope
 
     //TODO: Better solution?
     //TODO: Handle case when more needed
-    // true == not yet used
+    // true == free
     private Dictionary<Register, bool> _registerDict = new()
     {
         { Registers.R12, true },

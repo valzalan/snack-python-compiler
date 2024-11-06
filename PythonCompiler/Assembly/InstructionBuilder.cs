@@ -230,6 +230,9 @@ public class InstructionBuilder
                 var srcAddress = Scope.GetVariableAddress(name.Id);
                 Scope.StoreIntVariable(Instructions, targetName, srcAddress);
                 break;
+            case UnaryOp unaryOp:
+                AddInstructions(unaryOp, targetName);
+                break;
             case BinOp binOp:
                 var resultReg = AddInstructions(binOp, targetName);
                 Scope.FreeRegister(resultReg);
@@ -239,6 +242,19 @@ public class InstructionBuilder
                 break;
             default:
                 throw new NotImplementedException();
+        }
+    }
+    
+    public Location AddInstructions(UnaryOp unaryOp, string targetName)
+    {
+        if (unaryOp.Operator is USub && unaryOp.Operand is Constant operand)
+        {
+            var value = operand.ToInt();
+            return Scope.StoreIntVariable(Instructions, targetName, value * -1);
+        }
+        else
+        {
+            throw new NotImplementedException();
         }
     }
 

@@ -13,6 +13,7 @@ public static class Generator
     public static string ExitPointLabel = "exit";
 
     //TODO: 'LOCK' prefix for atomic exec? check where necessary
+    //TODO: Call exit subr.
     public static void ProcessModule(Module module)
     {
         //TODO: Add other def types
