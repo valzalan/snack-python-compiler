@@ -59,25 +59,6 @@ public static partial class Instructions
         public override string OpCode => "ret";
     }
     
-    public class Compare : DoubleOperandInstruction
-    {
-        public Compare(Location destination, Operand source) : base(new LocationOperand(destination), source)
-        {
-            if (source is LabelOperand) throw new ArgumentException();
-        }
-
-        //TODO: Can we compare all type of locations?
-        public Compare(Location destination, Location source) : base(new LocationOperand(destination), new LocationOperand(source))
-        {
-        }
-
-        public Compare(Location destination, int immediateValue) : base(new LocationOperand(destination), new ImmediateOperand(immediateValue))
-        {
-        }
-
-        public override string OpCode => "cmp";
-    }
-    
     public class Lea : DoubleOperandInstruction
     {
         public Lea(Register destination, Location source) : base(new RegisterOperand(destination), new LocationOperand(source))
