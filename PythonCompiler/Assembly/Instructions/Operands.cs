@@ -2,17 +2,23 @@ namespace PythonCompiler.Assembly;
 
 public class Operand
 {
-    public Operand(object value)
+    protected Operand(object value)
     {
         Value = value;
     }
 
-    public object Value;
+    protected object Value;
 
     public override string ToString()
     {
         return Value.ToString();
     }
+    
+    public static implicit operator Operand(int value) => new ImmediateOperand(value);
+    public static implicit operator Operand(string value) => new LabelOperand(value);
+    public static implicit operator Operand(Location value) => new LocationOperand(value);
+    public static implicit operator Operand(Register value) => new RegisterOperand(value);
+    public static implicit operator Operand(MemoryLocation value) => new MemoryOperand(value);
 }
 
 public class ImmediateOperand : Operand
@@ -40,6 +46,10 @@ public class LocationOperand : Operand
     }
 
     public Location LocationValue;
+    
+    public static implicit operator LocationOperand(Location value) => new(value);
+    public static implicit operator LocationOperand(Register value) => new RegisterOperand(value);
+    public static implicit operator LocationOperand(MemoryLocation value) => new MemoryOperand(value);
 }
 
 public class RegisterOperand : LocationOperand

@@ -9,7 +9,7 @@ public static partial class Instructions
     //TODO: check
     public class Xor : DoubleOperandInstruction
     {
-        public Xor(Location destination, Location source) : base(new LocationOperand(destination), new LocationOperand(source))
+        public Xor(Location destination, Location source) : base(destination, source)
         {
         }
 

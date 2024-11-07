@@ -17,7 +17,7 @@ public static partial class Instructions
 
     public class Call : SingleOperandInstruction
     {
-        public Call(string label) : base(new LabelOperand(label))
+        public Call(string label) : base(label)
         {
         }
 
@@ -26,15 +26,15 @@ public static partial class Instructions
     
     public class Push : SingleOperandInstruction
     {
-        public Push(int immediateValue) : base(new ImmediateOperand(immediateValue))
+        public Push(int immediateValue) : base(immediateValue)
         {
         }
         
-        public Push(Register register) : base(new LocationOperand(register))
+        public Push(Register register) : base(register)
         {
         }
 
-        public Push(MemoryLocation memoryLocation) : base(new LocationOperand(memoryLocation))
+        public Push(MemoryLocation memoryLocation) : base(memoryLocation)
         {
         }
         
@@ -43,11 +43,11 @@ public static partial class Instructions
     
     public class Pop : SingleOperandInstruction
     {
-        public Pop(Register register) : base(new LocationOperand(register))
+        public Pop(Register register) : base(register)
         {
         }
         
-        public Pop(MemoryLocation memoryLocation) : base(new LocationOperand(memoryLocation))
+        public Pop(MemoryLocation memoryLocation) : base(memoryLocation)
         {
         }
 
@@ -61,7 +61,7 @@ public static partial class Instructions
     
     public class Lea : DoubleOperandInstruction
     {
-        public Lea(Register destination, Location source) : base(new RegisterOperand(destination), new LocationOperand(source))
+        public Lea(Register destination, Location source) : base(destination, source)
         {
         }
 
@@ -75,7 +75,7 @@ public static partial class Instructions
     
     public class Neg : SingleOperandInstruction
     {
-        public Neg(Register register) : base(new LocationOperand(register))
+        public Neg(Register register) : base(register)
         {
         }
 

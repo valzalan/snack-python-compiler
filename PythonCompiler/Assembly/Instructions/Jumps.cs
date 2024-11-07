@@ -4,12 +4,15 @@ public static partial class Instructions
 {
     public class Jump : SingleOperandInstruction
     {
-        public Jump(string label) : base(new LabelOperand(label))
+        public Jump(string label) : base(label)
         {
         }
 
         public override string OpCode => "jmp";
     }
+    
+    // NOTE: There are some very similarly-named instructions like JB (Jump if Below) and JL (Jump if Less),
+    // and the difference is that JB is used for unsigned comparisons, and JL is used for signed comparisons.
     
     //TODO: Check later for actual opcodes
     // NOTE: Jump instr opcodes are copied from here:
@@ -28,7 +31,7 @@ public static partial class Instructions
         {
         }
 
-        public JumpIfEqual(string label) : base(new LabelOperand(label))
+        public JumpIfEqual(string label) : base(label)
         {
         }
 
@@ -42,7 +45,7 @@ public static partial class Instructions
         {
         }
 
-        public JumpIfNotEqual(string label) : base(new LabelOperand(label))
+        public JumpIfNotEqual(string label) : base(label)
         {
         }
 
@@ -55,7 +58,7 @@ public static partial class Instructions
         {
         }
 
-        public JumpIfGreater(string label) : base(new LabelOperand(label))
+        public JumpIfGreater(string label) : base(label)
         {
         }
 
@@ -68,7 +71,7 @@ public static partial class Instructions
         {
         }
 
-        public JumpIfGreaterOrEqual(string label) : base(new LabelOperand(label))
+        public JumpIfGreaterOrEqual(string label) : base(label)
         {
         }
 
@@ -81,7 +84,7 @@ public static partial class Instructions
         {
         }
 
-        public JumpIfLess(string label) : base(new LabelOperand(label))
+        public JumpIfLess(string label) : base(label)
         {
         }
 
@@ -94,7 +97,7 @@ public static partial class Instructions
         {
         }
 
-        public JumpIfLessOrEqual(string label) : base(new LabelOperand(label))
+        public JumpIfLessOrEqual(string label) : base(label)
         {
         }
 

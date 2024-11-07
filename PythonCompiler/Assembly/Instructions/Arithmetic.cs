@@ -4,11 +4,11 @@ public static partial class Instructions
 {
     public class Sub : DoubleOperandInstruction
     {
-        public Sub(Location destination, Location source) : base(new LocationOperand(destination), new LocationOperand(source))
+        public Sub(Location destination, Location source) : base(destination, source)
         {
         }
 
-        public Sub(Location destination, int immediateValue) : base(new LocationOperand(destination), new ImmediateOperand(immediateValue))
+        public Sub(Location destination, int immediateValue) : base(destination, immediateValue)
         {
         }
 

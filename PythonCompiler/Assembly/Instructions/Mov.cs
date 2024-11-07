@@ -5,29 +5,30 @@ public static partial class Instructions
     public class Mov : DoubleOperandInstruction
     {
         // Possible combinations:
+        
         // Memory - Register
         // Memory - Immediate
         // Register - Memory
         // Register - Immediate
         // Register - Register
         
-        public Mov(MemoryLocation destination, Register source) : base(new MemoryOperand(destination), new RegisterOperand(source))
+        public Mov(MemoryLocation destination, Register source) : base(destination, source)
         {
         }
         
-        public Mov(MemoryLocation destination, int immediateValue) : base(new MemoryOperand(destination), new ImmediateOperand(immediateValue))
+        public Mov(MemoryLocation destination, int immediateValue) : base(destination, immediateValue)
         {
         }
         
-        public Mov(Register destination, MemoryLocation source) : base(new RegisterOperand(destination), new MemoryOperand(source))
+        public Mov(Register destination, MemoryLocation source) : base(destination, source)
         {
         }
         
-        public Mov(Register destination, int immediateValue) : base(new RegisterOperand(destination), new ImmediateOperand(immediateValue))
+        public Mov(Register destination, int immediateValue) : base(destination, immediateValue)
         {
         }
         
-        public Mov(Register destination, Register source) : base(new RegisterOperand(destination), new RegisterOperand(source))
+        public Mov(Register destination, Register source) : base(destination, source)
         {
         }
 

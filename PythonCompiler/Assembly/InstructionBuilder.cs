@@ -51,9 +51,9 @@ public class InstructionBuilder
     
     public class RangeValues
     {
-        public Operand Start;
+        public Operand Start = new ImmediateOperand(0);
         public Operand End;
-        public Operand Increment = new(1);
+        public Operand Increment = new ImmediateOperand(1);
     }
     
     public RangeValues GetRangeValues(Call rangeFuncCall)

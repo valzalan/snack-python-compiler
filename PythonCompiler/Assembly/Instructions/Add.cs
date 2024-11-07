@@ -5,7 +5,7 @@ public static partial class Instructions
     public class Add : DoubleOperandInstruction
     {
         //TODO: Remove
-        public Add(Location destination, Operand source) : base(new LocationOperand(destination), source)
+        public Add(Location destination, Operand source) : base(destination, source)
         {
             if (source is LabelOperand) throw new ArgumentException();
         }
@@ -18,23 +18,23 @@ public static partial class Instructions
         // Memory - Register
         // Memory - Immediate
 
-        public Add(Register destination, Register source) : base(new RegisterOperand(destination), new RegisterOperand(source))
+        public Add(Register destination, Register source) : base(destination, source)
         {
         }
         
-        public Add(Register destination, MemoryLocation address) : base(new RegisterOperand(destination), new MemoryOperand(address))
+        public Add(Register destination, MemoryLocation address) : base(destination, address)
         {
         }
         
-        public Add(Register destination, int value) : base(new RegisterOperand(destination), new ImmediateOperand(value))
+        public Add(Register destination, int value) : base(destination, value)
         {
         }
         
-        public Add(MemoryLocation destination, Register source) : base(new MemoryOperand(destination), new RegisterOperand(source))
+        public Add(MemoryLocation destination, Register source) : base(destination, source)
         {
         }
         
-        public Add(MemoryLocation destination, int value) : base(new MemoryOperand(destination), new ImmediateOperand(value))
+        public Add(MemoryLocation destination, int value) : base(destination, value)
         {
         }
         

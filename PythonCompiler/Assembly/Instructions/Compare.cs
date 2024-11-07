@@ -5,7 +5,7 @@ public static partial class Instructions
     public class Compare : DoubleOperandInstruction
     {
         //TODO: Remove
-        public Compare(Location destination, Operand source) : base(new LocationOperand(destination), source)
+        public Compare(Location destination, Operand source) : base(destination, source)
         {
             if (source is LabelOperand) throw new ArgumentException();
         }
@@ -19,23 +19,23 @@ public static partial class Instructions
         // Memory - Register
         // Memory - Immediate
 
-        public Compare(Register destination, Register source) : base(new RegisterOperand(destination), new RegisterOperand(source))
+        public Compare(Register destination, Register source) : base(destination, source)
         {
         }
 
-        public Compare(Register destination, MemoryLocation source) : base(new RegisterOperand(destination), new MemoryOperand(source))
+        public Compare(Register destination, MemoryLocation source) : base(destination, source)
         {
         }
         
-        public Compare(Register destination, int value) : base(new RegisterOperand(destination), new ImmediateOperand(value))
+        public Compare(Register destination, int value) : base(destination, value)
         {
         }
         
-        public Compare(MemoryLocation destination, Register source) : base(new MemoryOperand(destination), new RegisterOperand(source))
+        public Compare(MemoryLocation destination, Register source) : base(destination, source)
         {
         }
         
-        public Compare(MemoryLocation destination, int value) : base(new MemoryOperand(destination), new ImmediateOperand(value))
+        public Compare(MemoryLocation destination, int value) : base(destination, value)
         {
         }
 
