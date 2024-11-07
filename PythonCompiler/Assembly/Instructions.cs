@@ -290,4 +290,13 @@ public static class Instructions
     {
         public override string OpCode => "syscall";
     }
+    
+    public class Neg : SingleOperandInstruction
+    {
+        public Neg(Register register) : base(register.ToString())
+        {
+        }
+
+        public override string OpCode => "neg";
+    }
 }
