@@ -1,5 +1,42 @@
 namespace PythonCompiler.Assembly;
 
+public static partial class Instructions
+{
+    public class Mov : DoubleOperandInstruction
+    {
+        // Possible combinations:
+        // Memory - Register
+        // Memory - Immediate
+        // Register - Memory
+        // Register - Immediate
+        // Register - Register
+        
+        public Mov(MemoryLocation destination, Register source) : base(new MemoryOperand(destination), new RegisterOperand(source))
+        {
+        }
+        
+        public Mov(MemoryLocation destination, int immediateValue) : base(new MemoryOperand(destination), new ImmediateOperand(immediateValue))
+        {
+        }
+        
+        public Mov(Register destination, MemoryLocation source) : base(new RegisterOperand(destination), new MemoryOperand(source))
+        {
+        }
+        
+        public Mov(Register destination, int immediateValue) : base(new RegisterOperand(destination), new ImmediateOperand(immediateValue))
+        {
+        }
+        
+        public Mov(Register destination, Register source) : base(new RegisterOperand(destination), new RegisterOperand(source))
+        {
+        }
+
+        public override string OpCode => "mov";
+    }
+}
+
+// Reference table:
+
 // MOV              mem,reg_sreg             8086,SW 
 // MOV              reg16,reg_sreg           8086 
 // MOV              reg32,reg_sreg           386 
@@ -60,38 +97,3 @@ namespace PythonCompiler.Assembly;
 // MOV              mem,imm8                 8086 
 // MOV              mem,imm16                8086 
 // MOV              mem,imm32                386
-
-public static partial class Instructions
-{
-    public class Mov : DoubleOperandInstruction
-    {
-        // Possible combinations:
-        // Memory - Register
-        // Memory - Immediate
-        // Register - Memory
-        // Register - Immediate
-        // Register - Register
-        
-        public Mov(MemoryLocation destination, Register source) : base(new MemoryOperand(destination), new RegisterOperand(source))
-        {
-        }
-        
-        public Mov(MemoryLocation destination, int immediateValue) : base(new MemoryOperand(destination), new ImmediateOperand(immediateValue))
-        {
-        }
-        
-        public Mov(Register destination, MemoryLocation source) : base(new RegisterOperand(destination), new MemoryOperand(source))
-        {
-        }
-        
-        public Mov(Register destination, int immediateValue) : base(new RegisterOperand(destination), new ImmediateOperand(immediateValue))
-        {
-        }
-        
-        public Mov(Register destination, Register source) : base(new RegisterOperand(destination), new RegisterOperand(source))
-        {
-        }
-
-        public override string OpCode => "mov";
-    }
-}
