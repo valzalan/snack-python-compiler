@@ -65,37 +65,26 @@ public class Scope
         _registerDict[register] = true;
     }
     
-    public MemoryLocation StoreIntVariable(List<Instruction> instructions, int value)
+    public MemoryLocation StoreIntVariable(List<Instruction> instructions, int value, string? name = null)
     {
-        return StoreIntVariable(instructions, NextTempVariableName, value);
+        return StoreIntVariable(instructions, new ImmediateOperand(value), name);
     }
     
-    public MemoryLocation StoreIntVariable(List<Instruction> instructions, string name, int value)
+    public MemoryLocation StoreIntVariable(List<Instruction> instructions, Location location, string? name = null)
+    {
+        return StoreIntVariable(instructions, new LocationOperand(location), name);
+    }
+    
+    public MemoryLocation StoreIntVariable(List<Instruction> instructions, Operand value, string? name = null)
     {
         //TODO: Check if needed for every stack addition
         // var int32Size = 4;
         // Make room for a 4-byte local variable
         // Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, int32Size));
-
+        
+        name ??= NextTempVariableName;
         var address = StoreVariable(name);
         instructions.Add(new Instructions.Mov(address, value));
-        return address;
-    }
-    
-    public MemoryLocation StoreIntVariable(List<Instruction> instructions, Location location)
-    {
-        return StoreIntVariable(instructions, NextTempVariableName, location);
-    }
-    
-    public MemoryLocation StoreIntVariable(List<Instruction> instructions, string name, Location srcLocation)
-    {
-        //TODO: Check if needed for every stack addition
-        // var int32Size = 4;
-        // Make room for a 4-byte local variable
-        // Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, int32Size));
-
-        var address = StoreVariable(name);
-        instructions.Add(new Instructions.Mov(address, srcLocation));
         return address;
     }
     

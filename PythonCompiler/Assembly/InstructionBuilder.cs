@@ -48,13 +48,12 @@ public class InstructionBuilder
             }
         }
     }
-
-    //TODO: Locations are possible
+    
     public class RangeValues
     {
-        public int Start;
-        public int End;
-        public int Increment = 1;
+        public Operand Start;
+        public Operand End;
+        public Operand Increment = new(1);
     }
     
     public RangeValues GetRangeValues(Call rangeFuncCall)
@@ -65,7 +64,7 @@ public class InstructionBuilder
         {
             return new RangeValues
             {
-                End = args[0].ToInt() - 1
+                End = new ImmediateOperand(args[0].ToInt() - 1)
             };
         }
 
@@ -73,8 +72,8 @@ public class InstructionBuilder
         {
             return new RangeValues
             {
-                Start = args[0].ToInt(),
-                End = args[1].ToInt() - 1
+                Start = new ImmediateOperand(args[0].ToInt()),
+                End = new ImmediateOperand(args[1].ToInt() - 1)
             };
         }
 
@@ -82,9 +81,9 @@ public class InstructionBuilder
         {
             return new RangeValues
             {
-                Start = args[0].ToInt(),
-                End = args[1].ToInt() - 1,
-                Increment = args[2].ToInt()
+                Start = new ImmediateOperand(args[0].ToInt()),
+                End = new ImmediateOperand(args[1].ToInt() - 1),
+                Increment = new ImmediateOperand(args[2].ToInt())
             };
         }
 
@@ -95,7 +94,7 @@ public class InstructionBuilder
     public string AddNewLoopSubroutine(List<Node> body, string loopVarName, RangeValues range)
     {
         var label = $".Loop{LoopSubroutines.Count}";
-        var loopVar = Scope.StoreIntVariable(Instructions, loopVarName, range.Start);
+        var loopVar = Scope.StoreIntVariable(Instructions, range.Start, loopVarName);
         
         var builder = new InstructionBuilder(Scope);
         builder.AddInstructions(body);
@@ -225,11 +224,11 @@ public class InstructionBuilder
             case Constant constant:
                 //TODO: Other value types
                 var value = constant.ToInt();
-                Scope.StoreIntVariable(Instructions, targetName, value);
+                Scope.StoreIntVariable(Instructions, value, targetName);
                 break;
             case Name name:
                 var srcAddress = Scope.GetVariableAddress(name.Id);
-                Scope.StoreIntVariable(Instructions, targetName, srcAddress);
+                Scope.StoreIntVariable(Instructions, srcAddress, targetName);
                 break;
             case UnaryOp unaryOp:
                 AddInstructions(unaryOp, targetName);
@@ -249,14 +248,14 @@ public class InstructionBuilder
     public Register AddInstructions(UnaryOp unaryOp, string targetName)
     {
         var resultReg = LoadUnaryOpValue(unaryOp);
-        Scope.StoreIntVariable(Instructions, targetName, resultReg);
+        Scope.StoreIntVariable(Instructions, resultReg, targetName);
         return resultReg;
     }
 
     public Register AddInstructions(BinOp binOpNode, string targetName)
     {
         var resultReg = LoadBinOpValue(binOpNode);
-        Scope.StoreIntVariable(Instructions, targetName, resultReg);
+        Scope.StoreIntVariable(Instructions, resultReg, targetName);
         return resultReg;
     }
 

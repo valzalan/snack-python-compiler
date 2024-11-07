@@ -7,53 +7,85 @@ public abstract class Instruction
     public override string ToString() => $"{OpCode}\n";
 }
 
+public class Operand
+{
+    public Operand(object value)
+    {
+        Value = value;
+    }
+
+    public object Value;
+
+    public override string ToString()
+    {
+        return Value.ToString();
+    }
+}
+
+public class ImmediateOperand : Operand
+{
+    public ImmediateOperand(int immediateValue) : base(immediateValue)
+    {
+        ImmediateValue = immediateValue;
+    }
+
+    public int ImmediateValue;
+}
+
+public class LabelOperand : Operand
+{
+    public LabelOperand(string value) : base(value)
+    {
+        LabelValue = value;
+    }
+
+    public string LabelValue;
+}
+
+public class LocationOperand : Operand
+{
+    public LocationOperand(Location locationValue) : base(locationValue)
+    {
+        LocationValue = locationValue;
+    }
+
+    public Location LocationValue;
+}
+
 public abstract class SingleOperandInstruction : Instruction
 {
-    protected SingleOperandInstruction(string operand)
+    protected SingleOperandInstruction(Operand operand)
     {
         Operand = operand;
     }
-
-    public string Operand { get; set; }
+    
+    public Operand Operand { get; set; }
     
     public override string ToString() => $"{OpCode} {Operand}\n";
 }
 
-public abstract class DoubleOperandInstruction : SingleOperandInstruction
+public abstract class DoubleOperandInstruction : Instruction
 {
-    public DoubleOperandInstruction(Location destination, Location source) 
-        : base($"{destination}, {source}")
+    public DoubleOperandInstruction(Location destination, Operand source)
     {
         Destination = destination;
         Source = source;
     }
-        
-    public DoubleOperandInstruction(Location destination, int immediateValue) 
-        : base($"{destination}, {immediateValue}")
-    {
-        Destination = destination;
-        ImmediateValue = immediateValue;
-    }
-    
-    //TODO: Remove?
+
     public Location Destination;
-    public Location? Source;
-    public int ImmediateValue;
+    public Operand Source;
     
     //TODO:
     public Instructions.Size OperandSize = Instructions.Size.DWord;
     
-    //TODO: Check definitive rules (again)
     public override string ToString()
     {
-        if (Source == null && Destination is MemoryLocation)
+        //TODO: Check definitive rules (again)
+        if (Destination is MemoryLocation && Source is ImmediateOperand)
         {
-            return $"{OpCode} {Enum.GetName(OperandSize).ToUpper()} {Operand}\n";
+            return $"{OpCode} {Enum.GetName(OperandSize).ToUpper()} {Destination}, {Source}\n";
         }
-        else
-        {
-            return base.ToString();
-        }
+        return $"{OpCode} {Destination}, {Source}\n";
     }
 }
 
@@ -73,11 +105,16 @@ public static class Instructions
     
     public class Mov : DoubleOperandInstruction
     {
-        public Mov(Location destination, Location source) : base(destination, source)
+        public Mov(Location destination, Operand source) : base(destination, source)
+        {
+            if (source is LabelOperand) throw new ArgumentException();
+        }
+
+        public Mov(Location destination, Location source) : base(destination, new LocationOperand(source))
         {
         }
 
-        public Mov(Location destination, int immediateValue) : base(destination, immediateValue)
+        public Mov(Location destination, int immediateValue) : base(destination, new ImmediateOperand(immediateValue))
         {
         }
 
@@ -86,7 +123,7 @@ public static class Instructions
 
     public class Call : SingleOperandInstruction
     {
-        public Call(string label) : base(label)
+        public Call(string label) : base(new LabelOperand(label))
         {
         }
 
@@ -95,15 +132,15 @@ public static class Instructions
     
     public class Push : SingleOperandInstruction
     {
-        public Push(int immediateValue) : base(immediateValue.ToString())
+        public Push(int immediateValue) : base(new ImmediateOperand(immediateValue))
         {
         }
         
-        public Push(Register register) : base(register.ToString())
+        public Push(Register register) : base(new LocationOperand(register))
         {
         }
 
-        public Push(MemoryLocation memoryLocation) : base(memoryLocation.ToString())
+        public Push(MemoryLocation memoryLocation) : base(new LocationOperand(memoryLocation))
         {
         }
         
@@ -112,11 +149,11 @@ public static class Instructions
     
     public class Pop : SingleOperandInstruction
     {
-        public Pop(Register register) : base(register.ToString())
+        public Pop(Register register) : base(new LocationOperand(register))
         {
         }
         
-        public Pop(MemoryLocation memoryLocation) : base(memoryLocation.ToString())
+        public Pop(MemoryLocation memoryLocation) : base(new LocationOperand(memoryLocation))
         {
         }
 
@@ -132,11 +169,16 @@ public static class Instructions
 
     public class Add : DoubleOperandInstruction
     {
-        public Add(Location destination, Location source) : base(destination, source)
+        public Add(Location destination, Operand source) : base(destination, source)
+        {
+            if (source is LabelOperand) throw new ArgumentException();
+        }
+
+        public Add(Location destination, Location source) : base(destination, new LocationOperand(source))
         {
         }
 
-        public Add(Location destination, int immediateValue) : base(destination, immediateValue)
+        public Add(Location destination, int immediateValue) : base(destination, new ImmediateOperand(immediateValue))
         {
         }
         
@@ -145,11 +187,16 @@ public static class Instructions
     
     public class Sub : DoubleOperandInstruction
     {
-        public Sub(Location destination, Location source) : base(destination, source)
+        public Sub(Location destination, Operand source) : base(destination, source)
+        {
+            if (source is LabelOperand) throw new ArgumentException();
+        }
+
+        public Sub(Location destination, Location source) : base(destination, new LocationOperand(source))
         {
         }
 
-        public Sub(Location destination, int immediateValue) : base(destination, immediateValue)
+        public Sub(Location destination, int immediateValue) : base(destination, new ImmediateOperand(immediateValue))
         {
         }
 
@@ -176,7 +223,7 @@ public static class Instructions
     //TODO: check
     public class Xor : DoubleOperandInstruction
     {
-        public Xor(Location destination, Location source) : base(destination, source)
+        public Xor(Location destination, Location source) : base(destination, new LocationOperand(source))
         {
         }
 
@@ -189,7 +236,7 @@ public static class Instructions
 
     public class Jump : SingleOperandInstruction
     {
-        public Jump(string label) : base(label)
+        public Jump(string label) : base(new LabelOperand(label))
         {
         }
 
@@ -198,11 +245,17 @@ public static class Instructions
 
     public class Compare : DoubleOperandInstruction
     {
-        public Compare(Location destination, Location source) : base(destination, source)
+        public Compare(Location destination, Operand source) : base(destination, source)
+        {
+            if (source is LabelOperand) throw new ArgumentException();
+        }
+
+        //TODO: Can we compare all type of locations?
+        public Compare(Location destination, Location source) : base(destination, new LocationOperand(source))
         {
         }
 
-        public Compare(Location destination, int immediateValue) : base(destination, immediateValue)
+        public Compare(Location destination, int immediateValue) : base(destination, new ImmediateOperand(immediateValue))
         {
         }
 
@@ -222,7 +275,11 @@ public static class Instructions
     // NOTE: Cmp flag is zero
     public class JumpIfEqual : SingleOperandInstruction
     {
-        public JumpIfEqual(string label) : base(label)
+        public JumpIfEqual(LabelOperand operand) : base(operand)
+        {
+        }
+
+        public JumpIfEqual(string label) : base(new LabelOperand(label))
         {
         }
 
@@ -232,7 +289,11 @@ public static class Instructions
     // NOTE: Cmp flag is not zero
     public class JumpIfNotEqual : SingleOperandInstruction
     {
-        public JumpIfNotEqual(string label) : base(label)
+        public JumpIfNotEqual(LabelOperand operand) : base(operand)
+        {
+        }
+
+        public JumpIfNotEqual(string label) : base(new LabelOperand(label))
         {
         }
 
@@ -241,7 +302,11 @@ public static class Instructions
 
     public class JumpIfGreater : SingleOperandInstruction
     {
-        public JumpIfGreater(string label) : base(label)
+        public JumpIfGreater(LabelOperand operand) : base(operand)
+        {
+        }
+
+        public JumpIfGreater(string label) : base(new LabelOperand(label))
         {
         }
 
@@ -250,7 +315,11 @@ public static class Instructions
     
     public class JumpIfGreaterOrEqual : SingleOperandInstruction
     {
-        public JumpIfGreaterOrEqual(string label) : base(label)
+        public JumpIfGreaterOrEqual(LabelOperand operand) : base(operand)
+        {
+        }
+
+        public JumpIfGreaterOrEqual(string label) : base(new LabelOperand(label))
         {
         }
 
@@ -259,7 +328,11 @@ public static class Instructions
 
     public class JumpIfLess : SingleOperandInstruction
     {
-        public JumpIfLess(string label) : base(label)
+        public JumpIfLess(LabelOperand operand) : base(operand)
+        {
+        }
+
+        public JumpIfLess(string label) : base(new LabelOperand(label))
         {
         }
 
@@ -268,7 +341,11 @@ public static class Instructions
 
     public class JumpIfLessOrEqual : SingleOperandInstruction
     {
-        public JumpIfLessOrEqual(string label) : base(label)
+        public JumpIfLessOrEqual(LabelOperand operand) : base(operand)
+        {
+        }
+
+        public JumpIfLessOrEqual(string label) : base(new LabelOperand(label))
         {
         }
 
@@ -279,7 +356,7 @@ public static class Instructions
     
     public class Lea : DoubleOperandInstruction
     {
-        public Lea(Register destination, Location source) : base(destination, source)
+        public Lea(Register destination, Location source) : base(destination, new LocationOperand(source))
         {
         }
 
@@ -293,7 +370,7 @@ public static class Instructions
     
     public class Neg : SingleOperandInstruction
     {
-        public Neg(Register register) : base(register.ToString())
+        public Neg(Register register) : base(new LocationOperand(register))
         {
         }
 
