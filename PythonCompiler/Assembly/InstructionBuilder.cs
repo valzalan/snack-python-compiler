@@ -49,6 +49,7 @@ public class InstructionBuilder
         }
     }
 
+    //TODO: Locations are possible
     public class RangeValues
     {
         public int Start;
@@ -245,17 +246,11 @@ public class InstructionBuilder
         }
     }
     
-    public Location AddInstructions(UnaryOp unaryOp, string targetName)
+    public Register AddInstructions(UnaryOp unaryOp, string targetName)
     {
-        if (unaryOp.Operator is USub && unaryOp.Operand is Constant operand)
-        {
-            var value = operand.ToInt();
-            return Scope.StoreIntVariable(Instructions, targetName, value * -1);
-        }
-        else
-        {
-            throw new NotImplementedException();
-        }
+        var resultReg = LoadUnaryOpValue(unaryOp);
+        Scope.StoreIntVariable(Instructions, targetName, resultReg);
+        return resultReg;
     }
 
     public Register AddInstructions(BinOp binOpNode, string targetName)
@@ -265,8 +260,33 @@ public class InstructionBuilder
         return resultReg;
     }
 
+    public Register LoadUnaryOpValue(UnaryOp unaryOp)
+    {
+        var reg = LoadNodeValue(unaryOp.Operand);
+        // var value = unaryOp.Operand.ToInt();
+        
+        switch (unaryOp.Operator)
+        {
+            case USub:
+                Instructions.Add(new Instructions.Neg(reg));
+                break;
+                // return value * -1;
+            case UAdd:
+                throw new NotImplementedException();
+                // return Math.Abs(value);
+            case Not:
+                throw new NotImplementedException();
+            case Invert:
+                throw new NotImplementedException();
+            default:
+                throw new NotImplementedException();
+        }
+        return reg;
+    }
+    
     public Register LoadBinOpValue(BinOp binOp)
     {
+        //TODO:
         var leftReg = LoadNodeValue(binOp.Left);
         var rightReg = LoadNodeValue(binOp.Right);
         
@@ -304,6 +324,8 @@ public class InstructionBuilder
                 return Scope.LoadIntValue(Instructions, constant.ToInt());
             case BinOp binOp:
                 return AddInstructions(binOp, Scope.NextTempVariableName);
+            case UnaryOp unaryOp:
+                return AddInstructions(unaryOp, Scope.NextTempVariableName);
             default:
                 throw new NotImplementedException();
         }
