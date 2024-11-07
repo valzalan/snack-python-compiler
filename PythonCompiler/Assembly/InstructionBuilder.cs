@@ -291,20 +291,20 @@ public class InstructionBuilder
         
         switch (binOp.Operator)
         {
-            case Add:
+            case BinaryOperators.Add:
                 Instructions.Add(new Instructions.Add(leftReg, rightReg));
                 Scope.FreeRegister(rightReg);
                 break;
-            case Sub:
+            case BinaryOperators.Sub:
                 Instructions.Add(new Instructions.Sub(leftReg, rightReg));
                 Scope.FreeRegister(rightReg);
                 break;
             //TODO:
-            // case Mult:
+            // case BinaryOperators.Mult:
             //     return leftValue * rightValue;
-            // case Div:
+            // case BinaryOperators.Div:
             //     return leftValue / rightValue;
-            // case Mod:
+            // case BinaryOperators.Mod:
             //     return leftValue % rightValue;
             default:
                 throw new NotImplementedException();

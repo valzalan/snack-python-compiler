@@ -75,15 +75,15 @@ public class Node
             case "BinOp":
                 return new BinOp(targetObj);
             case "Add":
-                return new Add();
+                return new BinaryOperators.Add();
             case "Sub":
-                return new Sub();
+                return new BinaryOperators.Sub();
             case "Div":
-                return new Div();
+                return new BinaryOperators.Div();
             case "Mult":
-                return new Mult();
+                return new BinaryOperators.Mult();
             case "Mod":
-                return new Mod();
+                return new BinaryOperators.Mod();
             case "Compare":
                 return new Compare(targetObj);
             case "Eq":

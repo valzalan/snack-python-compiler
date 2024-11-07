@@ -67,56 +67,59 @@ public class BinOp : Node
 
 public class BinaryOperator : Node { }
 
-public class Add : BinaryOperator
+public static class BinaryOperators
 {
-}
+    public class Add : BinaryOperator
+    {
+    }
 
-public class Sub : BinaryOperator
-{
-}
+    public class Sub : BinaryOperator
+    {
+    }
 
-public class Mult : BinaryOperator
-{
-}
+    public class Mult : BinaryOperator
+    {
+    }
 
-public class Div : BinaryOperator
-{
-}
+    public class Div : BinaryOperator
+    {
+    }
 
-public class FloorDiv : BinaryOperator
-{
-}
+    public class FloorDiv : BinaryOperator
+    {
+    }
 
-public class Mod : BinaryOperator
-{
-}
+    public class Mod : BinaryOperator
+    {
+    }
 
-public class Pow : BinaryOperator
-{
-}
+    public class Pow : BinaryOperator
+    {
+    }
 
-public class LShift : BinaryOperator
-{
-}
+    public class LShift : BinaryOperator
+    {
+    }
 
-public class RShift : BinaryOperator
-{
-}
+    public class RShift : BinaryOperator
+    {
+    }
 
-public class BitOr : BinaryOperator
-{
-}
+    public class BitOr : BinaryOperator
+    {
+    }
 
-public class BitXor : BinaryOperator
-{
-}
+    public class BitXor : BinaryOperator
+    {
+    }
 
-public class BitAnd : BinaryOperator
-{
-}
+    public class BitAnd : BinaryOperator
+    {
+    }
 
-public class MatMult : BinaryOperator
-{
+    public class MatMult : BinaryOperator
+    {
+    }
 }
 
 #endregion
@@ -138,12 +141,15 @@ public class BoolOp : Node
 
 public class BooleanOperator : Node { }
 
-public class And : BooleanOperator
+public static class BooleanOperators
 {
-}
+    public class And : BooleanOperator
+    {
+    }
 
-public class Or : BooleanOperator
-{
+    public class Or : BooleanOperator
+    {
+    }
 }
 
 #endregion
