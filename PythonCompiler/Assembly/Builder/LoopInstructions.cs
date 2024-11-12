@@ -15,31 +15,42 @@ namespace PythonCompiler.Assembly;
 
 public partial class InstructionBuilder
 {
+    public int LoopLabelCounter;
+    
     //TODO: Decrement for reverse order?
-    public string AddNewLoopSubroutine(List<Node> body, string loopVarName, RangeValues range)
+    public void AddLoopInstructions(List<Node> body, string loopVarName, RangeValues range)
     {
-        // var label = $".Loop{LoopSubroutineCount++}";
-        var label = "";
+        var count = LoopLabelCounter;
+        var loopStartLabel = $".Loop{count}";
+        var loopEndLabel = $".Loop{count}End";
+        LoopLabelCounter++;
 
         var loopVar = Scope.StoreIntVariable(Instructions, range.Start, loopVarName);
         
-        var builder = new InstructionBuilder(Scope);
-        builder.AddInstructions(body);
-        
         var reg = Scope.ReserveNextRegister();
         
-        builder.Instructions.Add(new Instructions.Mov(reg, loopVar));
-        builder.Instructions.Add(new Instructions.Compare(reg, range.End));
+        // load loop variables
+        Instructions.Add(new Instructions.Mov(reg, loopVar));
+        
+        StartNewLabelSection(loopStartLabel);
+        
         //TODO:
-        builder.Instructions.Add(new Instructions.JumpIfGreaterOrEqual(Generator.ExitPointLabel));
-        builder.Instructions.Add(new Instructions.Add(reg, range.Increment));
-        builder.Instructions.Add(new Instructions.Mov(loopVar, reg));
-        builder.Instructions.Add(new Instructions.Jump(label));
+        // test loop condition & jump to end
+        Instructions.Add(new Instructions.Compare(reg, range.End));
+        Instructions.Add(new Instructions.JumpIfGreaterOrEqual(loopEndLabel));
         
-        // var subroutine = new Subroutine(label, builder);
-        // Subroutines.Add(subroutine);
+        // loop body
+        AddInstructions(body);
         
-        return label;
+        // update loop counter
+        Instructions.Add(new Instructions.Add(reg, range.Increment));
+        Instructions.Add(new Instructions.Mov(loopVar, reg));
+        Instructions.Add(new Instructions.Jump(loopStartLabel));
+        
+        Scope.FreeRegister(reg);
+        
+        // loop end
+        StartNewLabelSection(loopEndLabel);
     }
     
     //TODO:
@@ -55,8 +66,7 @@ public partial class InstructionBuilder
                     var range = call.GetRangeValues();
                     if (forNode.Target is Name name)
                     {
-                        var forLabel = AddNewLoopSubroutine(forNode.Body, name.Id, range);
-                        Instructions.Add(new Instructions.Jump(forLabel));
+                        AddLoopInstructions(forNode.Body, name.Id, range);
                     }
                 }
             }
