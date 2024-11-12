@@ -81,4 +81,10 @@ public static partial class Instructions
 
         public override string OpCode => "neg";
     }
+    
+    //TODO:?
+    public class Cdq : Instruction
+    {
+        public override string OpCode => "cdq";
+    }
 }

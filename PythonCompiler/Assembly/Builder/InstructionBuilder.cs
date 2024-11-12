@@ -154,22 +154,26 @@ public partial class InstructionBuilder
         {
             case BinaryOperators.Add:
                 Instructions.Add(new Instructions.Add(leftReg, rightReg));
-                Scope.FreeRegister(rightReg);
                 break;
             case BinaryOperators.Sub:
                 Instructions.Add(new Instructions.Sub(leftReg, rightReg));
-                Scope.FreeRegister(rightReg);
                 break;
-            // case BinaryOperators.Mult:
-            //     return leftValue * rightValue;
-            // case BinaryOperators.Div:
-            //     return leftValue / rightValue;
+            case BinaryOperators.Mult:
+                Instructions.Add(new Instructions.Imul(leftReg, rightReg));
+                break;
+            case BinaryOperators.Div:
+                Instructions.Add(new Instructions.Mov(Registers.EAX, leftReg));
+                Instructions.Add(new Instructions.Cdq());
+                Instructions.Add(new Instructions.Idiv(rightReg));
+                Scope.FreeRegister(rightReg);
+                return Registers.EAX;
             // case BinaryOperators.Mod:
             //     return leftValue % rightValue;
             default:
                 throw new NotImplementedException();
         }
-
+        
+        Scope.FreeRegister(rightReg);
         return leftReg;
     }
     

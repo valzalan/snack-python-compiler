@@ -72,6 +72,8 @@ public static class Registers
     public static Register R8 => new("r8");
     // Sixth int arg
     public static Register R9 => new("r9");
+
+    public static Register EAX => new("eax");
         
     #endregion
 
