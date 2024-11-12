@@ -13,13 +13,20 @@ public partial class InstructionBuilder
     
     public List<Instruction> Instructions = [];
 
-    public Dictionary<int, string> LabelIndexes = new();
+    public Dictionary<int, List<string>> LabelIndexes = new();
 
     public int LabelCounter;
     
     public void StartNewLabelSection(string name)
     {
-        LabelIndexes.Add(Instructions.Count, name);
+        if (LabelIndexes.ContainsKey(Instructions.Count))
+        {
+            LabelIndexes[Instructions.Count].Add(name);
+        }
+        else
+        {
+            LabelIndexes.Add(Instructions.Count, [name]);
+        }
     }
     
     public Tuple<Register, Register> LoadCompareValues(Compare compare)
