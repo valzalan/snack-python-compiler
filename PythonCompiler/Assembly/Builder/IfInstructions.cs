@@ -37,10 +37,10 @@ public partial class InstructionBuilder
                     throw new NotImplementedException();
             }
 
-            //TODO:
+            //TODO: Handle else and elif
             AddInstructions(ifNode.Body);
             StartNewLabelSection(ifLabel);
-            AddInstructions(ifNode.OrElse);
+            // AddInstructions(ifNode.OrElse);
         }
     }
 }

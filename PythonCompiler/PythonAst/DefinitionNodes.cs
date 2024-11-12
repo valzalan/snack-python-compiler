@@ -12,7 +12,7 @@ public class FunctionDef : Node
         Body = ConvertPyObjectList(pyObject, "body");
         DecoratorList = ConvertPyObjectList(pyObject, "decorator_list");
         Returns = ConvertPyObject(pyObject, "returns");
-        TypeParams = ConvertPyObjectList(pyObject, "type_params");
+        // TypeParams = ConvertPyObjectList(pyObject, "type_params");
     }
 
     public string Name;
@@ -26,8 +26,7 @@ public class FunctionDef : Node
     
     public Node Returns;
     
-    //TODO:?
-    public List<Node> TypeParams;
+    // public List<Node> TypeParams;
 }
 
 public class Arguments : Node

@@ -6,7 +6,7 @@ public static partial class Instructions
     public static string Or(string dest, string src) => $"or {dest} {src}\n";
     public static string Not(string dest) => $"not {dest}\n";
 
-    //TODO: check
+    //TODO:
     public class Xor : DoubleOperandInstruction
     {
         public Xor(Location destination, Location source) : base(destination, source)

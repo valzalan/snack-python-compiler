@@ -38,9 +38,8 @@ public class For : Node
     public List<Node> Body;
     // Executed if the loop finishes normally, rather than via a break statement.
     public List<Node> OrElse;
-
-    //TODO:
-    public string TypeComment;
+    
+    // public string TypeComment;
 }
 
 public class While : Node

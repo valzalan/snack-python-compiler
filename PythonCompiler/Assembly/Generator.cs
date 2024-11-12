@@ -57,8 +57,7 @@ public static class Generator
 
     public static string TextSectionStr = "section .text\n";
     public static string DataSectionStr = "section .data\n";
-
-    // TODO:
+    
     public static string GetDataLabelStr(string labelName, string labelValue) => 
         $"""
             {labelName}:
