@@ -2,28 +2,28 @@ namespace PythonCompiler.Assembly;
 
 public class Subroutine
 {
-    public Subroutine(string label, List<Instruction>? instructions = null, List<Subroutine>? localSubroutines = null)
+    public Subroutine(string label, InstructionBuilder builder)
     {
         Label = label;
-        Instructions = instructions ?? [];
-        LocalSubroutines = localSubroutines ?? [];
+        Instructions = builder.Instructions;
+        LabelIndexes = builder.LabelIndexes;
     }
 
     public string Label;
     public List<Instruction> Instructions;
-    public List<Subroutine> LocalSubroutines;
+    public Dictionary<int, string> LabelIndexes;
 
     //TODO: Nicer formatting
     public override string ToString()
     {
         var result = $"{Label}:\n";
-        foreach (var instr in Instructions)
+        for (var i = 0; i < Instructions.Count; i++)
         {
-            result += $"{instr}";
-        }
-        foreach (var subroutine in LocalSubroutines)
-        {
-            result += subroutine.ToString();
+            if (LabelIndexes.TryGetValue(i, out var label))
+            {
+                result += $"{label}:\n";
+            }
+            result += Instructions[i].ToString();
         }
         return result;
     }

@@ -1,0 +1,260 @@
+using PythonCompiler.PythonAst;
+
+namespace PythonCompiler.Assembly;
+
+public partial class InstructionBuilder
+{
+    public InstructionBuilder(Scope? scope = null)
+    {
+        Scope = scope ?? new Scope();
+    }
+
+    public Scope Scope;
+    
+    public List<Instruction> Instructions = [];
+
+    public Dictionary<int, string> LabelIndexes = new();
+
+    public int LabelCounter;
+    
+    public void StartNewLabelSection(string name)
+    {
+        LabelIndexes.Add(Instructions.Count, name);
+    }
+    
+    public Tuple<Register, Register> LoadCompareValues(Compare compare)
+    {
+        var leftReg = LoadNodeValue(compare.Left);
+        var rightReg = LoadNodeValue(compare.Comparators[0]);
+        return new Tuple<Register, Register>(leftReg, rightReg);
+    }
+
+    public void AddInstructions(List<Node> nodes)
+    {
+        foreach (var node in nodes)
+        {
+            AddInstruction(node);
+        }
+    }
+
+    public void AddInstruction(Node node)
+    {
+        var target = node;
+        if (node is Expr expr) target = expr.Value;
+        
+        switch (target)
+        {
+            case Call call:
+                AddInstructions(call);
+                break;
+            case Assign assign:
+                AddInstructions(assign);
+                break;
+            case If ifNode:
+                AddInstructions(ifNode);
+                break;
+            case For forNode:
+                AddInstructions(forNode);
+                break;
+            case Return ret:
+                AddInstructions(ret);
+                break;
+            case FunctionDef functionDef:
+                AddInstructions(functionDef);
+                break;
+            default:
+                throw new NotImplementedException();
+        }
+    }
+    
+    public void AddInstructions(FunctionDef functionDef)
+    {
+        var builder = new InstructionBuilder(Scope);
+        builder.BeginStackFrame();
+        builder.AddInstructions(functionDef.Body);
+        builder.EndStackFrame();
+    }
+    
+    public void AddInstructions(Assign assignNode)
+    {
+        //TODO: Handle multiple targets
+        var targetName = (assignNode.Targets[0] as Name).Id;
+
+        switch (assignNode.Value)
+        {
+            case Constant constant:
+                //TODO: Other value types
+                var value = constant.ToInt();
+                Scope.StoreIntVariable(Instructions, value, targetName);
+                break;
+            case Name name:
+                var srcAddress = Scope.GetVariableAddress(name.Id);
+                Scope.StoreIntVariable(Instructions, srcAddress, targetName);
+                break;
+            case UnaryOp unaryOp:
+                AddInstructions(unaryOp, targetName);
+                break;
+            case BinOp binOp:
+                var resultReg = AddInstructions(binOp, targetName);
+                Scope.FreeRegister(resultReg);
+                break;
+            case Call call:
+                AddInstructions(call);
+                break;
+            default:
+                throw new NotImplementedException();
+        }
+    }
+    
+    public Register AddInstructions(UnaryOp unaryOp, string targetName)
+    {
+        var resultReg = LoadUnaryOpValue(unaryOp);
+        Scope.StoreIntVariable(Instructions, resultReg, targetName);
+        return resultReg;
+    }
+
+    public Register AddInstructions(BinOp binOpNode, string targetName)
+    {
+        var resultReg = LoadBinOpValue(binOpNode);
+        Scope.StoreIntVariable(Instructions, resultReg, targetName);
+        return resultReg;
+    }
+
+    public Register LoadUnaryOpValue(UnaryOp unaryOp)
+    {
+        var reg = LoadNodeValue(unaryOp.Operand);
+        // var value = unaryOp.Operand.ToInt();
+        
+        switch (unaryOp.Operator)
+        {
+            case USub:
+                Instructions.Add(new Instructions.Neg(reg));
+                break;
+                // return value * -1;
+            case UAdd:
+                throw new NotImplementedException();
+                // return Math.Abs(value);
+            case Not:
+                throw new NotImplementedException();
+            case Invert:
+                throw new NotImplementedException();
+            default:
+                throw new NotImplementedException();
+        }
+        return reg;
+    }
+    
+    public Register LoadBinOpValue(BinOp binOp)
+    {
+        //TODO:
+        var leftReg = LoadNodeValue(binOp.Left);
+        var rightReg = LoadNodeValue(binOp.Right);
+        
+        switch (binOp.Operator)
+        {
+            case BinaryOperators.Add:
+                Instructions.Add(new Instructions.Add(leftReg, rightReg));
+                Scope.FreeRegister(rightReg);
+                break;
+            case BinaryOperators.Sub:
+                Instructions.Add(new Instructions.Sub(leftReg, rightReg));
+                Scope.FreeRegister(rightReg);
+                break;
+            // case BinaryOperators.Mult:
+            //     return leftValue * rightValue;
+            // case BinaryOperators.Div:
+            //     return leftValue / rightValue;
+            // case BinaryOperators.Mod:
+            //     return leftValue % rightValue;
+            default:
+                throw new NotImplementedException();
+        }
+
+        return leftReg;
+    }
+    
+    public Register LoadNodeValue(Node node)
+    {
+        switch (node)
+        {
+            case Name name:
+                return Scope.LoadIntVariable(Instructions, name.Id);
+            case Constant constant:
+                return Scope.LoadIntValue(Instructions, constant.ToInt());
+            case BinOp binOp:
+                return AddInstructions(binOp, Scope.NextTempVariableName);
+            case UnaryOp unaryOp:
+                return AddInstructions(unaryOp, Scope.NextTempVariableName);
+            default:
+                throw new NotImplementedException();
+        }
+    }
+
+    //TODO: Handle builtins properly
+    public void AddInstructions(Call callNode)
+    {
+        if (callNode.Func is Name name)
+        {
+            switch (name.Id)
+            {
+                case "print":
+                {
+                    Print(callNode);
+                    break;
+                }
+                default:
+                    Instructions.Add(new Instructions.Call(name.Id));
+                    break;
+            }
+        }
+        else
+        {
+            throw new NotImplementedException();
+        }
+    }
+
+    public void AddInstructions(Return returnNode)
+    {
+        if (returnNode.Value is IntConstant intConstant)
+        {
+            Instructions.Add(new Instructions.Mov(Registers.Return_RAX, intConstant.IntValue));
+        }
+        else if (returnNode.Value is BinOp binOp)
+        {
+            Instructions.Add(new Instructions.Mov(Registers.Return_RAX, LoadBinOpValue(binOp)));
+        }
+        else if (returnNode.Value is not NoneConstant)
+        {
+            throw new NotImplementedException();
+        }
+    }
+    
+    public void BeginStackFrame()
+    {
+        // Save the old base pointer
+        Instructions.Add(new Instructions.Push(Registers.FramePointer_RBP));
+        // Set the new base pointer
+        Instructions.Add(new Instructions.Mov(Registers.FramePointer_RBP, Registers.StackPointer_RSP));
+    }
+
+    public void EndStackFrame()
+    {
+        // Clean up local variables
+        Instructions.Add(new Instructions.Mov(Registers.StackPointer_RSP, Registers.FramePointer_RBP));
+        // Restore the old base pointer
+        Instructions.Add(new Instructions.Pop(Registers.FramePointer_RBP));
+        // Return
+        Instructions.Add(new Instructions.Ret());
+    }
+    
+    //TODO Later: Proper exit codes.
+    public void AddExitInstructions()
+    {
+        // System call for exit
+        Instructions.Add(new Instructions.Mov(Registers.Return_RAX, 0x02000001));
+        // Exit code 0
+        Instructions.Add(new Instructions.Xor(Registers.RDI, Registers.RDI));
+        // Invoke operating system to exit
+        Instructions.Add(new Instructions.SysCall());
+    }
+}

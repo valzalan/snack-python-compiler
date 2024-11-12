@@ -5,46 +5,39 @@ namespace PythonCompiler.Assembly;
 // NOTE: x86-64 Intel CoreI7 MacOs
 public static class Generator
 {
-    public static Dictionary<string, Subroutine> Subroutines = [];
+    public static List<Subroutine> Subroutines = [];
     public static Dictionary<string, string> StringConstants = [];
 
     public static string EntryPointLabel = "_main";
     // TODO: Avoid name collisions later
-    public static string ExitPointLabel = "exit";
+    public static string ExitPointLabel = ".exit";
 
     //TODO: 'LOCK' prefix for atomic exec? check where necessary
-    //TODO: Call exit subr.
     public static void ProcessModule(Module module)
     {
-        //TODO: Add other def types
-        module.Body.Where(node => node is FunctionDef)
-            .Cast<FunctionDef>()
-            .ToList()
-            .ForEach(CreateSubroutine);
+        var topLevelScope = new Scope();
+        
+        var builder = new InstructionBuilder(topLevelScope);
+        builder.AddInstructions(module.Body);
+        builder.StartNewLabelSection(ExitPointLabel);
+        builder.AddExitInstructions();
+        
+        AddNewSubroutine(builder, EntryPointLabel);
+    }
 
-        var builder = new InstructionBuilder();
-        //TODO: Refine node type filter
-        var topLevelStatements = module.Body.Where(node => node is not FunctionDef).ToList();
-        builder.AddInstructions(topLevelStatements);
-        var entrySubroutine = new Subroutine(EntryPointLabel, builder.Instructions, builder.GetAllLocalSubroutines());
-        Subroutines.Add(EntryPointLabel, entrySubroutine);
-
-        var exitBuilder = new InstructionBuilder();
-        exitBuilder.AddExitInstructions();
-        Subroutines.Add(ExitPointLabel, new Subroutine(ExitPointLabel, exitBuilder.Instructions));
+    public static void AddNewSubroutine(InstructionBuilder builder, string label)
+    {
+        var subroutine = new Subroutine(label, builder);
+        Subroutines.Add(subroutine);
     }
 
     public static string GenerateAssemblyFileContent()
     {
         var result = PreprocessorStr;
         result += TextSectionStr;
-        foreach (var subroutine in Subroutines.Values)
+        foreach (var subroutine in Subroutines)
         {
-            result = AppendSubroutineInstructions(result, subroutine);
-            foreach (var localSubroutine in subroutine.LocalSubroutines)
-            {
-                result = AppendSubroutineInstructions(result, localSubroutine);
-            }
+            result += subroutine;
         }
 
         result += DataSectionStr;
@@ -53,27 +46,6 @@ public static class Generator
             result += GetDataLabelStr(pair.Key, pair.Value);
         }
         return result;
-    }
-
-    public static string AppendSubroutineInstructions(string content, Subroutine subroutine)
-    {
-        content += $"{subroutine.Label}:\n";
-        foreach (var instr in subroutine.Instructions)
-        {
-            content += instr.ToString();
-        }
-        return content;
-    }
-    
-    public static void CreateSubroutine(FunctionDef functionDef)
-    {
-        var builder = new InstructionBuilder();
-        //TODO: Around call instruction instead?
-        builder.BeginStackFrame();
-        builder.AddInstructions(functionDef.Body);
-        builder.EndStackFrame();
-        var subroutine = new Subroutine(functionDef.Name, builder.Instructions);
-        Subroutines.Add(functionDef.Name, subroutine);
     }
     
     public static string PreprocessorStr = 
