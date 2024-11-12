@@ -2,6 +2,14 @@ namespace PythonCompiler.Assembly;
 
 public class Scope
 {
+    public Scope()
+    {
+        for (var i = 1; i < 100; i++)
+        {
+            _virtualRegisterDict.Add(new Register($"r{i}"), true);
+        }
+    }
+
     private Dictionary<string, MemoryLocation> _localVariables = [];
 
     private int _tempVariableCount;
@@ -9,13 +17,17 @@ public class Scope
     //TODO: Better solution?
     //TODO: Handle case when more needed
     // true == free
-    private Dictionary<Register, bool> _registerDict = new()
+    private Dictionary<Register, bool> _virtualRegisterDict = new();
+    private Dictionary<Register, bool> _realRegisterDict = new()
     {
         { Registers.R12, true },
         { Registers.R13, true },
         { Registers.R14, true },
         { Registers.R15, true },
     };
+
+    private Dictionary<Register, bool> _registerDict => _virtualRegisterDict;
+
     
     public MemoryLocation StoreVariable(string name)
     {
