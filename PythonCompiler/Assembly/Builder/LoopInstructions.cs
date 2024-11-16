@@ -35,7 +35,6 @@ public partial class InstructionBuilder
         StartNewLabelSection(loopStartLabel);
         
         // test loop condition & jump to end
-        // TODO: range.End - 1!
         Instructions.Add(new Instructions.Compare(reg, range.End));
         Instructions.Add(new Instructions.JumpIfGreaterOrEqual(loopEndLabel));
         
@@ -63,7 +62,7 @@ public partial class InstructionBuilder
                 //TODO: implement other range configurations
                 if (funcName.Id == "range")
                 {
-                    var range = call.GetRangeValues();
+                    var range = GetRangeValues(call);
                     if (forNode.Target is Name name)
                     {
                         AddLoopInstructions(forNode.Body, name.Id, range);
@@ -72,6 +71,60 @@ public partial class InstructionBuilder
             }
         }
     }
+
+    public Operand GetNodeValue(Node node)
+    {
+        if (node.TryGetNodeValue(out int intValue))
+        {
+            return new ImmediateOperand(intValue);
+        }
+        
+        if (node.TryGetNodeValue(out string name))
+        {
+            var register = LoadVariable(name);
+            return new RegisterOperand(register);
+        }
+
+        if (node is BinOp binOp)
+        {
+            var register = LoadBinOpValue(binOp);
+            return new RegisterOperand(register);
+        }
+        
+        throw new ArgumentException();
+    }
+    
+    public RangeValues GetRangeValues(Call rangeCallNode)
+    {
+        //TODO: List arguments
+
+        var args = rangeCallNode.Args;
+
+        var result = new RangeValues();
+        
+        if (args.Count == 1)
+        {
+            result.End = GetNodeValue(args[0]);
+            return result;
+        }
+
+        if (args.Count == 2)
+        {
+            result.Start = GetNodeValue(args[0]);
+            result.End = GetNodeValue(args[1]);
+            return result;
+        }
+
+        if (args.Count == 3)
+        {
+            result.Start = GetNodeValue(args[0]);
+            result.End = GetNodeValue(args[1]);
+            result.Increment = GetNodeValue(args[2]);
+            return result;
+        }
+
+        throw new NotImplementedException();
+    }
 }
 
 public class RangeValues
@@ -79,41 +132,4 @@ public class RangeValues
     public Operand Start = new ImmediateOperand(0);
     public Operand End;
     public Operand Increment = new ImmediateOperand(1);
-}
-
-public static class RangeValueExtensions
-{
-    public static RangeValues GetRangeValues(this Call rangeCallNode)
-    {
-        var args = rangeCallNode.Args;
-
-        if (args.Count == 1)
-        {
-            return new RangeValues
-            {
-                End = new ImmediateOperand(args[0].ToInt() - 1)
-            };
-        }
-
-        if (args.Count == 2)
-        {
-            return new RangeValues
-            {
-                Start = new ImmediateOperand(args[0].ToInt()),
-                End = new ImmediateOperand(args[1].ToInt() - 1)
-            };
-        }
-
-        if (args.Count == 3)
-        {
-            return new RangeValues
-            {
-                Start = new ImmediateOperand(args[0].ToInt()),
-                End = new ImmediateOperand(args[1].ToInt() - 1),
-                Increment = new ImmediateOperand(args[2].ToInt())
-            };
-        }
-
-        throw new NotImplementedException();
-    }
 }

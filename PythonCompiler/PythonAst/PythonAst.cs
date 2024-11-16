@@ -133,6 +133,50 @@ public class Node
 
 public static class PythonAstExtensions
 {
+    public static bool TryGetNodeValue(this Node node, out int value)
+    {
+        if (node is IntConstant intConstant)
+        {
+            value = intConstant.IntValue;
+            return true;
+        }
+
+        if (node is Constant constant)
+        {
+            var success = TryGetNodeValue(constant.Value, out int intVal);
+            value = intVal;
+            return success;
+        }
+
+        if (node is UnaryOp unaryOp)
+        {
+            var success = TryGetNodeValue(unaryOp.Operand, out int intVal);
+            if (unaryOp.Operator is USub)
+            {
+                value = intVal * -1;
+            }
+            else
+            {
+                throw new NotImplementedException();
+            }
+            return success;
+        }
+
+        value = 0;
+        return false;
+    }
+    
+    public static bool TryGetNodeValue(this Node node, out string nameValue)
+    {
+        if (node is Name name)
+        {
+            nameValue = name.Id;
+            return true;
+        }
+        nameValue = null;
+        return false;
+    }
+    
     public static int ToInt(this Node node)
     {
         return ((IntConstant) ((Constant) node).Value).IntValue;
