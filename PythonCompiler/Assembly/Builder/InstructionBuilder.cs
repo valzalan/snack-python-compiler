@@ -92,11 +92,11 @@ public partial class InstructionBuilder
             case Constant constant:
                 //TODO: Other value types
                 var value = constant.ToInt();
-                Scope.StoreIntVariable(Instructions, value, targetName);
+                StoreVariable(value, targetName);
                 break;
             case Name name:
                 var srcAddress = Scope.GetVariableAddress(name.Id);
-                Scope.StoreIntVariable(Instructions, srcAddress, targetName);
+                StoreVariable(srcAddress, targetName);
                 break;
             case UnaryOp unaryOp:
                 AddInstructions(unaryOp, targetName);
@@ -116,14 +116,14 @@ public partial class InstructionBuilder
     public Register AddInstructions(UnaryOp unaryOp, string targetName)
     {
         var resultReg = LoadUnaryOpValue(unaryOp);
-        Scope.StoreIntVariable(Instructions, resultReg, targetName);
+        StoreVariable(resultReg, targetName);
         return resultReg;
     }
 
     public Register AddInstructions(BinOp binOpNode, string targetName)
     {
         var resultReg = LoadBinOpValue(binOpNode);
-        Scope.StoreIntVariable(Instructions, resultReg, targetName);
+        StoreVariable(resultReg, targetName);
         return resultReg;
     }
 
@@ -138,13 +138,13 @@ public partial class InstructionBuilder
                 Instructions.Add(new Instructions.Neg(reg));
                 break;
                 // return value * -1;
-            case UAdd:
-                throw new NotImplementedException();
-                // return Math.Abs(value);
-            case Not:
-                throw new NotImplementedException();
-            case Invert:
-                throw new NotImplementedException();
+            // case UAdd:
+            //     throw new NotImplementedException();
+            //     // return Math.Abs(value);
+            // case Not:
+            //     throw new NotImplementedException();
+            // case Invert:
+            //     throw new NotImplementedException();
             default:
                 throw new NotImplementedException();
         }
@@ -189,9 +189,9 @@ public partial class InstructionBuilder
         switch (node)
         {
             case Name name:
-                return Scope.LoadIntVariable(Instructions, name.Id);
+                return LoadVariable(name.Id);
             case Constant constant:
-                return Scope.LoadIntValue(Instructions, constant.ToInt());
+                return LoadIntValue(constant.ToInt());
             case BinOp binOp:
                 return AddInstructions(binOp, Scope.NextTempVariableName);
             case UnaryOp unaryOp:
@@ -267,5 +267,68 @@ public partial class InstructionBuilder
         Instructions.Add(new Instructions.Xor(Registers.RDI, Registers.RDI));
         // Invoke operating system to exit
         Instructions.Add(new Instructions.SysCall());
+    }
+    
+    //TODO: Check if needed for every stack addition
+    //     // var int32Size = 4;
+    //     // Make room for a 4-byte local variable
+    //     // Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, int32Size));
+    
+    public MemoryLocation StoreVariable(Operand value, string? name = null)
+    {
+        if (value is ImmediateOperand imm) return StoreVariable(imm.ImmediateValue, name);
+        if (value is RegisterOperand reg) return StoreVariable(reg.RegisterValue, name);
+        if (value is MemoryOperand mem) return StoreVariable(mem.AddressValue, name);
+        throw new ArgumentException();
+    }
+    
+    public MemoryLocation StoreVariable(int value, string? name = null)
+    {
+        name ??= Scope.NextTempVariableName;
+        var address = Scope.PushToStack(name);
+        Instructions.Add(new Instructions.Mov(address, value));
+        return address;
+    }
+    
+    public MemoryLocation StoreVariable(Register register, string? name = null)
+    {
+        name ??= Scope.NextTempVariableName;
+        var address = Scope.PushToStack(name);
+        Instructions.Add(new Instructions.Mov(address, register));
+        return address;
+    }
+    
+    public MemoryLocation StoreVariable(MemoryLocation srcAddress, string? name = null)
+    {
+        name ??= Scope.NextTempVariableName;
+        var address = Scope.PushToStack(name);
+        var reg = Scope.ReserveNextRegister();
+        Instructions.Add(new Instructions.Mov(reg, srcAddress));
+        Instructions.Add(new Instructions.Mov(address, reg));
+        Scope.FreeRegister(reg);
+        return address;
+    }
+    
+    // NOTE: Free after call
+    public Register LoadVariable(string name)
+    {
+        var address = Scope.GetVariableAddress(name);
+        return LoadVariable(address);
+    }
+    
+    // NOTE: Free after call
+    public Register LoadVariable(MemoryLocation srcAddress)
+    {
+        var register = Scope.ReserveNextRegister();
+        Instructions.Add(new Instructions.Mov(register, srcAddress));
+        return register;
+    }
+    
+    // NOTE: Free after call
+    public Register LoadIntValue(int value)
+    {
+        var register = Scope.ReserveNextRegister();
+        Instructions.Add(new Instructions.Mov(register, value));
+        return register;
     }
 }

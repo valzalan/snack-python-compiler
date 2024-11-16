@@ -26,10 +26,10 @@ public class Scope
         { Registers.R15, true },
     };
 
-    private Dictionary<Register, bool> _registerDict => _virtualRegisterDict;
-
+    private Dictionary<Register, bool> _registerDict => _realRegisterDict;
     
-    public MemoryLocation StoreVariable(string name)
+    //TODO: Rename
+    public MemoryLocation PushToStack(string name)
     {
         if (_localVariables.ContainsKey(name))
         {
@@ -75,68 +75,5 @@ public class Scope
     public void FreeRegister(Register register)
     {
         _registerDict[register] = true;
-    }
-    
-    //TODO: Check if needed for every stack addition
-    //     // var int32Size = 4;
-    //     // Make room for a 4-byte local variable
-    //     // Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, int32Size));
-    
-    public MemoryLocation StoreIntVariable(List<Instruction> instructions, Operand value, string? name = null)
-    {
-        if (value is ImmediateOperand imm) return StoreIntVariable(instructions, imm.ImmediateValue, name);
-        if (value is RegisterOperand reg) return StoreIntVariable(instructions, reg.RegisterValue, name);
-        if (value is MemoryOperand mem) return StoreIntVariable(instructions, mem.AddressValue, name);
-        throw new ArgumentException();
-    }
-    
-    public MemoryLocation StoreIntVariable(List<Instruction> instructions, int value, string? name = null)
-    {
-        name ??= NextTempVariableName;
-        var address = StoreVariable(name);
-        instructions.Add(new Instructions.Mov(address, value));
-        return address;
-    }
-    
-    public MemoryLocation StoreIntVariable(List<Instruction> instructions, Register register, string? name = null)
-    {
-        name ??= NextTempVariableName;
-        var address = StoreVariable(name);
-        instructions.Add(new Instructions.Mov(address, register));
-        return address;
-    }
-    
-    public MemoryLocation StoreIntVariable(List<Instruction> instructions, MemoryLocation srcAddress, string? name = null)
-    {
-        name ??= NextTempVariableName;
-        var address = StoreVariable(name);
-        var reg = ReserveNextRegister();
-        instructions.Add(new Instructions.Mov(reg, srcAddress));
-        instructions.Add(new Instructions.Mov(address, reg));
-        FreeRegister(reg);
-        return address;
-    }
-    
-    // NOTE: Free after call
-    public Register LoadIntVariable(List<Instruction> instructions, string name)
-    {
-        var address = GetVariableAddress(name);
-        return LoadIntVariable(instructions, address);
-    }
-    
-    // NOTE: Free after call
-    public Register LoadIntVariable(List<Instruction> instructions, MemoryLocation srcAddress)
-    {
-        var register = ReserveNextRegister();
-        instructions.Add(new Instructions.Mov(register, srcAddress));
-        return register;
-    }
-    
-    // NOTE: Free after call
-    public Register LoadIntValue(List<Instruction> instructions, int value)
-    {
-        var register = ReserveNextRegister();
-        instructions.Add(new Instructions.Mov(register, value));
-        return register;
     }
 }

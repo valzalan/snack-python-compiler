@@ -14,13 +14,13 @@ public partial class InstructionBuilder
 
     public void Print(int value)
     {
-        var addr = Scope.StoreIntVariable(Instructions, value + 48);
+        var addr = StoreVariable(value + 48);
         AddPrintInstructions(addr);
     }
     
     public void Print(MemoryLocation location, bool isInteger)
     {
-        var register = Scope.LoadIntVariable(Instructions, location);
+        var register = LoadVariable(location);
         if (isInteger) Instructions.Add(new Instructions.Add(register, 48));
         AddPrintInstructions(register);
         Scope.FreeRegister(register);

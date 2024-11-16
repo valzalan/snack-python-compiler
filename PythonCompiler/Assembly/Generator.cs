@@ -15,9 +15,7 @@ public static class Generator
     //TODO: 'LOCK' prefix for atomic exec? check where necessary
     public static void ProcessModule(Module module)
     {
-        var topLevelScope = new Scope();
-        
-        var builder = new InstructionBuilder(topLevelScope);
+        var builder = new InstructionBuilder();
         builder.AddInstructions(module.Body);
         builder.StartNewLabelSection(ExitPointLabel);
         builder.AddExitInstructions();

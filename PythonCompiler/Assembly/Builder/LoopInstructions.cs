@@ -25,7 +25,7 @@ public partial class InstructionBuilder
         var loopEndLabel = $".Loop{count}End";
         LoopLabelCounter++;
 
-        var loopVar = Scope.StoreIntVariable(Instructions, range.Start, loopVarName);
+        var loopVar = StoreVariable(range.Start, loopVarName);
         
         var reg = Scope.ReserveNextRegister();
         
@@ -34,8 +34,8 @@ public partial class InstructionBuilder
         
         StartNewLabelSection(loopStartLabel);
         
-        //TODO:
         // test loop condition & jump to end
+        // TODO: range.End - 1!
         Instructions.Add(new Instructions.Compare(reg, range.End));
         Instructions.Add(new Instructions.JumpIfGreaterOrEqual(loopEndLabel));
         
