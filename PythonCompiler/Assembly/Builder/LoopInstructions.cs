@@ -71,28 +71,6 @@ public partial class InstructionBuilder
             }
         }
     }
-
-    public Operand GetNodeValue(Node node)
-    {
-        if (node.TryGetNodeValue(out int intValue))
-        {
-            return new ImmediateOperand(intValue);
-        }
-        
-        if (node.TryGetNodeValue(out string name))
-        {
-            var register = LoadVariable(name);
-            return new RegisterOperand(register);
-        }
-
-        if (node is BinOp binOp)
-        {
-            var register = LoadBinOpValue(binOp);
-            return new RegisterOperand(register);
-        }
-        
-        throw new ArgumentException();
-    }
     
     public RangeValues GetRangeValues(Call rangeCallNode)
     {

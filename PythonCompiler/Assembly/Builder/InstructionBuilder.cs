@@ -115,32 +115,45 @@ public partial class InstructionBuilder
     
     public Register AddInstructions(UnaryOp unaryOp, string targetName)
     {
-        var resultReg = LoadUnaryOpValue(unaryOp);
-        StoreVariable(resultReg, targetName);
-        return resultReg;
+        if (unaryOp.TryGetNodeValue(out int computedVal))
+        {
+            var addr = StoreVariable(computedVal, targetName);
+            return LoadVariable(addr);
+        }
+        else
+        {
+            var resultReg = LoadUnaryOpValue(unaryOp);
+            StoreVariable(resultReg, targetName);
+            return resultReg;
+        }
     }
 
     public Register AddInstructions(BinOp binOpNode, string targetName)
     {
-        var resultReg = LoadBinOpValue(binOpNode);
-        StoreVariable(resultReg, targetName);
-        return resultReg;
+        if (binOpNode.TryGetNodeValue(out int computedVal))
+        {
+            var addr = StoreVariable(computedVal, targetName);
+            return LoadVariable(addr);
+        }
+        else
+        {
+            var resultReg = LoadBinOpValue(binOpNode);
+            StoreVariable(resultReg, targetName);
+            return resultReg;
+        }
     }
 
     public Register LoadUnaryOpValue(UnaryOp unaryOp)
     {
         var reg = LoadNodeValue(unaryOp.Operand);
-        // var value = unaryOp.Operand.ToInt();
         
         switch (unaryOp.Operator)
         {
             case UnaryOperators.USub:
                 Instructions.Add(new Instructions.Neg(reg));
                 break;
-                // return value * -1;
             // case UAdd:
             //     throw new NotImplementedException();
-            //     // return Math.Abs(value);
             // case Not:
             //     throw new NotImplementedException();
             // case Invert:
@@ -153,7 +166,6 @@ public partial class InstructionBuilder
     
     public Register LoadBinOpValue(BinOp binOp)
     {
-        //TODO:
         var leftReg = LoadNodeValue(binOp.Left);
         var rightReg = LoadNodeValue(binOp.Right);
         
@@ -199,6 +211,27 @@ public partial class InstructionBuilder
             default:
                 throw new NotImplementedException();
         }
+    }
+    
+    //TODO:
+    public Operand GetNodeValue(Node node)
+    {
+        if (node.TryGetNodeValue(out int intValue))
+        {
+            return new ImmediateOperand(intValue);
+        }
+        
+        if (node.TryGetNodeValue(out string name))
+        {
+            var register = LoadVariable(name);
+            return new RegisterOperand(register);
+        }
+
+        if (node is BinOp binOp)
+        {
+        }
+        
+        throw new ArgumentException();
     }
 
     //TODO: Handle builtins properly

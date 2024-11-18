@@ -143,21 +143,76 @@ public static class PythonAstExtensions
 
         if (node is Constant constant)
         {
-            var success = TryGetNodeValue(constant.Value, out int intVal);
+            var success = constant.Value.TryGetNodeValue(out int intVal);
             value = intVal;
             return success;
+        }
+
+        if (node is BinOp binOp)
+        {
+            var left = binOp.Left.TryGetNodeValue(out int leftVal);
+            var right = binOp.Right.TryGetNodeValue(out int rightVal);
+            if (left && right)
+            {
+                switch (binOp.Operator)
+                {
+                    case BinaryOperators.Add:
+                        value = leftVal + rightVal;
+                        break;
+                    case BinaryOperators.Sub:
+                        value = leftVal - rightVal;
+                        break;
+                    case BinaryOperators.Mult:
+                        value = leftVal * rightVal;
+                        break;
+                    case BinaryOperators.Div:
+                        value = leftVal / rightVal;
+                        break;
+                    case BinaryOperators.Mod:
+                        value = leftVal % rightVal;
+                        break;
+                    case BinaryOperators.Pow:
+                        value = (int) Math.Pow(leftVal, rightVal);
+                        break;
+                    // case BinaryOperators.BitAnd:
+                    //     break;
+                    // case BinaryOperators.BitOr:
+                    //     break;
+                    // case BinaryOperators.BitXor:
+                    //     break;
+                    // case BinaryOperators.FloorDiv:
+                    //     break;
+                    // case BinaryOperators.LShift:
+                    //     break;
+                    // case BinaryOperators.MatMult:
+                    //     break;
+                    // case BinaryOperators.RShift:
+                    //     break;
+                    default:
+                        value = 0;
+                        throw new NotImplementedException();
+                }
+                return true;
+            }
         }
 
         if (node is UnaryOp unaryOp)
         {
             var success = TryGetNodeValue(unaryOp.Operand, out int intVal);
-            if (unaryOp.Operator is USub)
+            switch (unaryOp.Operator)
             {
-                value = intVal * -1;
-            }
-            else
-            {
-                throw new NotImplementedException();
+                case UnaryOperators.USub:
+                    value = intVal * -1;
+                    break;
+                case UnaryOperators.UAdd:
+                    value = Math.Abs(intVal);
+                    break;
+                // case UnaryOperators.Not:
+                //     break;
+                // case UnaryOperators.Invert:
+                //     break;
+                default:
+                    throw new NotImplementedException();
             }
             return success;
         }
