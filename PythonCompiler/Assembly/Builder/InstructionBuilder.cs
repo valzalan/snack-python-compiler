@@ -134,7 +134,7 @@ public partial class InstructionBuilder
         
         switch (unaryOp.Operator)
         {
-            case USub:
+            case UnaryOperators.USub:
                 Instructions.Add(new Instructions.Neg(reg));
                 break;
                 // return value * -1;

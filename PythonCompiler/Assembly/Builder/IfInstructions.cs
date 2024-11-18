@@ -15,22 +15,22 @@ public partial class InstructionBuilder
             //TODO: Handle multiple operators
             switch (compare.Operators[0])
             {
-                case Eq:
+                case ComparisonOperators.Eq:
                     Instructions.Add(new Instructions.JumpIfNotEqual(ifLabel));
                     break;
-                case NotEq:
+                case ComparisonOperators.NotEq:
                     Instructions.Add(new Instructions.JumpIfEqual(ifLabel));
                     break;
-                case Lt:
+                case ComparisonOperators.Lt:
                     Instructions.Add(new Instructions.JumpIfGreaterOrEqual(ifLabel));
                     break;
-                case LtE:
+                case ComparisonOperators.LtE:
                     Instructions.Add(new Instructions.JumpIfGreater(ifLabel));
                     break;
-                case Gt:
+                case ComparisonOperators.Gt:
                     Instructions.Add(new Instructions.JumpIfLessOrEqual(ifLabel));
                     break;
-                case GtE:
+                case ComparisonOperators.GtE:
                     Instructions.Add(new Instructions.JumpIfLess(ifLabel));
                     break;
                 default:

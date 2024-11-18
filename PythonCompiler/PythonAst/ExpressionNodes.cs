@@ -30,20 +30,23 @@ public class UnaryOp : Node
 
 public class UnaryOperator : Node { }
 
-public class UAdd : UnaryOperator
+public static class UnaryOperators
 {
-}
+    public class UAdd : UnaryOperator
+    {
+    }
 
-public class USub : UnaryOperator
-{
-}
+    public class USub : UnaryOperator
+    {
+    }
 
-public class Not : UnaryOperator
-{
-}
+    public class Not : UnaryOperator
+    {
+    }
 
-public class Invert : UnaryOperator
-{
+    public class Invert : UnaryOperator
+    {
+    }
 }
 
 #endregion
@@ -177,44 +180,47 @@ public class Compare : Node
 
 public class ComparisonOperator : Node { }
 
-public class Eq : ComparisonOperator
+public static class ComparisonOperators
 {
-}
+    public class Eq : ComparisonOperator
+    {
+    }
 
-public class NotEq : ComparisonOperator
-{
-}
+    public class NotEq : ComparisonOperator
+    {
+    }
 
-public class Lt : ComparisonOperator
-{
-}
+    public class Lt : ComparisonOperator
+    {
+    }
 
-public class LtE : ComparisonOperator
-{
-}
+    public class LtE : ComparisonOperator
+    {
+    }
 
-public class Gt : ComparisonOperator
-{
-}
+    public class Gt : ComparisonOperator
+    {
+    }
 
-public class GtE : ComparisonOperator
-{
-}
+    public class GtE : ComparisonOperator
+    {
+    }
 
-public class Is : ComparisonOperator
-{
-}
+    public class Is : ComparisonOperator
+    {
+    }
 
-public class IsNot : ComparisonOperator
-{
-}
+    public class IsNot : ComparisonOperator
+    {
+    }
 
-public class In : ComparisonOperator
-{
-}
+    public class In : ComparisonOperator
+    {
+    }
 
-public class NotIn : ComparisonOperator
-{
+    public class NotIn : ComparisonOperator
+    {
+    }
 }
 
 #endregion

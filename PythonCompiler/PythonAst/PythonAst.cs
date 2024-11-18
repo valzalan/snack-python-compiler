@@ -71,7 +71,7 @@ public class Node
             case "UnaryOp":
                 return new UnaryOp(targetObj);
             case "USub":
-                return new USub();
+                return new UnaryOperators.USub();
             case "BinOp":
                 return new BinOp(targetObj);
             case "Add":
@@ -87,17 +87,17 @@ public class Node
             case "Compare":
                 return new Compare(targetObj);
             case "Eq":
-                return new Eq();
+                return new ComparisonOperators.Eq();
             case "NotEq":
-                return new NotEq();
+                return new ComparisonOperators.NotEq();
             case "Lt":
-                return new Lt();
+                return new ComparisonOperators.Lt();
             case "LtE":
-                return new LtE();
+                return new ComparisonOperators.LtE();
             case "Gt":
-                return new Gt();
+                return new ComparisonOperators.Gt();
             case "GtE":
-                return new GtE();
+                return new ComparisonOperators.GtE();
             // SubscriptNodes
             
             // ComprehensionNodes
