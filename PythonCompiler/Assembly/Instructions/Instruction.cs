@@ -24,14 +24,14 @@ public class LocalLabel : SourceLine
 {
     public LocalLabel(string name)
     {
-        Name = name;
+        Name = name.StartsWith('.') ? name : $".{name}";
     }
 
     public string Name;
 
     public override string ToString()
     {
-        return $".{Name}:\n";
+        return $"{Name}:\n";
     }
 }
 

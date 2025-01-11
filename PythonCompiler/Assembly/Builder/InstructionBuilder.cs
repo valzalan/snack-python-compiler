@@ -23,7 +23,7 @@ public partial class InstructionBuilder
 
     public string GetNewLocalLabelName()
     {
-        return $"L{_generatedLocalLabelCounter++}";
+        return $".L{_generatedLocalLabelCounter++}";
     }
     
     public Tuple<Register, Register> LoadCompareValues(Compare compare)
