@@ -184,8 +184,12 @@ public partial class InstructionBuilder
                 Instructions.Add(new Instructions.Idiv(rightReg));
                 Scope.FreeRegister(rightReg);
                 return Registers.EAX;
-            // case BinaryOperators.Mod:
-            //     return leftValue % rightValue;
+            case BinaryOperators.Mod:
+                Instructions.Add(new Instructions.Mov(Registers.EAX, leftReg));
+                Instructions.Add(new Instructions.Cdq());
+                Instructions.Add(new Instructions.Idiv(rightReg));
+                Scope.FreeRegister(rightReg);
+                return Registers.EDX;
             default:
                 throw new NotImplementedException();
         }

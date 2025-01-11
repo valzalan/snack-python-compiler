@@ -74,6 +74,8 @@ public static class Registers
     public static Register R9 => new("r9");
 
     public static Register EAX => new("eax");
+
+    public static Register EDX => new("edx");
         
     #endregion
 
