@@ -15,41 +15,30 @@ namespace PythonCompiler.Assembly;
 
 public partial class InstructionBuilder
 {
-    public int LoopLabelCounter;
-    
-    //TODO: Decrement for reverse order?
     public void AddLoopInstructions(List<Node> body, string loopVarName, RangeValues range)
     {
-        var count = LoopLabelCounter;
-        var loopStartLabel = $"Loop{count}";
-        var loopEndLabel = $"Loop{count}End";
-        LoopLabelCounter++;
+        var loopEndLabel = GetNewLocalLabelName();
+        var loopBodyLabel = GetNewLocalLabelName();
 
         var loopVar = StoreVariable(range.Start, loopVarName);
         
         var reg = Scope.ReserveNextRegister();
         
-        // load loop variables
+        // load loop variable
         Instructions.Add(new Instructions.Mov(reg, loopVar));
         
-        AddNewLocalLabel(loopStartLabel);
+        Instructions.Add(new Instructions.Jump(loopEndLabel));
         
-        // test loop condition & jump to end
-        Instructions.Add(new Instructions.Compare(reg, range.End));
-        Instructions.Add(new Instructions.JumpIfGreaterOrEqual(loopEndLabel));
-        
-        // loop body
-        AddInstructions(body);
-        
+        AddNewLocalLabel(loopBodyLabel);
         // update loop counter
         Instructions.Add(new Instructions.Add(reg, range.Increment));
-        Instructions.Add(new Instructions.Mov(loopVar, reg));
-        Instructions.Add(new Instructions.Jump(loopStartLabel));
+        AddInstructions(body);
+        
+        AddNewLocalLabel(loopEndLabel);
+        Instructions.Add(new Instructions.Compare(reg, range.End));
+        Instructions.Add(new Instructions.JumpIfNotEqual(loopBodyLabel));
         
         Scope.FreeRegister(reg);
-        
-        // loop end
-        AddNewLocalLabel(loopEndLabel);
     }
     
     //TODO:
