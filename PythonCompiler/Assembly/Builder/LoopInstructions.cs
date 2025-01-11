@@ -21,8 +21,8 @@ public partial class InstructionBuilder
     public void AddLoopInstructions(List<Node> body, string loopVarName, RangeValues range)
     {
         var count = LoopLabelCounter;
-        var loopStartLabel = $".Loop{count}";
-        var loopEndLabel = $".Loop{count}End";
+        var loopStartLabel = $"Loop{count}";
+        var loopEndLabel = $"Loop{count}End";
         LoopLabelCounter++;
 
         var loopVar = StoreVariable(range.Start, loopVarName);
@@ -32,7 +32,7 @@ public partial class InstructionBuilder
         // load loop variables
         Instructions.Add(new Instructions.Mov(reg, loopVar));
         
-        StartNewLabelSection(loopStartLabel);
+        AddNewLocalLabel(loopStartLabel);
         
         // test loop condition & jump to end
         Instructions.Add(new Instructions.Compare(reg, range.End));
@@ -49,7 +49,7 @@ public partial class InstructionBuilder
         Scope.FreeRegister(reg);
         
         // loop end
-        StartNewLabelSection(loopEndLabel);
+        AddNewLocalLabel(loopEndLabel);
     }
     
     //TODO:

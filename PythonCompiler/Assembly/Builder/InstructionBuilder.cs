@@ -11,22 +11,19 @@ public partial class InstructionBuilder
 
     public Scope Scope;
     
-    public List<Instruction> Instructions = [];
+    //TODO: Rename
+    public List<SourceLine> Instructions = [];
 
-    public Dictionary<int, List<string>> LabelIndexes = new();
-
-    public int LabelCounter;
-    
-    public void StartNewLabelSection(string name)
+    public void AddNewLocalLabel(string name)
     {
-        if (LabelIndexes.ContainsKey(Instructions.Count))
-        {
-            LabelIndexes[Instructions.Count].Add(name);
-        }
-        else
-        {
-            LabelIndexes.Add(Instructions.Count, [name]);
-        }
+        Instructions.Add(new LocalLabel(name));
+    }
+
+    private int _generatedLocalLabelCounter;
+
+    public string GetNewLocalLabelName()
+    {
+        return $"L{_generatedLocalLabelCounter++}";
     }
     
     public Tuple<Register, Register> LoadCompareValues(Compare compare)
@@ -66,21 +63,22 @@ public partial class InstructionBuilder
             case Return ret:
                 AddInstructions(ret);
                 break;
-            case FunctionDef functionDef:
-                AddInstructions(functionDef);
-                break;
+            // case FunctionDef functionDef:
+            //     AddInstructions(functionDef);
+            //     break;
             default:
                 throw new NotImplementedException();
         }
     }
     
-    public void AddInstructions(FunctionDef functionDef)
-    {
-        var builder = new InstructionBuilder(Scope);
-        builder.BeginStackFrame();
-        builder.AddInstructions(functionDef.Body);
-        builder.EndStackFrame();
-    }
+    //TODO: Add label, and insert before main label
+    // public void AddInstructions(FunctionDef functionDef)
+    // {
+    //     var builder = new InstructionBuilder(Scope);
+    //     builder.BeginStackFrame();
+    //     builder.AddInstructions(functionDef.Body);
+    //     builder.EndStackFrame();
+    // }
     
     public void AddInstructions(Assign assignNode)
     {
