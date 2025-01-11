@@ -59,7 +59,7 @@ public partial class InstructionBuilder
                     throw new NotImplementedException();
             }
             
-            if (ifNode.OrElse.Any())
+            if (hasOrElse)
             {
                 AddInstructions(ifNode.Body);
                 Instructions.Add(new Instructions.Jump(endLabel));

@@ -4,16 +4,17 @@ namespace PythonCompiler.Assembly;
 
 public partial class InstructionBuilder
 {
-    public InstructionBuilder(Scope? scope = null)
+    public InstructionBuilder(string label, Scope? scope = null)
     {
         Scope = scope ?? new Scope();
+        Instructions.Add(new Label(label));
     }
 
     public Scope Scope;
     
     //TODO: Rename
     public List<SourceLine> Instructions = [];
-
+    
     public void AddNewLocalLabel(string name)
     {
         Instructions.Add(new LocalLabel(name));
@@ -63,22 +64,23 @@ public partial class InstructionBuilder
             case Return ret:
                 AddInstructions(ret);
                 break;
-            // case FunctionDef functionDef:
-            //     AddInstructions(functionDef);
-            //     break;
+            case FunctionDef functionDef:
+                AddInstructions(functionDef);
+                break;
             default:
                 throw new NotImplementedException();
         }
     }
     
-    //TODO: Add label, and insert before main label
-    // public void AddInstructions(FunctionDef functionDef)
-    // {
-    //     var builder = new InstructionBuilder(Scope);
-    //     builder.BeginStackFrame();
-    //     builder.AddInstructions(functionDef.Body);
-    //     builder.EndStackFrame();
-    // }
+    public void AddInstructions(FunctionDef functionDef)
+    {
+        var builder = new InstructionBuilder(functionDef.Name, Scope);
+        builder.BeginStackFrame();
+        builder.AddInstructions(functionDef.Body);
+        builder.EndStackFrame();
+        
+        Instructions.InsertRange(0, builder.Instructions);
+    }
     
     public void AddInstructions(Assign assignNode)
     {
