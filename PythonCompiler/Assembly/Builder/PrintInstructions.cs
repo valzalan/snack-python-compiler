@@ -9,20 +9,24 @@ public partial class InstructionBuilder
         var label = $"strConst{Generator.StringConstants.Count}";
         Generator.StringConstants.Add(label, value);
         var constAddr = new MemoryLocation(label);
-        AddPrintInstructions(constAddr);
+        Instructions.Add(new Instructions.Lea(Registers.RDI, constAddr));
+        AddPrintInstructions();
     }
 
     public void Print(int value)
     {
         var addr = StoreVariable(value + 48);
-        AddPrintInstructions(addr);
+        Instructions.Add(new Instructions.Lea(Registers.RDI, addr));
+        AddPrintInstructions();
     }
     
     public void Print(MemoryLocation location, bool isInteger)
     {
         var register = LoadVariable(location);
         if (isInteger) Instructions.Add(new Instructions.Add(register, 48));
-        AddPrintInstructions(register);
+        var addr = StoreVariable(register);
+        Instructions.Add(new Instructions.Lea(Registers.RDI, addr));
+        AddPrintInstructions();
         Scope.FreeRegister(register);
     }
 
@@ -46,19 +50,10 @@ public partial class InstructionBuilder
         }
     }
     
-    public void AddPrintInstructions(Location address)
+    public void AddPrintInstructions()
     {
         Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, 8));
-        //TODO: Print stored value
-        // if (address is MemoryLocation memoryLocation)
-        // {
-        //     Instructions.Add(new Instructions.Lea(Registers.RDI, memoryLocation));
-        // }
-        // else if (address is Register register)
-        // {
-        //     Instructions.Add(new Instructions.Mov(Registers.RDI, register));
-        // }
-        Instructions.Add(new Instructions.Lea(Registers.RDI, address));
+        // NOTE: Prints value stored in address stored in RDI register
         Instructions.Add(new Instructions.Call("_puts"));
         Instructions.Add(new Instructions.Add(Registers.StackPointer_RSP, 8));
     }
