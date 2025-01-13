@@ -57,10 +57,23 @@ public class JoinedStr : Node
 
 public class List : Node
 {
+    public List(PyObject pyObject)
+    {
+        Elements = ConvertPyObjectList<Node>(pyObject, "elts");
+    }
+    
+    public List<Node> Elements;
 }
 
+// https://docs.python.org/3/library/ast.html#ast.Tuple
 public class Tuple : Node
 {
+    public Tuple(PyObject pyObject)
+    {
+        Elements = ConvertPyObjectList(pyObject, "elts");
+    }
+
+    public List<Node> Elements;
 }
 
 public class Set : Node

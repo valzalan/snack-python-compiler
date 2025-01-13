@@ -107,6 +107,34 @@ public partial class InstructionBuilder
                 break;
             case Call call:
                 AddInstructions(call);
+                StoreVariable(Registers.Return_RAX, targetName);
+                break;
+            case List list:
+                for(var i = 0; i < list.Elements.Count; i++)
+                {
+                    var item = list.Elements[i];
+                    item.TryGetNodeValue(out int val);
+                    StoreListItem(targetName, i, val);
+                }
+                break;
+            case Subscript subscript:
+                if (subscript.Value.TryGetNodeValue(out string nameValue))
+                {
+                    var constSlice = (Constant) subscript.Slice;
+                    if (constSlice.TryGetNodeValue(out int indexValue))
+                    {
+                        var addr = Scope.GetListItemAddress(nameValue, indexValue);
+                        StoreVariable(addr, targetName);
+                    }
+                    else
+                    {
+                        throw new NotImplementedException();
+                    }
+                }
+                else
+                {
+                    throw new NotImplementedException();
+                }
                 break;
             default:
                 throw new NotImplementedException();
@@ -317,6 +345,13 @@ public partial class InstructionBuilder
         if (value is RegisterOperand reg) return StoreVariable(reg.RegisterValue, name);
         if (value is MemoryOperand mem) return StoreVariable(mem.AddressValue, name);
         throw new ArgumentException();
+    }
+
+    public MemoryLocation StoreListItem(string name, int index, int value)
+    {
+        var address = Scope.AddListItemToStack(name, index);
+        Instructions.Add(new Instructions.Mov(address, value));
+        return address;
     }
     
     public MemoryLocation StoreVariable(int value, string? name = null)

@@ -11,6 +11,7 @@ public class Scope
     }
 
     private Dictionary<string, MemoryLocation> _localVariables = [];
+    private Dictionary<string, List<MemoryLocation>> _lists = [];
 
     private int _tempVariableCount;
 
@@ -27,6 +28,29 @@ public class Scope
     };
 
     private Dictionary<Register, bool> _registerDict => _realRegisterDict;
+
+    //TODO:
+    public MemoryLocation AddListItemToStack(string name, int index)
+    {
+        if (_lists.ContainsKey(name) && _lists[name].Count > index)
+        {
+            return _lists[name][index];
+        }
+        else if (_lists.ContainsKey(name) && index == _lists[name].Count)
+        {
+            var addr = GetNextStackAddress();
+            _currentOffset++;
+            _lists[name].Add(addr);
+            return addr;
+        }
+        else
+        {
+            var addr = GetNextStackAddress();
+            _currentOffset++;
+            _lists.Add(name, [addr]);
+            return addr;
+        }
+    }
     
     //TODO: Rename
     public MemoryLocation PushToStack(string name)
@@ -43,6 +67,7 @@ public class Scope
 
         var address = GetNextStackAddress();
         _localVariables.Add(name, address);
+        _currentOffset++;
         return address;
     }
 
@@ -53,10 +78,17 @@ public class Scope
         return _localVariables[name];
     }
 
+    public MemoryLocation GetListItemAddress(string name, int index)
+    {
+        return _lists[name][index];
+    }
+
+    private int _currentOffset = 0;
+
     public int CalculateNextOffset()
     {
         var int32Size = 4;
-        return (_localVariables.Count + 1) * int32Size * -1;
+        return (_currentOffset + 1) * int32Size * -1;
     }
 
     public MemoryLocation GetNextStackAddress()

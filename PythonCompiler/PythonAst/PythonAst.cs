@@ -58,6 +58,10 @@ public class Node
                 return new StringConstant(targetObj);
             case "NoneType":
                 return new NoneConstant();
+            case "List":
+                return new List(targetObj);
+            case "Tuple":
+                return new Tuple(targetObj);
             
             // VariableNodes
             case "Name":
@@ -99,6 +103,11 @@ public class Node
             case "GtE":
                 return new ComparisonOperators.GtE();
             // SubscriptNodes
+            
+            case "Subscript":
+                return new Subscript(targetObj);
+            case "Slice":
+                return new Slice(targetObj);
             
             // ComprehensionNodes
             
