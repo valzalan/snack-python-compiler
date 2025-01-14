@@ -4,12 +4,6 @@ public static partial class Instructions
 {
     public class Compare : DoubleOperandInstruction
     {
-        //TODO: Remove
-        public Compare(Location destination, Operand source) : base(destination, source)
-        {
-            if (source is LabelOperand) throw new ArgumentException();
-        }
-        
         // Possible combinations:
         
         // Register - Register
@@ -19,6 +13,16 @@ public static partial class Instructions
         // Memory - Register
         // Memory - Immediate
 
+        public Compare(Register destination, Operand source) : base(destination, source)
+        {
+            if (source is LabelOperand) throw new ArgumentException();
+        }
+        
+        public Compare(MemoryLocation destination, Operand source) : base(destination, source)
+        {
+            if (source is LabelOperand or MemoryOperand) throw new ArgumentException();
+        }
+        
         public Compare(Register destination, Register source) : base(destination, source)
         {
         }

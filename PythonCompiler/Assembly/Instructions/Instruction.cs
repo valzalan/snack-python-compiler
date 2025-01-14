@@ -69,11 +69,10 @@ public abstract class DoubleOperandInstruction : Instruction
     
     public override string ToString()
     {
-        //TODO: Check definitive rules (again)
-        if (Destination is MemoryOperand && Source is ImmediateOperand)
-        {
-            return $"    {OpCode} {Enum.GetName(OperandSize).ToUpper()} {Destination}, {Source}\n";
-        }
-        return $"    {OpCode} {Destination}, {Source}\n";
+        var sizeStr = Enum.GetName(OperandSize).ToUpper();
+        var destSize = Destination is MemoryOperand ? $"{sizeStr} " : "";
+        var srcSize = Source is MemoryOperand ? $"{sizeStr} " : "";
+        
+        return $"    {OpCode} {destSize}{Destination}, {srcSize}{Source}\n";
     }
 }

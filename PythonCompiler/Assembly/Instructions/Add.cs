@@ -4,12 +4,6 @@ public static partial class Instructions
 {
     public class Add : DoubleOperandInstruction
     {
-        //TODO: Remove
-        public Add(Location destination, Operand source) : base(destination, source)
-        {
-            if (source is LabelOperand) throw new ArgumentException();
-        }
-        
         // Possible combinations:
         
         // Register - Register
@@ -17,6 +11,11 @@ public static partial class Instructions
         // Register - Immediate
         // Memory - Register
         // Memory - Immediate
+        
+        public Add(MemoryLocation destination, Operand operand) : base(destination, operand)
+        {
+            if (operand is MemoryOperand) throw new ArgumentException();
+        }
 
         public Add(Register destination, Register source) : base(destination, source)
         {
