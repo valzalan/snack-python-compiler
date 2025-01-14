@@ -70,8 +70,11 @@ public static class Registers
     public static Register RCX => new("rcx");
     // Fifth int arg
     public static Register R8 => new("r8");
+    public static Register R8d => new("r8d");
+
     // Sixth int arg
     public static Register R9 => new("r9");
+    public static Register R9d => new("r9d");
 
     public static Register EAX => new("eax");
 
@@ -84,19 +87,25 @@ public static class Registers
     public static Register Rbx => new("rbx");
         
     #region CalleeOwned
-        
+    
     public static Register R10 => new("r10");
+    public static Register R10d => new("r10d");
     public static Register R11 => new("r11");
-        
+    public static Register R11d => new("r11d");
+    
     #endregion
         
     #region CallerOwned
         
     public static Register R12 => new("r12");
+    public static Register R12d => new("r12d");
     public static Register R13 => new("r13");
+    public static Register R13d => new("r13d");
     public static Register R14 => new("r14");
+    public static Register R14d => new("r14d");
     public static Register R15 => new("r15");
-        
+    public static Register R15d => new("r15d");
+
     #endregion
 
     #endregion

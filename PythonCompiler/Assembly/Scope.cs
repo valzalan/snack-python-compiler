@@ -21,10 +21,10 @@ public class Scope
     private Dictionary<Register, bool> _virtualRegisterDict = new();
     private Dictionary<Register, bool> _realRegisterDict = new()
     {
-        { Registers.R12, true },
-        { Registers.R13, true },
-        { Registers.R14, true },
-        { Registers.R15, true },
+        { Registers.R12d, true },
+        { Registers.R13d, true },
+        { Registers.R14d, true },
+        { Registers.R15d, true },
     };
 
     private Dictionary<Register, bool> _registerDict => _realRegisterDict;
