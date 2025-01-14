@@ -2,17 +2,6 @@ using PythonCompiler.PythonAst;
 
 namespace PythonCompiler.Assembly;
 
-// ; Example 12.1b. For-loop, not optimized
-// mov ecx, n ; Load n
-// xor eax, eax ; i = 0
-// LoopTop:
-// cmp eax, ecx ; i < n
-// jge LoopEnd ; Exit when i >= n
-// ; (loop body) ; Loop body goes here
-// add eax, 1 ; i++
-// jmp LoopTop ; Jump back
-// LoopEnd:
-
 public partial class InstructionBuilder
 {
     public void AddLoopInstructions(List<Node> body, string loopVarName, RangeValues range)
@@ -22,23 +11,30 @@ public partial class InstructionBuilder
 
         var loopVar = StoreVariable(range.Start, loopVarName);
         
-        var reg = Scope.ReserveNextRegister();
-        
-        // load loop variable
-        Instructions.Add(new Instructions.Mov(reg, loopVar));
-        
         Instructions.Add(new Instructions.Jump(loopEndLabel));
         
         AddNewLocalLabel(loopBodyLabel);
-        // update loop counter
-        Instructions.Add(new Instructions.Add(reg, range.Increment));
         AddInstructions(body);
         
-        AddNewLocalLabel(loopEndLabel);
-        Instructions.Add(new Instructions.Compare(reg, range.End));
-        Instructions.Add(new Instructions.JumpIfNotEqual(loopBodyLabel));
+        // update loop counter
+        Instructions.Add(new Instructions.Add(loopVar, range.Increment));
         
-        Scope.FreeRegister(reg);
+        AddNewLocalLabel(loopEndLabel);
+        Instructions.Add(new Instructions.Compare(loopVar, range.End));
+
+        //TODO: Handle case when increment is a variable
+        if (range.IsKnownIncreasing())
+        {
+            Instructions.Add(new Instructions.JumpIfLess(loopBodyLabel));
+        }
+        else if (range.IsKnownDecreasing())
+        {
+            Instructions.Add(new Instructions.JumpIfGreater(loopBodyLabel));
+        }
+        else
+        {
+            Instructions.Add(new Instructions.JumpIfNotEqual(loopBodyLabel));
+        }
     }
     
     //TODO:
@@ -99,4 +95,14 @@ public class RangeValues
     public Operand Start = new ImmediateOperand(0);
     public Operand End;
     public Operand Increment = new ImmediateOperand(1);
+    
+    public bool IsKnownIncreasing()
+    {
+        return Increment is ImmediateOperand imm && imm.ImmediateValue > 0;
+    }
+    
+    public bool IsKnownDecreasing()
+    {
+        return Increment is ImmediateOperand imm && imm.ImmediateValue < 0;
+    }
 }
