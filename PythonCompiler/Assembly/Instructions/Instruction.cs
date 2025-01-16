@@ -63,14 +63,16 @@ public abstract class DoubleOperandInstruction : Instruction
     public LocationOperand Destination;
     public Operand Source;
     
-    //TODO:
-    public Instructions.Size OperandSize = Instructions.Size.DWord;
-    
     public override string ToString()
     {
-        var sizeStr = Enum.GetName(OperandSize).ToUpper();
+        var sizeStr = Instructions.Sizes.DWord;
         var destSize = Destination is MemoryOperand ? $"{sizeStr} " : "";
         var srcSize = Source is MemoryOperand ? $"{sizeStr} " : "";
+        
+        if (Destination is RegisterOperand destOp && Source is MemoryOperand)
+        {
+            srcSize = $"{destOp.RegisterValue.Size} ";
+        }
         
         return $"    {OpCode} {destSize}{Destination}, {srcSize}{Source}\n";
     }

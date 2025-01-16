@@ -3,16 +3,28 @@ namespace PythonCompiler.Assembly;
 //NOTE: NASM, 64bit 
 public static partial class Instructions
 {
-    public enum Size
+    public static class Sizes
     {
         // 8
-        Byte,
+        public static Size Byte = new("BYTE");
         // 16
-        Word,
+        public static Size Word = new("WORD");
         // 32
-        DWord,
+        public static Size DWord = new("DWORD");
         // 64
-        QWord
+        public static Size QWord = new("QWORD");
+    }
+
+    public class Size
+    {
+        public Size(string value)
+        {
+            Value = value;
+        }
+
+        public string Value;
+
+        public override string ToString() => Value;
     }
 
     public class Call : SingleOperandInstruction

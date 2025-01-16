@@ -10,8 +10,15 @@ public class Register : Location
     {
         Name = name;
     }
+    
+    public Register(string name, Instructions.Size size)
+    {
+        Name = name;
+        Size = size;
+    }
 
     public string Name { get; }
+    public Instructions.Size Size { get; } = Instructions.Sizes.QWord;
 
     public override string ToString() => Name;
 }
@@ -70,15 +77,15 @@ public static class Registers
     public static Register RCX => new("rcx");
     // Fifth int arg
     public static Register R8 => new("r8");
-    public static Register R8d => new("r8d");
+    public static Register R8d => new("r8d", Instructions.Sizes.DWord);
 
     // Sixth int arg
     public static Register R9 => new("r9");
-    public static Register R9d => new("r9d");
+    public static Register R9d => new("r9d", Instructions.Sizes.DWord);
 
-    public static Register EAX => new("eax");
+    public static Register EAX => new("eax", Instructions.Sizes.DWord);
 
-    public static Register EDX => new("edx");
+    public static Register EDX => new("edx", Instructions.Sizes.DWord);
         
     #endregion
 
@@ -89,22 +96,22 @@ public static class Registers
     #region CalleeOwned
     
     public static Register R10 => new("r10");
-    public static Register R10d => new("r10d");
+    public static Register R10d => new("r10d", Instructions.Sizes.DWord);
     public static Register R11 => new("r11");
-    public static Register R11d => new("r11d");
+    public static Register R11d => new("r11d", Instructions.Sizes.DWord);
     
     #endregion
         
     #region CallerOwned
         
     public static Register R12 => new("r12");
-    public static Register R12d => new("r12d");
+    public static Register R12d => new("r12d", Instructions.Sizes.DWord);
     public static Register R13 => new("r13");
-    public static Register R13d => new("r13d");
+    public static Register R13d => new("r13d", Instructions.Sizes.DWord);
     public static Register R14 => new("r14");
-    public static Register R14d => new("r14d");
+    public static Register R14d => new("r14d", Instructions.Sizes.DWord);
     public static Register R15 => new("r15");
-    public static Register R15d => new("r15d");
+    public static Register R15d => new("r15d", Instructions.Sizes.DWord);
 
     #endregion
 
