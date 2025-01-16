@@ -12,7 +12,6 @@ public class Label : SourceLine
     }
 
     public string Name;
-    // public List<string> LocalLabels = [];
 
     public override string ToString()
     {

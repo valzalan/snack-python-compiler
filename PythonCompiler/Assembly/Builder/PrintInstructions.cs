@@ -6,28 +6,79 @@ public partial class InstructionBuilder
 {
     public void Print(string value)
     {
-        var label = $"strConst{Generator.StringConstants.Count}";
-        Generator.StringConstants.Add(label, value);
-        var constAddr = new MemoryLocation(label);
-        Instructions.Add(new Instructions.Lea(Registers.RDI, constAddr));
-        AddPrintInstructions();
+        var address = Generator.AddStringConstant(value);
+        
+        // caller - save register
+        Instructions.Add(new Instructions.Push(Registers.Return_RAX));
+        // caller - save register
+        Instructions.Add(new Instructions.Push(Registers.RCX));
+        // set 1st parameter (format)
+        Instructions.Add(new Instructions.Lea(Registers.RDI, address));
+        // zero rax before call to printf
+        Instructions.Add(new Instructions.Xor(Registers.Return_RAX, Registers.Return_RAX));
+        // align stack pointer
+        Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, 8));
+        // printf(format, value)
+        Instructions.Add(new Instructions.Call("_printf"));
+        Instructions.Add(new Instructions.Add(Registers.StackPointer_RSP, 8));
+        // restore caller-saved register
+        Instructions.Add(new Instructions.Pop(Registers.RCX));
+        // restore caller-saved register
+        Instructions.Add(new Instructions.Pop(Registers.Return_RAX));
     }
-
+    
     public void Print(int value)
     {
-        var addr = StoreVariable(value + 48);
-        Instructions.Add(new Instructions.Lea(Registers.RDI, addr));
-        AddPrintInstructions();
+        // caller - save register
+        Instructions.Add(new Instructions.Push(Registers.Return_RAX));
+        // caller - save register
+        Instructions.Add(new Instructions.Push(Registers.RCX));
+        // set 1st parameter (format)
+        Instructions.Add(new Instructions.Lea(Registers.RDI, Generator.PrintfIntFormat.Address));
+        // set 2nd parameter (value to print)
+        Instructions.Add(new Instructions.Mov(Registers.RSI, value));
+        // zero rax before call to printf
+        Instructions.Add(new Instructions.Xor(Registers.Return_RAX, Registers.Return_RAX));
+        // align stack pointer
+        Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, 8));
+        // printf(format, value)
+        Instructions.Add(new Instructions.Call("_printf"));
+        Instructions.Add(new Instructions.Add(Registers.StackPointer_RSP, 8));
+        // restore caller-saved register
+        Instructions.Add(new Instructions.Pop(Registers.RCX));
+        // restore caller-saved register
+        Instructions.Add(new Instructions.Pop(Registers.Return_RAX));
     }
     
     public void Print(MemoryLocation location, bool isInteger)
     {
-        var register = LoadVariable(location);
-        if (isInteger) Instructions.Add(new Instructions.Add(register, 48));
-        var addr = StoreVariable(register);
-        Instructions.Add(new Instructions.Lea(Registers.RDI, addr));
-        AddPrintInstructions();
-        Scope.FreeRegister(register);
+        // caller - save register
+        Instructions.Add(new Instructions.Push(Registers.Return_RAX));
+        // caller - save register
+        Instructions.Add(new Instructions.Push(Registers.RCX));
+        if (isInteger)
+        {
+            // set 1st parameter (format)
+            Instructions.Add(new Instructions.Lea(Registers.RDI, Generator.PrintfIntFormat.Address));
+            // set 2nd parameter (value to print)
+            Instructions.Add(new Instructions.Mov(Registers.RSI, location));
+        }
+        else
+        {
+            Instructions.Add(new Instructions.Lea(Registers.RDI, location));
+        }
+        
+        // zero rax before call to printf
+        Instructions.Add(new Instructions.Xor(Registers.Return_RAX, Registers.Return_RAX));
+        // align stack pointer
+        Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, 8));
+        // printf(format, value)
+        Instructions.Add(new Instructions.Call("_printf"));
+        Instructions.Add(new Instructions.Add(Registers.StackPointer_RSP, 8));
+        // restore caller-saved register
+        Instructions.Add(new Instructions.Pop(Registers.RCX));
+        // restore caller-saved register
+        Instructions.Add(new Instructions.Pop(Registers.Return_RAX));
     }
 
     public void Print(Call callNode)
@@ -35,7 +86,7 @@ public partial class InstructionBuilder
         var printArgNode = callNode.Args[0];
         if (printArgNode is Constant constNode)
         {
-            if (constNode.Value is StringConstant strConst)
+            if (constNode.Value is PythonAst.StringConstant strConst)
             {
                 Print(strConst.StringValue);
             }
@@ -48,13 +99,5 @@ public partial class InstructionBuilder
         {
             Print(Scope.GetVariableAddress(argName.Id), true);
         }
-    }
-    
-    public void AddPrintInstructions()
-    {
-        Instructions.Add(new Instructions.Sub(Registers.StackPointer_RSP, 8));
-        // NOTE: Prints value stored in address stored in RDI register
-        Instructions.Add(new Instructions.Call("_puts"));
-        Instructions.Add(new Instructions.Add(Registers.StackPointer_RSP, 8));
     }
 }

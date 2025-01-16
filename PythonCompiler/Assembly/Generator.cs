@@ -7,8 +7,6 @@ public static class Generator
 {
     public static List<SourceLine> SourceLines = [];
     
-    public static Dictionary<string, string> StringConstants = [];
-
     public static string EntryPointLabelName = "_main";
     // TODO: Avoid name collisions later
     public static string ExitPointLabelName = "exit";
@@ -36,27 +34,60 @@ public static class Generator
         }
 
         result += DataSectionStr;
-        foreach (var pair in StringConstants)
+        
+        foreach (var item in StringConstants)
         {
-            result += GetDataLabelStr(pair.Key, pair.Value);
+            result += item;
         }
+        
         return result;
     }
     
     public static string PreprocessorStr = 
         $"""
         global {EntryPointLabelName}
-        extern _puts
+        extern _printf
         
         """;
 
     public static string TextSectionStr = "section .text\n";
-    public static string DataSectionStr = "section .data\n";
-    
-    public static string GetDataLabelStr(string labelName, string labelValue) => 
-        $"""
-            {labelName}:
-            default rel
-            db "{labelValue}", 0
-         """;
+    public static string DataSectionStr = "section .data\ndefault rel\n";
+
+    //TODO: Collisions later?
+    public static StringConstant PrintfIntFormat = new("printfIntFormat", "%d");
+    public static List<StringConstant> StringConstants = [PrintfIntFormat];
+
+    public static MemoryLocation AddStringConstant(string value, string? name = null)
+    {
+        name ??= $"strConst{StringConstants.Count}";
+        var strConst = new StringConstant(name, value);
+        StringConstants.Add(strConst);
+        return strConst.Address;
+    }
+}
+
+public class StringConstant
+{
+    public StringConstant(string name, string value)
+    {
+        Name = name;
+        Value = value;
+        Address = new MemoryLocation(name);
+    }
+
+    public string Name;
+    public string Value;
+    public MemoryLocation Address;
+
+    public override string ToString()
+    {
+        // NOTE: '10': newline character
+        // NOTE: '0': closing zero
+        // NOTE: Python print() prints with a closing newline by default
+        return $"""
+                   {Name}:
+                   db "{Value}", 10, 0
+                   
+                """;
+    }
 }
