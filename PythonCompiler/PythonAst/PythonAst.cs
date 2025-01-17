@@ -1,4 +1,6 @@
+using System.Text;
 using Python.Runtime;
+using PythonCompiler.Assembly;
 
 namespace PythonCompiler.PythonAst;
 
@@ -142,7 +144,7 @@ public class Node
 
 public static class PythonAstExtensions
 {
-    public static bool TryGetNodeValue(this Node node, out int value)
+    public static bool TryGetIntValue(this Node node, out int value)
     {
         if (node is IntConstant intConstant)
         {
@@ -152,15 +154,15 @@ public static class PythonAstExtensions
 
         if (node is Constant constant)
         {
-            var success = constant.Value.TryGetNodeValue(out int intVal);
+            var success = constant.Value.TryGetIntValue(out int intVal);
             value = intVal;
             return success;
         }
 
         if (node is BinOp binOp)
         {
-            var left = binOp.Left.TryGetNodeValue(out int leftVal);
-            var right = binOp.Right.TryGetNodeValue(out int rightVal);
+            var left = binOp.Left.TryGetIntValue(out int leftVal);
+            var right = binOp.Right.TryGetIntValue(out int rightVal);
             if (left && right)
             {
                 switch (binOp.Operator)
@@ -207,7 +209,7 @@ public static class PythonAstExtensions
 
         if (node is UnaryOp unaryOp)
         {
-            var success = TryGetNodeValue(unaryOp.Operand, out int intVal);
+            var success = TryGetIntValue(unaryOp.Operand, out int intVal);
             switch (unaryOp.Operator)
             {
                 case UnaryOperators.USub:
@@ -230,24 +232,68 @@ public static class PythonAstExtensions
         return false;
     }
     
-    public static bool TryGetNodeValue(this Node node, out string nameValue)
+    public static bool TryGetStringValue(this Node node, out string str)
     {
-        if (node is Name name)
+        if (node is StringConstant strConstant)
         {
-            nameValue = name.Id;
+            str = strConstant.StringValue;
             return true;
         }
-        nameValue = null;
+
+        if (node is Constant constant)
+        {
+            var success = constant.Value.TryGetStringValue(out string stringVal);
+            str = stringVal;
+            return success;
+        }
+
+        if (node is BinOp binOp)
+        {
+            var leftStr = binOp.Left.TryGetStringValue(out string leftStrVal);
+            var leftInt = binOp.Left.TryGetIntValue(out int leftIntVal);
+            var rightStr = binOp.Right.TryGetStringValue(out string rightStrVal);
+            var rightInt = binOp.Right.TryGetIntValue(out int rightIntVal);
+
+            if (leftStr && rightStr && binOp.Operator is BinaryOperators.Add)
+            {
+                str = leftStrVal + rightStrVal;
+                return true;
+            }
+            if (leftStr && rightInt && binOp.Operator is BinaryOperators.Mult)
+            {
+                str = MultiplyStringConstant(leftStrVal, rightIntVal);
+                return true;
+            }
+            if (leftInt && rightStr && binOp.Operator is BinaryOperators.Mult)
+            {
+                str = MultiplyStringConstant(rightStrVal, leftIntVal);
+                return true;
+            }
+        }
+        str = null;
         return false;
     }
-    
-    public static int ToInt(this Node node)
+
+    public static bool TryGetNameValue(this Node node, out string name)
     {
-        return ((IntConstant) ((Constant) node).Value).IntValue;
+        if (node is Name nameNode)
+        {
+            name = nameNode.Id;
+            return true;
+        }
+
+        name = null;
+        return false;
     }
+
     
-    public static string ToString(this Node node)
+    public static string MultiplyStringConstant(string str, int count)
     {
-        return ((StringConstant) ((Constant) node).Value).StringValue;
+        var res = "";
+        for (var i = 0; i < count; i++)
+        {
+            res += str;
+        }
+        return res;
     }
 }

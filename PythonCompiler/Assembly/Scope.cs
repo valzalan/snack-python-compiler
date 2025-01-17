@@ -1,3 +1,5 @@
+using PythonCompiler.PythonAst;
+
 namespace PythonCompiler.Assembly;
 
 public class Scope
@@ -10,6 +12,7 @@ public class Scope
         }
     }
 
+    //TODO: Store type information
     private Dictionary<string, MemoryLocation> _localVariables = [];
     private Dictionary<string, List<MemoryLocation>> _lists = [];
 
@@ -30,7 +33,7 @@ public class Scope
     private Dictionary<Register, bool> _registerDict => _realRegisterDict;
 
     //TODO:
-    public MemoryLocation AddListItemToStack(string name, int index)
+    public MemoryLocation AddListItemToStack(int index, string name)
     {
         if (_lists.ContainsKey(name) && _lists[name].Count > index)
         {
@@ -60,6 +63,7 @@ public class Scope
             return _localVariables[name];
         }
         
+        //TODO:
         if (name == NextTempVariableName)
         {
             _tempVariableCount++;
@@ -75,12 +79,38 @@ public class Scope
     
     public MemoryLocation GetVariableAddress(string name)
     {
-        return _localVariables[name];
+        if (_localVariables.ContainsKey(name))
+        {
+            return _localVariables[name];
+        }
+        else
+        {
+            return _lists[name][0];
+        }
     }
 
     public MemoryLocation GetListItemAddress(string name, int index)
     {
         return _lists[name][index];
+    }
+    
+    public MemoryLocation TryGetListItemAddress(Subscript subscript)
+    {
+        if (subscript.Value.TryGetNameValue(out string name))
+        {
+            if (subscript.Slice.TryGetIntValue(out int index))
+            {
+                return GetListItemAddress(name, index);
+            }
+            else if (subscript.Slice.TryGetNameValue(out string indexName))
+            {
+                // var reg = LoadVariable(name.Id);
+                //TODO: mov dest, [reg + (index * 4)]
+                // Instructions.Add(new Instructions.Mov());
+                throw new NotImplementedException();
+            }
+        }
+        throw new NotImplementedException();
     }
 
     private int _currentOffset = 0;

@@ -50,6 +50,7 @@ public partial class InstructionBuilder
         Instructions.Add(new Instructions.Pop(Registers.Return_RAX));
     }
     
+    //TODO: Handle other variable types
     public void Print(MemoryLocation location, bool isInteger)
     {
         // caller - save register
@@ -97,7 +98,17 @@ public partial class InstructionBuilder
         }
         else if (printArgNode is Name argName)
         {
-            Print(Scope.GetVariableAddress(argName.Id), true);
+            var addr = Scope.GetVariableAddress(argName.Id);
+            Print(addr, true);
+        }
+        else if (printArgNode is Subscript subscript)
+        {
+            var addr = Scope.TryGetListItemAddress(subscript);
+            Print(addr, true);
+        }
+        else
+        {
+            throw new NotImplementedException();
         }
     }
 }

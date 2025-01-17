@@ -90,11 +90,24 @@ public partial class InstructionBuilder
         switch (assignNode.Value)
         {
             case Constant constant:
-                //TODO: Other value types
-                var value = constant.ToInt();
-                StoreVariable(value, targetName);
+                if (constant.TryGetIntValue(out int intVal))
+                {
+                    StoreVariable(intVal, targetName);
+                }
+                else if (constant.TryGetStringValue(out string str))
+                {
+                    for (var i = 0; i < str.Length; i++)
+                    {
+                        StoreListItem(i, str[i], targetName);
+                    }
+                }
+                else
+                {
+                    throw new NotImplementedException();
+                }
                 break;
             case Name name:
+                // TODO: Should copy instead
                 var srcAddress = Scope.GetVariableAddress(name.Id);
                 StoreVariable(srcAddress, targetName);
                 break;
@@ -113,28 +126,13 @@ public partial class InstructionBuilder
                 for(var i = 0; i < list.Elements.Count; i++)
                 {
                     var item = list.Elements[i];
-                    item.TryGetNodeValue(out int val);
-                    StoreListItem(targetName, i, val);
+                    item.TryGetIntValue(out int val);
+                    StoreListItem(i, val, targetName);
                 }
                 break;
             case Subscript subscript:
-                if (subscript.Value.TryGetNodeValue(out string nameValue))
-                {
-                    var constSlice = (Constant) subscript.Slice;
-                    if (constSlice.TryGetNodeValue(out int indexValue))
-                    {
-                        var addr = Scope.GetListItemAddress(nameValue, indexValue);
-                        StoreVariable(addr, targetName);
-                    }
-                    else
-                    {
-                        throw new NotImplementedException();
-                    }
-                }
-                else
-                {
-                    throw new NotImplementedException();
-                }
+                var addr = Scope.TryGetListItemAddress(subscript);
+                StoreVariable(addr, targetName);
                 break;
             default:
                 throw new NotImplementedException();
@@ -143,7 +141,7 @@ public partial class InstructionBuilder
     
     public Register AddInstructions(UnaryOp unaryOp, string targetName)
     {
-        if (unaryOp.TryGetNodeValue(out int computedVal))
+        if (unaryOp.TryGetIntValue(out int computedVal))
         {
             var addr = StoreVariable(computedVal, targetName);
             return LoadVariable(addr);
@@ -158,7 +156,7 @@ public partial class InstructionBuilder
 
     public Register AddInstructions(BinOp binOpNode, string targetName)
     {
-        if (binOpNode.TryGetNodeValue(out int computedVal))
+        if (binOpNode.TryGetIntValue(out int computedVal))
         {
             var addr = StoreVariable(computedVal, targetName);
             return LoadVariable(addr);
@@ -235,11 +233,31 @@ public partial class InstructionBuilder
             case Name name:
                 return LoadVariable(name.Id);
             case Constant constant:
-                return LoadIntValue(constant.ToInt());
+                if (constant.TryGetIntValue(out int intVal))
+                {
+                    return LoadIntValue(intVal);
+                }
+                else if (constant.TryGetStringValue(out string str))
+                {
+                    var name = Scope.NextTempVariableName;
+                    var strAddr = StoreListItem(0, str[0], name);
+                    for (var i = 1; i < str.Length; i++)
+                    {
+                        StoreListItem(i, str[i], name);
+                    }
+                    return LoadVariable(strAddr);
+                }
+                else
+                {
+                    throw new NotImplementedException();
+                }
             case BinOp binOp:
                 return AddInstructions(binOp, Scope.NextTempVariableName);
             case UnaryOp unaryOp:
                 return AddInstructions(unaryOp, Scope.NextTempVariableName);
+            case Subscript subscript:
+                var addr = Scope.TryGetListItemAddress(subscript);
+                return LoadVariable(addr);
             default:
                 throw new NotImplementedException();
         }
@@ -248,16 +266,18 @@ public partial class InstructionBuilder
     //TODO:
     public Operand GetNodeValue(Node node)
     {
-        if (node.TryGetNodeValue(out int intValue))
+        if (node.TryGetIntValue(out int intValue))
         {
             return new ImmediateOperand(intValue);
         }
         
-        if (node.TryGetNodeValue(out string name))
+        if (node.TryGetNameValue(out string name))
         {
             var register = LoadVariable(name);
             return new RegisterOperand(register);
         }
+        
+        //TODO: string constants?
 
         if (node is BinOp binOp)
         {
@@ -347,9 +367,9 @@ public partial class InstructionBuilder
         throw new ArgumentException();
     }
 
-    public MemoryLocation StoreListItem(string name, int index, int value)
+    public MemoryLocation StoreListItem(int index, int value, string name)
     {
-        var address = Scope.AddListItemToStack(name, index);
+        var address = Scope.AddListItemToStack(index, name);
         Instructions.Add(new Instructions.Mov(address, value));
         return address;
     }
