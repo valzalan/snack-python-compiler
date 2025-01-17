@@ -98,13 +98,25 @@ public partial class InstructionBuilder
         }
         else if (printArgNode is Name argName)
         {
-            var addr = Scope.GetVariableAddress(argName.Id);
+            var addr = Scope.GetVariable(argName.Id).Address;
             Print(addr, true);
         }
         else if (printArgNode is Subscript subscript)
         {
-            var addr = Scope.TryGetListItemAddress(subscript);
-            Print(addr, true);
+            if (subscript.Value.TryGetNameValue(out var listName) && subscript.Slice.TryGetIntValue(out var index))
+            {
+                var addr = Scope.GetListItem(listName, index).Address;
+                //TODO:
+                Print(addr, true);
+            }
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+        else if (printArgNode is BinOp binOp)
+        {
+            throw new NotImplementedException();
         }
         else
         {

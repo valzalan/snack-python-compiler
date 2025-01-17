@@ -108,7 +108,7 @@ public partial class InstructionBuilder
                 break;
             case Name name:
                 // TODO: Should copy instead
-                var srcAddress = Scope.GetVariableAddress(name.Id);
+                var srcAddress = Scope.GetVariable(name.Id).Address;
                 StoreVariable(srcAddress, targetName);
                 break;
             case UnaryOp unaryOp:
@@ -131,15 +131,22 @@ public partial class InstructionBuilder
                 }
                 break;
             case Subscript subscript:
-                var addr = Scope.TryGetListItemAddress(subscript);
-                StoreVariable(addr, targetName);
+                if (subscript.Value.TryGetNameValue(out var listName) && subscript.Slice.TryGetIntValue(out var index))
+                {
+                    var addr = Scope.GetListItem(listName, index).Address;
+                    StoreVariable(addr, targetName);
+                }
+                else
+                {
+                    throw new NotImplementedException();
+                }
                 break;
             default:
                 throw new NotImplementedException();
         }
     }
     
-    public Register AddInstructions(UnaryOp unaryOp, string targetName)
+    public Register AddInstructions(UnaryOp unaryOp, string? targetName = null)
     {
         if (unaryOp.TryGetIntValue(out int computedVal))
         {
@@ -154,7 +161,7 @@ public partial class InstructionBuilder
         }
     }
 
-    public Register AddInstructions(BinOp binOpNode, string targetName)
+    public Register AddInstructions(BinOp binOpNode, string? targetName = null)
     {
         if (binOpNode.TryGetIntValue(out int computedVal))
         {
@@ -239,11 +246,10 @@ public partial class InstructionBuilder
                 }
                 else if (constant.TryGetStringValue(out string str))
                 {
-                    var name = Scope.NextTempVariableName;
-                    var strAddr = StoreListItem(0, str[0], name);
+                    var strAddr = StoreListItem(0, str[0]);
                     for (var i = 1; i < str.Length; i++)
                     {
-                        StoreListItem(i, str[i], name);
+                        StoreListItem(i, str[i]);
                     }
                     return LoadVariable(strAddr);
                 }
@@ -252,12 +258,20 @@ public partial class InstructionBuilder
                     throw new NotImplementedException();
                 }
             case BinOp binOp:
-                return AddInstructions(binOp, Scope.NextTempVariableName);
+                return AddInstructions(binOp);
             case UnaryOp unaryOp:
-                return AddInstructions(unaryOp, Scope.NextTempVariableName);
+                return AddInstructions(unaryOp);
             case Subscript subscript:
-                var addr = Scope.TryGetListItemAddress(subscript);
-                return LoadVariable(addr);
+                if (subscript.Value.TryGetNameValue(out var listName) && subscript.Slice.TryGetIntValue(out var index))
+                {
+                    var addr = Scope.GetListItem(listName, index).Address;
+                    return LoadVariable(addr);
+                }
+                else
+                {
+                    throw new NotImplementedException();
+                }
+                break;
             default:
                 throw new NotImplementedException();
         }
@@ -367,33 +381,33 @@ public partial class InstructionBuilder
         throw new ArgumentException();
     }
 
-    public MemoryLocation StoreListItem(int index, int value, string name)
+    public MemoryLocation StoreListItem(int index, int value, string? name = null)
     {
-        var address = Scope.AddListItemToStack(index, name);
+        // TODO:
+        var address = Scope.AddNewListItem(index, typeof(int), name).Address;
         Instructions.Add(new Instructions.Mov(address, value));
         return address;
     }
     
     public MemoryLocation StoreVariable(int value, string? name = null)
     {
-        name ??= Scope.NextTempVariableName;
-        var address = Scope.PushToStack(name);
+        var address = Scope.AddNewVariable(typeof(int), name).Address;
         Instructions.Add(new Instructions.Mov(address, value));
         return address;
     }
     
+    //TODO: Check
     public MemoryLocation StoreVariable(Register register, string? name = null)
     {
-        name ??= Scope.NextTempVariableName;
-        var address = Scope.PushToStack(name);
+        var address = Scope.AddNewVariable(null, name).Address;
         Instructions.Add(new Instructions.Mov(address, register));
         return address;
     }
     
     public MemoryLocation StoreVariable(MemoryLocation srcAddress, string? name = null)
     {
-        name ??= Scope.NextTempVariableName;
-        var address = Scope.PushToStack(name);
+        // TODO: Type info by searching for srcAddr in scope?
+        var address = Scope.AddNewVariable(null, name).Address;
         var reg = Scope.ReserveNextRegister();
         Instructions.Add(new Instructions.Mov(reg, srcAddress));
         Instructions.Add(new Instructions.Mov(address, reg));
@@ -404,7 +418,7 @@ public partial class InstructionBuilder
     // NOTE: Free after call
     public Register LoadVariable(string name)
     {
-        var address = Scope.GetVariableAddress(name);
+        var address = Scope.GetVariable(name).Address;
         return LoadVariable(address);
     }
     
