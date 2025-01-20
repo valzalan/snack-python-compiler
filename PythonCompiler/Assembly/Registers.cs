@@ -53,6 +53,20 @@ public class MemoryLocation : Location
 
         throw new Exception();
     }
+
+    public override bool Equals(object? obj)
+    {
+        if (obj is MemoryLocation otherAddr)
+        {
+            if (DataLabel != null) return otherAddr.DataLabel == DataLabel;
+            //TODO: Check base location too
+            return otherAddr.Offset == Offset;
+        }
+        else
+        {
+            return false;
+        }
+    }
 }
 
 public static class Registers

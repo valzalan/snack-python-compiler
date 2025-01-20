@@ -6,7 +6,7 @@ public partial class InstructionBuilder
 {
     public void Print(string value)
     {
-        var address = Generator.AddStringConstant(value);
+        var address = Generator.AddStringConstant(value).Address;
         
         // caller - save register
         Instructions.Add(new Instructions.Push(Registers.Return_RAX));
@@ -51,22 +51,22 @@ public partial class InstructionBuilder
     }
     
     //TODO: Handle other variable types
-    public void Print(MemoryLocation location, bool isInteger)
+    public void Print(Variable variable)
     {
         // caller - save register
         Instructions.Add(new Instructions.Push(Registers.Return_RAX));
         // caller - save register
         Instructions.Add(new Instructions.Push(Registers.RCX));
-        if (isInteger)
+        if (variable.Type == typeof(int))
         {
             // set 1st parameter (format)
             Instructions.Add(new Instructions.Lea(Registers.RDI, Generator.PrintfIntFormat.Address));
             // set 2nd parameter (value to print)
-            Instructions.Add(new Instructions.Mov(Registers.RSI, location));
+            Instructions.Add(new Instructions.Mov(Registers.RSI, variable.Address));
         }
         else
         {
-            Instructions.Add(new Instructions.Lea(Registers.RDI, location));
+            Instructions.Add(new Instructions.Lea(Registers.RDI, variable.Address));
         }
         
         // zero rax before call to printf
@@ -98,16 +98,15 @@ public partial class InstructionBuilder
         }
         else if (printArgNode is Name argName)
         {
-            var addr = Scope.GetVariable(argName.Id).Address;
-            Print(addr, true);
+            var variable = Scope.GetVariable(argName.Id);
+            Print(variable);
         }
         else if (printArgNode is Subscript subscript)
         {
             if (subscript.Value.TryGetNameValue(out var listName) && subscript.Slice.TryGetIntValue(out var index))
             {
-                var addr = Scope.GetListItem(listName, index).Address;
-                //TODO:
-                Print(addr, true);
+                var addr = Scope.GetListItem(listName, index);
+                Print(addr);
             }
             else
             {

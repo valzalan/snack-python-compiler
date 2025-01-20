@@ -4,6 +4,10 @@ namespace PythonCompiler.Assembly;
 
 public class Variable
 {
+    public Variable()
+    {
+    }
+    
     public Variable(string name)
     {
         Name = name;
@@ -13,6 +17,13 @@ public class Variable
     {
         Name = name;
         Type = type;
+    }
+    
+    public Variable(string name, Type type, MemoryLocation address)
+    {
+        Name = name;
+        Type = type;
+        Address = address;
     }
 
     public string Name;
@@ -24,6 +35,10 @@ public class Variable
 public class ListVariable : Variable
 {
     public ListVariable(string name) : base(name, typeof(List))
+    {
+    }
+    
+    public ListVariable(string name, Type type) : base(name, type)
     {
     }
     
@@ -96,57 +111,84 @@ public class Scope
     public Variable AddNewVariable(Type type, string? name = null)
     {
         name ??= GetTempVariableName();
-        
-        var variable = new Variable(name, type)
-        {
-            Address = GetNextStackAddress(),
-        };
-
+        var variable = new Variable(name, type, GetNextStackAddress());
         _variables[name] = variable;
         _currentOffset++;
         return variable;
+    }
+
+    public void AddVariable(Variable variable)
+    {
+        _variables.Add(variable.Name, variable);
     }
     
     public Variable GetVariable(string name)
     {
         return _variables[name];
     }
-   
-    //TODO: Overwrites?
-    public Variable AddNewListItem(int index, Type type, string? name = null)
+    
+    public Variable GetVariable(MemoryLocation address)
+    {
+        foreach (var variable in _variables.Values)
+        {
+            if (variable is ListVariable listVar)
+            {
+                foreach (var item in listVar.Items)
+                {
+                    if (item.Address.Equals(address)) return item;
+                }
+            }
+            else
+            {
+                if (variable.Address.Equals(address)) return variable;
+            }
+        }
+        throw new ArgumentException();
+    }
+
+    public ListVariable AddNewList(List<Variable> items, string? name = null)
+    {
+        name ??= GetTempVariableName();
+        var listVariable = new ListVariable(name);
+        foreach (var item in items)
+        {
+            if (item.Type != typeof(string))
+            {
+                item.Address = GetNextStackAddress();
+                _currentOffset++;
+            }
+        }
+        listVariable.Items = items;
+        _variables.Add(name, listVariable);
+        return listVariable;
+    }
+    
+    public Variable AddNewListItem(int index, Type type, string name)
     {
         if (_variables.TryGetValue(name, out var found) && found is ListVariable listVar)
         {
             //TODO: Problems when list items are not consecutive?
             if (listVar.Items.Count == index)
             {
-                var newItem = new Variable(name)
+                var newItem = new Variable
                 {
-                    Address = GetNextStackAddress(),
-                    Type = type
+                    Type = type,
+                    Address = GetNextStackAddress()
                 };
-        
                 listVar.Items.Add(newItem);
                 _currentOffset++;
                 return newItem;
             }
             else
             {
-                throw new ArgumentException();
+                var newItem = new Variable
+                {
+                    Type = type,
+                    Address = listVar.Items[index].Address
+                };
+                listVar.Items[index] = newItem;
+                return newItem;
             }
-        }
-        else if(index == 0)
-        {
-            var listVariable = new ListVariable(name);
-            var firstItem = new Variable(name, type)
-            {
-                Address = GetNextStackAddress(),
-            };
-        
-            listVariable.Items.Add(firstItem);
-            _variables.Add(name, listVariable);
-            _currentOffset++;
-            return firstItem;
         }
 
         throw new NotImplementedException();
@@ -160,21 +202,5 @@ public class Scope
         }
 
         throw new NotImplementedException();
-    }
-
-    //TODO: ?
-    public bool ListItemExists(string name, int index)
-    {
-        if (_variables.TryGetValue(name, out var found) && found is ListVariable listVar)
-        {
-            return listVar.Items.Count > index;
-        }
-        return false;
-    }
-
-    //TODO: ?
-    public bool VariableExists(string name)
-    {
-        return _variables.ContainsKey(name);
     }
 }

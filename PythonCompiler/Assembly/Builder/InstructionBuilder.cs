@@ -81,13 +81,35 @@ public partial class InstructionBuilder
         
         Instructions.InsertRange(0, builder.Instructions);
     }
-    
-    public void AddInstructions(Assign assignNode)
-    {
-        //TODO: Handle multiple targets
-        var targetName = (assignNode.Targets[0] as Name).Id;
 
-        switch (assignNode.Value)
+    public void AssignListItem(Node value, string listName, int index)
+    {
+        switch (value)
+        {
+            case Constant constant:
+                if (constant.TryGetIntValue(out int intVal))
+                {
+                    StoreListItem(index, intVal, listName);
+                }
+                break;
+            case Subscript subscript:
+                if (subscript.Value.TryGetNameValue(out var sourceList) && subscript.Slice.TryGetIntValue(out var sourceIndex))
+                {
+                    var targetAddr = Scope.GetListItem(listName, index).Address;
+                    var sourceAddr = Scope.GetListItem(sourceList, sourceIndex).Address;
+                    var reg = LoadVariable(sourceAddr);
+                    Instructions.Add(new Instructions.Mov(targetAddr, reg));
+                    Scope.FreeRegister(reg);
+                }
+                break;
+            default:
+                throw new NotImplementedException();
+        }
+    }
+    
+    public void AssignVariable(Node value, string targetName)
+    {
+        switch (value)
         {
             case Constant constant:
                 if (constant.TryGetIntValue(out int intVal))
@@ -96,10 +118,7 @@ public partial class InstructionBuilder
                 }
                 else if (constant.TryGetStringValue(out string str))
                 {
-                    for (var i = 0; i < str.Length; i++)
-                    {
-                        StoreListItem(i, str[i], targetName);
-                    }
+                    StoreString(str, targetName);
                 }
                 else
                 {
@@ -123,12 +142,20 @@ public partial class InstructionBuilder
                 StoreVariable(Registers.Return_RAX, targetName);
                 break;
             case List list:
-                for(var i = 0; i < list.Elements.Count; i++)
+                var values = new List<Tuple<Type, object>>();
+                foreach (var node in list.Elements)
                 {
-                    var item = list.Elements[i];
-                    item.TryGetIntValue(out int val);
-                    StoreListItem(i, val, targetName);
+                    if (node.TryGetIntValue(out var intItem))
+                    {
+                        values.Add(new Tuple<Type, object>(typeof(int), intItem));
+                    }
+
+                    if (node.TryGetStringValue(out var strItem))
+                    {
+                        values.Add(new Tuple<Type, object>(typeof(string), strItem));
+                    }
                 }
+                StoreList(values, targetName);
                 break;
             case Subscript subscript:
                 if (subscript.Value.TryGetNameValue(out var listName) && subscript.Slice.TryGetIntValue(out var index))
@@ -143,6 +170,26 @@ public partial class InstructionBuilder
                 break;
             default:
                 throw new NotImplementedException();
+        }
+    }
+    
+    public void AddInstructions(Assign assignNode)
+    {
+        //TODO: Handle multiple targets
+        var targetNode = assignNode.Targets[0];
+        if (targetNode is Name nameNode)
+        {
+            AssignVariable(assignNode.Value, nameNode.Id);
+        }
+        else if (targetNode is Subscript subscriptNode)
+        {
+            subscriptNode.Value.TryGetNameValue(out var listName);
+            subscriptNode.Slice.TryGetIntValue(out var index);
+            AssignListItem(assignNode.Value, listName, index);
+        }
+        else
+        {
+            throw new NotImplementedException();
         }
     }
     
@@ -246,11 +293,7 @@ public partial class InstructionBuilder
                 }
                 else if (constant.TryGetStringValue(out string str))
                 {
-                    var strAddr = StoreListItem(0, str[0]);
-                    for (var i = 1; i < str.Length; i++)
-                    {
-                        StoreListItem(i, str[i]);
-                    }
+                    var strAddr = StoreString(str);
                     return LoadVariable(strAddr);
                 }
                 else
@@ -380,11 +423,49 @@ public partial class InstructionBuilder
         if (value is MemoryOperand mem) return StoreVariable(mem.AddressValue, name);
         throw new ArgumentException();
     }
-
-    public MemoryLocation StoreListItem(int index, int value, string? name = null)
+    
+    public MemoryLocation StoreList(List<Tuple<Type, object>> items, string? name = null)
     {
-        // TODO:
+        var variableList = new List<Variable>();
+        foreach (var item in items)
+        {
+            variableList.Add(new Variable { Type = item.Item1 });
+        }
+        var listVar = Scope.AddNewList(variableList, name);
+        
+        for(var i = 0; i < items.Count; i++)
+        {
+            var item = listVar.Items[i];
+            if (item.Type == typeof(int))
+            {
+                Instructions.Add(new Instructions.Mov(item.Address, (int) items[i].Item2));
+            }
+            else if (item.Type == typeof(string))
+            {
+                item.Address = StoreString((string)items[i].Item2);
+            }
+        }
+        return listVar.Address;
+    }
+    
+    public MemoryLocation StoreString(string str, string? name = null)
+    {
+        var strConst = Generator.AddStringConstant(str, name);
+        var strVar = new Variable(strConst.Name, typeof(string), strConst.Address);
+        Scope.AddVariable(strVar);
+        return strConst.Address;
+    }
+    
+    public MemoryLocation StoreListItem(int index, int value, string name)
+    {
         var address = Scope.AddNewListItem(index, typeof(int), name).Address;
+        Instructions.Add(new Instructions.Mov(address, value));
+        return address;
+    }
+    
+    public MemoryLocation StoreListItem(int index, char value, string name)
+    {
+        var address = Scope.AddNewListItem(index, typeof(char), name).Address;
         Instructions.Add(new Instructions.Mov(address, value));
         return address;
     }
@@ -406,8 +487,9 @@ public partial class InstructionBuilder
     
     public MemoryLocation StoreVariable(MemoryLocation srcAddress, string? name = null)
     {
+        var srcVariable = Scope.GetVariable(srcAddress);
         // TODO: Type info by searching for srcAddr in scope?
-        var address = Scope.AddNewVariable(null, name).Address;
+        var address = Scope.AddNewVariable(srcVariable.Type, name).Address;
         var reg = Scope.ReserveNextRegister();
         Instructions.Add(new Instructions.Mov(reg, srcAddress));
         Instructions.Add(new Instructions.Mov(address, reg));

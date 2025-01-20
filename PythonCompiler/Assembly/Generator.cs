@@ -57,12 +57,12 @@ public static class Generator
     public static StringConstant PrintfIntFormat = new("printfIntFormat", "%d");
     public static List<StringConstant> StringConstants = [PrintfIntFormat];
 
-    public static MemoryLocation AddStringConstant(string value, string? name = null)
+    public static StringConstant AddStringConstant(string value, string? name = null)
     {
         name ??= $"strConst{StringConstants.Count}";
         var strConst = new StringConstant(name, value);
         StringConstants.Add(strConst);
-        return strConst.Address;
+        return strConst;
     }
 }
 
