@@ -1,4 +1,5 @@
 using PythonCompiler.PythonAst;
+using Tuple = PythonCompiler.PythonAst.Tuple;
 
 namespace PythonCompiler.Assembly;
 
@@ -181,7 +182,7 @@ public partial class InstructionBuilder
     
     public void AddInstructions(Assign assignNode)
     {
-        //TODO: Handle multiple targets
+        //TODO: Is there a case when targets has more items instead of a tuple?
         var targetNode = assignNode.Targets[0];
         if (targetNode is Name nameNode)
         {
@@ -193,9 +194,25 @@ public partial class InstructionBuilder
             subscriptNode.Slice.TryGetIntValue(out var index);
             AssignListItem(assignNode.Value, listName, index);
         }
-        else
+        else if(targetNode is Tuple targetTuple)
         {
-            throw new NotImplementedException();
+            if (assignNode.Value is Tuple valueTuple)
+            {
+                for (var i = 0; i < targetTuple.Elements.Count; i++)
+                {
+                    var targetName = targetTuple.Elements[i] as Name;
+                    var targetValue = valueTuple.Elements[i];
+                    AssignVariable(targetValue, targetName.Id);
+                }
+            }
+            else
+            {
+                foreach (var item in targetTuple.Elements)
+                {
+                    var targetItem = item as Name;
+                    AssignVariable(assignNode.Value, targetItem.Id);
+                }
+            }
         }
     }
     
