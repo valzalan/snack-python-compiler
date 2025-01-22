@@ -215,46 +215,49 @@ public partial class InstructionBuilder
             }
         }
     }
+
+    public Register AddInstructions(BinaryOperator binop, Location left, Location right)
+    {
+        var leftReg = LoadLocation(left);
+        var rightReg = LoadLocation(right);
+        
+        switch (binop)
+        {
+            case BinaryOperators.Add:
+                Instructions.Add(new Instructions.Add(leftReg, rightReg));
+                return leftReg;
+            case BinaryOperators.Sub:
+                Instructions.Add(new Instructions.Sub(leftReg, rightReg));
+                return leftReg;
+            //TODO: Check
+            case BinaryOperators.Mult:
+                Instructions.Add(new Instructions.Imul(leftReg, rightReg));
+                return leftReg;
+            case BinaryOperators.Div:
+                Instructions.Add(new Instructions.Mov(Registers.EAX, rightReg));
+                Instructions.Add(new Instructions.Cdq());
+                Instructions.Add(new Instructions.Idiv(rightReg));
+                return Registers.EAX;
+            case BinaryOperators.Mod:
+                Instructions.Add(new Instructions.Mov(Registers.EAX, leftReg));
+                Instructions.Add(new Instructions.Cdq());
+                Instructions.Add(new Instructions.Idiv(rightReg));
+                return Registers.EDX;
+            default:
+                throw new NotImplementedException();
+        }
+    }
     
-    //TODO: Simplify
     public void AddInstructions(AugAssign augAssignNode)
     {
         var targetNode = augAssignNode.Target;
         if (targetNode is Name nameNode)
         {
-            var binop = augAssignNode.Operation as BinaryOperator;
             var leftReg = LoadVariable(nameNode.Id);
             var rightReg = LoadNodeValue(augAssignNode.Value);
-           
-            switch (binop)
-            {
-                case BinaryOperators.Add:
-                    Instructions.Add(new Instructions.Add(leftReg, rightReg));
-                    StoreVariable(leftReg, nameNode.Id);
-                    break;
-                case BinaryOperators.Sub:
-                    Instructions.Add(new Instructions.Sub(leftReg, rightReg));
-                    StoreVariable(leftReg, nameNode.Id);
-                    break;
-                case BinaryOperators.Mult:
-                    Instructions.Add(new Instructions.Imul(leftReg, rightReg));
-                    StoreVariable(leftReg, nameNode.Id);
-                    break;
-                case BinaryOperators.Div:
-                    Instructions.Add(new Instructions.Mov(Registers.EAX, leftReg));
-                    Instructions.Add(new Instructions.Cdq());
-                    Instructions.Add(new Instructions.Idiv(rightReg));
-                    StoreVariable(Registers.EAX, nameNode.Id);
-                    break;
-                case BinaryOperators.Mod:
-                    Instructions.Add(new Instructions.Mov(Registers.EAX, leftReg));
-                    Instructions.Add(new Instructions.Cdq());
-                    Instructions.Add(new Instructions.Idiv(rightReg));
-                    StoreVariable(Registers.EDX, nameNode.Id);
-                    break;
-                default:
-                    throw new NotImplementedException();
-            }
+
+            var resultReg = AddInstructions((BinaryOperator) augAssignNode.Operation, leftReg, rightReg);
+            StoreVariable(resultReg, nameNode.Id);
             Scope.FreeRegister(leftReg);
             Scope.FreeRegister(rightReg);
         }
@@ -263,42 +266,10 @@ public partial class InstructionBuilder
             subscriptNode.Value.TryGetNameValue(out var listName);
             subscriptNode.Slice.TryGetIntValue(out var index);
             
-            var binop = augAssignNode.Operation as BinaryOperator;
             var itemAddr = Scope.GetListItem(listName, index).Address;
             var rightReg = LoadNodeValue(augAssignNode.Value);
-           
-            switch (binop)
-            {
-                case BinaryOperators.Add:
-                    Instructions.Add(new Instructions.Add(itemAddr, rightReg));
-                    break;
-                case BinaryOperators.Sub:
-                    Instructions.Add(new Instructions.Sub(itemAddr, rightReg));
-                    break;
-                //TODO: Check
-                case BinaryOperators.Mult:
-                    var leftReg = LoadVariable(itemAddr);
-                    Instructions.Add(new Instructions.Imul(leftReg, rightReg));
-                    Instructions.Add(new Instructions.Mov(itemAddr, leftReg));
-                    Scope.FreeRegister(leftReg);
-                    break;
-                case BinaryOperators.Div:
-                    Instructions.Add(new Instructions.Mov(Registers.EAX, itemAddr));
-                    Instructions.Add(new Instructions.Cdq());
-                    Instructions.Add(new Instructions.Idiv(rightReg));
-                    Scope.FreeRegister(rightReg);
-                    Instructions.Add(new Instructions.Mov(itemAddr, Registers.EAX));
-                    break;
-                case BinaryOperators.Mod:
-                    Instructions.Add(new Instructions.Mov(Registers.EAX, itemAddr));
-                    Instructions.Add(new Instructions.Cdq());
-                    Instructions.Add(new Instructions.Idiv(rightReg));
-                    Scope.FreeRegister(rightReg);
-                    Instructions.Add(new Instructions.Mov(itemAddr, Registers.EDX));
-                    break;
-                default:
-                    throw new NotImplementedException();
-            }
+            var resultReg = AddInstructions((BinaryOperator)augAssignNode.Operation, itemAddr, rightReg);
+            Instructions.Add(new Instructions.Mov(itemAddr, resultReg));
             Scope.FreeRegister(rightReg);
         }
         else
@@ -362,36 +333,9 @@ public partial class InstructionBuilder
     {
         var leftReg = LoadNodeValue(binOp.Left);
         var rightReg = LoadNodeValue(binOp.Right);
-        
-        switch (binOp.Operator)
-        {
-            case BinaryOperators.Add:
-                Instructions.Add(new Instructions.Add(leftReg, rightReg));
-                break;
-            case BinaryOperators.Sub:
-                Instructions.Add(new Instructions.Sub(leftReg, rightReg));
-                break;
-            case BinaryOperators.Mult:
-                Instructions.Add(new Instructions.Imul(leftReg, rightReg));
-                break;
-            case BinaryOperators.Div:
-                Instructions.Add(new Instructions.Mov(Registers.EAX, leftReg));
-                Instructions.Add(new Instructions.Cdq());
-                Instructions.Add(new Instructions.Idiv(rightReg));
-                Scope.FreeRegister(rightReg);
-                return Registers.EAX;
-            case BinaryOperators.Mod:
-                Instructions.Add(new Instructions.Mov(Registers.EAX, leftReg));
-                Instructions.Add(new Instructions.Cdq());
-                Instructions.Add(new Instructions.Idiv(rightReg));
-                Scope.FreeRegister(rightReg);
-                return Registers.EDX;
-            default:
-                throw new NotImplementedException();
-        }
-        
+        var resultReg = AddInstructions(binOp.Operator, leftReg, rightReg);
         Scope.FreeRegister(rightReg);
-        return leftReg;
+        return resultReg;
     }
     
     public Register LoadNodeValue(Node node)
@@ -611,7 +555,7 @@ public partial class InstructionBuilder
         }
         else
         {
-            var address = Scope.AddNewVariable(null, name).Address;
+            var address = Scope.AddNewVariable(typeof(int), name).Address;
             Instructions.Add(new Instructions.Mov(address, register));
             return address;
         }
@@ -666,5 +610,11 @@ public partial class InstructionBuilder
         var register = Scope.ReserveNextRegister();
         Instructions.Add(new Instructions.Mov(register, value));
         return register;
+    }
+    
+    public Register LoadLocation(Location location)
+    {
+        if (location is Register reg) return reg;
+        return LoadVariable(location as MemoryLocation);
     }
 }

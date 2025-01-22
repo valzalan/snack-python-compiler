@@ -4,17 +4,24 @@
 # arr[0] *= 1
 # print(arr[0])
 
-n = 90
-num1 = 0
-num2 = 1
-next_number = num2
-count = 1
-
-while count <= n:
-    print(next_number)
-    count += 1
-    num1, num2 = num2, next_number
-    next_number = num1 + num2
+# arr = [1, 5, 9]
+# arr[0] += 1
+# print(arr[0])
+# a = 2
+# b = 3
+x = (1 + 2) / 1
+print(x)
+# n = 30
+# num1 = 0
+# num2 = 1
+# next_number = num2
+# count = 1
+# 
+# while count <= n:
+#     print(next_number)
+#     count += 1
+#     num1, num2 = num2, next_number
+#     next_number = num1 + num2
 
 # n = 1
 # count = 10
@@ -152,10 +159,9 @@ while count <= n:
 # y = 1
 # x = (-1 + 3) * -(3 * 3)
 
-# x = 0
-# for i in range(0, 3):
-#     x = x + 1
-# print("hi")
+# x = 2
+# for i in range(0, 6, x):
+#     print("hi")
 
 # print("--- %s seconds ---" % (time.time() - start_time))
 
