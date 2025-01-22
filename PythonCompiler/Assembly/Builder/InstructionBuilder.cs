@@ -216,6 +216,7 @@ public partial class InstructionBuilder
         }
     }
     
+    //TODO: Simplify
     public void AddInstructions(AugAssign augAssignNode)
     {
         var targetNode = augAssignNode.Target;
@@ -243,27 +244,62 @@ public partial class InstructionBuilder
                     Instructions.Add(new Instructions.Mov(Registers.EAX, leftReg));
                     Instructions.Add(new Instructions.Cdq());
                     Instructions.Add(new Instructions.Idiv(rightReg));
-                    Scope.FreeRegister(rightReg);
                     StoreVariable(Registers.EAX, nameNode.Id);
                     break;
                 case BinaryOperators.Mod:
                     Instructions.Add(new Instructions.Mov(Registers.EAX, leftReg));
                     Instructions.Add(new Instructions.Cdq());
                     Instructions.Add(new Instructions.Idiv(rightReg));
-                    Scope.FreeRegister(rightReg);
                     StoreVariable(Registers.EDX, nameNode.Id);
                     break;
                 default:
                     throw new NotImplementedException();
             }
+            Scope.FreeRegister(leftReg);
+            Scope.FreeRegister(rightReg);
         }
         else if (targetNode is Subscript subscriptNode)
         {
-            throw new NotImplementedException();
-
             subscriptNode.Value.TryGetNameValue(out var listName);
             subscriptNode.Slice.TryGetIntValue(out var index);
-            // AssignListItem(assignNode.Value, listName, index);
+            
+            var binop = augAssignNode.Operation as BinaryOperator;
+            var itemAddr = Scope.GetListItem(listName, index).Address;
+            var rightReg = LoadNodeValue(augAssignNode.Value);
+           
+            switch (binop)
+            {
+                case BinaryOperators.Add:
+                    Instructions.Add(new Instructions.Add(itemAddr, rightReg));
+                    break;
+                case BinaryOperators.Sub:
+                    Instructions.Add(new Instructions.Sub(itemAddr, rightReg));
+                    break;
+                //TODO: Check
+                case BinaryOperators.Mult:
+                    var leftReg = LoadVariable(itemAddr);
+                    Instructions.Add(new Instructions.Imul(leftReg, rightReg));
+                    Instructions.Add(new Instructions.Mov(itemAddr, leftReg));
+                    Scope.FreeRegister(leftReg);
+                    break;
+                case BinaryOperators.Div:
+                    Instructions.Add(new Instructions.Mov(Registers.EAX, itemAddr));
+                    Instructions.Add(new Instructions.Cdq());
+                    Instructions.Add(new Instructions.Idiv(rightReg));
+                    Scope.FreeRegister(rightReg);
+                    Instructions.Add(new Instructions.Mov(itemAddr, Registers.EAX));
+                    break;
+                case BinaryOperators.Mod:
+                    Instructions.Add(new Instructions.Mov(Registers.EAX, itemAddr));
+                    Instructions.Add(new Instructions.Cdq());
+                    Instructions.Add(new Instructions.Idiv(rightReg));
+                    Scope.FreeRegister(rightReg);
+                    Instructions.Add(new Instructions.Mov(itemAddr, Registers.EDX));
+                    break;
+                default:
+                    throw new NotImplementedException();
+            }
+            Scope.FreeRegister(rightReg);
         }
         else
         {
