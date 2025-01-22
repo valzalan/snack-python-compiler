@@ -56,6 +56,7 @@ public class AugAssign : Node
     
     // NOTE: The target attribute cannot be of class Tuple or List, unlike the targets of Assign.
     public Node Target;
+    //TODO: Can be other than bool operators?
     public Node Operation;
     public Node Value;
 }

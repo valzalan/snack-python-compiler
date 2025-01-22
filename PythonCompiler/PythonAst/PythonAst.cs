@@ -116,6 +116,8 @@ public class Node
             // StatementNodes
             case "Assign":
                 return new Assign(targetObj);
+            case "AugAssign":
+                return new AugAssign(targetObj);
             case "Return":
                 return new Return(targetObj);
             

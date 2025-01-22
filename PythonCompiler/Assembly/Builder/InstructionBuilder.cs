@@ -55,6 +55,9 @@ public partial class InstructionBuilder
             case Assign assign:
                 AddInstructions(assign);
                 break;
+            case AugAssign augAssign:
+                AddInstructions(augAssign);
+                break;
             case If ifNode:
                 AddInstructions(ifNode);
                 break;
@@ -189,6 +192,61 @@ public partial class InstructionBuilder
             subscriptNode.Value.TryGetNameValue(out var listName);
             subscriptNode.Slice.TryGetIntValue(out var index);
             AssignListItem(assignNode.Value, listName, index);
+        }
+        else
+        {
+            throw new NotImplementedException();
+        }
+    }
+    
+    public void AddInstructions(AugAssign augAssignNode)
+    {
+        var targetNode = augAssignNode.Target;
+        if (targetNode is Name nameNode)
+        {
+            var binop = augAssignNode.Operation as BinaryOperator;
+            var leftReg = LoadVariable(nameNode.Id);
+            var rightReg = LoadNodeValue(augAssignNode.Value);
+           
+            switch (binop)
+            {
+                case BinaryOperators.Add:
+                    Instructions.Add(new Instructions.Add(leftReg, rightReg));
+                    StoreVariable(leftReg, nameNode.Id);
+                    break;
+                case BinaryOperators.Sub:
+                    Instructions.Add(new Instructions.Sub(leftReg, rightReg));
+                    StoreVariable(leftReg, nameNode.Id);
+                    break;
+                case BinaryOperators.Mult:
+                    Instructions.Add(new Instructions.Imul(leftReg, rightReg));
+                    StoreVariable(leftReg, nameNode.Id);
+                    break;
+                case BinaryOperators.Div:
+                    Instructions.Add(new Instructions.Mov(Registers.EAX, leftReg));
+                    Instructions.Add(new Instructions.Cdq());
+                    Instructions.Add(new Instructions.Idiv(rightReg));
+                    Scope.FreeRegister(rightReg);
+                    StoreVariable(Registers.EAX, nameNode.Id);
+                    break;
+                case BinaryOperators.Mod:
+                    Instructions.Add(new Instructions.Mov(Registers.EAX, leftReg));
+                    Instructions.Add(new Instructions.Cdq());
+                    Instructions.Add(new Instructions.Idiv(rightReg));
+                    Scope.FreeRegister(rightReg);
+                    StoreVariable(Registers.EDX, nameNode.Id);
+                    break;
+                default:
+                    throw new NotImplementedException();
+            }
+        }
+        else if (targetNode is Subscript subscriptNode)
+        {
+            throw new NotImplementedException();
+
+            subscriptNode.Value.TryGetNameValue(out var listName);
+            subscriptNode.Slice.TryGetIntValue(out var index);
+            // AssignListItem(assignNode.Value, listName, index);
         }
         else
         {
