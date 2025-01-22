@@ -126,6 +126,8 @@ public class Node
                 return new If(targetObj);
             case "For":
                 return new For(targetObj);
+            case "While":
+                return new While(targetObj);
             // PatternMatchingNodes
             
             // TypeParameterNodes

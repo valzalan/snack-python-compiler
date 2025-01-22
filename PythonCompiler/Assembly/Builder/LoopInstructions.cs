@@ -37,7 +37,6 @@ public partial class InstructionBuilder
         }
     }
     
-    //TODO:
     public void AddInstructions(For forNode)
     {
         if (forNode.Iter is Call call)
@@ -54,6 +53,62 @@ public partial class InstructionBuilder
                     }
                 }
             }
+            else
+            {
+                throw new NotImplementedException();
+            }
+        }
+        else
+        {
+            throw new NotImplementedException();
+        }
+    }
+    
+    public void AddInstructions(While whileNode)
+    {
+        var loopEndLabel = GetNewLocalLabelName();
+        var loopBodyLabel = GetNewLocalLabelName();
+        
+        Instructions.Add(new Instructions.Jump(loopEndLabel));
+        
+        AddNewLocalLabel(loopBodyLabel);
+        AddInstructions(whileNode.Body);
+        
+        AddNewLocalLabel(loopEndLabel);
+        //TODO: Other test nodes
+        var compare = whileNode.Test as Compare;
+        
+        var loadAddrs = LoadCompareValues(compare);
+        Instructions.Add(new Instructions.Compare(loadAddrs.Item1, loadAddrs.Item2));
+        
+        switch (compare.Operators[0])
+        {
+            case ComparisonOperators.Eq:
+                Instructions.Add(new Instructions.JumpIfEqual(loopBodyLabel));
+                // Instructions.Add(new Instructions.JumpIfNotEqual(label));
+                break;
+            case ComparisonOperators.NotEq:
+                Instructions.Add(new Instructions.JumpIfNotEqual(loopBodyLabel));
+                // Instructions.Add(new Instructions.JumpIfEqual(label));
+                break;
+            case ComparisonOperators.Lt:
+                Instructions.Add(new Instructions.JumpIfLess(loopBodyLabel));
+                // Instructions.Add(new Instructions.JumpIfGreaterOrEqual(label));
+                break;
+            case ComparisonOperators.LtE:
+                Instructions.Add(new Instructions.JumpIfLessOrEqual(loopBodyLabel));
+                // Instructions.Add(new Instructions.JumpIfGreater(label));
+                break;
+            case ComparisonOperators.Gt:
+                Instructions.Add(new Instructions.JumpIfGreater(loopBodyLabel));
+                // Instructions.Add(new Instructions.JumpIfLessOrEqual(label));
+                break;
+            case ComparisonOperators.GtE:
+                Instructions.Add(new Instructions.JumpIfGreaterOrEqual(loopBodyLabel));
+                // Instructions.Add(new Instructions.JumpIfLess(label));
+                break;
+            default:
+                throw new NotImplementedException();
         }
     }
     

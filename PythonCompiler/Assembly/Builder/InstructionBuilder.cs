@@ -61,6 +61,9 @@ public partial class InstructionBuilder
             case For forNode:
                 AddInstructions(forNode);
                 break;
+            case While whileNode:
+                AddInstructions(whileNode);
+                break;
             case Return ret:
                 AddInstructions(ret);
                 break;
@@ -472,29 +475,63 @@ public partial class InstructionBuilder
     
     public MemoryLocation StoreVariable(int value, string? name = null)
     {
-        var address = Scope.AddNewVariable(typeof(int), name).Address;
-        Instructions.Add(new Instructions.Mov(address, value));
-        return address;
+        if (name != null && Scope.VariableExists(name))
+        {
+            var addr = Scope.GetVariable(name).Address;
+            Instructions.Add(new Instructions.Mov(addr, value));
+            return addr;
+        }
+        else
+        {
+            var address = Scope.AddNewVariable(typeof(int), name).Address;
+            Instructions.Add(new Instructions.Mov(address, value));
+            return address;
+        }
     }
     
     //TODO: Check
     public MemoryLocation StoreVariable(Register register, string? name = null)
     {
-        var address = Scope.AddNewVariable(null, name).Address;
-        Instructions.Add(new Instructions.Mov(address, register));
-        return address;
+        if (name != null && Scope.VariableExists(name))
+        {
+            var addr = Scope.GetVariable(name).Address;
+            Instructions.Add(new Instructions.Mov(addr, register));
+            return addr;
+        }
+        else
+        {
+            var address = Scope.AddNewVariable(null, name).Address;
+            Instructions.Add(new Instructions.Mov(address, register));
+            return address;
+        }
     }
     
+    //TODO: Overwriting case?
     public MemoryLocation StoreVariable(MemoryLocation srcAddress, string? name = null)
     {
-        var srcVariable = Scope.GetVariable(srcAddress);
-        // TODO: Type info by searching for srcAddr in scope?
-        var address = Scope.AddNewVariable(srcVariable.Type, name).Address;
-        var reg = Scope.ReserveNextRegister();
-        Instructions.Add(new Instructions.Mov(reg, srcAddress));
-        Instructions.Add(new Instructions.Mov(address, reg));
-        Scope.FreeRegister(reg);
-        return address;
+        if (name != null && Scope.VariableExists(name))
+        {
+            //TODO: Check types
+            // var srcVariable = Scope.GetVariable(srcAddress);
+            // TODO: Type info by searching for srcAddr in scope?
+            var address = Scope.GetVariable(name).Address;
+            var reg = Scope.ReserveNextRegister();
+            Instructions.Add(new Instructions.Mov(reg, srcAddress));
+            Instructions.Add(new Instructions.Mov(address, reg));
+            Scope.FreeRegister(reg);
+            return address;
+        }
+        else
+        {
+            var srcVariable = Scope.GetVariable(srcAddress);
+            // TODO: Type info by searching for srcAddr in scope?
+            var address = Scope.AddNewVariable(srcVariable.Type, name).Address;
+            var reg = Scope.ReserveNextRegister();
+            Instructions.Add(new Instructions.Mov(reg, srcAddress));
+            Instructions.Add(new Instructions.Mov(address, reg));
+            Scope.FreeRegister(reg);
+            return address;
+        }
     }
     
     // NOTE: Free after call

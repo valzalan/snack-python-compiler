@@ -203,4 +203,9 @@ public class Scope
 
         throw new NotImplementedException();
     }
+
+    public bool VariableExists(string name)
+    {
+        return _variables.ContainsKey(name);
+    }
 }
