@@ -1,4 +1,28 @@
 
+#TODO: !!!
+# arr = [1, 5, 9]
+# arr[0] *= 1
+# print(arr[0])
+
+n = 90
+num1 = 0
+num2 = 1
+next_number = num2
+count = 1
+
+while count <= n:
+    print(next_number)
+    count += 1
+    num1, num2 = num2, next_number
+    next_number = num1 + num2
+
+# n = 1
+# count = 10
+# 
+# while count >= n:
+#     print(count)
+#     count = count - 1
+
 # x = 1
 # y = 1
 # z = y + x
@@ -18,22 +42,30 @@
 
 # x = 7
 # z = 1
-
+# 
+# product = 1.0
+# for counter in range(1, 1000, 1):
+#     for dex in list(range(1, 360, 1)):
+#         angle = radians(dex)
+#         product *= sin(angle)**2 + cos(angle)**2
+# return product
 
 # TODO: !!!
 # a = "loop"
-# for i in range(0, 10):
-#     print(i)
+# print(a[1])
 
 # TODO: !!!
-a = "left" + "right"
-print(a)
+# a = "left" + "right"
+# a = "astring"
+# b = "bstring"
+# print(a)
+# print(b)
+# print(a + b)
+# b = a
+# print(b)
 
 # b = "stringystring"[0]
 
-# TODO:!!!
-# z = "hi"
-# print(z)
 # print(a)
 # print(b)
 
@@ -48,9 +80,26 @@ print(a)
 # x = 77
 # print(x)
 
-# y = [33, 44]
+# y = [11, 22, 33, 44]
+# print(y[0])
+# print(y[1])
+# print(y[2])
+# print(y[3])
+
+# print(y[0])
+# y[0] = y[1]
+# a = y[0]
+# print(a)
 # a = y[1]
-# print("hellooooo"[0])
+# print(a)
+# a = 8
+# print(a)
+# x = [99, 88, 77, 66]
+# y[2] = x[1]
+# print(y[2])
+
+# a = y[1]
+# print(y[0])
 
 # print(y[1])
 # a = arr[x]
@@ -87,12 +136,12 @@ print(a)
 #     x = 3
 # else:
 #     x = 4
-    # if x > y:
-    #     y = 4
-    #     if x >= y:
-    #         x = 5
-    #     x = 6
-    # x = 7
+# if x > y:
+#     y = 4
+#     if x >= y:
+#         x = 5
+#     x = 6
+# x = 7
 # y = 8
 
 # import time
@@ -106,8 +155,8 @@ print(a)
 # x = 0
 # for i in range(0, 3):
 #     x = x + 1
-    # print("hi")
-    
+# print("hi")
+
 # print("--- %s seconds ---" % (time.time() - start_time))
 
 # x = 2
