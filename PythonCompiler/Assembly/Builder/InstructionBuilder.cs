@@ -407,6 +407,8 @@ public partial class InstructionBuilder
                 }
             case BinOp binOp:
                 return AddInstructions(binOp);
+            case BoolOp boolOp:
+                return LoadBoolOpValue(boolOp);
             case UnaryOp unaryOp:
                 return AddInstructions(unaryOp);
             case Subscript subscript:

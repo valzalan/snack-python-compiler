@@ -3,10 +3,25 @@
 # arr = [1, 5, 9]
 # arr[0] *= 1
 # print(arr[0])
+
+
+# x = True
+# y = False
+# z = True
+# 
+# if y:
+#     print("yep")
+# else:
+#     print("nope")
+
 x = True
-y = False
-a = x and y and True
-print(a)
+y = 0
+
+while x:
+    print("loopyloop")
+    if y == 3:
+        x = False
+    y += 1
 
 # x = a and b or c
 # 
