@@ -98,6 +98,7 @@ public partial class InstructionBuilder
                 {
                     StoreListItem(index, intVal, listName);
                 }
+                //TODO: Other types
                 break;
             case Subscript subscript:
                 if (subscript.Value.TryGetNameValue(out var sourceList) && subscript.Slice.TryGetIntValue(out var sourceIndex))
@@ -127,6 +128,10 @@ public partial class InstructionBuilder
                 {
                     StoreString(str, targetName);
                 }
+                else if(constant.TryGetBoolValue(out bool boolVal))
+                {
+                    StoreVariable(boolVal, targetName);
+                }
                 else
                 {
                     throw new NotImplementedException();
@@ -139,6 +144,9 @@ public partial class InstructionBuilder
                 break;
             case UnaryOp unaryOp:
                 AddInstructions(unaryOp, targetName);
+                break;
+            case BoolOp boolOp:
+                AddInstructions(boolOp, targetName);
                 break;
             case BinOp binOp:
                 var resultReg = AddInstructions(binOp, targetName);
@@ -307,6 +315,21 @@ public partial class InstructionBuilder
             return resultReg;
         }
     }
+    
+    public Register AddInstructions(BoolOp boolOpNode, string? targetName = null)
+    {
+        if (boolOpNode.TryGetBoolValue(out bool computedVal))
+        {
+            var addr = StoreVariable(computedVal, targetName);
+            return LoadVariable(addr);
+        }
+        else
+        {
+            var resultReg = LoadBoolOpValue(boolOpNode);
+            StoreVariable(resultReg, targetName);
+            return resultReg;
+        }
+    }
 
     public Register LoadUnaryOpValue(UnaryOp unaryOp)
     {
@@ -338,6 +361,26 @@ public partial class InstructionBuilder
         return resultReg;
     }
     
+    public Register LoadBoolOpValue(BoolOp boolOp)
+    {
+        var reg = LoadNodeValue(boolOp.Values[0]);
+        for (var i = 1; i < boolOp.Values.Count; i++)
+        {
+            var reg2 = LoadNodeValue(boolOp.Values[i]);
+            switch (boolOp.Operator)
+            {
+                case BooleanOperators.And:
+                    Instructions.Add(new Instructions.And(reg, reg2));
+                    break;
+                case BooleanOperators.Or:
+                    Instructions.Add(new Instructions.Or(reg, reg2));
+                    break;
+            }
+            Scope.FreeRegister(reg2);
+        }
+        return reg;
+    }
+    
     public Register LoadNodeValue(Node node)
     {
         switch (node)
@@ -353,6 +396,10 @@ public partial class InstructionBuilder
                 {
                     var strAddr = StoreString(str);
                     return LoadVariable(strAddr);
+                }
+                else if (constant.TryGetBoolValue(out bool boolVal))
+                {
+                    return LoadBoolValue(boolVal);
                 }
                 else
                 {
@@ -528,6 +575,22 @@ public partial class InstructionBuilder
         return address;
     }
     
+    public MemoryLocation StoreVariable(bool value, string? name = null)
+    {
+        if (name != null && Scope.VariableExists(name))
+        {
+            var addr = Scope.GetVariable(name).Address;
+            Instructions.Add(new Instructions.Mov(addr, value ? 1 : 0));
+            return addr;
+        }
+        else
+        {
+            var address = Scope.AddNewVariable(typeof(int), name).Address;
+            Instructions.Add(new Instructions.Mov(address, value ? 1 : 0));
+            return address;
+        }
+    }
+    
     public MemoryLocation StoreVariable(int value, string? name = null)
     {
         if (name != null && Scope.VariableExists(name))
@@ -561,7 +624,6 @@ public partial class InstructionBuilder
         }
     }
     
-    //TODO: Overwriting case?
     public MemoryLocation StoreVariable(MemoryLocation srcAddress, string? name = null)
     {
         if (name != null && Scope.VariableExists(name))
@@ -609,6 +671,13 @@ public partial class InstructionBuilder
     {
         var register = Scope.ReserveNextRegister();
         Instructions.Add(new Instructions.Mov(register, value));
+        return register;
+    }
+    
+    public Register LoadBoolValue(bool value)
+    {
+        var register = Scope.ReserveNextRegister();
+        Instructions.Add(new Instructions.Mov(register, value ? 1 : 0));
         return register;
     }
     

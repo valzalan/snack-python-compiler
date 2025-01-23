@@ -55,7 +55,9 @@ public static class Generator
 
     //TODO: Collisions later?
     public static StringConstant PrintfIntFormat = new("printfIntFormat", "%d");
-    public static List<StringConstant> StringConstants = [PrintfIntFormat];
+    public static StringConstant BoolTrue = new("boolTrue", "True");
+    public static StringConstant BoolFalse = new("boolFalse", "False");
+    public static List<StringConstant> StringConstants = [PrintfIntFormat, BoolTrue, BoolFalse];
 
     public static StringConstant AddStringConstant(string value, string? name = null)
     {

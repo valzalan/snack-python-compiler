@@ -57,13 +57,20 @@ public partial class InstructionBuilder
         Instructions.Add(new Instructions.Push(Registers.Return_RAX));
         // caller - save register
         Instructions.Add(new Instructions.Push(Registers.RCX));
-        if (variable.Type == typeof(int))
+        if (variable.Type == typeof(int) || variable.Type == typeof(bool))
         {
             // set 1st parameter (format)
             Instructions.Add(new Instructions.Lea(Registers.RDI, Generator.PrintfIntFormat.Address));
             // set 2nd parameter (value to print)
             Instructions.Add(new Instructions.Mov(Registers.RSI, variable.Address));
         }
+        //TODO:
+        // else if (variable.Type == typeof(bool))
+        // {
+        //     
+        //     // Instructions.Add(new Instructions.Compare(variable.Address, 0));
+        //     // Instructions.Add(Assembly.Instructions.JumpIfEqual);
+        // }
         else
         {
             Instructions.Add(new Instructions.Lea(Registers.RDI, variable.Address));

@@ -1,6 +1,4 @@
-using System.Text;
 using Python.Runtime;
-using PythonCompiler.Assembly;
 
 namespace PythonCompiler.PythonAst;
 
@@ -58,6 +56,8 @@ public class Node
                 return new IntConstant(targetObj);
             case "str":
                 return new StringConstant(targetObj);
+            case "bool":
+                return new BoolConstant(targetObj);
             case "NoneType":
                 return new NoneConstant();
             case "List":
@@ -74,10 +74,14 @@ public class Node
                 return new Expr(targetObj);
             case "Call":
                 return new Call(targetObj);
+            
             case "UnaryOp":
                 return new UnaryOp(targetObj);
             case "USub":
                 return new UnaryOperators.USub();
+            case "Not":
+                return new UnaryOperators.Not();
+            
             case "BinOp":
                 return new BinOp(targetObj);
             case "Add":
@@ -90,6 +94,14 @@ public class Node
                 return new BinaryOperators.Mult();
             case "Mod":
                 return new BinaryOperators.Mod();
+            
+            case "BoolOp":
+                return new BoolOp(targetObj);
+            case "And":
+                return new BooleanOperators.And();
+            case "Or":
+                return new BooleanOperators.Or();
+            
             case "Compare":
                 return new Compare(targetObj);
             case "Eq":
@@ -104,8 +116,8 @@ public class Node
                 return new ComparisonOperators.Gt();
             case "GtE":
                 return new ComparisonOperators.GtE();
-            // SubscriptNodes
             
+            // SubscriptNodes
             case "Subscript":
                 return new Subscript(targetObj);
             case "Slice":
@@ -130,6 +142,7 @@ public class Node
                 return new For(targetObj);
             case "While":
                 return new While(targetObj);
+            
             // PatternMatchingNodes
             
             // TypeParameterNodes
@@ -275,6 +288,70 @@ public static class PythonAstExtensions
             }
         }
         str = null;
+        return false;
+    }
+    
+    public static bool TryGetBoolValue(this Node node, out bool value)
+    {
+        if (node is BoolConstant boolConstant)
+        {
+            value = boolConstant.BoolValue;
+            return true;
+        }
+        if (node is Constant constant)
+        {
+            var success = constant.Value.TryGetBoolValue(out bool boolVal);
+            value = boolVal;
+            return success;
+        }
+        if (node is BoolOp boolOp)
+        {
+            bool result;
+            if (boolOp.Values[0].TryGetBoolValue(out var firstVal))
+            {
+                result = firstVal;
+            }
+            else
+            {
+                value = false;
+                return false;
+            }
+           
+            foreach (var item in boolOp.Values)
+            {
+                if (item.TryGetBoolValue(out var itemVal))
+                {
+                    switch (boolOp.Operator)
+                    {
+                        case BooleanOperators.And:
+                            result = result && itemVal;
+                            break;
+                        case BooleanOperators.Or:
+                            result = result || itemVal;
+                            break;
+                    }
+                }
+                else
+                {
+                    value = false;
+                    return false;
+                }
+            }
+
+            value = result;
+            return true;
+        }
+
+        if (node is UnaryOp unaryOp && unaryOp.Operator is UnaryOperators.Not)
+        {
+            if (unaryOp.Operand.TryGetBoolValue(out var unaryVal))
+            {
+                value = !unaryVal;
+                return true;
+            }
+        }
+
+        value = false;
         return false;
     }
 

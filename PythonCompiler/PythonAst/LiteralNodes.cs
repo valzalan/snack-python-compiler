@@ -43,6 +43,19 @@ public class StringConstant : Node
 }
 
 // NOTE: Not officially defined.
+public class BoolConstant : Node
+{
+    public BoolConstant(PyObject pyObject)
+    {
+        BoolValue = pyObject.As<bool>();
+    }
+
+    public bool BoolValue;
+
+    public override string ToString() => BoolValue.ToString();
+}
+
+// NOTE: Not officially defined.
 public class NoneConstant : Node
 {
 }

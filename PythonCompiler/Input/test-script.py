@@ -3,14 +3,24 @@
 # arr = [1, 5, 9]
 # arr[0] *= 1
 # print(arr[0])
+x = True
+y = False
+a = x and y and True
+print(a)
+
+# x = a and b or c
+# 
+# y = a or b
+# 
+# z = not a
 
 # arr = [1, 5, 9]
 # arr[0] += 1
 # print(arr[0])
 # a = 2
 # b = 3
-x = (1 + 2) / 1
-print(x)
+# x = (1 + 2) / 1
+# print(x)
 # n = 30
 # num1 = 0
 # num2 = 1
