@@ -36,6 +36,8 @@ public class LabelOperand : Operand
     public LabelOperand(string value) : base(value)
     {
     }
+
+    public static implicit operator LabelOperand(Label label) => new(label.Name);
 }
 
 public class LocationOperand : Operand

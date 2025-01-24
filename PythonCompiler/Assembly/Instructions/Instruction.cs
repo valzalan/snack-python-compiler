@@ -19,18 +19,11 @@ public class Label : SourceLine
     }
 }
 
-public class LocalLabel : SourceLine
+public class LocalLabel : Label
 {
-    public LocalLabel(string name)
+    public LocalLabel(string name) : base(name)
     {
         Name = name.StartsWith('.') ? name : $".{name}";
-    }
-
-    public string Name;
-
-    public override string ToString()
-    {
-        return $"{Name}:\n";
     }
 }
 

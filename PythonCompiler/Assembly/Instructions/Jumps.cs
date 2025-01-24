@@ -7,6 +7,10 @@ public static partial class Instructions
         public Jump(string label) : base(label)
         {
         }
+        
+        public Jump(LabelOperand operand) : base(operand)
+        {
+        }
 
         public override string OpCode => "jmp";
     }

@@ -369,7 +369,7 @@ public static class PythonAstExtensions
     }
 
     //TODO:
-    public static Operand ToOperand(this Node node, InstructionBuilder builder)
+    public static Operand ToOperand(this Node node, Builder builder)
     {
         if (node.TryGetIntValue(out int intValue))
         {

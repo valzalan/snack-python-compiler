@@ -4,32 +4,60 @@ namespace PythonCompiler.Assembly;
 
 // NOTE: x86-64 Intel CoreI7 MacOs
 // TODO: Avoid name collisions later
-public static class Generator
+public partial class Generator
 {
-    public static List<SourceLine> SourceLines = [];
+    // public static List<SourceLine> SourceLines = [];
+    public List<Subroutine> Subroutines = [];
     
     public static string EntryPointLabelName = "_main";
-    public static string ExitPointLabelName = "exit";
     
-    public static void ProcessModule(Module module)
+    public void ProcessModule(Module module)
     {
-        var builder = new InstructionBuilder(EntryPointLabelName);
-        
-        builder.AddInstructions(module.Body);
-        builder.AddNewLocalLabel(ExitPointLabelName);
-        builder.AddExitInstructions();
-        
-        SourceLines.AddRange(builder.Instructions);
+        var main = new Builder();
+        main.AddInstructions(module.Body);
+        main.AddExitInstructions();
+        Subroutines.Add(CreateSubroutine(EntryPointLabelName, main));
     }
 
-    public static string GenerateAssemblyFileContent()
+    public void Prepare()
+    {
+        AddPrintSubroutines();
+    }
+
+    // Value to print should be in RDI before calling
+    public void AddPrintSubroutines()
+    {
+        var print = new Builder();
+        print.SaveRegisters([Registers.Return_RAX, Registers.RCX]);
+        // zero rax before call to printf
+        print.ResetRegisters([Registers.Return_RAX]);
+        print.CallFunction("_printf", 8);
+        print.RestoreRegisters([Registers.RCX, Registers.Return_RAX]);
+        print.Emit(new Instructions.Ret());
+        Subroutines.Add(CreateSubroutine("print", print));
+        
+        var printInt = new Builder();
+        // set 2nd parameter (value to print)
+        printInt.Emit(new Instructions.Mov(Registers.RSI, Registers.RDI));
+        // set 1st parameter (format)
+        printInt.Emit(new Instructions.Lea(Registers.RDI, PrintfIntFormat.Address));
+        printInt.Emit(new Instructions.Call("print"));
+        Subroutines.Add(CreateSubroutine("printInt", printInt));
+    }
+
+    public Subroutine CreateSubroutine(string name, Builder builder)
+    {
+        return new Subroutine(name, builder.Lines);
+    }
+
+    public string GenerateAssemblyFileContent()
     {
         var result = PreprocessorStr;
         result += TextSectionStr;
 
-        foreach (var line in SourceLines)
+        foreach (var subroutine in Subroutines)
         {
-            result += line;
+            result += subroutine;
         }
 
         result += DataSectionStr;
@@ -42,7 +70,7 @@ public static class Generator
         return result;
     }
     
-    public static string PreprocessorStr = 
+    public string PreprocessorStr = 
         $"""
         global {EntryPointLabelName}
         extern _printf
@@ -89,5 +117,27 @@ public class StringConstant
                    db "{Value}", 10, 0
                    
                 """;
+    }
+}
+
+public class Subroutine
+{
+    public Subroutine(string name, List<SourceLine> lines)
+    {
+        Label = new Label(name);
+        Lines = lines;
+    }
+
+    public Label Label;
+    public List<SourceLine> Lines;
+
+    public override string ToString()
+    {
+        var result = Label.ToString();
+        foreach (var line in Lines)
+        {
+            result += line;
+        }
+        return result;
     }
 }

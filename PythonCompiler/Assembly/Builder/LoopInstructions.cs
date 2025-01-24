@@ -2,42 +2,42 @@ using PythonCompiler.PythonAst;
 
 namespace PythonCompiler.Assembly;
 
-public partial class InstructionBuilder
+public partial class Builder
 {
-    public void AddLoopInstructions(List<Node> body, string loopVarName, RangeValues range)
+    public void GenLoop(List<Node> body, string loopVarName, RangeValues range)
     {
-        var loopEndLabel = GetNewLocalLabelName();
-        var loopBodyLabel = GetNewLocalLabelName();
+        var loopEndLabel = new LocalLabel(GetNewLocalLabelName());
+        var loopBodyLabel = new LocalLabel(GetNewLocalLabelName());
 
         var loopVar = StoreVariable(range.Start, loopVarName);
         
-        Instructions.Add(new Instructions.Jump(loopEndLabel));
+        Emit(new Instructions.Jump(loopEndLabel));
         
-        AddNewLocalLabel(loopBodyLabel);
+        Emit(loopBodyLabel);
         AddInstructions(body);
         
         // update loop counter
-        Instructions.Add(new Instructions.Add(loopVar, range.Increment));
+        Emit(new Instructions.Add(loopVar, range.Increment));
         
-        AddNewLocalLabel(loopEndLabel);
-        Instructions.Add(new Instructions.Compare(loopVar, range.End));
+        Emit(loopEndLabel);
+        Emit(new Instructions.Compare(loopVar, range.End));
 
         //TODO: Handle case when increment is a variable
         if (range.IsKnownIncreasing())
         {
-            Instructions.Add(new Instructions.JumpIfLess(loopBodyLabel));
+            Emit(new Instructions.JumpIfLess(loopBodyLabel));
         }
         else if (range.IsKnownDecreasing())
         {
-            Instructions.Add(new Instructions.JumpIfGreater(loopBodyLabel));
+            Emit(new Instructions.JumpIfGreater(loopBodyLabel));
         }
         else
         {
-            Instructions.Add(new Instructions.JumpIfNotEqual(loopBodyLabel));
+            Emit(new Instructions.JumpIfNotEqual(loopBodyLabel));
         }
     }
     
-    public void AddInstructions(For forNode)
+    public void GenForLoop(For forNode)
     {
         if (forNode.Iter is Call call)
         {
@@ -49,7 +49,7 @@ public partial class InstructionBuilder
                     var range = GetRangeValues(call);
                     if (forNode.Target is Name name)
                     {
-                        AddLoopInstructions(forNode.Body, name.Id, range);
+                        GenLoop(forNode.Body, name.Id, range);
                     }
                 }
             }
@@ -64,42 +64,42 @@ public partial class InstructionBuilder
         }
     }
     
-    public void AddInstructions(While whileNode)
+    public void GenWhileLoop(While whileNode)
     {
-        var loopEndLabel = GetNewLocalLabelName();
-        var loopBodyLabel = GetNewLocalLabelName();
+        var loopEndLabel = new LocalLabel(GetNewLocalLabelName());
+        var loopBodyLabel = new LocalLabel(GetNewLocalLabelName());
         
-        Instructions.Add(new Instructions.Jump(loopEndLabel));
+        Emit(new Instructions.Jump(loopEndLabel));
         
-        AddNewLocalLabel(loopBodyLabel);
+        Emit(loopBodyLabel);
         AddInstructions(whileNode.Body);
         
-        AddNewLocalLabel(loopEndLabel);
+        Emit(loopEndLabel);
 
         if (whileNode.Test is Compare compare)
         {
             var loadAddrs = LoadCompareValues(compare);
-            Instructions.Add(new Instructions.Compare(loadAddrs.Item1, loadAddrs.Item2));
+            Emit(new Instructions.Compare(loadAddrs.Item1, loadAddrs.Item2));
         
             switch (compare.Operators[0])
             {
                 case ComparisonOperators.Eq:
-                    Instructions.Add(new Instructions.JumpIfEqual(loopBodyLabel));
+                    Emit(new Instructions.JumpIfEqual(loopBodyLabel));
                     break;
                 case ComparisonOperators.NotEq:
-                    Instructions.Add(new Instructions.JumpIfNotEqual(loopBodyLabel));
+                    Emit(new Instructions.JumpIfNotEqual(loopBodyLabel));
                     break;
                 case ComparisonOperators.Lt:
-                    Instructions.Add(new Instructions.JumpIfLess(loopBodyLabel));
+                    Emit(new Instructions.JumpIfLess(loopBodyLabel));
                     break;
                 case ComparisonOperators.LtE:
-                    Instructions.Add(new Instructions.JumpIfLessOrEqual(loopBodyLabel));
+                    Emit(new Instructions.JumpIfLessOrEqual(loopBodyLabel));
                     break;
                 case ComparisonOperators.Gt:
-                    Instructions.Add(new Instructions.JumpIfGreater(loopBodyLabel));
+                    Emit(new Instructions.JumpIfGreater(loopBodyLabel));
                     break;
                 case ComparisonOperators.GtE:
-                    Instructions.Add(new Instructions.JumpIfGreaterOrEqual(loopBodyLabel));
+                    Emit(new Instructions.JumpIfGreaterOrEqual(loopBodyLabel));
                     break;
                 default:
                     throw new NotImplementedException();
@@ -108,8 +108,8 @@ public partial class InstructionBuilder
         else if(whileNode.Test is Name or BoolOp)
         {
             var reg = LoadNodeValue(whileNode.Test);
-            Instructions.Add(new Instructions.Compare(reg, 1));
-            Instructions.Add(new Instructions.JumpIfEqual(loopBodyLabel));
+            Emit(new Instructions.Compare(reg, 1));
+            Emit(new Instructions.JumpIfEqual(loopBodyLabel));
         }
         else if (whileNode.Test is Call)
         {

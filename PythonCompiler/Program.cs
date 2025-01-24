@@ -14,9 +14,11 @@ class Program
         var path = Path.Combine(projectDir, "Input/read-ast.py");
         var content = File.ReadAllText(path);
         var pyAst = GetPythonAst(content);
-        
-        Generator.ProcessModule(pyAst);
-        var assemblyStr = Generator.GenerateAssemblyFileContent();
+
+        var generator = new Generator();
+        generator.Prepare();
+        generator.ProcessModule(pyAst);
+        var assemblyStr = generator.GenerateAssemblyFileContent();
         Console.Write(assemblyStr);
         var nasmFilePath = Path.Combine(projectDir, "Output/program.nasm");
         File.WriteAllText(nasmFilePath, assemblyStr);

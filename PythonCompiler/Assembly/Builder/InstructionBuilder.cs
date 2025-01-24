@@ -3,23 +3,65 @@ using Tuple = PythonCompiler.PythonAst.Tuple;
 
 namespace PythonCompiler.Assembly;
 
-public partial class InstructionBuilder
+public partial class Builder
 {
-    public InstructionBuilder(string label, Scope? scope = null)
+    public Builder(Scope? scope = null)
     {
         Scope = scope ?? new Scope();
-        Instructions.Add(new Label(label));
     }
 
+    public void Emit(Instruction instruction)
+    {
+        Lines.Add(instruction);
+    }
+
+    public void Emit(Label label)
+    {
+        Lines.Add(label);
+    }
+    
+    public void SaveRegisters(List<Register> registers)
+    {
+        foreach (var register in registers)
+        {
+            Emit(new Instructions.Push(register));
+        }
+    }
+
+    public void RestoreRegisters(List<Register> registers)
+    {
+        foreach (var register in registers)
+        {
+            Emit(new Instructions.Pop(register));
+        }
+    }
+
+    public void ResetRegisters(List<Register> registers)
+    {
+        foreach (var register in registers)
+        {
+            Emit(new Instructions.Xor(register, register));
+        }
+    }
+
+    public void CallFunction(string name, int stackAlignment)
+    {
+        Emit(new Instructions.Sub(Registers.StackPointer_RSP, stackAlignment));
+        Emit(new Instructions.Call(name));
+        Emit(new Instructions.Add(Registers.StackPointer_RSP, stackAlignment));
+    }
+    
     public Scope Scope;
+
+    // public List<SourceLine> Lines = [];
     
     //TODO: Rename
-    public List<SourceLine> Instructions = [];
+    public List<SourceLine> Lines = [];
     
-    public void AddNewLocalLabel(string name)
-    {
-        Instructions.Add(new LocalLabel(name));
-    }
+    // public void AddNewLocalLabel(string name)
+    // {
+    //     Emit(new LocalLabel(name));
+    // }
 
     private int _generatedLocalLabelCounter;
 
@@ -51,43 +93,43 @@ public partial class InstructionBuilder
         switch (target)
         {
             case Call call:
-                AddInstructions(call);
+                GenCall(call);
                 break;
             case Assign assign:
-                AddInstructions(assign);
+                GenAssignment(assign);
                 break;
             case AugAssign augAssign:
-                AddInstructions(augAssign);
+                GenAugAssignment(augAssign);
                 break;
             case If ifNode:
-                AddInstructions(ifNode);
+                GenIf(ifNode);
                 break;
             case For forNode:
-                AddInstructions(forNode);
+                GenForLoop(forNode);
                 break;
             case While whileNode:
-                AddInstructions(whileNode);
+                GenWhileLoop(whileNode);
                 break;
             case Return ret:
-                AddInstructions(ret);
+                GenReturn(ret);
                 break;
-            case FunctionDef functionDef:
-                AddInstructions(functionDef);
-                break;
+            // case FunctionDef functionDef:
+            //     AddInstructions(functionDef);
+            //     break;
             default:
                 throw new NotImplementedException();
         }
     }
     
-    public void AddInstructions(FunctionDef functionDef)
-    {
-        var builder = new InstructionBuilder(functionDef.Name, Scope);
-        builder.BeginStackFrame();
-        builder.AddInstructions(functionDef.Body);
-        builder.EndStackFrame();
-        
-        Instructions.InsertRange(0, builder.Instructions);
-    }
+    // public void AddInstructions(FunctionDef functionDef)
+    // {
+    //     var builder = new InstructionBuilder(functionDef.Name, Scope);
+    //     builder.BeginStackFrame();
+    //     builder.AddInstructions(functionDef.Body);
+    //     builder.EndStackFrame();
+    //     
+    //     Instructions.InsertRange(0, builder.Instructions);
+    // }
 
     public void AssignListItem(Node value, string listName, int index)
     {
@@ -106,7 +148,7 @@ public partial class InstructionBuilder
                     var targetAddr = Scope.GetListItem(listName, index).Address;
                     var sourceAddr = Scope.GetListItem(sourceList, sourceIndex).Address;
                     var reg = LoadVariable(sourceAddr);
-                    Instructions.Add(new Instructions.Mov(targetAddr, reg));
+                    Lines.Add(new Instructions.Mov(targetAddr, reg));
                     Scope.FreeRegister(reg);
                 }
                 break;
@@ -153,7 +195,7 @@ public partial class InstructionBuilder
                 Scope.FreeRegister(resultReg);
                 break;
             case Call call:
-                AddInstructions(call);
+                GenCall(call);
                 StoreVariable(Registers.Return_RAX, targetName);
                 break;
             case List list:
@@ -188,7 +230,7 @@ public partial class InstructionBuilder
         }
     }
     
-    public void AddInstructions(Assign assignNode)
+    public void GenAssignment(Assign assignNode)
     {
         //TODO: Is there a case when targets has more items instead of a tuple?
         var targetNode = assignNode.Targets[0];
@@ -232,31 +274,31 @@ public partial class InstructionBuilder
         switch (binop)
         {
             case BinaryOperators.Add:
-                Instructions.Add(new Instructions.Add(leftReg, rightReg));
+                Emit(new Instructions.Add(leftReg, rightReg));
                 return leftReg;
             case BinaryOperators.Sub:
-                Instructions.Add(new Instructions.Sub(leftReg, rightReg));
+                Emit(new Instructions.Sub(leftReg, rightReg));
                 return leftReg;
             //TODO: Check
             case BinaryOperators.Mult:
-                Instructions.Add(new Instructions.Imul(leftReg, rightReg));
+                Emit(new Instructions.Imul(leftReg, rightReg));
                 return leftReg;
             case BinaryOperators.Div:
-                Instructions.Add(new Instructions.Mov(Registers.EAX, rightReg));
-                Instructions.Add(new Instructions.Cdq());
-                Instructions.Add(new Instructions.Idiv(rightReg));
+                Emit(new Instructions.Mov(Registers.EAX, rightReg));
+                Emit(new Instructions.Cdq());
+                Emit(new Instructions.Idiv(rightReg));
                 return Registers.EAX;
             case BinaryOperators.Mod:
-                Instructions.Add(new Instructions.Mov(Registers.EAX, leftReg));
-                Instructions.Add(new Instructions.Cdq());
-                Instructions.Add(new Instructions.Idiv(rightReg));
+                Emit(new Instructions.Mov(Registers.EAX, leftReg));
+                Emit(new Instructions.Cdq());
+                Emit(new Instructions.Idiv(rightReg));
                 return Registers.EDX;
             default:
                 throw new NotImplementedException();
         }
     }
     
-    public void AddInstructions(AugAssign augAssignNode)
+    public void GenAugAssignment(AugAssign augAssignNode)
     {
         var targetNode = augAssignNode.Target;
         if (targetNode is Name nameNode)
@@ -277,7 +319,7 @@ public partial class InstructionBuilder
             var itemAddr = Scope.GetListItem(listName, index).Address;
             var rightReg = LoadNodeValue(augAssignNode.Value);
             var resultReg = AddInstructions((BinaryOperator)augAssignNode.Operation, itemAddr, rightReg);
-            Instructions.Add(new Instructions.Mov(itemAddr, resultReg));
+            Emit(new Instructions.Mov(itemAddr, resultReg));
             Scope.FreeRegister(rightReg);
         }
         else
@@ -338,7 +380,7 @@ public partial class InstructionBuilder
         switch (unaryOp.Operator)
         {
             case UnaryOperators.USub:
-                Instructions.Add(new Instructions.Neg(reg));
+                Emit(new Instructions.Neg(reg));
                 break;
             // case UAdd:
             //     throw new NotImplementedException();
@@ -370,10 +412,10 @@ public partial class InstructionBuilder
             switch (boolOp.Operator)
             {
                 case BooleanOperators.And:
-                    Instructions.Add(new Instructions.And(reg, reg2));
+                    Emit(new Instructions.And(reg, reg2));
                     break;
                 case BooleanOperators.Or:
-                    Instructions.Add(new Instructions.Or(reg, reg2));
+                    Emit(new Instructions.Or(reg, reg2));
                     break;
             }
             Scope.FreeRegister(reg2);
@@ -427,7 +469,7 @@ public partial class InstructionBuilder
         }
     }
     
-    public void AddInstructions(Call callNode)
+    public void GenCall(Call callNode)
     {
         if (callNode.Func is Name name)
         {
@@ -439,7 +481,7 @@ public partial class InstructionBuilder
                     break;
                 }
                 default:
-                    Instructions.Add(new Instructions.Call(name.Id));
+                    Emit(new Instructions.Call(name.Id));
                     break;
             }
         }
@@ -449,15 +491,15 @@ public partial class InstructionBuilder
         }
     }
 
-    public void AddInstructions(Return returnNode)
+    public void GenReturn(Return returnNode)
     {
         if (returnNode.Value is IntConstant intConstant)
         {
-            Instructions.Add(new Instructions.Mov(Registers.Return_RAX, intConstant.IntValue));
+            Emit(new Instructions.Mov(Registers.Return_RAX, intConstant.IntValue));
         }
         else if (returnNode.Value is BinOp binOp)
         {
-            Instructions.Add(new Instructions.Mov(Registers.Return_RAX, LoadBinOpValue(binOp)));
+            Emit(new Instructions.Mov(Registers.Return_RAX, LoadBinOpValue(binOp)));
         }
         else if (returnNode.Value is not NoneConstant)
         {
@@ -468,30 +510,30 @@ public partial class InstructionBuilder
     public void BeginStackFrame()
     {
         // Save the old base pointer
-        Instructions.Add(new Instructions.Push(Registers.FramePointer_RBP));
+        Emit(new Instructions.Push(Registers.FramePointer_RBP));
         // Set the new base pointer
-        Instructions.Add(new Instructions.Mov(Registers.FramePointer_RBP, Registers.StackPointer_RSP));
+        Emit(new Instructions.Mov(Registers.FramePointer_RBP, Registers.StackPointer_RSP));
     }
 
     public void EndStackFrame()
     {
         // Clean up local variables
-        Instructions.Add(new Instructions.Mov(Registers.StackPointer_RSP, Registers.FramePointer_RBP));
+        Emit(new Instructions.Mov(Registers.StackPointer_RSP, Registers.FramePointer_RBP));
         // Restore the old base pointer
-        Instructions.Add(new Instructions.Pop(Registers.FramePointer_RBP));
+        Emit(new Instructions.Pop(Registers.FramePointer_RBP));
         // Return
-        Instructions.Add(new Instructions.Ret());
+        Emit(new Instructions.Ret());
     }
     
     //TODO Later: Proper exit codes.
     public void AddExitInstructions()
     {
         // System call for exit
-        Instructions.Add(new Instructions.Mov(Registers.Return_RAX, 0x02000001));
+        Emit(new Instructions.Mov(Registers.Return_RAX, 0x02000001));
         // Exit code 0
-        Instructions.Add(new Instructions.Xor(Registers.RDI, Registers.RDI));
+        Emit(new Instructions.Xor(Registers.RDI, Registers.RDI));
         // Invoke operating system to exit
-        Instructions.Add(new Instructions.SysCall());
+        Emit(new Instructions.SysCall());
     }
     
     //TODO: Check if needed for every stack addition
@@ -521,7 +563,7 @@ public partial class InstructionBuilder
             var item = listVar.Items[i];
             if (item.Type == typeof(int))
             {
-                Instructions.Add(new Instructions.Mov(item.Address, (int) items[i].Item2));
+                Emit(new Instructions.Mov(item.Address, (int) items[i].Item2));
             }
             else if (item.Type == typeof(string))
             {
@@ -542,14 +584,14 @@ public partial class InstructionBuilder
     public MemoryLocation StoreListItem(int index, int value, string name)
     {
         var address = Scope.AddNewListItem(index, typeof(int), name).Address;
-        Instructions.Add(new Instructions.Mov(address, value));
+        Emit(new Instructions.Mov(address, value));
         return address;
     }
     
     public MemoryLocation StoreListItem(int index, char value, string name)
     {
         var address = Scope.AddNewListItem(index, typeof(char), name).Address;
-        Instructions.Add(new Instructions.Mov(address, value));
+        Emit(new Instructions.Mov(address, value));
         return address;
     }
     
@@ -558,13 +600,13 @@ public partial class InstructionBuilder
         if (name != null && Scope.VariableExists(name))
         {
             var addr = Scope.GetVariable(name).Address;
-            Instructions.Add(new Instructions.Mov(addr, value ? 1 : 0));
+            Emit(new Instructions.Mov(addr, value ? 1 : 0));
             return addr;
         }
         else
         {
             var address = Scope.AddNewVariable(typeof(int), name).Address;
-            Instructions.Add(new Instructions.Mov(address, value ? 1 : 0));
+            Emit(new Instructions.Mov(address, value ? 1 : 0));
             return address;
         }
     }
@@ -574,13 +616,13 @@ public partial class InstructionBuilder
         if (name != null && Scope.VariableExists(name))
         {
             var addr = Scope.GetVariable(name).Address;
-            Instructions.Add(new Instructions.Mov(addr, value));
+            Emit(new Instructions.Mov(addr, value));
             return addr;
         }
         else
         {
             var address = Scope.AddNewVariable(typeof(int), name).Address;
-            Instructions.Add(new Instructions.Mov(address, value));
+            Emit(new Instructions.Mov(address, value));
             return address;
         }
     }
@@ -591,13 +633,13 @@ public partial class InstructionBuilder
         if (name != null && Scope.VariableExists(name))
         {
             var addr = Scope.GetVariable(name).Address;
-            Instructions.Add(new Instructions.Mov(addr, register));
+            Emit(new Instructions.Mov(addr, register));
             return addr;
         }
         else
         {
             var address = Scope.AddNewVariable(typeof(int), name).Address;
-            Instructions.Add(new Instructions.Mov(address, register));
+            Emit(new Instructions.Mov(address, register));
             return address;
         }
     }
@@ -611,8 +653,8 @@ public partial class InstructionBuilder
             // TODO: Type info by searching for srcAddr in scope?
             var address = Scope.GetVariable(name).Address;
             var reg = Scope.ReserveNextRegister();
-            Instructions.Add(new Instructions.Mov(reg, srcAddress));
-            Instructions.Add(new Instructions.Mov(address, reg));
+            Emit(new Instructions.Mov(reg, srcAddress));
+            Emit(new Instructions.Mov(address, reg));
             Scope.FreeRegister(reg);
             return address;
         }
@@ -622,8 +664,8 @@ public partial class InstructionBuilder
             // TODO: Type info by searching for srcAddr in scope?
             var address = Scope.AddNewVariable(srcVariable.Type, name).Address;
             var reg = Scope.ReserveNextRegister();
-            Instructions.Add(new Instructions.Mov(reg, srcAddress));
-            Instructions.Add(new Instructions.Mov(address, reg));
+            Emit(new Instructions.Mov(reg, srcAddress));
+            Emit(new Instructions.Mov(address, reg));
             Scope.FreeRegister(reg);
             return address;
         }
@@ -640,7 +682,7 @@ public partial class InstructionBuilder
     public Register LoadVariable(MemoryLocation srcAddress)
     {
         var register = Scope.ReserveNextRegister();
-        Instructions.Add(new Instructions.Mov(register, srcAddress));
+        Emit(new Instructions.Mov(register, srcAddress));
         return register;
     }
     
@@ -648,14 +690,14 @@ public partial class InstructionBuilder
     public Register LoadIntValue(int value)
     {
         var register = Scope.ReserveNextRegister();
-        Instructions.Add(new Instructions.Mov(register, value));
+        Emit(new Instructions.Mov(register, value));
         return register;
     }
     
     public Register LoadBoolValue(bool value)
     {
         var register = Scope.ReserveNextRegister();
-        Instructions.Add(new Instructions.Mov(register, value ? 1 : 0));
+        Emit(new Instructions.Mov(register, value ? 1 : 0));
         return register;
     }
     
