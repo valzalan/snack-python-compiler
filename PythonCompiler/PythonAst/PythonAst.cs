@@ -1,4 +1,5 @@
 using Python.Runtime;
+using PythonCompiler.Assembly;
 
 namespace PythonCompiler.PythonAst;
 
@@ -367,6 +368,28 @@ public static class PythonAstExtensions
         return false;
     }
 
+    //TODO:
+    public static Operand ToOperand(this Node node, InstructionBuilder builder)
+    {
+        if (node.TryGetIntValue(out int intValue))
+        {
+            return new ImmediateOperand(intValue);
+        }
+        
+        if (node.TryGetNameValue(out string name))
+        {
+            var register = builder.LoadVariable(name);
+            return new RegisterOperand(register);
+        }
+        
+        //TODO: other possible node types
+
+        if (node is BinOp binOp)
+        {
+        }
+
+        throw new NotImplementedException();
+    }
     
     public static string MultiplyStringConstant(string str, int count)
     {

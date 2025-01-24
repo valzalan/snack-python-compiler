@@ -11,7 +11,7 @@ public static partial class Instructions
         // Register - Immediate
         // Memory - Register
         // Memory - Immediate
-        // TODO: ...
+        // ...
         
         public Sub(Register destination, Register source) : base(destination, source)
         {
@@ -85,7 +85,7 @@ public static partial class Instructions
         // Register - Register
         // Register - Memory
         // Register - Immediate
-        // TODO: ...
+        // ...
         
         public Imul(Register destination, Register source) : base(destination, source)
         {

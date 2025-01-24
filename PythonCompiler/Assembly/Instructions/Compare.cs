@@ -8,7 +8,6 @@ public static partial class Instructions
         
         // Register - Register
         // Register - Memory
-        // TODO: Not any register?
         // Register - Immediate
         // Memory - Register
         // Memory - Immediate

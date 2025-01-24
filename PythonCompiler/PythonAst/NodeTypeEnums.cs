@@ -11,7 +11,6 @@ public enum RootNodeType
     //      - 'type_ignores' is a list of the module’s type ignore comments; see ast.parse() for more details.
     Module,
     
-    //TODO: Might not be useful
     Expression,
     Interactive,
     FunctionType,

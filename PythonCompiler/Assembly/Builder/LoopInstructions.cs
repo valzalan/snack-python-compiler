@@ -131,27 +131,29 @@ public partial class InstructionBuilder
         
         if (args.Count == 1)
         {
-            result.End = GetNodeValue(args[0]);
+            result.End = args[0].ToOperand(this);
             return result;
         }
 
         if (args.Count == 2)
         {
-            result.Start = GetNodeValue(args[0]);
-            result.End = GetNodeValue(args[1]);
+            result.Start = args[0].ToOperand(this);
+            result.End = args[1].ToOperand(this);
             return result;
         }
 
         if (args.Count == 3)
         {
-            result.Start = GetNodeValue(args[0]);
-            result.End = GetNodeValue(args[1]);
-            result.Increment = GetNodeValue(args[2]);
+            result.Start = args[0].ToOperand(this);
+            result.End = args[1].ToOperand(this);
+            result.Increment = args[2].ToOperand(this);
             return result;
         }
 
         throw new NotImplementedException();
     }
+    
+    
 }
 
 public class RangeValues

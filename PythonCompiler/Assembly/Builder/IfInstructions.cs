@@ -60,7 +60,6 @@ public partial class InstructionBuilder
         }
         else if (ifNode.Test is Call)
         {
-            //TODO:
             throw new NotImplementedException();
         }
         else

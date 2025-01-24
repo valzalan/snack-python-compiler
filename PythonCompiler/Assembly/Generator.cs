@@ -3,15 +3,14 @@ using PythonCompiler.PythonAst;
 namespace PythonCompiler.Assembly;
 
 // NOTE: x86-64 Intel CoreI7 MacOs
+// TODO: Avoid name collisions later
 public static class Generator
 {
     public static List<SourceLine> SourceLines = [];
     
     public static string EntryPointLabelName = "_main";
-    // TODO: Avoid name collisions later
     public static string ExitPointLabelName = "exit";
-
-    //TODO: 'LOCK' prefix for atomic exec? check where necessary
+    
     public static void ProcessModule(Module module)
     {
         var builder = new InstructionBuilder(EntryPointLabelName);
@@ -52,8 +51,7 @@ public static class Generator
 
     public static string TextSectionStr = "section .text\n";
     public static string DataSectionStr = "section .data\ndefault rel\n";
-
-    //TODO: Collisions later?
+    
     public static StringConstant PrintfIntFormat = new("printfIntFormat", "%d");
     public static StringConstant BoolTrue = new("boolTrue", "True");
     public static StringConstant BoolFalse = new("boolFalse", "False");

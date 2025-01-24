@@ -26,7 +26,6 @@ public class AnnAssign : Node
         Target = ConvertPyObject(pyObject, "target");
         Annotation = ConvertPyObject(pyObject, "annotation");
         Value = ConvertPyObject(pyObject, "value");
-        // TODO:
         // Simple = ConvertPyObject(pyObject, "simple") == 0;
     }
 
@@ -56,7 +55,7 @@ public class AugAssign : Node
     
     // NOTE: The target attribute cannot be of class Tuple or List, unlike the targets of Assign.
     public Node Target;
-    //TODO: Can be other than bool operators?
+    //TODO: Can be other than binary operators?
     public Node Operation;
     public Node Value;
 }

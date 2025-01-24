@@ -64,7 +64,7 @@ public class Scope
 
     // true == free
     private Dictionary<Register, bool> _virtualRegisterDict = new();
-    //TODO: Handle cases when more needed
+    //TODO: Register allocation strategy
     private Dictionary<Register, bool> _realRegisterDict = new()
     {
         { Registers.R12d, true },

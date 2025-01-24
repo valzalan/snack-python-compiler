@@ -427,30 +427,6 @@ public partial class InstructionBuilder
         }
     }
     
-    //TODO:
-    public Operand GetNodeValue(Node node)
-    {
-        if (node.TryGetIntValue(out int intValue))
-        {
-            return new ImmediateOperand(intValue);
-        }
-        
-        if (node.TryGetNameValue(out string name))
-        {
-            var register = LoadVariable(name);
-            return new RegisterOperand(register);
-        }
-        
-        //TODO: string constants?
-
-        if (node is BinOp binOp)
-        {
-        }
-        
-        throw new ArgumentException();
-    }
-
-    //TODO: Handle builtins properly
     public void AddInstructions(Call callNode)
     {
         if (callNode.Func is Name name)

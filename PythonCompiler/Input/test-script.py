@@ -14,14 +14,14 @@
 # else:
 #     print("nope")
 
-x = True
-y = 0
-
-while x:
-    print("loopyloop")
-    if y == 3:
-        x = False
-    y += 1
+# x = True
+# y = 0
+# 
+# while x:
+#     print("loopyloop")
+#     if y == 3:
+#         x = False
+#     y += 1
 
 # x = a and b or c
 # 
@@ -185,8 +185,8 @@ while x:
 # x = (-1 + 3) * -(3 * 3)
 
 # x = 2
-# for i in range(0, 6, x):
-#     print("hi")
+for i in range(0, 6):
+    print("hi")
 
 # print("--- %s seconds ---" % (time.time() - start_time))
 
