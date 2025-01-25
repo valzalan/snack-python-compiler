@@ -107,7 +107,8 @@ public partial class Builder
         }
         else if(whileNode.Test is Name or BoolOp)
         {
-            var reg = LoadNodeValue(whileNode.Test);
+            var reg = Scope.ReserveNextRegister();
+            LoadNode(whileNode.Test, reg, out var type);
             Emit(new Instructions.Compare(reg, 1));
             Emit(new Instructions.JumpIfEqual(loopBodyLabel));
         }

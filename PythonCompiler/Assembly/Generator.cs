@@ -9,20 +9,24 @@ public partial class Generator
     // public static List<SourceLine> SourceLines = [];
     public List<Subroutine> Subroutines = [];
     
-    public static string EntryPointLabelName = "_main";
+    public static Label MainLabel = new("_main");
     
     public void ProcessModule(Module module)
     {
         var main = new Builder();
         main.AddInstructions(module.Body);
         main.AddExitInstructions();
-        Subroutines.Add(CreateSubroutine(EntryPointLabelName, main));
+        Subroutines.Add(new Subroutine(MainLabel, main));
     }
 
     public void Prepare()
     {
         AddPrintSubroutines();
     }
+    
+    public static Label PrintLabel = new("print");
+    public static Label PrintIntLabel = new("printInt");
+    public static Label PrintBoolLabel = new("printBool");
 
     // Value to print should be in RDI before calling
     public void AddPrintSubroutines()
@@ -34,20 +38,28 @@ public partial class Generator
         print.CallFunction("_printf", 8);
         print.RestoreRegisters([Registers.RCX, Registers.Return_RAX]);
         print.Emit(new Instructions.Ret());
-        Subroutines.Add(CreateSubroutine("print", print));
+        Subroutines.Add(new Subroutine(PrintLabel, print));
         
         var printInt = new Builder();
         // set 2nd parameter (value to print)
         printInt.Emit(new Instructions.Mov(Registers.RSI, Registers.RDI));
         // set 1st parameter (format)
         printInt.Emit(new Instructions.Lea(Registers.RDI, PrintfIntFormat.Address));
-        printInt.Emit(new Instructions.Call("print"));
-        Subroutines.Add(CreateSubroutine("printInt", printInt));
-    }
+        printInt.Emit(new Instructions.Call(PrintLabel));
+        printInt.Emit(new Instructions.Ret());
+        Subroutines.Add(new Subroutine(PrintIntLabel, printInt));
 
-    public Subroutine CreateSubroutine(string name, Builder builder)
-    {
-        return new Subroutine(name, builder.Lines);
+        var printBool = new Builder();
+        printBool.Emit(new Instructions.Compare(Registers.RDI, 0));
+        printBool.Emit(new Instructions.JumpIfEqual(".false"));
+        printBool.Emit(new Instructions.Lea(Registers.RDI, BoolTrue.Address));
+        printBool.Emit(new Instructions.Call(PrintLabel));
+        printBool.Emit(new Instructions.Ret());
+        printBool.Emit(new LocalLabel(".false"));
+        printBool.Emit(new Instructions.Lea(Registers.RDI, BoolFalse.Address));
+        printBool.Emit(new Instructions.Call(PrintLabel));
+        printBool.Emit(new Instructions.Ret());
+        Subroutines.Add(new Subroutine(PrintBoolLabel, printBool));
     }
 
     public string GenerateAssemblyFileContent()
@@ -55,9 +67,11 @@ public partial class Generator
         var result = PreprocessorStr;
         result += TextSectionStr;
 
+        result += "\n";
         foreach (var subroutine in Subroutines)
         {
             result += subroutine;
+            result += "\n";
         }
 
         result += DataSectionStr;
@@ -72,7 +86,7 @@ public partial class Generator
     
     public string PreprocessorStr = 
         $"""
-        global {EntryPointLabelName}
+        global {MainLabel.Name}
         extern _printf
         
         """;
@@ -122,10 +136,10 @@ public class StringConstant
 
 public class Subroutine
 {
-    public Subroutine(string name, List<SourceLine> lines)
+    public Subroutine(Label label, Builder builder)
     {
-        Label = new Label(name);
-        Lines = lines;
+        Label = label;
+        Lines = builder.Lines;
     }
 
     public Label Label;

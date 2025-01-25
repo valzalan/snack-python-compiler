@@ -38,6 +38,8 @@ public class LabelOperand : Operand
     }
 
     public static implicit operator LabelOperand(Label label) => new(label.Name);
+    public static implicit operator LabelOperand(string name) => new(name);
+
 }
 
 public class LocationOperand : Operand

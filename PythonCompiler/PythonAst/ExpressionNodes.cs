@@ -2,6 +2,8 @@ using Python.Runtime;
 
 namespace PythonCompiler.PythonAst;
 
+//TODO: Mark expression nodes with IExpr intf?
+
 public class Expr : Node
 {
     // https://docs.python.org/3/library/ast.html#ast.Expr

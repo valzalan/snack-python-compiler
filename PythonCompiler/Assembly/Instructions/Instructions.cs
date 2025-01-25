@@ -29,7 +29,7 @@ public static partial class Instructions
 
     public class Call : SingleOperandInstruction
     {
-        public Call(string label) : base(label)
+        public Call(LabelOperand label) : base(label)
         {
         }
 

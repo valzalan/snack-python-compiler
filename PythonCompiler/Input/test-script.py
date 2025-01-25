@@ -15,7 +15,8 @@
 #     print("nope")
 
 # x = True
-# y = 0
+y = False
+print(y)
 # 
 # while x:
 #     print("loopyloop")
@@ -185,8 +186,8 @@
 # x = (-1 + 3) * -(3 * 3)
 
 # x = 2
-for i in range(0, 6):
-    print("hi")
+# for i in range(0, 6):
+#     print("hi")
 
 # print("--- %s seconds ---" % (time.time() - start_time))
 
