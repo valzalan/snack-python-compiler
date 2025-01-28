@@ -9,18 +9,28 @@ public partial class Builder
         var loopEndLabel = new LocalLabel(GetNewLocalLabelName());
         var loopBodyLabel = new LocalLabel(GetNewLocalLabelName());
 
-        var loopVar = StoreVariable(range.Start, loopVarName);
+        var reg = Scope.ReserveNextRegister();
+        LoadNode(range.Start, reg, out _);
+        var loopVarAddr = StoreVariable(reg, loopVarName);
+        Scope.FreeRegister(reg);
         
         Emit(new Instructions.Jump(loopEndLabel));
         
         Emit(loopBodyLabel);
         AddInstructions(body);
-        
+
+        reg = Scope.ReserveNextRegister();
+        LoadNode(range.Increment, reg, out _);
         // update loop counter
-        Emit(new Instructions.Add(loopVar, range.Increment));
+        Emit(new Instructions.Add(loopVarAddr, reg));
+        Scope.FreeRegister(reg);
         
         Emit(loopEndLabel);
-        Emit(new Instructions.Compare(loopVar, range.End));
+
+        reg = Scope.ReserveNextRegister();
+        LoadNode(range.End, reg, out _);
+        Emit(new Instructions.Compare(loopVarAddr, reg));
+        Scope.FreeRegister(reg);
 
         //TODO: Handle case when increment is a variable
         if (range.IsKnownIncreasing())
@@ -108,7 +118,7 @@ public partial class Builder
         else if(whileNode.Test is Name or BoolOp)
         {
             var reg = Scope.ReserveNextRegister();
-            LoadNode(whileNode.Test, reg, out var type);
+            LoadNode(whileNode.Test, reg, out _);
             Emit(new Instructions.Compare(reg, 1));
             Emit(new Instructions.JumpIfEqual(loopBodyLabel));
         }
@@ -132,44 +142,42 @@ public partial class Builder
         
         if (args.Count == 1)
         {
-            result.End = args[0].ToOperand(this);
+            result.End = args[0];
             return result;
         }
 
         if (args.Count == 2)
         {
-            result.Start = args[0].ToOperand(this);
-            result.End = args[1].ToOperand(this);
+            result.Start = args[0];
+            result.End = args[1];
             return result;
         }
 
         if (args.Count == 3)
         {
-            result.Start = args[0].ToOperand(this);
-            result.End = args[1].ToOperand(this);
-            result.Increment = args[2].ToOperand(this);
+            result.Start = args[0];
+            result.End = args[1];
+            result.Increment = args[2];
             return result;
         }
 
         throw new NotImplementedException();
     }
-    
-    
 }
 
 public class RangeValues
 {
-    public Operand Start = new ImmediateOperand(0);
-    public Operand End;
-    public Operand Increment = new ImmediateOperand(1);
+    public Node Start = new Constant(0);
+    public Node End;
+    public Node Increment = new Constant(1);
     
     public bool IsKnownIncreasing()
     {
-        return Increment is ImmediateOperand imm && imm.ImmediateValue > 0;
+        return Increment.TryGetIntValue(out var value) && value > 0;
     }
     
     public bool IsKnownDecreasing()
     {
-        return Increment is ImmediateOperand imm && imm.ImmediateValue < 0;
+        return Increment.TryGetIntValue(out var value) && value < 0;
     }
 }

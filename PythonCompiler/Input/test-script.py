@@ -41,11 +41,12 @@
 
 # arr = [1, 5, 9]
 # arr[0] += 1
-# print(arr[0])
+# print(arr[2])
 # a = 2
 # b = 3
 # x = (1 + 2) / 1
 # print(x)
+
 # n = 30
 # num1 = 0
 # num2 = 1
@@ -70,16 +71,16 @@
 # z = y + x
 # print(z)
 
-# x = 1
-# y = 2
+# x = 2
+# y = 1
 # if x < y:
 #     x = 3
-#     print(x)
 # elif x == y:
 #     x = 5
 # else:
 #     x = 7
 # y = 9
+# print(x)
 # print(y)
 
 # x = 7
@@ -194,9 +195,11 @@
 # y = 1
 # x = (-1 + 3) * -(3 * 3)
 
-# x = 2
-# for i in range(0, 6):
-#     print("hi")
+x = 0
+y = 10
+z = 1
+for i in range((-1 + 1), 5 * 2, z):
+    print(i)
 
 # print("--- %s seconds ---" % (time.time() - start_time))
 

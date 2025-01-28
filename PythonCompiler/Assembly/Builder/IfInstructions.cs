@@ -55,7 +55,7 @@ public partial class Builder
         else if(ifNode.Test is Name or BoolOp)
         {
             var reg = Scope.ReserveNextRegister();
-            LoadNode(ifNode.Test, reg, out var type);
+            LoadNode(ifNode.Test, reg, out _);
             Emit(new Instructions.Compare(reg, 0));
             Emit(new Instructions.JumpIfEqual(label));
         }

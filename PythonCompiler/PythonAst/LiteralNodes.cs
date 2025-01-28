@@ -10,17 +10,26 @@ public class Constant : Node
         Value = ConvertPyObject(pyObject, "value");
     }
 
+    public Constant(int value)
+    {
+        Value = new IntConstant(value);
+    }
+
     public Node Value;
 }
 
 // NOTE: Not officially defined.
-//TODO: Think about integer sizes
 public class IntConstant : Node
 {
     public IntConstant(PyObject pyObject)
     {
         var pyInt = new PyInt(pyObject);
         IntValue = pyInt.ToInt32();
+    }
+
+    public IntConstant(int value)
+    {
+        IntValue = value;
     }
 
     public int IntValue;

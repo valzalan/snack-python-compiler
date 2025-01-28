@@ -162,6 +162,34 @@ public class Node
 
 public static class PythonAstExtensions
 {
+    public static bool TryComputeValue(this Node node, out object? value, out Type? type)
+    {
+        if (node.TryGetIntValue(out var intVal))
+        {
+            value = intVal;
+            type = typeof(int);
+            return true;
+        }
+
+        if (node.TryGetBoolValue(out var boolVal))
+        {
+            value = boolVal;
+            type = typeof(bool);
+            return true;
+        }
+
+        if (node.TryGetStringValue(out var strVal))
+        {
+            value = strVal;
+            type = typeof(string);
+            return true;
+        }
+
+        value = null;
+        type = null;
+        return false;
+    }
+    
     public static bool TryGetIntValue(this Node node, out int value)
     {
         if (node is IntConstant intConstant)
@@ -355,6 +383,7 @@ public static class PythonAstExtensions
         return false;
     }
 
+    //TODO: Remove?
     public static bool TryGetNameValue(this Node node, out string name)
     {
         if (node is Name nameNode)
@@ -367,27 +396,18 @@ public static class PythonAstExtensions
         return false;
     }
 
-    //TODO:
-    public static Operand ToOperand(this Node node, Builder builder)
+    public static bool TryGetNameAndIndex(this Node node, out string name, out int index)
     {
-        if (node.TryGetIntValue(out int intValue))
+        if (node is Subscript subscript && subscript.Value.TryGetNameValue(out name))
         {
-            return new ImmediateOperand(intValue);
+            return subscript.Slice.TryGetIntValue(out index);
         }
-        
-        if (node.TryGetNameValue(out string name))
+        else
         {
-            var register = builder.LoadVariable(name);
-            return new RegisterOperand(register);
+            name = null;
+            index = 0;
+            return false;
         }
-        
-        //TODO: other possible node types
-
-        if (node is BinOp binOp)
-        {
-        }
-
-        throw new NotImplementedException();
     }
     
     public static string MultiplyStringConstant(string str, int count)
