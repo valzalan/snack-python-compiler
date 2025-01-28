@@ -5,26 +5,24 @@ public static partial class Instructions
 {
     public static class Sizes
     {
-        // 8
-        public static Size Byte = new("BYTE");
-        // 16
-        public static Size Word = new("WORD");
-        // 32
-        public static Size DWord = new("DWORD");
-        // 64
-        public static Size QWord = new("QWORD");
+        public static Size Byte = new("BYTE", 1);
+        public static Size Word = new("WORD", 2);
+        public static Size DWord = new("DWORD", 4);
+        public static Size QWord = new("QWORD", 8);
     }
 
     public class Size
     {
-        public Size(string value)
+        public Size(string name, int bytes)
         {
-            Value = value;
+            Name = name;
+            Bytes = bytes;
         }
 
-        public string Value;
+        public string Name;
+        public int Bytes;
 
-        public override string ToString() => Value;
+        public override string ToString() => Name;
     }
 
     public class Call : SingleOperandInstruction

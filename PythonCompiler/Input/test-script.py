@@ -6,17 +6,26 @@
 
 
 # x = True
-# y = False
-# z = True
-# 
+# y = True
+# # # # z = True
+# # # # 
 # if y:
 #     print("yep")
 # else:
 #     print("nope")
 
+# print("wtf")
+# print(True)
+
 # x = True
-y = False
-print(y)
+# y = 1
+# x = 2
+# print(x + y)
+# a = 2
+# b = 3
+# x = (a + b + 1) / 2
+# print(x)
+
 # 
 # while x:
 #     print("loopyloop")

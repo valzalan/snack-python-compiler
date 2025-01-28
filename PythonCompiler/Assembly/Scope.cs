@@ -67,10 +67,10 @@ public class Scope
     //TODO: Register allocation strategy
     private Dictionary<Register, bool> _realRegisterDict = new()
     {
-        { Registers.R12d, true },
-        { Registers.R13d, true },
-        { Registers.R14d, true },
-        { Registers.R15d, true },
+        { Registers.R12, true },
+        { Registers.R13, true },
+        { Registers.R14, true },
+        { Registers.R15, true },
     };
 
     private Dictionary<Register, bool> _registerDict => _realRegisterDict;
@@ -90,6 +90,7 @@ public class Scope
     private Dictionary<string, Variable> _variables = [];
     
     private int _currentOffset = 0;
+    private Instructions.Size _offsetSize = Instructions.Sizes.QWord;
 
     public MemoryLocation GetNextStackAddress()
     {
@@ -99,8 +100,7 @@ public class Scope
     
     public int CalculateNextOffset()
     {
-        var int32Size = 4;
-        return (_currentOffset + 1) * int32Size * -1;
+        return _currentOffset - _offsetSize.Bytes;
     }
     
     public string GetTempVariableName()
@@ -113,7 +113,7 @@ public class Scope
         name ??= GetTempVariableName();
         var variable = new Variable(name, type, GetNextStackAddress());
         _variables[name] = variable;
-        _currentOffset++;
+        _currentOffset -= _offsetSize.Bytes;
         return variable;
     }
 
@@ -155,7 +155,7 @@ public class Scope
             if (item.Type != typeof(string))
             {
                 item.Address = GetNextStackAddress();
-                _currentOffset++;
+                _currentOffset -= _offsetSize.Bytes;
             }
         }
         listVariable.Items = items;
@@ -176,7 +176,7 @@ public class Scope
                     Address = GetNextStackAddress()
                 };
                 listVar.Items.Add(newItem);
-                _currentOffset++;
+                _currentOffset -= _offsetSize.Bytes;
                 return newItem;
             }
             else

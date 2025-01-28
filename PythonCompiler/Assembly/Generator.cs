@@ -27,18 +27,25 @@ public partial class Generator
     public static Label PrintLabel = new("print");
     public static Label PrintIntLabel = new("printInt");
     public static Label PrintBoolLabel = new("printBool");
+    public static Label PrintStrLabel = new("printStr");
 
     // Value to print should be in RDI before calling
     public void AddPrintSubroutines()
     {
         var print = new Builder();
-        print.SaveRegisters([Registers.Return_RAX, Registers.RCX]);
+        print.SaveRegisters([Registers.RAX, Registers.RCX]);
         // zero rax before call to printf
-        print.ResetRegisters([Registers.Return_RAX]);
+        print.ResetRegisters([Registers.RAX]);
         print.CallFunction("_printf", 8);
-        print.RestoreRegisters([Registers.RCX, Registers.Return_RAX]);
+        print.RestoreRegisters([Registers.RCX, Registers.RAX]);
         print.Emit(new Instructions.Ret());
         Subroutines.Add(new Subroutine(PrintLabel, print));
+
+        // NOTE: Needed to avoid segfaults...?
+        var printStr = new Builder();
+        printStr.Emit(new Instructions.Call(PrintLabel));
+        printStr.Emit(new Instructions.Ret());
+        Subroutines.Add(new Subroutine(PrintStrLabel, printStr));
         
         var printInt = new Builder();
         // set 2nd parameter (value to print)

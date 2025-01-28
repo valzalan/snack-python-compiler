@@ -58,7 +58,8 @@ public abstract class DoubleOperandInstruction : Instruction
     
     public override string ToString()
     {
-        var sizeStr = Instructions.Sizes.DWord;
+        var sizeStr = Instructions.Sizes.QWord;
+        
         var destSize = Destination is MemoryOperand ? $"{sizeStr} " : "";
         var srcSize = Source is MemoryOperand ? $"{sizeStr} " : "";
         

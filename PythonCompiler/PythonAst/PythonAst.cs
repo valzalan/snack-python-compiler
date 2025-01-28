@@ -227,23 +227,22 @@ public static class PythonAstExtensions
 
         if (node is UnaryOp unaryOp)
         {
-            var success = TryGetIntValue(unaryOp.Operand, out int intVal);
-            switch (unaryOp.Operator)
+            if (TryGetIntValue(unaryOp.Operand, out int intVal))
             {
-                case UnaryOperators.USub:
-                    value = intVal * -1;
-                    break;
-                case UnaryOperators.UAdd:
-                    value = Math.Abs(intVal);
-                    break;
-                // case UnaryOperators.Not:
-                //     break;
-                // case UnaryOperators.Invert:
-                //     break;
-                default:
-                    throw new NotImplementedException();
+                switch (unaryOp.Operator)
+                {
+                    case UnaryOperators.USub:
+                        value = intVal * -1;
+                        return true;
+                    case UnaryOperators.UAdd:
+                        value = Math.Abs(intVal);
+                        return true;
+                    // case UnaryOperators.Not:
+                    //     break;
+                    // case UnaryOperators.Invert:
+                    //     break;
+                }
             }
-            return success;
         }
 
         value = 0;

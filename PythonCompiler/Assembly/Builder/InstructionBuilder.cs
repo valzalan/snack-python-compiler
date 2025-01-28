@@ -189,15 +189,24 @@ public partial class Builder
                 AddInstructions(unaryOp, targetName);
                 break;
             case BoolOp boolOp:
-                // AddInstructions(boolOp, targetName);
+                AddInstructions(boolOp, targetName);
                 break;
             case BinOp binOp:
-                var resultReg = AddInstructions(binOp, targetName);
-                Scope.FreeRegister(resultReg);
+                if (binOp.TryGetIntValue(out int computedVal))
+                {
+                    StoreVariable(computedVal, targetName);
+                }
+                else
+                {
+                    var resultReg = Scope.ReserveNextRegister();
+                    LoadBinOp(binOp, resultReg, out var type);
+                    StoreVariable(resultReg, targetName);
+                    Scope.FreeRegister(resultReg);
+                }
                 break;
             case Call call:
                 GenCall(call);
-                StoreVariable(Registers.Return_RAX, targetName);
+                StoreVariable(Registers.RAX, targetName);
                 break;
             case List list:
                 var values = new List<Tuple<Type, object>>();
@@ -285,15 +294,15 @@ public partial class Builder
                 Emit(new Instructions.Imul(leftReg, rightReg));
                 return leftReg;
             case BinaryOperators.Div:
-                Emit(new Instructions.Mov(Registers.EAX, rightReg));
+                Emit(new Instructions.Mov(Registers.RAX, leftReg));
                 Emit(new Instructions.Cdq());
                 Emit(new Instructions.Idiv(rightReg));
-                return Registers.EAX;
+                return Registers.RAX;
             case BinaryOperators.Mod:
-                Emit(new Instructions.Mov(Registers.EAX, leftReg));
+                Emit(new Instructions.Mov(Registers.RAX, leftReg));
                 Emit(new Instructions.Cdq());
                 Emit(new Instructions.Idiv(rightReg));
-                return Registers.EDX;
+                return Registers.RDX;
             default:
                 throw new NotImplementedException();
         }
@@ -338,6 +347,11 @@ public partial class Builder
             var addr = StoreVariable(computedVal, targetName);
             return LoadVariable(addr);
         }
+        else if (unaryOp.TryGetBoolValue(out bool boolVal))
+        {
+            var addr = StoreVariable(boolVal, targetName);
+            return LoadVariable(addr);
+        }
         else
         {
             var resultReg = Scope.ReserveNextRegister();
@@ -346,10 +360,10 @@ public partial class Builder
             return resultReg;
         }
     }
-
-    public Register AddInstructions(BinOp binOpNode, string? targetName = null)
+    
+    public Register AddInstructions(BoolOp boolOpNode, string? targetName = null)
     {
-        if (binOpNode.TryGetIntValue(out int computedVal))
+        if (boolOpNode.TryGetBoolValue(out bool computedVal))
         {
             var addr = StoreVariable(computedVal, targetName);
             return LoadVariable(addr);
@@ -357,26 +371,11 @@ public partial class Builder
         else
         {
             var resultReg = Scope.ReserveNextRegister();
-            LoadBinOp(binOpNode, resultReg, out var type);
+            LoadBoolOp(boolOpNode, resultReg);
             StoreVariable(resultReg, targetName);
             return resultReg;
         }
     }
-    
-    // public Register AddInstructions(BoolOp boolOpNode, string? targetName = null)
-    // {
-    //     if (boolOpNode.TryGetBoolValue(out bool computedVal))
-    //     {
-    //         var addr = StoreVariable(computedVal, targetName);
-    //         return LoadVariable(addr);
-    //     }
-    //     else
-    //     {
-    //         var resultReg = LoadBoolOpValue(boolOpNode);
-    //         StoreVariable(resultReg, targetName);
-    //         return resultReg;
-    //     }
-    // }
     
     public void LoadBoolOp(BoolOp boolOp, Register register)
     {
@@ -397,28 +396,6 @@ public partial class Builder
             Scope.FreeRegister(reg2);
         }
     }
-
-    //TODO: Remove
-    // public Register LoadUnaryOpValue(UnaryOp unaryOp)
-    // {
-    //     var reg = LoadNodeValue(unaryOp.Operand);
-    //     
-    //     switch (unaryOp.Operator)
-    //     {
-    //         case UnaryOperators.USub:
-    //             Emit(new Instructions.Neg(reg));
-    //             break;
-    //         // case UAdd:
-    //         //     throw new NotImplementedException();
-    //         // case Not:
-    //         //     throw new NotImplementedException();
-    //         // case Invert:
-    //         //     throw new NotImplementedException();
-    //         default:
-    //             throw new NotImplementedException();
-    //     }
-    //     return reg;
-    // }
     
     public void LoadUnaryOp(UnaryOp unaryOp, Register register, out Type type)
     {
@@ -440,17 +417,7 @@ public partial class Builder
                 throw new NotImplementedException();
         }
     }
-    
-    //TODO: Remove
-    // public Register LoadBinOpValue(BinOp binOp)
-    // {
-    //     var leftReg = LoadNodeValue(binOp.Left);
-    //     var rightReg = LoadNodeValue(binOp.Right);
-    //     var resultReg = AddInstructions(binOp.Operator, leftReg, rightReg);
-    //     Scope.FreeRegister(rightReg);
-    //     return resultReg;
-    // }
-    
+
     public void LoadBinOp(BinOp binOp, Register register, out Type type)
     {
         //TODO: Is mismatch in types possible?
@@ -458,31 +425,15 @@ public partial class Builder
         var rightReg = Scope.ReserveNextRegister();
         LoadNode(binOp.Right, rightReg, out var type2);
         //TODO:
-        AddInstructions(binOp.Operator, register, rightReg);
+        var resultReg = AddInstructions(binOp.Operator, register, rightReg);
+        if (!resultReg.Equals(register))
+        {
+            Emit(new Instructions.Mov(register, resultReg));
+            Scope.FreeRegister(resultReg);
+        }
         Scope.FreeRegister(rightReg);
     }
     
-    //TODO: Remove
-    // public Register LoadBoolOpValue(BoolOp boolOp)
-    // {
-    //     var reg = LoadNodeValue(boolOp.Values[0]);
-    //     for (var i = 1; i < boolOp.Values.Count; i++)
-    //     {
-    //         var reg2 = LoadNodeValue(boolOp.Values[i]);
-    //         switch (boolOp.Operator)
-    //         {
-    //             case BooleanOperators.And:
-    //                 Emit(new Instructions.And(reg, reg2));
-    //                 break;
-    //             case BooleanOperators.Or:
-    //                 Emit(new Instructions.Or(reg, reg2));
-    //                 break;
-    //         }
-    //         Scope.FreeRegister(reg2);
-    //     }
-    //     return reg;
-    // }
-
     public void LoadNode(Node node, Register register, out Type type)
     {
         //TODO: Remove
@@ -504,7 +455,7 @@ public partial class Builder
                 else if (constant.TryGetStringValue(out string str))
                 {
                     var strAddr = StoreString(str);
-                    Emit(new Instructions.Mov(register, strAddr));
+                    Emit(new Instructions.Lea(register, strAddr));
                     type = typeof(string);
                 }
                 else if (constant.TryGetBoolValue(out bool boolVal))
@@ -525,18 +476,14 @@ public partial class Builder
                 }
                 else
                 {
-                    // var resultReg = LoadBinOpValue(binOp);
-                    // StoreVariable(resultReg, targetName);
-                    // return resultReg;
-                    throw new NotImplementedException();
+                    LoadBinOp(binOp, register, out type);
                 }
                 break;
             case BoolOp boolOp:
                 LoadBoolOp(boolOp, register);
                 break;
             case UnaryOp unaryOp:
-                // return AddInstructions(unaryOp);
-                throw new NotImplementedException();
+                LoadUnaryOp(unaryOp, register, out _);
                 break;
             case Subscript subscript:
                 // if (subscript.Value.TryGetNameValue(out var listName) && subscript.Slice.TryGetIntValue(out var index))
@@ -554,53 +501,6 @@ public partial class Builder
                 throw new NotImplementedException();
         }
     }
-    
-    //TODO: Remove
-    // public Register LoadNodeValue(Node node)
-    // {
-    //     switch (node)
-    //     {
-    //         case Name name:
-    //             return LoadVariable(name.Id);
-    //         case Constant constant:
-    //             if (constant.TryGetIntValue(out int intVal))
-    //             {
-    //                 return LoadIntValue(intVal);
-    //             }
-    //             else if (constant.TryGetStringValue(out string str))
-    //             {
-    //                 var strAddr = StoreString(str);
-    //                 return LoadVariable(strAddr);
-    //             }
-    //             else if (constant.TryGetBoolValue(out bool boolVal))
-    //             {
-    //                 return LoadBoolValue(boolVal);
-    //             }
-    //             else
-    //             {
-    //                 throw new NotImplementedException();
-    //             }
-    //         case BinOp binOp:
-    //             return AddInstructions(binOp);
-    //         case BoolOp boolOp:
-    //             return LoadBoolOpValue(boolOp);
-    //         case UnaryOp unaryOp:
-    //             return AddInstructions(unaryOp);
-    //         case Subscript subscript:
-    //             if (subscript.Value.TryGetNameValue(out var listName) && subscript.Slice.TryGetIntValue(out var index))
-    //             {
-    //                 var addr = Scope.GetListItem(listName, index).Address;
-    //                 return LoadVariable(addr);
-    //             }
-    //             else
-    //             {
-    //                 throw new NotImplementedException();
-    //             }
-    //             break;
-    //         default:
-    //             throw new NotImplementedException();
-    //     }
-    // }
     
     public void GenCall(Call callNode)
     {
@@ -629,7 +529,7 @@ public partial class Builder
     {
         if (returnNode.Value is IntConstant intConstant)
         {
-            Emit(new Instructions.Mov(Registers.Return_RAX, intConstant.IntValue));
+            Emit(new Instructions.Mov(Registers.RAX, intConstant.IntValue));
         }
         else if (returnNode.Value is BinOp binOp)
         {
@@ -645,18 +545,22 @@ public partial class Builder
     {
         LoadNode(node, Registers.RDI, out var type);
 
+        var printLabel = Generator.PrintLabel;
+        
         if (type == typeof(int))
         {
-            Emit(new Instructions.Call(Generator.PrintIntLabel));
+            printLabel = Generator.PrintIntLabel;
         }
         else if(type == typeof(bool))
         {
-            Emit(new Instructions.Call(Generator.PrintBoolLabel));
+            printLabel = Generator.PrintBoolLabel;
         }
-        else
+        else if(type == typeof(string))
         {
-            Emit(new Instructions.Call(Generator.PrintLabel));
+            printLabel = Generator.PrintStrLabel;
         }
+        
+        Emit(new Instructions.Call(printLabel));
     }
     
     public void BeginStackFrame()
@@ -681,7 +585,7 @@ public partial class Builder
     public void AddExitInstructions()
     {
         // System call for exit
-        Emit(new Instructions.Mov(Registers.Return_RAX, 0x02000001));
+        Emit(new Instructions.Mov(Registers.RAX, 0x02000001));
         // Exit code 0
         Emit(new Instructions.Xor(Registers.RDI, Registers.RDI));
         // Invoke operating system to exit

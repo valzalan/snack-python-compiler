@@ -21,6 +21,11 @@ public class Register : Location
     public Instructions.Size Size { get; } = Instructions.Sizes.QWord;
 
     public override string ToString() => Name;
+
+    public override bool Equals(object? obj)
+    {
+        return obj is Register otherReg && otherReg.Name == Name;
+    }
 }
 
 public class MemoryLocation : Location
@@ -72,8 +77,6 @@ public class MemoryLocation : Location
 public static class Registers
 {
     #region SpecialPurpose
-
-    public static Register Return_RAX = new("rax");
     
     // Points to the base of the current stack frame
     public static Register FramePointer_RBP = new("rbp");
@@ -81,14 +84,25 @@ public static class Registers
     // Points to the top of the current stack frame
     public static Register StackPointer_RSP = new("rsp");
     
+    // Return
+    public static Register RAX = new("rax");
+    public static Register EAX => new("eax", Instructions.Sizes.DWord);
+    
     // First int arg
     public static Register RDI => new("rdi");
+    public static Register EDI => new("edi", Instructions.Sizes.DWord);
+    
     // Second int arg
     public static Register RSI => new("rsi");
+    public static Register ESI => new("esi", Instructions.Sizes.DWord);
+    
     // Third int arg
     public static Register RDX => new("rdx");
+    public static Register EDX => new("edx", Instructions.Sizes.DWord);
+
     // Fourth int arg, loop counter?
     public static Register RCX => new("rcx");
+    
     // Fifth int arg
     public static Register R8 => new("r8");
     public static Register R8d => new("r8d", Instructions.Sizes.DWord);
@@ -96,11 +110,7 @@ public static class Registers
     // Sixth int arg
     public static Register R9 => new("r9");
     public static Register R9d => new("r9d", Instructions.Sizes.DWord);
-
-    public static Register EAX => new("eax", Instructions.Sizes.DWord);
-
-    public static Register EDX => new("edx", Instructions.Sizes.DWord);
-        
+    
     #endregion
 
     #region GeneralPurpose
