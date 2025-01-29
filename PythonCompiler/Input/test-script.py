@@ -195,10 +195,10 @@
 # y = 1
 # x = (-1 + 3) * -(3 * 3)
 
-x = 0
-y = 10
-z = 1
-for i in range((-1 + 1), 5 * 2, z):
+x = 10
+y = 0
+z = -3
+for i in range(x, y, z):
     print(i)
 
 # print("--- %s seconds ---" % (time.time() - start_time))

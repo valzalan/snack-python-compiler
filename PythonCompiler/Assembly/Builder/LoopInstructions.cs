@@ -14,37 +14,46 @@ public partial class Builder
         var loopVarAddr = StoreVariable(reg, loopVarName);
         Scope.FreeRegister(reg);
         
+        var incrementReg = Scope.ReserveNextRegister();
+        LoadNode(range.Increment, incrementReg, out _);
+        
         Emit(new Instructions.Jump(loopEndLabel));
         
         Emit(loopBodyLabel);
         AddInstructions(body);
-
-        reg = Scope.ReserveNextRegister();
-        LoadNode(range.Increment, reg, out _);
+        
         // update loop counter
-        Emit(new Instructions.Add(loopVarAddr, reg));
-        Scope.FreeRegister(reg);
+        Emit(new Instructions.Add(loopVarAddr, incrementReg));
         
         Emit(loopEndLabel);
+        
+        var decreasingLabel = new LocalLabel(GetNewLocalLabelName());
 
-        reg = Scope.ReserveNextRegister();
-        LoadNode(range.End, reg, out _);
-        Emit(new Instructions.Compare(loopVarAddr, reg));
-        Scope.FreeRegister(reg);
+        Emit(new Instructions.Compare(incrementReg, 0));
+        Emit(new Instructions.JumpIfLess(decreasingLabel));
+        
+        var endReg = Scope.ReserveNextRegister();
+        LoadNode(range.End, endReg, out _);
+        Emit(new Instructions.Compare(loopVarAddr, endReg));
+        Scope.FreeRegister(endReg);
 
-        //TODO: Handle case when increment is a variable
-        if (range.IsKnownIncreasing())
-        {
-            Emit(new Instructions.JumpIfLess(loopBodyLabel));
-        }
-        else if (range.IsKnownDecreasing())
-        {
-            Emit(new Instructions.JumpIfGreater(loopBodyLabel));
-        }
-        else
-        {
-            Emit(new Instructions.JumpIfNotEqual(loopBodyLabel));
-        }
+        var decreaseEndLabel = new LocalLabel(GetNewLocalLabelName());
+
+        Emit(new Instructions.JumpIfLess(loopBodyLabel));
+        Emit(new Instructions.Jump(decreaseEndLabel));
+        
+        Emit(decreasingLabel);
+        
+        var endReg2 = Scope.ReserveNextRegister();
+        LoadNode(range.End, endReg2, out _);
+        Emit(new Instructions.Compare(loopVarAddr, endReg2));
+        Scope.FreeRegister(endReg2);
+        
+        Emit(new Instructions.JumpIfGreater(loopBodyLabel));
+        
+        Emit(decreaseEndLabel);
+        
+        Scope.FreeRegister(incrementReg);
     }
     
     public void GenForLoop(For forNode)
@@ -170,14 +179,4 @@ public class RangeValues
     public Node Start = new Constant(0);
     public Node End;
     public Node Increment = new Constant(1);
-    
-    public bool IsKnownIncreasing()
-    {
-        return Increment.TryGetIntValue(out var value) && value > 0;
-    }
-    
-    public bool IsKnownDecreasing()
-    {
-        return Increment.TryGetIntValue(out var value) && value < 0;
-    }
 }
