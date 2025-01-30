@@ -20,7 +20,7 @@ public partial class Builder
         Emit(new Instructions.Jump(loopEndLabel));
         
         Emit(loopBodyLabel);
-        AddInstructions(body);
+        Generate(body);
         
         // update loop counter
         Emit(new Instructions.Add(loopVarAddr, incrementReg));
@@ -56,13 +56,14 @@ public partial class Builder
         Scope.FreeRegister(incrementReg);
     }
     
+    //TODO: List arguments
     public void GenForLoop(For forNode)
     {
+        
         if (forNode.Iter is Call call)
         {
             if (call.Func is Name funcName)
             {
-                //TODO: implement other range configurations
                 if (funcName.Id == "range")
                 {
                     var range = GetRangeValues(call);
@@ -91,14 +92,17 @@ public partial class Builder
         Emit(new Instructions.Jump(loopEndLabel));
         
         Emit(loopBodyLabel);
-        AddInstructions(whileNode.Body);
+        Generate(whileNode.Body);
         
         Emit(loopEndLabel);
 
         if (whileNode.Test is Compare compare)
         {
-            var loadAddrs = LoadCompareValues(compare);
-            Emit(new Instructions.Compare(loadAddrs.Item1, loadAddrs.Item2));
+            var reg1 = Scope.ReserveNextRegister();
+            LoadNode(compare.Left, reg1, out _);
+            var reg2 = Scope.ReserveNextRegister();
+            LoadNode(compare.Comparators[0], reg2, out _);
+            Emit(new Instructions.Compare(reg1, reg2));
         
             switch (compare.Operators[0])
             {
@@ -143,8 +147,6 @@ public partial class Builder
     
     public RangeValues GetRangeValues(Call rangeCallNode)
     {
-        //TODO: List arguments
-
         var args = rangeCallNode.Args;
 
         var result = new RangeValues();

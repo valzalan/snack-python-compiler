@@ -5,9 +5,28 @@ namespace PythonCompiler.Assembly;
 
 public partial class Builder
 {
-    public Builder(Scope? scope = null)
+    public Builder(Label label, Scope? scope = null)
     {
+        Label = label;
         Scope = scope ?? new Scope();
+    }
+
+    public Builder(string name, Scope? scope = null)
+    {
+        Label = new Label(name);
+        Scope = scope ?? new Scope();
+    }
+    
+    public Label Label;
+    
+    public List<Subroutine> Subroutines = [];
+
+    public List<Subroutine> ConvertToSubroutines()
+    {
+        var result = new List<Subroutine>();
+        result.Add(new Subroutine(this));
+        result.AddRange(Subroutines);
+        return result;
     }
 
     public void Emit(Instruction instruction)
@@ -43,7 +62,7 @@ public partial class Builder
             Emit(new Instructions.Xor(register, register));
         }
     }
-
+    
     public void CallFunction(string name, int stackAlignment)
     {
         Emit(new Instructions.Sub(Registers.StackPointer_RSP, stackAlignment));
@@ -61,32 +80,14 @@ public partial class Builder
     {
         return $".L{_generatedLocalLabelCounter++}";
     }
-    
-    public Tuple<Register, Register> LoadCompareValues(Compare compare)
+
+    public void Generate(List<Node> nodes)
     {
-        var leftReg = Scope.ReserveNextRegister();
-        LoadNode(compare.Left, leftReg, out var type1);
-        var rightReg = Scope.ReserveNextRegister();
-        LoadNode(compare.Comparators[0], rightReg, out var type2);
-        return new Tuple<Register, Register>(leftReg, rightReg);
-    }
-    
-    public void LoadCompare(Compare compare, Register register)
-    {
-        //TODO:
-        // var leftReg = LoadNodeValue(compare.Left);
-        // var rightReg = LoadNodeValue(compare.Comparators[0]);
+        nodes.Where(node => node is not FunctionDef).ToList().ForEach(Generate);
+        nodes.Where(node => node is FunctionDef).ToList().ForEach(Generate);
     }
 
-    public void AddInstructions(List<Node> nodes)
-    {
-        foreach (var node in nodes)
-        {
-            AddInstruction(node);
-        }
-    }
-
-    public void AddInstruction(Node node)
+    public void Generate(Node node)
     {
         var target = node;
         if (node is Expr expr) target = expr.Value;
@@ -112,25 +113,26 @@ public partial class Builder
                 GenWhileLoop(whileNode);
                 break;
             case Return ret:
-                GenReturn(ret);
+                LoadNode(ret.Value, Registers.RAX, out _);
                 break;
-            // case FunctionDef functionDef:
-            //     AddInstructions(functionDef);
-            //     break;
+            case FunctionDef functionDef:
+                GenFunction(functionDef);
+                break;
             default:
                 throw new NotImplementedException();
         }
     }
     
-    // public void AddInstructions(FunctionDef functionDef)
-    // {
-    //     var builder = new InstructionBuilder(functionDef.Name, Scope);
-    //     builder.BeginStackFrame();
-    //     builder.AddInstructions(functionDef.Body);
-    //     builder.EndStackFrame();
-    //     
-    //     Instructions.InsertRange(0, builder.Instructions);
-    // }
+    public void GenFunction(FunctionDef functionDef)
+    {
+        var builder = new Builder(functionDef.Name, Scope);
+        // builder.BeginStackFrame();
+        builder.Generate(functionDef.Body);
+        //TODO:
+        // builder.Emit(new Instructions.Ret());
+        // builder.EndStackFrame();
+        Subroutines.AddRange(builder.ConvertToSubroutines());
+    }
 
     public void AssignListItem(Node node, string listName, int index)
     {
@@ -184,23 +186,19 @@ public partial class Builder
                 var srcAddress = Scope.GetVariable(name.Id).Address;
                 StoreVariable(srcAddress, targetName);
                 break;
-            case UnaryOp unaryOp:
-                AddInstructions(unaryOp, targetName);
-                break;
-            case BoolOp boolOp:
-                AddInstructions(boolOp, targetName);
-                break;
-            case BinOp binOp:
-                if (binOp.TryComputeValue(out var value, out var type))
+            case UnaryOp _:
+            case BoolOp _:
+            case BinOp _:
+                if (node.TryComputeValue(out var computedVal, out var type))
                 {
-                    SetVariable(value, type, targetName);
+                    SetVariable(computedVal, type, targetName);
                 }
                 else
                 {
-                    var resultReg = Scope.ReserveNextRegister();
-                    LoadBinOp(binOp, resultReg, out _);
-                    StoreVariable(resultReg, targetName);
-                    Scope.FreeRegister(resultReg);
+                    var reg = Scope.ReserveNextRegister();
+                    LoadNode(node, reg, out _);
+                    StoreVariable(reg, targetName);
+                    Scope.FreeRegister(reg);
                 }
                 break;
             case Call call:
@@ -268,10 +266,10 @@ public partial class Builder
         }
     }
 
-    public Register AddInstructions(BinaryOperator binop, Location left, Location right)
+    public Register GenBinOp(BinaryOperator binop, Location left, Location right)
     {
-        var leftReg = LoadLocation(left);
-        var rightReg = LoadLocation(right);
+        var leftReg = LoadLocationIfMemory(left);
+        var rightReg = LoadLocationIfMemory(right);
         
         switch (binop)
         {
@@ -303,15 +301,18 @@ public partial class Builder
     public void GenAugAssignment(AugAssign augAssignNode)
     {
         var targetNode = augAssignNode.Target;
+        var op = (BinaryOperator) augAssignNode.Operation;
+        
         if (targetNode is Name nameNode)
         {
             var leftReg = Scope.ReserveNextRegister();
             LoadVariable(leftReg, nameNode.Id);
             var rightReg = Scope.ReserveNextRegister();
+            
             LoadNode(augAssignNode.Value, rightReg, out _);
-
-            var resultReg = AddInstructions((BinaryOperator) augAssignNode.Operation, leftReg, rightReg);
+            var resultReg = GenBinOp(op, leftReg, rightReg);
             StoreVariable(resultReg, nameNode.Id);
+            
             Scope.FreeRegister(leftReg);
             Scope.FreeRegister(rightReg);
         }
@@ -319,45 +320,16 @@ public partial class Builder
         {
             var itemAddr = Scope.GetListItem(listName, index).Address;
             var rightReg = Scope.ReserveNextRegister();
+            
             LoadNode(augAssignNode.Value, rightReg, out _);
-            var resultReg = AddInstructions((BinaryOperator)augAssignNode.Operation, itemAddr, rightReg);
+            var resultReg = GenBinOp(op, itemAddr, rightReg);
             Emit(new Instructions.Mov(itemAddr, resultReg));
+            
             Scope.FreeRegister(rightReg);
         }
         else
         {
             throw new NotImplementedException();
-        }
-    }
-    
-    public void AddInstructions(UnaryOp unaryOp, string? targetName = null)
-    {
-        if (unaryOp.TryComputeValue(out var value, out var type))
-        {
-            SetVariable(value, type, targetName);
-        }
-        else
-        {
-            var reg = Scope.ReserveNextRegister();
-            LoadNode(unaryOp, reg, out _);
-            StoreVariable(reg, targetName);
-            Scope.FreeRegister(reg);
-        }
-    }
-    
-    public void AddInstructions(BoolOp boolOpNode, string? targetName = null)
-    {
-        if (boolOpNode.TryGetBoolValue(out bool computedVal))
-        {
-            SetVariable(computedVal, typeof(bool), targetName);
-        }
-        else
-        {
-            //TODO: Use SetVariable and store type info
-            var reg = Scope.ReserveNextRegister();
-            LoadNode(boolOpNode, reg, out _);
-            StoreVariable(reg, targetName);
-            Scope.FreeRegister(reg);
         }
     }
     
@@ -390,13 +362,15 @@ public partial class Builder
             case UnaryOperators.USub:
                 Emit(new Instructions.Neg(register));
                 break;
-            // case UAdd:
-            //     throw new NotImplementedException();
+            case UnaryOperators.UAdd:
+                throw new NotImplementedException();
             case UnaryOperators.Not:
                 Emit(new Instructions.Not(register));
                 break;
-            // case Invert:
-            //     throw new NotImplementedException();
+            case UnaryOperators.Invert:
+                //TODO: Check
+                Emit(new Instructions.Not(register));
+                break;
             default:
                 throw new NotImplementedException();
         }
@@ -409,7 +383,7 @@ public partial class Builder
         var rightReg = Scope.ReserveNextRegister();
         LoadNode(binOp.Right, rightReg, out var type2);
         //TODO:
-        var resultReg = AddInstructions(binOp.Operator, register, rightReg);
+        var resultReg = GenBinOp(binOp.Operator, register, rightReg);
         if (!resultReg.Equals(register))
         {
             Emit(new Instructions.Mov(register, resultReg));
@@ -509,23 +483,6 @@ public partial class Builder
             throw new NotImplementedException();
         }
     }
-
-    public void GenReturn(Return returnNode)
-    {
-        //TODO: Use LoadNode() instead
-        if (returnNode.Value is IntConstant intConstant)
-        {
-            Emit(new Instructions.Mov(Registers.RAX, intConstant.IntValue));
-        }
-        else if (returnNode.Value is BinOp binOp)
-        {
-            // Emit(new Instructions.Mov(Registers.Return_RAX, LoadBinOp(binOp)));
-        }
-        else if (returnNode.Value is not NoneConstant)
-        {
-            throw new NotImplementedException();
-        }
-    }
     
     public void GenPrint(Node node)
     {
@@ -567,8 +524,7 @@ public partial class Builder
         Emit(new Instructions.Ret());
     }
     
-    //TODO Later: Proper exit codes.
-    public void AddExitInstructions()
+    public void GenExit()
     {
         // System call for exit
         Emit(new Instructions.Mov(Registers.RAX, 0x02000001));
@@ -693,7 +649,7 @@ public partial class Builder
     }
     
     // NOTE: Free after call
-    public Register LoadLocation(Location location)
+    public Register LoadLocationIfMemory(Location location)
     {
         if (location is Register reg) return reg;
         var register = Scope.ReserveNextRegister();

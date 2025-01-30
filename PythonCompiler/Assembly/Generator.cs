@@ -4,19 +4,18 @@ namespace PythonCompiler.Assembly;
 
 // NOTE: x86-64 Intel CoreI7 MacOs
 // TODO: Avoid name collisions later
-public partial class Generator
+public class Generator
 {
-    // public static List<SourceLine> SourceLines = [];
     public List<Subroutine> Subroutines = [];
     
     public static Label MainLabel = new("_main");
     
     public void ProcessModule(Module module)
     {
-        var main = new Builder();
-        main.AddInstructions(module.Body);
-        main.AddExitInstructions();
-        Subroutines.Add(new Subroutine(MainLabel, main));
+        var main = new Builder(MainLabel);
+        main.Generate(module.Body);
+        main.GenExit();
+        Subroutines.AddRange(main.ConvertToSubroutines());
     }
 
     public void Prepare()
@@ -32,31 +31,31 @@ public partial class Generator
     // Value to print should be in RDI before calling
     public void AddPrintSubroutines()
     {
-        var print = new Builder();
+        var print = new Builder(PrintLabel);
         print.SaveRegisters([Registers.RAX, Registers.RCX]);
         // zero rax before call to printf
         print.ResetRegisters([Registers.RAX]);
         print.CallFunction("_printf", 8);
         print.RestoreRegisters([Registers.RCX, Registers.RAX]);
         print.Emit(new Instructions.Ret());
-        Subroutines.Add(new Subroutine(PrintLabel, print));
+        Subroutines.AddRange(print.ConvertToSubroutines());
 
         // NOTE: Needed to avoid segfaults...?
-        var printStr = new Builder();
+        var printStr = new Builder(PrintStrLabel);
         printStr.Emit(new Instructions.Call(PrintLabel));
         printStr.Emit(new Instructions.Ret());
-        Subroutines.Add(new Subroutine(PrintStrLabel, printStr));
+        Subroutines.AddRange(printStr.ConvertToSubroutines());
         
-        var printInt = new Builder();
+        var printInt = new Builder(PrintIntLabel);
         // set 2nd parameter (value to print)
         printInt.Emit(new Instructions.Mov(Registers.RSI, Registers.RDI));
         // set 1st parameter (format)
         printInt.Emit(new Instructions.Lea(Registers.RDI, PrintfIntFormat.Address));
         printInt.Emit(new Instructions.Call(PrintLabel));
         printInt.Emit(new Instructions.Ret());
-        Subroutines.Add(new Subroutine(PrintIntLabel, printInt));
+        Subroutines.AddRange(printInt.ConvertToSubroutines());
 
-        var printBool = new Builder();
+        var printBool = new Builder(PrintBoolLabel);
         printBool.Emit(new Instructions.Compare(Registers.RDI, 0));
         printBool.Emit(new Instructions.JumpIfEqual(".false"));
         printBool.Emit(new Instructions.Lea(Registers.RDI, BoolTrue.Address));
@@ -66,9 +65,9 @@ public partial class Generator
         printBool.Emit(new Instructions.Lea(Registers.RDI, BoolFalse.Address));
         printBool.Emit(new Instructions.Call(PrintLabel));
         printBool.Emit(new Instructions.Ret());
-        Subroutines.Add(new Subroutine(PrintBoolLabel, printBool));
+        Subroutines.AddRange(printBool.ConvertToSubroutines());
     }
-
+    
     public string GenerateAssemblyFileContent()
     {
         var result = PreprocessorStr;
@@ -143,9 +142,9 @@ public class StringConstant
 
 public class Subroutine
 {
-    public Subroutine(Label label, Builder builder)
+    public Subroutine(Builder builder)
     {
-        Label = label;
+        Label = builder.Label;
         Lines = builder.Lines;
     }
 

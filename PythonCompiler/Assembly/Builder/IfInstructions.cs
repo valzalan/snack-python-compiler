@@ -24,8 +24,11 @@ public partial class Builder
         
         if (ifNode.Test is Compare compare)
         {
-            var loadAddrs = LoadCompareValues(compare);
-            Emit(new Instructions.Compare(loadAddrs.Item1, loadAddrs.Item2));
+            var reg1 = Scope.ReserveNextRegister();
+            LoadNode(compare.Left, reg1, out _);
+            var reg2 = Scope.ReserveNextRegister();
+            LoadNode(compare.Comparators[0], reg2, out _);
+            Emit(new Instructions.Compare(reg1, reg2));
             
             //TODO: Handle multiple operators
             switch (compare.Operators[0])
@@ -70,15 +73,15 @@ public partial class Builder
         
         if (hasOrElse)
         {
-            AddInstructions(ifNode.Body);
+            Generate(ifNode.Body);
             Emit(new Instructions.Jump(endLabel));
             Emit(elseLabel);
-            AddInstructions(ifNode.OrElse);
+            Generate(ifNode.OrElse);
             Emit(endLabel);
         }
         else
         {
-            AddInstructions(ifNode.Body);
+            Generate(ifNode.Body);
             Emit(endLabel);
         }
     }

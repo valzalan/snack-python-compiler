@@ -193,13 +193,31 @@
 # y = 1
 # z = 0
 # y = 1
-# x = (-1 + 3) * -(3 * 3)
+def func1():
+    for i in range(0, 5):
+        print(i)
 
-x = 10
-y = 0
-z = -3
-for i in range(x, y, z):
-    print(i)
+# def func2():
+#     # print(x)
+#     for i in range(-10, 0):
+#         print(i)
+        
+# x = (-1 + 3) * -(3 * 3)
+# x = -x
+# print(x)
+func1()
+# for i in range(0, 5):
+#     print(i)
+# func2()
+
+
+# x = 10
+# y = 0
+# z = -3
+
+# 
+# for i in [0, 1, 2, 3]:
+#     print(i)
 
 # print("--- %s seconds ---" % (time.time() - start_time))
 
