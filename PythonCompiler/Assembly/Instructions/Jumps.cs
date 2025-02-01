@@ -18,16 +18,6 @@ public static partial class Instructions
     // NOTE: There are some very similarly-named instructions like JB (Jump if Below) and JL (Jump if Less),
     // and the difference is that JB is used for unsigned comparisons, and JL is used for signed comparisons.
     
-    //TODO: Check later for actual opcodes
-    // NOTE: Jump instr opcodes are copied from here:
-    // https://math.hws.edu/eck/cs220/f22/registers.html#:~:text=Basic%20x86%2D64%20Instructions
-    // je ⟨label⟩
-    // jne ⟨label⟩
-    // jg ⟨label⟩
-    // jge ⟨label⟩
-    // jl ⟨label⟩
-    // jle ⟨label⟩
-    
     // NOTE: Cmp flag is zero
     public class JumpIfEqual : SingleOperandInstruction
     {

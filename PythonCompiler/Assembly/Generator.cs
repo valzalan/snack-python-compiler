@@ -13,7 +13,9 @@ public class Generator
     public void ProcessModule(Module module)
     {
         var main = new Builder(MainLabel);
+        main.BeginStackFrame();
         main.Generate(module.Body);
+        // main.Emit(new Instructions.Pop(Registers.FramePointer_RBP));
         main.GenExit();
         Subroutines.AddRange(main.ConvertToSubroutines());
     }
@@ -26,45 +28,46 @@ public class Generator
     public static Label PrintLabel = new("print");
     public static Label PrintIntLabel = new("printInt");
     public static Label PrintBoolLabel = new("printBool");
-    public static Label PrintStrLabel = new("printStr");
 
     // Value to print should be in RDI before calling
     public void AddPrintSubroutines()
     {
         var print = new Builder(PrintLabel);
-        print.SaveRegisters([Registers.RAX, Registers.RCX]);
+        print.BeginStackFrame();
+        // print.SaveRegisters([Registers.RAX, Registers.RCX]);
         // zero rax before call to printf
-        print.ResetRegisters([Registers.RAX]);
-        print.CallFunction("_printf", 8);
-        print.RestoreRegisters([Registers.RCX, Registers.RAX]);
-        print.Emit(new Instructions.Ret());
+        // print.ResetRegisters([Registers.RAX]);
+        print.CallFunction("_printf", 16);
+        // print.RestoreRegisters([Registers.RCX, Registers.RAX]);
+        print.EndStackFrame();
         Subroutines.AddRange(print.ConvertToSubroutines());
-
-        // NOTE: Needed to avoid segfaults...?
-        var printStr = new Builder(PrintStrLabel);
-        printStr.Emit(new Instructions.Call(PrintLabel));
-        printStr.Emit(new Instructions.Ret());
-        Subroutines.AddRange(printStr.ConvertToSubroutines());
         
         var printInt = new Builder(PrintIntLabel);
+        printInt.BeginStackFrame();
         // set 2nd parameter (value to print)
         printInt.Emit(new Instructions.Mov(Registers.RSI, Registers.RDI));
         // set 1st parameter (format)
         printInt.Emit(new Instructions.Lea(Registers.RDI, PrintfIntFormat.Address));
-        printInt.Emit(new Instructions.Call(PrintLabel));
-        printInt.Emit(new Instructions.Ret());
+        printInt.CallFunction("_printf", 16);
+        printInt.EndStackFrame();
         Subroutines.AddRange(printInt.ConvertToSubroutines());
-
+        
         var printBool = new Builder(PrintBoolLabel);
+        printBool.BeginStackFrame();
+        printBool.Emit(new Instructions.Sub(Registers.StackPointer_RSP, 16));
         printBool.Emit(new Instructions.Compare(Registers.RDI, 0));
         printBool.Emit(new Instructions.JumpIfEqual(".false"));
         printBool.Emit(new Instructions.Lea(Registers.RDI, BoolTrue.Address));
         printBool.Emit(new Instructions.Call(PrintLabel));
-        printBool.Emit(new Instructions.Ret());
+        printBool.Emit(new Instructions.Jump(".done"));
+        
         printBool.Emit(new LocalLabel(".false"));
         printBool.Emit(new Instructions.Lea(Registers.RDI, BoolFalse.Address));
         printBool.Emit(new Instructions.Call(PrintLabel));
-        printBool.Emit(new Instructions.Ret());
+        
+        printBool.Emit(new LocalLabel(".done"));
+        printBool.Emit(new Instructions.Add(Registers.StackPointer_RSP, 16));
+        printBool.EndStackFrame();
         Subroutines.AddRange(printBool.ConvertToSubroutines());
     }
     
@@ -132,11 +135,7 @@ public class StringConstant
         // NOTE: '10': newline character
         // NOTE: '0': closing zero
         // NOTE: Python print() prints with a closing newline by default
-        return $"""
-                   {Name}:
-                   db "{Value}", 10, 0
-                   
-                """;
+        return $"    {Name}: db \"{Value}\", 10, 0\n";
     }
 }
 

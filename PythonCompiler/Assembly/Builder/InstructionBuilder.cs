@@ -81,12 +81,14 @@ public partial class Builder
         return $".L{_generatedLocalLabelCounter++}";
     }
 
+    //TODO: Rename GenStatementList?
     public void Generate(List<Node> nodes)
     {
         nodes.Where(node => node is not FunctionDef).ToList().ForEach(Generate);
         nodes.Where(node => node is FunctionDef).ToList().ForEach(Generate);
     }
 
+    //TODO: Rename GenStatement?
     public void Generate(Node node)
     {
         var target = node;
@@ -126,11 +128,10 @@ public partial class Builder
     public void GenFunction(FunctionDef functionDef)
     {
         var builder = new Builder(functionDef.Name, Scope);
-        // builder.BeginStackFrame();
+        builder.BeginStackFrame();
         builder.Generate(functionDef.Body);
-        //TODO:
         // builder.Emit(new Instructions.Ret());
-        // builder.EndStackFrame();
+        builder.EndStackFrame();
         Subroutines.AddRange(builder.ConvertToSubroutines());
     }
 
@@ -333,13 +334,13 @@ public partial class Builder
         }
     }
     
-    public void LoadBoolOp(BoolOp boolOp, Register register)
+    public void LoadBoolOp(BoolOp boolOp, Register register, out Type type)
     {
-        LoadNode(boolOp.Values[0], register, out _);
+        LoadNode(boolOp.Values[0], register, out type);
         for (var i = 1; i < boolOp.Values.Count; i++)
         {
             var reg2 = Scope.ReserveNextRegister();
-            LoadNode(boolOp.Values[i], reg2, out _);
+            LoadNode(boolOp.Values[i], reg2, out type);
             switch (boolOp.Operator)
             {
                 case BooleanOperators.And:
@@ -393,11 +394,10 @@ public partial class Builder
     }
     
     //TODO: Use location instead of register?
+    //TODO: Rename to LoadExpression?
+    //TODO: Add StoreExpression method?
     public void LoadNode(Node node, Register register, out Type type)
     {
-        //TODO: Remove
-        type = null;
-        
         switch (node)
         {
             case Name name:
@@ -439,10 +439,10 @@ public partial class Builder
                 }
                 break;
             case BoolOp boolOp:
-                LoadBoolOp(boolOp, register);
+                LoadBoolOp(boolOp, register, out type);
                 break;
             case UnaryOp unaryOp:
-                LoadUnaryOp(unaryOp, register, out _);
+                LoadUnaryOp(unaryOp, register, out type);
                 break;
             case Subscript subscript:
                 if (subscript.TryGetNameAndIndex(out var listName, out var index))
@@ -469,8 +469,11 @@ public partial class Builder
             {
                 case "print":
                 {
-                    //TODO: print all arguments
-                    GenPrint(callNode.Args[0]);
+                    //TODO: Space instead of newline for multiple args
+                    foreach (var node in callNode.Args)
+                    {
+                        GenPrint(node);
+                    }
                     break;
                 }
                 default:
@@ -498,10 +501,6 @@ public partial class Builder
         {
             printLabel = Generator.PrintBoolLabel;
         }
-        else if(type == typeof(string))
-        {
-            printLabel = Generator.PrintStrLabel;
-        }
         
         Emit(new Instructions.Call(printLabel));
     }
@@ -517,7 +516,7 @@ public partial class Builder
     public void EndStackFrame()
     {
         // Clean up local variables
-        Emit(new Instructions.Mov(Registers.StackPointer_RSP, Registers.FramePointer_RBP));
+        // Emit(new Instructions.Mov(Registers.StackPointer_RSP, Registers.FramePointer_RBP));
         // Restore the old base pointer
         Emit(new Instructions.Pop(Registers.FramePointer_RBP));
         // Return
@@ -527,7 +526,7 @@ public partial class Builder
     public void GenExit()
     {
         // System call for exit
-        Emit(new Instructions.Mov(Registers.RAX, 0x02000001));
+        Emit(new Instructions.Mov(Registers.RAX,0x2000001));
         // Exit code 0
         Emit(new Instructions.Xor(Registers.RDI, Registers.RDI));
         // Invoke operating system to exit

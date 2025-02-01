@@ -193,9 +193,23 @@
 # y = 1
 # z = 0
 # y = 1
-def func1():
-    for i in range(0, 5):
-        print(i)
+
+
+# def func1():
+#     print("func1")
+#     for x in range(-1, 5):
+#         print(x)
+# 
+# for i in range(-1, 10):
+#     print(i)
+    
+print("test")
+print(4)
+print(True)
+print(3+3)
+print(False and False)
+x = 11
+print(x + 1)
 
 # def func2():
 #     # print(x)
@@ -205,11 +219,13 @@ def func1():
 # x = (-1 + 3) * -(3 * 3)
 # x = -x
 # print(x)
-func1()
+
 # for i in range(0, 5):
 #     print(i)
 # func2()
-
+# x = False
+# 
+# print(1, x, 3, 4)
 
 # x = 10
 # y = 0
