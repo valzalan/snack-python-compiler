@@ -49,14 +49,13 @@ public class AugAssign : Node
     public AugAssign(PyObject pyObject)
     {
         Target = ConvertPyObject(pyObject, "target");
-        Operation = ConvertPyObject(pyObject, "op");
+        Operation = ConvertPyObject<BinaryOperator>(pyObject, "op");
         Value = ConvertPyObject(pyObject, "value");
     }
     
     // NOTE: The target attribute cannot be of class Tuple or List, unlike the targets of Assign.
     public Node Target;
-    //TODO: Can be other than binary operators?
-    public Node Operation;
+    public BinaryOperator Operation;
     public Node Value;
 }
 

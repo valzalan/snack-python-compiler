@@ -70,6 +70,13 @@ public class Node
             case "Name":
                 return new Name(targetObj);
             
+            case "Store":
+                return new Store();
+            case "Load":
+                return new Load();
+            case "Del":
+                return new Del();
+            
             // ExpressionNodes
             case "Expr":
                 return new Expr(targetObj);
@@ -200,9 +207,7 @@ public static class PythonAstExtensions
 
         if (node is Constant constant)
         {
-            var success = constant.Value.TryGetIntValue(out int intVal);
-            value = intVal;
-            return success;
+            return constant.Value.TryGetIntValue(out value);
         }
 
         if (node is BinOp binOp)
@@ -287,9 +292,7 @@ public static class PythonAstExtensions
 
         if (node is Constant constant)
         {
-            var success = constant.Value.TryGetStringValue(out string stringVal);
-            str = stringVal;
-            return success;
+            return constant.Value.TryGetStringValue(out str);
         }
 
         if (node is BinOp binOp)
@@ -328,9 +331,7 @@ public static class PythonAstExtensions
         }
         if (node is Constant constant)
         {
-            var success = constant.Value.TryGetBoolValue(out bool boolVal);
-            value = boolVal;
-            return success;
+            return constant.Value.TryGetBoolValue(out value);
         }
         if (node is BoolOp boolOp)
         {

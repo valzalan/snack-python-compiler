@@ -8,6 +8,7 @@ public class Name : Node
     public Name(PyObject pyObject)
     {
         Id = pyObject.GetAttr("id").ToString();
+        Ctx = ConvertPyObject<ReferenceContext>(pyObject, "ctx");
     }
 
     public string Id;
@@ -15,18 +16,23 @@ public class Name : Node
     // NOTE: Can be 'Load', 'Store', 'Del'
     // Variable references can be used to load the value of a variable, to assign a new value to it, or to delete it.
     // Variable references are given a context to distinguish these cases.
-    public Node Ctx;
+    public ReferenceContext Ctx;
 }
 
-public class Load : Node
+public class ReferenceContext : Node
+{
+    
+}
+
+public class Load : ReferenceContext
 {
 }
 
-public class Store : Node
+public class Store : ReferenceContext
 {
 }
 
-public class Del : Node
+public class Del : ReferenceContext
 {
 }
 

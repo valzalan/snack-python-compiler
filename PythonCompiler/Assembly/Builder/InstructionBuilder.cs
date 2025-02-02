@@ -233,21 +233,21 @@ public partial class Builder
         }
     }
     
-    public void GenAssignment(Assign assignNode)
+    public void GenAssignment(Assign node)
     {
         //TODO: Is there a case when targets has more items instead of a tuple?
-        var targetNode = assignNode.Targets[0];
+        var targetNode = node.Targets[0];
         if (targetNode is Name nameNode)
         {
-            AssignVariable(assignNode.Value, nameNode.Id);
+            AssignVariable(node.Value, nameNode.Id);
         }
         else if (targetNode.TryGetNameAndIndex(out var listName, out var index))
         {
-            AssignListItem(assignNode.Value, listName, index);
+            AssignListItem(node.Value, listName, index);
         }
         else if(targetNode is Tuple targetTuple)
         {
-            if (assignNode.Value is Tuple valueTuple)
+            if (node.Value is Tuple valueTuple)
             {
                 for (var i = 0; i < targetTuple.Elements.Count; i++)
                 {
@@ -261,7 +261,7 @@ public partial class Builder
                 foreach (var item in targetTuple.Elements)
                 {
                     var targetItem = item as Name;
-                    AssignVariable(assignNode.Value, targetItem.Id);
+                    AssignVariable(node.Value, targetItem.Id);
                 }
             }
         }
@@ -299,10 +299,10 @@ public partial class Builder
         }
     }
     
-    public void GenAugAssignment(AugAssign augAssignNode)
+    public void GenAugAssignment(AugAssign node)
     {
-        var targetNode = augAssignNode.Target;
-        var op = (BinaryOperator) augAssignNode.Operation;
+        var targetNode = node.Target;
+        var op = node.Operation;
         
         if (targetNode is Name nameNode)
         {
@@ -310,7 +310,7 @@ public partial class Builder
             LoadVariable(leftReg, nameNode.Id);
             var rightReg = Scope.ReserveNextRegister();
             
-            LoadNode(augAssignNode.Value, rightReg, out _);
+            LoadNode(node.Value, rightReg, out _);
             var resultReg = GenBinOp(op, leftReg, rightReg);
             StoreVariable(resultReg, nameNode.Id);
             
@@ -322,7 +322,7 @@ public partial class Builder
             var itemAddr = Scope.GetListItem(listName, index).Address;
             var rightReg = Scope.ReserveNextRegister();
             
-            LoadNode(augAssignNode.Value, rightReg, out _);
+            LoadNode(node.Value, rightReg, out _);
             var resultReg = GenBinOp(op, itemAddr, rightReg);
             Emit(new Instructions.Mov(itemAddr, resultReg));
             
