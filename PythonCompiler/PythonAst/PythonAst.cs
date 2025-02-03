@@ -144,6 +144,8 @@ public class Node
                 return new Return(targetObj);
             case "Break":
                 return new Break();
+            case "Continue":
+                return new Continue();
             
             // ImportNodes
             

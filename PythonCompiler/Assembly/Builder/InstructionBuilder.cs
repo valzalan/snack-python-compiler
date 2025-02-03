@@ -120,6 +120,9 @@ public partial class Builder
             case Break _:
                 Emit(new Instructions.Jump(CurrentLoopEndLabel));
                 break;
+            case Continue _:
+                Emit(new Instructions.Jump(CurrentNextLoopLabel));
+                break;
             case FunctionDef functionDef:
                 GenFunction(functionDef);
                 break;

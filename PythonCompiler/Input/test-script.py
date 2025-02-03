@@ -79,14 +79,14 @@
 # x = 2 ** 3
 # print(x)
 
-n = 1
-count = 10
-
-while count >= n:
-    if count == 5:
-        break
-    print(count)
-    count = count - 1
+# n = 1
+# count = 10
+# 
+# while count >= n:
+#     count = count - 1
+#     if count == 5:
+#         continue
+#     print(count)
 
 # x = 1
 # y = 1
@@ -231,10 +231,10 @@ while count >= n:
 #         print(x)
 # 
 
-# for i in range(0, 10):
-#     if i == 5:
-#         break
-#     print(i)
+for i in range(0, 10):
+    if i == 5:
+        continue
+    print(i)
     
 # print("test")
 # print(4)

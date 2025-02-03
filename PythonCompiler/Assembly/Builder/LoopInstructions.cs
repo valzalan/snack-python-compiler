@@ -5,13 +5,17 @@ namespace PythonCompiler.Assembly;
 public partial class Builder
 {
     public Label CurrentLoopEndLabel;
+    public Label CurrentNextLoopLabel;
     
     public void GenLoop(List<Node> body, string loopVarName, RangeValues range)
     {
         var loopTestLabel = GetNewLocalLabel();
         var loopBodyLabel = GetNewLocalLabel();
         var loopEndLabel = GetNewLocalLabel();
+        var nextLoopLabel = GetNewLocalLabel();
+        
         CurrentLoopEndLabel = loopEndLabel;
+        CurrentNextLoopLabel = nextLoopLabel;
         
         var reg = Scope.ReserveNextRegister();
         LoadNode(range.Start, reg, out var type);
@@ -27,6 +31,7 @@ public partial class Builder
         
         Generate(body);
         
+        Emit(nextLoopLabel);
         // update loop counter
         Emit(new Instructions.Add(loopVarAddr, incrementReg));
         
@@ -93,6 +98,7 @@ public partial class Builder
         var loopBodyLabel = GetNewLocalLabel();
         var loopEndLabel = GetNewLocalLabel();
         CurrentLoopEndLabel = loopEndLabel;
+        CurrentNextLoopLabel = loopTestLabel;
         
         Emit(new Instructions.Jump(loopTestLabel));
         
