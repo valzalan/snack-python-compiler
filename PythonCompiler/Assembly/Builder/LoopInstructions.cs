@@ -10,8 +10,8 @@ public partial class Builder
         var loopBodyLabel = new LocalLabel(GetNewLocalLabelName());
 
         var reg = Scope.ReserveNextRegister();
-        LoadNode(range.Start, reg, out _);
-        var loopVarAddr = StoreVariable(reg, loopVarName);
+        LoadNode(range.Start, reg, out var type);
+        var loopVarAddr = SetVariable(reg, type, loopVarName);
         Scope.FreeRegister(reg);
         
         var incrementReg = Scope.ReserveNextRegister();

@@ -161,52 +161,14 @@ public partial class Builder
         }
     }
     
-    public void AssignVariable(Node node, string targetName)
+    public void GenAssignment(Assign node)
     {
-        switch (node)
+        //TODO: Is there a case when targets has more items instead of a tuple?
+        var targetNode = node.Targets[0];
+        if (targetNode is Name nameNode)
         {
-            case Constant constant:
-                if (constant.TryComputeValue(out var constValue, out var constType))
-                {
-                    if (constValue is string str)
-                    {
-                        StoreString(str, targetName);
-                    }
-                    else
-                    {
-                        SetVariable(constValue, constType, targetName);
-                    }
-                }
-                else
-                {
-                    throw new NotImplementedException();
-                }
-                break;
-            case Name name:
-                // TODO: Should copy instead
-                var srcAddress = Scope.GetVariable(name.Id).Address;
-                StoreVariable(srcAddress, targetName);
-                break;
-            case UnaryOp _:
-            case BoolOp _:
-            case BinOp _:
-                if (node.TryComputeValue(out var computedVal, out var type))
-                {
-                    SetVariable(computedVal, type, targetName);
-                }
-                else
-                {
-                    var reg = Scope.ReserveNextRegister();
-                    LoadNode(node, reg, out _);
-                    StoreVariable(reg, targetName);
-                    Scope.FreeRegister(reg);
-                }
-                break;
-            case Call call:
-                GenCall(call);
-                StoreVariable(Registers.RAX, targetName);
-                break;
-            case List list:
+            if (node.Value is List list)
+            {
                 var values = new List<Tuple<Type, object>>();
                 foreach (var item in list.Elements)
                 {
@@ -215,31 +177,12 @@ public partial class Builder
                         values.Add(new Tuple<Type, object>(itemType, itemVal));
                     }
                 }
-                StoreList(values, targetName);
-                break;
-            case Subscript subscript:
-                if (subscript.TryGetNameAndIndex(out var listName, out var index))
-                {
-                    var addr = Scope.GetListItem(listName, index).Address;
-                    StoreVariable(addr, targetName);
-                }
-                else
-                {
-                    throw new NotImplementedException();
-                }
-                break;
-            default:
-                throw new NotImplementedException();
-        }
-    }
-    
-    public void GenAssignment(Assign node)
-    {
-        //TODO: Is there a case when targets has more items instead of a tuple?
-        var targetNode = node.Targets[0];
-        if (targetNode is Name nameNode)
-        {
-            AssignVariable(node.Value, nameNode.Id);
+                StoreList(values, nameNode.Id);
+            }
+            else
+            {
+                StoreValue(node.Value, nameNode.Id);
+            }
         }
         else if (targetNode.TryGetNameAndIndex(out var listName, out var index))
         {
@@ -252,8 +195,7 @@ public partial class Builder
                 for (var i = 0; i < targetTuple.Elements.Count; i++)
                 {
                     var targetName = targetTuple.Elements[i] as Name;
-                    var targetValue = valueTuple.Elements[i];
-                    AssignVariable(targetValue, targetName.Id);
+                    StoreValue(valueTuple.Elements[i], targetName.Id);
                 }
             }
             else
@@ -261,7 +203,7 @@ public partial class Builder
                 foreach (var item in targetTuple.Elements)
                 {
                     var targetItem = item as Name;
-                    AssignVariable(node.Value, targetItem.Id);
+                    StoreValue(node.Value, targetItem.Id);
                 }
             }
         }
@@ -312,12 +254,13 @@ public partial class Builder
         if (targetNode is Name nameNode)
         {
             var leftReg = Scope.ReserveNextRegister();
-            LoadVariable(leftReg, nameNode.Id);
-            var rightReg = Scope.ReserveNextRegister();
+            var address = Scope.GetVariable(nameNode.Id).Address;
+            Emit(new Instructions.Mov(leftReg, address));
             
-            LoadNode(node.Value, rightReg, out _);
+            var rightReg = Scope.ReserveNextRegister();
+            LoadNode(node.Value, rightReg, out var type);
             var resultReg = GenBinOp(op, leftReg, rightReg);
-            StoreVariable(resultReg, nameNode.Id);
+            SetVariable(resultReg, type, nameNode.Id);
             
             Scope.FreeRegister(leftReg);
             Scope.FreeRegister(rightReg);
@@ -388,6 +331,7 @@ public partial class Builder
         LoadNode(binOp.Left, register, out type);
         var rightReg = Scope.ReserveNextRegister();
         LoadNode(binOp.Right, rightReg, out var type2);
+        
         //TODO:
         var resultReg = GenBinOp(binOp.Operator, register, rightReg);
         if (!resultReg.Equals(register))
@@ -458,9 +402,13 @@ public partial class Builder
                 }
                 else
                 {
+                    // mov eax, [myArray]       ; Load the base address of the array into eax
+                    // add eax, 2               ; Add an offset of 2 to access the third element
+                    // mov al, [eax]            ; Load the value of the third element into the al register
                     throw new NotImplementedException();
                 }
                 break;
+            case Call call:
             default:
                 throw new NotImplementedException();
         }
@@ -538,6 +486,36 @@ public partial class Builder
         Emit(new Instructions.SysCall());
     }
     
+    public MemoryLocation SetVariable(object source, Type type, string? name = null)
+    {
+        var address = Scope.SetVariable(type, name).Address;
+        if (source is Register reg)
+        {
+            Emit(new Instructions.Mov(address, reg));
+        }
+        else
+        {
+            Emit(new Instructions.Mov(address, ConvertValueToInt(source, type)));
+        }
+        return address;
+    }
+    
+    public void StoreValue(Node valueNode, string name)
+    {
+        var reg = Scope.ReserveNextRegister();
+        LoadNode(valueNode, reg, out var type);
+        var addr = Scope.SetVariable(type, name).Address;
+        Emit(new Instructions.Mov(addr, reg));
+        Scope.FreeRegister(reg);
+    }
+    
+    public MemoryLocation StoreString(string str, string? name = null)
+    {
+        var strConst = Generator.AddStringConstant(str, name);
+        Scope.AddVariable(strConst.Name, typeof(string), strConst.Address);
+        return strConst.Address;
+    }
+    
     public MemoryLocation StoreList(List<Tuple<Type, object>> items, string? name = null)
     {
         var variableList = new List<Variable>();
@@ -562,94 +540,11 @@ public partial class Builder
         return listVar.Address;
     }
     
-    public MemoryLocation StoreString(string str, string? name = null)
-    {
-        var strConst = Generator.AddStringConstant(str, name);
-        var strVar = new Variable(strConst.Name, typeof(string), strConst.Address);
-        Scope.AddVariable(strVar);
-        return strConst.Address;
-    }
-    
     public MemoryLocation StoreListItem(int index, object value, Type type, string name)
     {
         var address = Scope.AddNewListItem(index, type, name).Address;
-        
-        var valueToStore = value;
-        if (type == typeof(bool)) valueToStore = (bool)value ? 1 : 0;
-        Emit(new Instructions.Mov(address, (int) valueToStore));
-        
+        Emit(new Instructions.Mov(address, ConvertValueToInt(value, type)));
         return address;
-    }
-    
-    public MemoryLocation SetVariable(object value, Type type, string? name = null)
-    {
-        MemoryLocation address = null;
-        
-        if (name != null && Scope.VariableExists(name))
-        {
-            address = Scope.GetVariable(name).Address;
-        }
-        else
-        {
-            address = Scope.AddNewVariable(type, name).Address;
-        }
-
-        var valueToStore = value;
-        if (type == typeof(bool)) valueToStore = (bool)value ? 1 : 0;
-        Emit(new Instructions.Mov(address, (int) valueToStore));
-        
-        return address;
-    }
-    
-    //TODO: Check and remove
-    public MemoryLocation StoreVariable(Register register, string? name = null)
-    {
-        if (name != null && Scope.VariableExists(name))
-        {
-            var addr = Scope.GetVariable(name).Address;
-            Emit(new Instructions.Mov(addr, register));
-            return addr;
-        }
-        else
-        {
-            var address = Scope.AddNewVariable(typeof(int), name).Address;
-            Emit(new Instructions.Mov(address, register));
-            return address;
-        }
-    }
-    
-    //TODO: Check and remove / rename
-    public MemoryLocation StoreVariable(MemoryLocation srcAddress, string? name = null)
-    {
-        if (name != null && Scope.VariableExists(name))
-        {
-            //TODO: Check types
-            // var srcVariable = Scope.GetVariable(srcAddress);
-            // TODO: Type info by searching for srcAddr in scope?
-            var address = Scope.GetVariable(name).Address;
-            var reg = Scope.ReserveNextRegister();
-            Emit(new Instructions.Mov(reg, srcAddress));
-            Emit(new Instructions.Mov(address, reg));
-            Scope.FreeRegister(reg);
-            return address;
-        }
-        else
-        {
-            var srcVariable = Scope.GetVariable(srcAddress);
-            // TODO: Type info by searching for srcAddr in scope?
-            var address = Scope.AddNewVariable(srcVariable.Type, name).Address;
-            var reg = Scope.ReserveNextRegister();
-            Emit(new Instructions.Mov(reg, srcAddress));
-            Emit(new Instructions.Mov(address, reg));
-            Scope.FreeRegister(reg);
-            return address;
-        }
-    }
-    
-    public void LoadVariable(Register register, string name)
-    {
-        var address = Scope.GetVariable(name).Address;
-        Emit(new Instructions.Mov(register, address));
     }
     
     // NOTE: Free after call
@@ -660,4 +555,75 @@ public partial class Builder
         Emit(new Instructions.Mov(register, location as MemoryLocation));
         return register;
     }
+    
+    public int ConvertValueToInt(object value, Type type)
+    {
+        if (type == typeof(bool)) return (bool) value ? 1 : 0;
+        return (int)value;
+    }
+    
+    
+     // public void AssignVariable(Node node, string targetName)
+    // {
+    //     switch (node)
+    //     {
+    //         case Constant constant:
+    //             if (constant.TryComputeValue(out var constValue, out var constType))
+    //             {
+    //                 if (constValue is string str)
+    //                 {
+    //                     StoreString(str, targetName);
+    //                 }
+    //                 else
+    //                 {
+    //                     SetVariable(constValue, constType, targetName);
+    //                 }
+    //             }
+    //             else
+    //             {
+    //                 throw new NotImplementedException();
+    //             }
+    //             break;
+    //         case Name name:
+    //             // TODO: Should copy instead
+    //             var srcVar = Scope.GetVariable(name.Id);
+    //             StoreVariable(srcVar.Address, srcVar.Type, targetName);
+    //             break;
+    //         case UnaryOp _:
+    //         case BoolOp _:
+    //         case BinOp _:
+    //             if (node.TryComputeValue(out var computedVal, out var type))
+    //             {
+    //                 SetVariable(computedVal, type, targetName);
+    //             }
+    //             else
+    //             {
+    //                 var reg = Scope.ReserveNextRegister();
+    //                 LoadNode(node, reg, out var type2);
+    //                 StoreVariable(reg, type2, targetName);
+    //                 Scope.FreeRegister(reg);
+    //             }
+    //             break;
+    //         case Call call:
+    //             GenCall(call);
+    //             //TODO:
+    //             StoreVariable(Registers.RAX, null, targetName);
+    //             break;
+    //         case List list:
+   
+    //         case Subscript subscript:
+    //             if (subscript.TryGetNameAndIndex(out var listName, out var index))
+    //             {
+    //                 var item = Scope.GetListItem(listName, index);
+    //                 StoreVariable(item.Address, item.Type, targetName);
+    //             }
+    //             else
+    //             {
+    //                 throw new NotImplementedException();
+    //             }
+    //             break;
+    //         default:
+    //             throw new NotImplementedException();
+    //     }
+    // }
 }
