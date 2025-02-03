@@ -16,7 +16,6 @@ class Program
         var pyAst = GetPythonAst(content);
 
         var generator = new Generator();
-        generator.Prepare();
         generator.ProcessModule(pyAst);
         var assemblyStr = generator.GenerateAssemblyFileContent();
         Console.Write(assemblyStr);

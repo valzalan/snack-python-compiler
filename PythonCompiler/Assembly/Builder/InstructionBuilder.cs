@@ -294,6 +294,11 @@ public partial class Builder
                 Emit(new Instructions.Cdq());
                 Emit(new Instructions.Idiv(rightReg));
                 return Registers.RDX;
+            case BinaryOperators.Pow:
+                Emit(new Instructions.Mov(Registers.RDI, leftReg));
+                Emit(new Instructions.Mov(Registers.RSI, rightReg));
+                Emit(new Instructions.Call(Generator.PowerLabel));
+                return Registers.RAX;
             default:
                 throw new NotImplementedException();
         }

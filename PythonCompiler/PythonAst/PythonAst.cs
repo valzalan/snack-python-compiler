@@ -102,6 +102,8 @@ public class Node
                 return new BinaryOperators.Mult();
             case "Mod":
                 return new BinaryOperators.Mod();
+            case "Pow":
+                return new BinaryOperators.Pow();
             
             case "BoolOp":
                 return new BoolOp(targetObj);

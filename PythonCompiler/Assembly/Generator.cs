@@ -18,59 +18,31 @@ public class Generator
         Subroutines.AddRange(main.ConvertToSubroutines());
     }
 
-    public void Prepare()
-    {
-        AddPrintSubroutines();
-    }
+    public List<Label> ExternLabels =
+    [
+        PrintLabel,
+        PrintBoolLabel,
+        PrintIntLabel,
+        PowerLabel
+    ];
     
     public static Label PrintLabel = new("print");
     public static Label PrintIntLabel = new("printInt");
     public static Label PrintBoolLabel = new("printBool");
-
-    // Value to print should be in RDI before calling
-    public void AddPrintSubroutines()
-    {
-        var print = new Builder(PrintLabel);
-        // print.SaveRegisters([Registers.RAX, Registers.RCX]);
-        // zero rax before call to printf
-        // print.ResetRegisters([Registers.RAX]);
-        print.CallFunction("_printf", 16);
-        // print.RestoreRegisters([Registers.RCX, Registers.RAX]);
-        print.Emit(new Instructions.Ret());
-        Subroutines.AddRange(print.ConvertToSubroutines());
-        
-        var printInt = new Builder(PrintIntLabel);
-        // set 2nd parameter (value to print)
-        printInt.Emit(new Instructions.Mov(Registers.RSI, Registers.RDI));
-        // set 1st parameter (format)
-        printInt.Emit(new Instructions.Lea(Registers.RDI, PrintfIntFormat.Address));
-        printInt.CallFunction("_printf", 16);
-        printInt.Emit(new Instructions.Ret());
-        Subroutines.AddRange(printInt.ConvertToSubroutines());
-        
-        var printBool = new Builder(PrintBoolLabel);
-        printBool.Emit(new Instructions.Compare(Registers.RDI, 0));
-        printBool.Emit(new Instructions.JumpIfEqual(".false"));
-        printBool.Emit(new Instructions.Lea(Registers.RDI, BoolTrue.Address));
-        
-        printBool.CallFunction("_printf", 16);
-        printBool.Emit(new Instructions.Jump(".done"));
-        
-        printBool.Emit(new LocalLabel(".false"));
-        printBool.Emit(new Instructions.Lea(Registers.RDI, BoolFalse.Address));
-        printBool.CallFunction("_printf", 16);
-        
-        printBool.Emit(new LocalLabel(".done"));
-        printBool.Emit(new Instructions.Ret());
-        Subroutines.AddRange(printBool.ConvertToSubroutines());
-    }
+    public static Label PowerLabel = new("pow");
     
     public string GenerateAssemblyFileContent()
     {
-        var result = PreprocessorStr;
-        result += TextSectionStr;
+        var result = $"global {MainLabel.Name}\n\n";
+        
+        foreach (var label in ExternLabels)
+        {
+            result += $"extern {label.Name}\n";
+        }
 
         result += "\n";
+        
+        result += TextSectionStr;
         foreach (var subroutine in Subroutines)
         {
             result += subroutine;
@@ -78,7 +50,6 @@ public class Generator
         }
 
         result += DataSectionStr;
-        
         foreach (var item in StringConstants)
         {
             result += item;
@@ -86,21 +57,11 @@ public class Generator
         
         return result;
     }
-    
-    public string PreprocessorStr = 
-        $"""
-        global {MainLabel.Name}
-        extern _printf
-        
-        """;
 
-    public static string TextSectionStr = "section .text\n";
+    public static string TextSectionStr = "section .text\n\n";
     public static string DataSectionStr = "section .data\ndefault rel\n";
     
-    public static StringConstant PrintfIntFormat = new("printfIntFormat", "%d");
-    public static StringConstant BoolTrue = new("boolTrue", "True");
-    public static StringConstant BoolFalse = new("boolFalse", "False");
-    public static List<StringConstant> StringConstants = [PrintfIntFormat, BoolTrue, BoolFalse];
+    public static List<StringConstant> StringConstants = [];
 
     public static StringConstant AddStringConstant(string value, string? name = null)
     {

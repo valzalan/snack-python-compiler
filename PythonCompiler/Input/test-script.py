@@ -59,6 +59,23 @@
 #     num1, num2 = num2, next_number
 #     next_number = num1 + num2
 
+# num = 6
+# 
+# print("Multiplication Table of", num)
+# for i in range(1, 11):
+#     print(num,"X",i,"=",num * i)
+
+# n = 4
+# sm = 0
+# for i in range(1, n+1):
+#     sm = sm + (i * i)
+# print(sm)
+
+# n = 2
+# p = 2
+x = 2 ** 3
+print(x)
+
 # n = 1
 # count = 10
 # 
@@ -138,6 +155,8 @@
 # a = 8
 # print(a)
 # x = [99, 88, 77, 66]
+# x[1] = 100
+# print(x[1])
 # y[2] = x[1]
 # print(y[2])
 
@@ -189,10 +208,16 @@
 
 # import time
 # start_time = time.time()
-# x = 6
+
+# x = 6 + 4
+# print(x)
 # y = 1
-# z = 0
-# y = 1
+# print(y)
+# z = x + y
+# print(z)
+# y = 2
+# print(y - 1)
+# print("done")
 
 
 # def func1():
@@ -203,13 +228,13 @@
 # for i in range(-1, 10):
 #     print(i)
     
-print("test")
-print(4)
-print(True)
-print(3+3)
-print(False and False)
-x = 11
-print(x + 1)
+# print("test")
+# print(4)
+# print(True)
+# print(3+3)
+# print(False and False)
+# x = 11
+# print(x + 1)
 
 # def func2():
 #     # print(x)

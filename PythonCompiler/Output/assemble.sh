@@ -1,1 +1,1 @@
-nasm -f macho64 program.nasm && gcc -arch x86_64 -o program program.o
+nasm -f macho64 program.nasm -l program.lst && gcc -ggdb -O0 -arch x86_64 -o program program.o Include/pow.o Include/print.o
