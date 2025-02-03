@@ -2,6 +2,9 @@ namespace PythonCompiler.Assembly;
 
 public static partial class Instructions
 {
+    //TODO:?
+    // For strings:
+    // MOVSB, MOVSW, MOVSD 
     public class Mov : DoubleOperandInstruction
     {
         // Possible combinations:

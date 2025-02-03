@@ -225,17 +225,52 @@
 # print("done")
 
 
-# def func1():
-#     print("func1")
-#     for x in range(-1, 5):
-#         print(x)
-# 
+def func1(num):
+    print(num)
 
-for i in range(0, 10):
-    if i == 5:
-        continue
-    print(i)
-    
+func1(2)
+
+# for i in range(0, 10):
+#     if i == 5:
+#         continue
+#     print(i)
+
+#TODO:! result is 20 instead of 30
+# n = 4
+# sum = 0
+# for i in range(1, n+1):
+#     sum += i**2
+# 
+# print("The sum of squares of first", n, "natural numbers is", sum)
+
+# n = 4
+# x = (n * (n + 1) / 2) * (2 * n + 1) / 3
+# print(x)
+
+# n = 7
+# sum = 0
+# 
+# for i in range(1, n + 1):
+#     sum += i * i*i
+#     
+# print(sum)
+
+
+# n = 5
+# x = (n * (n + 1) / 2)
+# y = (x * x)
+# print(y)
+
+# n = 7
+# x = 0
+# if n % 2 == 0 :
+#     x = (n / 2) * (n + 1)
+# else:
+#     x = ((n + 1) / 2) * n
+# 
+# y = (x * x)
+# print(y)
+
 # print("test")
 # print(4)
 # print(True)

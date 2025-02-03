@@ -244,20 +244,26 @@ public static class PythonAstExtensions
                     case BinaryOperators.Pow:
                         value = (int) Math.Pow(leftVal, rightVal);
                         break;
-                    // case BinaryOperators.BitAnd:
-                    //     break;
-                    // case BinaryOperators.BitOr:
-                    //     break;
-                    // case BinaryOperators.BitXor:
-                    //     break;
-                    // case BinaryOperators.FloorDiv:
-                    //     break;
-                    // case BinaryOperators.LShift:
-                    //     break;
+                    case BinaryOperators.FloorDiv:
+                        value = leftVal / rightVal;
+                        break;
                     // case BinaryOperators.MatMult:
                     //     break;
-                    // case BinaryOperators.RShift:
-                    //     break;
+                    case BinaryOperators.BitAnd:
+                        value = leftVal & rightVal;
+                        break;
+                    case BinaryOperators.BitOr:
+                        value = leftVal | rightVal;
+                        break;
+                    case BinaryOperators.BitXor:
+                        value = leftVal ^ rightVal;
+                        break;
+                    case BinaryOperators.LShift:
+                        value = leftVal << rightVal;
+                        break;
+                    case BinaryOperators.RShift:
+                        value = leftVal >> rightVal;
+                        break;
                     default:
                         value = 0;
                         throw new NotImplementedException();

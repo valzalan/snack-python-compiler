@@ -228,7 +228,6 @@ public partial class Builder
             case BinaryOperators.Sub:
                 Emit(new Instructions.Sub(leftReg, rightReg));
                 return leftReg;
-            //TODO: Check
             case BinaryOperators.Mult:
                 Emit(new Instructions.Imul(leftReg, rightReg));
                 return leftReg;
@@ -247,6 +246,34 @@ public partial class Builder
                 Emit(new Instructions.Mov(Registers.RSI, rightReg));
                 Emit(new Instructions.Call(Generator.PowerLabel));
                 return Registers.RAX;
+            //TODO: Check
+            case BinaryOperators.FloorDiv:
+                Emit(new Instructions.Mov(Registers.RAX, leftReg));
+                Emit(new Instructions.Cdq());
+                Emit(new Instructions.Idiv(rightReg));
+                return Registers.RAX;
+            case BinaryOperators.MatMult:
+                throw new NotImplementedException();
+            //TODO: Check
+            case BinaryOperators.BitAnd:
+                Emit(new Instructions.And(leftReg, rightReg));
+                return leftReg;
+            //TODO: Check
+            case BinaryOperators.BitOr:
+                Emit(new Instructions.Or(leftReg, rightReg));
+                return leftReg;
+            //TODO: Check
+            case BinaryOperators.BitXor:
+                Emit(new Instructions.Xor(leftReg, rightReg));
+                return leftReg;
+            
+            // NOTE: A right shift by n bits is defined as floor division by pow(2,n).
+            // A left shift by n bits is defined as multiplication with pow(2,n).
+            
+            case BinaryOperators.LShift:
+                return null;
+            case BinaryOperators.RShift:
+                return null;
             default:
                 throw new NotImplementedException();
         }
@@ -577,69 +604,4 @@ public partial class Builder
         if (type == typeof(bool)) return (bool) value ? 1 : 0;
         return (int)value;
     }
-    
-    
-     // public void AssignVariable(Node node, string targetName)
-    // {
-    //     switch (node)
-    //     {
-    //         case Constant constant:
-    //             if (constant.TryComputeValue(out var constValue, out var constType))
-    //             {
-    //                 if (constValue is string str)
-    //                 {
-    //                     StoreString(str, targetName);
-    //                 }
-    //                 else
-    //                 {
-    //                     SetVariable(constValue, constType, targetName);
-    //                 }
-    //             }
-    //             else
-    //             {
-    //                 throw new NotImplementedException();
-    //             }
-    //             break;
-    //         case Name name:
-    //             // TODO: Should copy instead
-    //             var srcVar = Scope.GetVariable(name.Id);
-    //             StoreVariable(srcVar.Address, srcVar.Type, targetName);
-    //             break;
-    //         case UnaryOp _:
-    //         case BoolOp _:
-    //         case BinOp _:
-    //             if (node.TryComputeValue(out var computedVal, out var type))
-    //             {
-    //                 SetVariable(computedVal, type, targetName);
-    //             }
-    //             else
-    //             {
-    //                 var reg = Scope.ReserveNextRegister();
-    //                 LoadNode(node, reg, out var type2);
-    //                 StoreVariable(reg, type2, targetName);
-    //                 Scope.FreeRegister(reg);
-    //             }
-    //             break;
-    //         case Call call:
-    //             GenCall(call);
-    //             //TODO:
-    //             StoreVariable(Registers.RAX, null, targetName);
-    //             break;
-    //         case List list:
-   
-    //         case Subscript subscript:
-    //             if (subscript.TryGetNameAndIndex(out var listName, out var index))
-    //             {
-    //                 var item = Scope.GetListItem(listName, index);
-    //                 StoreVariable(item.Address, item.Type, targetName);
-    //             }
-    //             else
-    //             {
-    //                 throw new NotImplementedException();
-    //             }
-    //             break;
-    //         default:
-    //             throw new NotImplementedException();
-    //     }
-    // }
 }
