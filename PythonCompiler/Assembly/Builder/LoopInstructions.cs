@@ -4,11 +4,15 @@ namespace PythonCompiler.Assembly;
 
 public partial class Builder
 {
+    public Label CurrentLoopEndLabel;
+    
     public void GenLoop(List<Node> body, string loopVarName, RangeValues range)
     {
-        var loopEndLabel = new LocalLabel(GetNewLocalLabelName());
-        var loopBodyLabel = new LocalLabel(GetNewLocalLabelName());
-
+        var loopTestLabel = GetNewLocalLabel();
+        var loopBodyLabel = GetNewLocalLabel();
+        var loopEndLabel = GetNewLocalLabel();
+        CurrentLoopEndLabel = loopEndLabel;
+        
         var reg = Scope.ReserveNextRegister();
         LoadNode(range.Start, reg, out var type);
         var loopVarAddr = SetVariable(reg, type, loopVarName);
@@ -17,17 +21,18 @@ public partial class Builder
         var incrementReg = Scope.ReserveNextRegister();
         LoadNode(range.Increment, incrementReg, out _);
         
-        Emit(new Instructions.Jump(loopEndLabel));
+        Emit(new Instructions.Jump(loopTestLabel));
         
         Emit(loopBodyLabel);
+        
         Generate(body);
         
         // update loop counter
         Emit(new Instructions.Add(loopVarAddr, incrementReg));
         
-        Emit(loopEndLabel);
+        Emit(loopTestLabel);
         
-        var decreasingLabel = new LocalLabel(GetNewLocalLabelName());
+        var decreasingLabel = GetNewLocalLabel();
 
         Emit(new Instructions.Compare(incrementReg, 0));
         Emit(new Instructions.JumpIfLess(decreasingLabel));
@@ -37,10 +42,8 @@ public partial class Builder
         Emit(new Instructions.Compare(loopVarAddr, endReg));
         Scope.FreeRegister(endReg);
 
-        var decreaseEndLabel = new LocalLabel(GetNewLocalLabelName());
-
         Emit(new Instructions.JumpIfLess(loopBodyLabel));
-        Emit(new Instructions.Jump(decreaseEndLabel));
+        Emit(new Instructions.Jump(loopEndLabel));
         
         Emit(decreasingLabel);
         
@@ -51,7 +54,7 @@ public partial class Builder
         
         Emit(new Instructions.JumpIfGreater(loopBodyLabel));
         
-        Emit(decreaseEndLabel);
+        Emit(loopEndLabel);
         
         Scope.FreeRegister(incrementReg);
     }
@@ -86,15 +89,17 @@ public partial class Builder
     
     public void GenWhileLoop(While whileNode)
     {
-        var loopEndLabel = new LocalLabel(GetNewLocalLabelName());
-        var loopBodyLabel = new LocalLabel(GetNewLocalLabelName());
+        var loopTestLabel = GetNewLocalLabel();
+        var loopBodyLabel = GetNewLocalLabel();
+        var loopEndLabel = GetNewLocalLabel();
+        CurrentLoopEndLabel = loopEndLabel;
         
-        Emit(new Instructions.Jump(loopEndLabel));
+        Emit(new Instructions.Jump(loopTestLabel));
         
         Emit(loopBodyLabel);
         Generate(whileNode.Body);
         
-        Emit(loopEndLabel);
+        Emit(loopTestLabel);
 
         if (whileNode.Test is Compare compare)
         {
@@ -143,6 +148,8 @@ public partial class Builder
         {
             throw new NotImplementedException();
         }
+        
+        Emit(loopEndLabel);
     }
     
     public RangeValues GetRangeValues(Call rangeCallNode)

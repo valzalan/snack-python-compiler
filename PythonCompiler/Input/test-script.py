@@ -39,9 +39,12 @@
 # 
 # z = not a
 
+# x = 1
 # arr = [1, 5, 9]
-# arr[0] += 1
-# print(arr[2])
+# # arr[0] += 1
+# y = arr[x]
+# print(y)
+
 # a = 2
 # b = 3
 # x = (1 + 2) / 1
@@ -73,15 +76,17 @@
 
 # n = 2
 # p = 2
-x = 2 ** 3
-print(x)
+# x = 2 ** 3
+# print(x)
 
-# n = 1
-# count = 10
-# 
-# while count >= n:
-#     print(count)
-#     count = count - 1
+n = 1
+count = 10
+
+while count >= n:
+    if count == 5:
+        break
+    print(count)
+    count = count - 1
 
 # x = 1
 # y = 1
@@ -225,7 +230,10 @@ print(x)
 #     for x in range(-1, 5):
 #         print(x)
 # 
-# for i in range(-1, 10):
+
+# for i in range(0, 10):
+#     if i == 5:
+#         break
 #     print(i)
     
 # print("test")

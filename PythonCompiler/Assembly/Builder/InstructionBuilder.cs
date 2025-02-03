@@ -76,9 +76,9 @@ public partial class Builder
     
     private int _generatedLocalLabelCounter;
 
-    public string GetNewLocalLabelName()
+    public LocalLabel GetNewLocalLabel()
     {
-        return $".L{_generatedLocalLabelCounter++}";
+        return new LocalLabel($".L{_generatedLocalLabelCounter++}");
     }
 
     //TODO: Rename GenStatementList?
@@ -116,6 +116,9 @@ public partial class Builder
                 break;
             case Return ret:
                 LoadNode(ret.Value, Registers.RAX, out _);
+                break;
+            case Break _:
+                Emit(new Instructions.Jump(CurrentLoopEndLabel));
                 break;
             case FunctionDef functionDef:
                 GenFunction(functionDef);
@@ -402,6 +405,16 @@ public partial class Builder
                 }
                 else
                 {
+                    //TODO:
+                    // var name = subscript.Value as Name;
+                    // var indexName = subscript.Slice as Name;
+                    // var addr = Scope.GetVariable(name.Id).Address;
+                    // Emit(new Instructions.Lea(Registers.RAX, addr));
+                    // var indexAddr = Scope.GetVariable(indexName.Id).Address;
+                    // Emit(new Instructions.Add(Registers.RAX, indexAddr));
+                    // Emit(new Instructions.Lea(register, Registers.RAX));
+                    // type = typeof(int);
+                    
                     // mov eax, [myArray]       ; Load the base address of the array into eax
                     // add eax, 2               ; Add an offset of 2 to access the third element
                     // mov al, [eax]            ; Load the value of the third element into the al register

@@ -142,6 +142,8 @@ public class Node
                 return new AugAssign(targetObj);
             case "Return":
                 return new Return(targetObj);
+            case "Break":
+                return new Break();
             
             // ImportNodes
             

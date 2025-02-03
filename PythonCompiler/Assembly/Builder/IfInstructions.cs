@@ -12,13 +12,13 @@ public partial class Builder
             
         if (hasOrElse)
         {
-            elseLabel = new LocalLabel(GetNewLocalLabelName());
-            endLabel = new LocalLabel(GetNewLocalLabelName());
+            elseLabel = GetNewLocalLabel();
+            endLabel = GetNewLocalLabel();
             label = elseLabel;
         }
         else
         {
-            endLabel = new LocalLabel(GetNewLocalLabelName());
+            endLabel = GetNewLocalLabel();
             label = endLabel;
         }
         
