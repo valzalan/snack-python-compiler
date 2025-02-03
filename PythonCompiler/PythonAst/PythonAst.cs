@@ -166,6 +166,8 @@ public class Node
                 return new FunctionDef(targetObj);
             case "arguments":
                 return new Arguments(targetObj);
+            case "arg":
+                return new Arg(targetObj);
             
             default:
                 throw new NotImplementedException();
