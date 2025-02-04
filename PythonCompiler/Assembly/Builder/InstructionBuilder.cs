@@ -263,13 +263,16 @@ public partial class Builder
             case BinaryOperators.BitXor:
                 Emit(new Instructions.Xor(leftReg, rightReg));
                 return leftReg;
-            
-            // NOTE: A right shift by n bits is defined as floor division by pow(2,n).
-            // A left shift by n bits is defined as multiplication with pow(2,n).
-            
-            //TODO:
             case BinaryOperators.LShift:
+                Emit(new Instructions.Mov(Registers.RCX, rightReg));
+                Emit(new Instructions.Sal(leftReg));
+                Emit(new Instructions.Mov(rightReg, leftReg));
+                return rightReg;
             case BinaryOperators.RShift:
+                Emit(new Instructions.Mov(Registers.RCX, rightReg));
+                Emit(new Instructions.Sar(leftReg));
+                Emit(new Instructions.Mov(rightReg, leftReg));
+                return rightReg;
             default:
                 throw new NotImplementedException();
         }

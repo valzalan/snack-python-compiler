@@ -102,6 +102,8 @@ public static class Registers
 
     // Fourth int arg, loop counter?
     public static Register RCX => new("rcx");
+    public static Register ECX = new("ecx", Instructions.Sizes.DWord);
+    public static Register CL => new("cl", Instructions.Sizes.Byte);
     
     // Fifth int arg
     public static Register R8 => new("r8");

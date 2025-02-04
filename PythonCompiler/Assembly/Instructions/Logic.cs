@@ -138,4 +138,66 @@ public static partial class Instructions
     // NOT r/m8                      ; F6 /2                [8086] 
     // NOT r/m16                     ; o16 F7 /2            [8086] 
     // NOT r/m32                     ; o32 F7 /2            [386]
+    
+    public class Sal : DoubleOperandInstruction
+    {
+        public Sal(Register register) : base(register, Registers.CL)
+        {
+        }
+        
+        public Sal(Register register, int value) : base(register, value)
+        {
+        }
+        
+        public Sal(MemoryLocation address) : base(address, Registers.CL)
+        {
+        }
+        
+        public Sal(MemoryLocation address, int value) : base(address, value)
+        {
+        }
+        
+        public override string OpCode => "sal";
+    }
+    
+    // SAL r/m8,1                    ; D0 /4                [8086] 
+    // SAL r/m8,CL                   ; D2 /4                [8086] 
+    // SAL r/m8,imm8                 ; C0 /4 ib             [286] 
+    // SAL r/m16,1                   ; o16 D1 /4            [8086] 
+    // SAL r/m16,CL                  ; o16 D3 /4            [8086] 
+    // SAL r/m16,imm8                ; o16 C1 /4 ib         [286] 
+    // SAL r/m32,1                   ; o32 D1 /4            [386] 
+    // SAL r/m32,CL                  ; o32 D3 /4            [386] 
+    // SAL r/m32,imm8                ; o32 C1 /4 ib         [386]
+    
+    public class Sar : DoubleOperandInstruction
+    {
+        public Sar(Register register) : base(register, Registers.CL)
+        {
+        }
+        
+        public Sar(Register register, int value) : base(register, value)
+        {
+        }
+        
+        public Sar(MemoryLocation address) : base(address, Registers.CL)
+        {
+        }
+        
+        public Sar(MemoryLocation address, int value) : base(address, value)
+        {
+        }
+        
+        public override string OpCode => "sar";
+    }
+    
+    // SAR r/m8,1                    ; D0 /0                [8086] 
+    // SAR r/m8,CL                   ; D2 /0                [8086] 
+    // SAR r/m8,imm8                 ; C0 /0 ib             [286] 
+    // SAR r/m16,1                   ; o16 D1 /0            [8086] 
+    // SAR r/m16,CL                  ; o16 D3 /0            [8086] 
+    // SAR r/m16,imm8                ; o16 C1 /0 ib         [286] 
+    // SAR r/m32,1                   ; o32 D1 /0            [386] 
+    // SAR r/m32,CL                  ; o32 D3 /0            [386] 
+    // SAR r/m32,imm8                ; o32 C1 /0 ib         [386]
 }

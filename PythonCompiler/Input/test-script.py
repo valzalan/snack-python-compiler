@@ -4,9 +4,12 @@
 # arr[0] *= 1
 # print(arr[0])
 
-x = 5
-n = ~x
+x = 1
+y = 8
+n = y >> x
 print(n)
+
+
 # 11
 # x1 = 2
 # x2 = 9
