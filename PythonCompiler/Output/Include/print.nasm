@@ -5,32 +5,30 @@ global printBool
 extern _printf
 
 print:
-    sub rsp, 16
+    ; Save rsp
+    mov rbx, rsp
+    ; Align to 16 byte boundary
+    and rsp, -16
     call _printf
-    add rsp, 16
+    ; Restore rsp
+    mov rsp, rbx
     ret
 
 printInt:
     mov rsi, rdi
     lea rdi, [printfIntFormat]
-    sub rsp, 16
-    call _printf
-    add rsp, 16
+    call print
     ret
 
 printBool:
     cmp rdi, 0
     je .false
     lea rdi, [boolTrue]
-    sub rsp, 16
-    call _printf
-    add rsp, 16
+    call print
     jmp .done
 .false:
     lea rdi, [boolFalse]
-    sub rsp, 16
-    call _printf
-    add rsp, 16
+    call print
 .done:
     ret
     
