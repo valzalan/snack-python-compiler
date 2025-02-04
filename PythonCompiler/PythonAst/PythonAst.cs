@@ -89,6 +89,8 @@ public class Node
                 return new UnaryOperators.USub();
             case "Not":
                 return new UnaryOperators.Not();
+            case "Invert":
+                return new UnaryOperators.Invert();
             
             case "BinOp":
                 return new BinOp(targetObj);
@@ -104,6 +106,20 @@ public class Node
                 return new BinaryOperators.Mod();
             case "Pow":
                 return new BinaryOperators.Pow();
+            case "FloorDiv":
+                return new BinaryOperators.FloorDiv();
+            case "MatMult":
+                return new BinaryOperators.MatMult();
+            case "BitAnd":
+                return new BinaryOperators.BitAnd();
+            case "BitOr":
+                return new BinaryOperators.BitOr();
+            case "BitXor":
+                return new BinaryOperators.BitXor();
+            case "LShift":
+                return new BinaryOperators.LShift();
+            case "RShift":
+                return new BinaryOperators.RShift();
             
             case "BoolOp":
                 return new BoolOp(targetObj);
@@ -274,8 +290,9 @@ public static class PythonAstExtensions
 
         if (node is UnaryOp unaryOp)
         {
-            if (TryGetIntValue(unaryOp.Operand, out int intVal))
+            if (unaryOp.Operand.TryGetIntValue(out var intVal))
             {
+                // https://docs.python.org/3/reference/expressions.html#unary-arithmetic-and-bitwise-operations
                 switch (unaryOp.Operator)
                 {
                     case UnaryOperators.USub:
@@ -284,10 +301,10 @@ public static class PythonAstExtensions
                     case UnaryOperators.UAdd:
                         value = Math.Abs(intVal);
                         return true;
-                    // case UnaryOperators.Not:
-                    //     break;
-                    // case UnaryOperators.Invert:
-                    //     break;
+                    // The bitwise inversion of x is defined as -(x+1).
+                    case UnaryOperators.Invert:
+                        value = -(intVal + 1);
+                        return true;
                 }
             }
         }

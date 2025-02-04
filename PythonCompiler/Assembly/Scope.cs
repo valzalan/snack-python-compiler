@@ -38,10 +38,18 @@ public class Scope
     //TODO: Register allocation strategy
     private Dictionary<Register, bool> _realRegisterDict = new()
     {
+        { Registers.RBX, true },
         { Registers.R12, true },
         { Registers.R13, true },
         { Registers.R14, true },
         { Registers.R15, true },
+        
+        { Registers.R11, true },
+        { Registers.R10, true },
+        { Registers.R9, true },
+        { Registers.R8, true },
+        { Registers.RCX, true },
+        { Registers.RDX, true },
     };
 
     private Dictionary<Register, bool> _registerDict => _realRegisterDict;

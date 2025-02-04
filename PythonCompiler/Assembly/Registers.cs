@@ -115,7 +115,7 @@ public static class Registers
 
     #region GeneralPurpose
 
-    public static Register Rbx => new("rbx");
+    public static Register RBX => new("rbx");
         
     #region CalleeOwned
     

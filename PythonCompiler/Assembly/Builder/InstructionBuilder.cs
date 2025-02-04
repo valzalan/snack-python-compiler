@@ -254,15 +254,12 @@ public partial class Builder
                 return Registers.RAX;
             case BinaryOperators.MatMult:
                 throw new NotImplementedException();
-            //TODO: Check
             case BinaryOperators.BitAnd:
                 Emit(new Instructions.And(leftReg, rightReg));
                 return leftReg;
-            //TODO: Check
             case BinaryOperators.BitOr:
                 Emit(new Instructions.Or(leftReg, rightReg));
                 return leftReg;
-            //TODO: Check
             case BinaryOperators.BitXor:
                 Emit(new Instructions.Xor(leftReg, rightReg));
                 return leftReg;
@@ -270,10 +267,9 @@ public partial class Builder
             // NOTE: A right shift by n bits is defined as floor division by pow(2,n).
             // A left shift by n bits is defined as multiplication with pow(2,n).
             
+            //TODO:
             case BinaryOperators.LShift:
-                return null;
             case BinaryOperators.RShift:
-                return null;
             default:
                 throw new NotImplementedException();
         }
@@ -345,12 +341,15 @@ public partial class Builder
                 Emit(new Instructions.Neg(register));
                 break;
             case UnaryOperators.UAdd:
-                throw new NotImplementedException();
+                var tempReg = Scope.ReserveNextRegister();
+                Emit(new Instructions.Mov(tempReg, register));
+                Emit(new Instructions.Neg(tempReg));
+                Emit(new Instructions.CMovNS(register, tempReg));
+                break;
             case UnaryOperators.Not:
                 Emit(new Instructions.Not(register));
                 break;
             case UnaryOperators.Invert:
-                //TODO: Check
                 Emit(new Instructions.Not(register));
                 break;
             default:
@@ -543,13 +542,22 @@ public partial class Builder
         return address;
     }
     
-    public void StoreValue(Node valueNode, string name)
+    public void StoreValue(Node node, string name)
     {
-        var reg = Scope.ReserveNextRegister();
-        LoadNode(valueNode, reg, out var type);
-        var addr = Scope.SetVariable(type, name).Address;
-        Emit(new Instructions.Mov(addr, reg));
-        Scope.FreeRegister(reg);
+        Type type;
+        if (node.TryComputeValue(out var value, out type))
+        {
+            var addr = Scope.SetVariable(type, name).Address;
+            Emit(new Instructions.Mov(addr, ConvertValueToInt(value, type)));
+        }
+        else
+        {
+            var reg = Scope.ReserveNextRegister();
+            LoadNode(node, reg, out type);
+            var addr = Scope.SetVariable(type, name).Address;
+            Emit(new Instructions.Mov(addr, reg));
+            Scope.FreeRegister(reg);
+        }
     }
     
     public MemoryLocation StoreString(string str, string? name = null)

@@ -4,6 +4,26 @@
 # arr[0] *= 1
 # print(arr[0])
 
+x = 5
+n = ~x
+print(n)
+# 11
+# x1 = 2
+# x2 = 9
+# x = x1 | x2
+# print(x)
+# 
+# # 0
+# y1 = 1
+# y2 = 2
+# y = y1 & y2
+# print(y)
+# 
+# # 1
+# z1 = 2
+# z2 = 3
+# z = z1 ^ z2
+# print(z)
 
 # x = True
 # y = True
@@ -225,10 +245,10 @@
 # print("done")
 
 
-def func1(num):
-    print(num)
-
-func1(2)
+# def func1(num):
+#     print(num)
+# 
+# func1(2)
 
 # for i in range(0, 10):
 #     if i == 5:

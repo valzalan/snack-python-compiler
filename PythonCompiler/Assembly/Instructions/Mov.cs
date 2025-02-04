@@ -8,36 +8,35 @@ public static partial class Instructions
     public class Mov : DoubleOperandInstruction
     {
         // Possible combinations:
-        
+
         // Memory - Register
         // Memory - Immediate
         // Register - Memory
         // Register - Immediate
         // Register - Register
-        
+
         public Mov(MemoryLocation destination, Register source) : base(destination, source)
         {
         }
-        
+
         public Mov(MemoryLocation destination, int immediateValue) : base(destination, immediateValue)
         {
         }
-        
+
         public Mov(Register destination, MemoryLocation source) : base(destination, source)
         {
         }
-        
+
         public Mov(Register destination, int immediateValue) : base(destination, immediateValue)
         {
         }
-        
+
         public Mov(Register destination, Register source) : base(destination, source)
         {
         }
 
         public override string OpCode => "mov";
     }
-}
 
 // Reference table:
 
@@ -101,3 +100,22 @@ public static partial class Instructions
 // MOV              mem,imm8                 8086 
 // MOV              mem,imm16                8086 
 // MOV              mem,imm32                386
+
+    // NOTE: Move if not sign (SF=0).
+    public class CMovNS : DoubleOperandInstruction
+    {
+        // Possible combinations:
+        // Register - Register
+        // Register - Memory
+
+        public CMovNS(Register destination, Register source) : base(destination, source)
+        {
+        }
+
+        public CMovNS(Register destination, MemoryLocation source) : base(destination, source)
+        {
+        }
+
+        public override string OpCode => "cmovns";
+    }
+}
