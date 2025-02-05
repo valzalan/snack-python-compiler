@@ -4,10 +4,10 @@
 # arr[0] *= 1
 # print(arr[0])
 
-x = 1
-y = 8
-n = y >> x
-print(n)
+# x = 1
+# y = 8
+# n = y >> x
+# print(n)
 
 
 # 11
@@ -199,9 +199,7 @@ print(n)
 #     b = 7
 #     return a + b
 # 
-# x = 1
-# z = test()
-# print(z)
+# print(test())
 
 # x = 1
 # y = 2
@@ -247,23 +245,53 @@ print(n)
 # print(y - 1)
 # print("done")
 
-
-# def func1(num):
-#     print(num)
+# def func1(n1, n2, n3, n4, n5, n6):
+#     # print(n1, n2, n3, n4, n5, n6)
+#     return n1+n2+n3+n4+n5+n6
 # 
-# func1(2)
+# x = func1(1, 2, 3, 4, 5, 6)
+# print(x)
+
+# def simple_interest(p,t,r):
+#     print('The principal is', p)
+#     print('The time period is', t)
+#     print('The rate of interest is',r)
+# 
+#     si = (p * t * r)/100
+# 
+#     print('The Simple Interest is', si)
+#     return si
+# 
+# # Driver code
+# simple_interest(8, 6, 8)
+
+#TODO:!!!
+# 0 instead of 6105
+# def compound_interest(principal, rate, time):
+#     print(principal, rate, time)
+#     x = 1 + rate / 100
+#     print(x)
+#     y = x ** time
+#     print(y)
+#     Amount = principal * y
+#     print(Amount)
+#     CI = Amount - principal
+#     print(CI)
+#     print("Compound interest is", CI)
+# 
+# compound_interest(10000, 10, 5)
 
 # for i in range(0, 10):
 #     if i == 5:
 #         continue
 #     print(i)
 
-#TODO:! result is 20 instead of 30
+# TODO:! result is 19 instead of 30
 # n = 4
 # sum = 0
 # for i in range(1, n+1):
 #     sum += i**2
-# 
+# # 
 # print("The sum of squares of first", n, "natural numbers is", sum)
 
 # n = 4
@@ -302,11 +330,13 @@ print(n)
 # x = 11
 # print(x + 1)
 
-# def func2():
-#     # print(x)
-#     for i in range(-10, 0):
+# def func2(num):
+#     for i in range(0, num):
 #         print(i)
-        
+#         
+# func2(3)
+# func2(5)
+# func2(7)
 # x = (-1 + 3) * -(3 * 3)
 # x = -x
 # print(x)

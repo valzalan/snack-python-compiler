@@ -100,7 +100,7 @@ public static class Registers
     public static Register RDX => new("rdx");
     public static Register EDX => new("edx", Instructions.Sizes.DWord);
 
-    // Fourth int arg, loop counter?
+    // Fourth int arg, loop counter
     public static Register RCX => new("rcx");
     public static Register ECX = new("ecx", Instructions.Sizes.DWord);
     public static Register CL => new("cl", Instructions.Sizes.Byte);
@@ -142,6 +142,17 @@ public static class Registers
     #endregion
 
     #endregion
+
+    public static Register GetArgRegister(int pos)
+    {
+        if (pos == 0) return RDI;
+        if (pos == 1) return RSI;
+        if (pos == 2) return RDX;
+        if (pos == 3) return RCX;
+        if (pos == 4) return R8;
+        if (pos == 5) return R9;
+        throw new ArgumentException();
+    }
 }
 
 public static class Flags

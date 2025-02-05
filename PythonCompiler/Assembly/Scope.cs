@@ -9,6 +9,7 @@ public class Variable
     public virtual Type Type { get; set; }
 }
 
+//TODO: Remove
 public class ListVariable : Variable
 {
     public List<Variable> Items = [];
@@ -68,7 +69,7 @@ public class Scope
     
     private Dictionary<string, Variable> _variables = [];
     
-    private int _currentOffset = 0;
+    public int CurrentOffset { get; private set; }
     private Instructions.Size _offsetSize = Instructions.Sizes.QWord;
 
     public MemoryLocation GetNextStackAddress()
@@ -79,7 +80,7 @@ public class Scope
     
     public int CalculateNextOffset()
     {
-        return _currentOffset - _offsetSize.Bytes;
+        return CurrentOffset - _offsetSize.Bytes;
     }
     
     public string GetTempVariableName()
@@ -105,7 +106,7 @@ public class Scope
                 Address = GetNextStackAddress()
             };
             _variables[name] = variable;
-            _currentOffset -= _offsetSize.Bytes;
+            CurrentOffset -= _offsetSize.Bytes;
             return variable;
         }
     }
@@ -134,7 +135,7 @@ public class Scope
             if (item.Type != typeof(string))
             {
                 item.Address = GetNextStackAddress();
-                _currentOffset -= _offsetSize.Bytes;
+                CurrentOffset -= _offsetSize.Bytes;
             }
         }
         listVariable.Items = items;
@@ -155,7 +156,7 @@ public class Scope
                     Address = GetNextStackAddress()
                 };
                 listVar.Items.Add(newItem);
-                _currentOffset -= _offsetSize.Bytes;
+                CurrentOffset -= _offsetSize.Bytes;
                 return newItem;
             }
             else

@@ -134,9 +134,17 @@ public partial class Builder
     public void GenFunction(FunctionDef functionDef)
     {
         var builder = new Builder(functionDef.Name, Scope);
-        builder.BeginStackFrame();
+        var argCount = functionDef.Args.Args.Count;
+        //TODO: Get pushed args
+        for (var i = 0; i < argCount; i++)
+        {
+            var arg = functionDef.Args.Args[i];
+            var variable = builder.Scope.SetVariable(typeof(int), arg.Name);
+            var reg = Registers.GetArgRegister(i);
+            builder.Emit(new Instructions.Mov(variable.Address, reg));
+        }
         builder.Generate(functionDef.Body);
-        // builder.Emit(new Instructions.Ret());
+        builder.PrependPrologue();
         builder.EndStackFrame();
         Subroutines.AddRange(builder.ConvertToSubroutines());
     }
@@ -454,6 +462,10 @@ public partial class Builder
                 }
                 break;
             case Call call:
+                GenCall(call);
+                if(!register.Equals(Registers.RAX)) Emit(new Instructions.Mov(register, Registers.RAX));
+                type = typeof(int);
+                break;
             default:
                 throw new NotImplementedException();
         }
@@ -475,6 +487,22 @@ public partial class Builder
                     break;
                 }
                 default:
+                    for (var i = 0; i < callNode.Args.Count; i++)
+                    {
+                        //TODO: Pass type info to func def
+                        if (i < 6)
+                        {
+                            var reg = Registers.GetArgRegister(i);
+                            LoadNode(callNode.Args[i], reg, out _);
+                        }
+                        else
+                        {
+                            var reg = Scope.ReserveNextRegister();
+                            LoadNode(callNode.Args[i], reg, out _);
+                            Emit(new Instructions.Push(reg));
+                            Scope.FreeRegister(reg);
+                        }
+                    }
                     Emit(new Instructions.Call(name.Id));
                     break;
             }
@@ -503,18 +531,20 @@ public partial class Builder
         Emit(new Instructions.Call(printLabel));
     }
     
-    public void BeginStackFrame()
+    // NOTE: Call after everything else has been generated to get accurate stack offset
+    public void PrependPrologue()
     {
         // Save the old base pointer
-        Emit(new Instructions.Push(Registers.FramePointer_RBP));
+        Lines.Insert(0, new Instructions.Push(Registers.FramePointer_RBP));
         // Set the new base pointer
-        Emit(new Instructions.Mov(Registers.FramePointer_RBP, Registers.StackPointer_RSP));
+        Lines.Insert(1, new Instructions.Mov(Registers.FramePointer_RBP, Registers.StackPointer_RSP));
+        Lines.Insert(2, new Instructions.Sub(Registers.StackPointer_RSP, Math.Abs(Scope.CurrentOffset)));
     }
 
     public void EndStackFrame()
     {
         // Clean up local variables
-        // Emit(new Instructions.Mov(Registers.StackPointer_RSP, Registers.FramePointer_RBP));
+        Emit(new Instructions.Mov(Registers.StackPointer_RSP, Registers.FramePointer_RBP));
         // Restore the old base pointer
         Emit(new Instructions.Pop(Registers.FramePointer_RBP));
         // Return

@@ -33,16 +33,15 @@ public class Arguments : Node
 {
     public Arguments(PyObject pyObject)
     {
-        PosOnlyArgs = ConvertPyObjectList(pyObject, "posonlyargs");
-        Args = ConvertPyObjectList(pyObject, "args");
-        KwOnlyArgs = ConvertPyObjectList(pyObject, "kwonlyargs");
-        
+        Args = ConvertPyObjectList<Arg>(pyObject, "args");
         VarArg = ConvertPyObject(pyObject, "vararg");
         KwArg = ConvertPyObject(pyObject, "kwarg");
+        PosOnlyArgs = ConvertPyObjectList(pyObject, "posonlyargs");
+        KwOnlyArgs = ConvertPyObjectList(pyObject, "kwonlyargs");
     }
 
     public List<Node> PosOnlyArgs;
-    public List<Node> Args;
+    public List<Arg> Args;
     public List<Node> KwOnlyArgs;
     
     // refers to the *args parameter
