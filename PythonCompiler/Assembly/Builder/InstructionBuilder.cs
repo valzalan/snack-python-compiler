@@ -135,14 +135,25 @@ public partial class Builder
     {
         var builder = new Builder(functionDef.Name, Scope);
         var argCount = functionDef.Args.Args.Count;
-        //TODO: Get pushed args
-        for (var i = 0; i < argCount; i++)
+        //TODO: Arg types!
+        for (var i = 0; i < Math.Min(argCount, 6); i++)
         {
             var arg = functionDef.Args.Args[i];
             var variable = builder.Scope.SetVariable(typeof(int), arg.Name);
             var reg = Registers.GetArgRegister(i);
             builder.Emit(new Instructions.Mov(variable.Address, reg));
         }
+        
+        for (var i = argCount - 1; i >= 6; i--)
+        {
+            var arg = functionDef.Args.Args[i];
+            var size = Scope.OffsetSize.Bytes;
+            // Take RBP being pushed to stack also into account
+            var offset = size + size * (argCount - i);
+            var srcAddr = new MemoryLocation(Registers.FramePointer_RBP, offset);
+            builder.Scope.AddVariable(arg.Name, typeof(int), srcAddr);
+        }
+        
         builder.Generate(functionDef.Body);
         builder.PrependPrologue();
         builder.EndStackFrame();

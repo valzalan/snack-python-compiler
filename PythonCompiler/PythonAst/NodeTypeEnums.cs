@@ -424,7 +424,6 @@ public enum DefinitionNodeType
     AsyncFunctionDef,
 }
 
-//TODO: Remove and include in appropriate types
 // https://docs.python.org/3/library/ast.html#async-and-await
 public enum AsyncNodeType
 {

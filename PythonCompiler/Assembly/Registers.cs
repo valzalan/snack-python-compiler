@@ -49,7 +49,8 @@ public class MemoryLocation : Location
     {
         if (Base != null)
         {
-            return $"[{Base}{(Offset == 0 ? "" : Offset.ToString())}]";
+            
+            return $"[{Base}{(Offset == 0 ? "" : Offset > 0 ? "+" + Offset : Offset)}]";
         }
         if (DataLabel != null)
         {

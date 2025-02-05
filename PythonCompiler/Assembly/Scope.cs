@@ -70,7 +70,7 @@ public class Scope
     private Dictionary<string, Variable> _variables = [];
     
     public int CurrentOffset { get; private set; }
-    private Instructions.Size _offsetSize = Instructions.Sizes.QWord;
+    public readonly Instructions.Size OffsetSize = Instructions.Sizes.QWord;
 
     public MemoryLocation GetNextStackAddress()
     {
@@ -80,7 +80,7 @@ public class Scope
     
     public int CalculateNextOffset()
     {
-        return CurrentOffset - _offsetSize.Bytes;
+        return CurrentOffset - OffsetSize.Bytes;
     }
     
     public string GetTempVariableName()
@@ -106,7 +106,7 @@ public class Scope
                 Address = GetNextStackAddress()
             };
             _variables[name] = variable;
-            CurrentOffset -= _offsetSize.Bytes;
+            CurrentOffset -= OffsetSize.Bytes;
             return variable;
         }
     }
@@ -135,7 +135,7 @@ public class Scope
             if (item.Type != typeof(string))
             {
                 item.Address = GetNextStackAddress();
-                CurrentOffset -= _offsetSize.Bytes;
+                CurrentOffset -= OffsetSize.Bytes;
             }
         }
         listVariable.Items = items;
@@ -156,7 +156,7 @@ public class Scope
                     Address = GetNextStackAddress()
                 };
                 listVar.Items.Add(newItem);
-                CurrentOffset -= _offsetSize.Bytes;
+                CurrentOffset -= OffsetSize.Bytes;
                 return newItem;
             }
             else
