@@ -1,7 +1,6 @@
 
-#TODO: !!!
 # arr = [1, 5, 9]
-# arr[0] *= 1
+# arr[0] *= 2
 # print(arr[0])
 
 # x = 1
@@ -168,11 +167,11 @@
 # x = 77
 # print(x)
 
-# y = [11, 22, 33, 44]
-# print(y[0])
-# print(y[1])
-# print(y[2])
-# print(y[3])
+y = [11, 22, 33, 44]
+print(y[0])
+print(y[1])
+print(y[2])
+print(y[3])
 
 # print(y[0])
 # y[0] = y[1]
@@ -245,10 +244,10 @@
 # print(y - 1)
 # print("done")
 
-def func1(n1, n2, n3, n4, n5, n6, n7, n8, n9):
-    print(n1, n2, n3, n4, n5, n6, n7, n8, n9)
-
-func1(1, 2, 3, 4, 5, 6, 7, 8, 9)
+# def func1(n1, n2, n3, n4, n5, n6, n7, n8, n9):
+#     print(n1, n2, n3, n4, n5, n6, n7, n8, n9)
+# 
+# func1(1, 2, 3, 4, 5, 6, 7, 8, 9)
 
 # def simple_interest(p,t,r):
 #     print('The principal is', p)

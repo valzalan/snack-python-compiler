@@ -39,37 +39,6 @@ public partial class Builder
         Lines.Add(label);
     }
     
-    public void SaveRegisters(List<Register> registers)
-    {
-        foreach (var register in registers)
-        {
-            Emit(new Instructions.Push(register));
-        }
-    }
-
-    public void RestoreRegisters(List<Register> registers)
-    {
-        foreach (var register in registers)
-        {
-            Emit(new Instructions.Pop(register));
-        }
-    }
-
-    public void ResetRegisters(List<Register> registers)
-    {
-        foreach (var register in registers)
-        {
-            Emit(new Instructions.Xor(register, register));
-        }
-    }
-    
-    public void CallFunction(string name, int stackAlignment)
-    {
-        Emit(new Instructions.Sub(Registers.StackPointer_RSP, stackAlignment));
-        Emit(new Instructions.Call(name));
-        Emit(new Instructions.Add(Registers.StackPointer_RSP, stackAlignment));
-    }
-    
     public Scope Scope;
     
     public List<SourceLine> Lines = [];
@@ -162,28 +131,23 @@ public partial class Builder
 
     public void AssignListItem(Node node, string listName, int index)
     {
-        switch (node)
+        var reg = Scope.ReserveNextRegister();
+        LoadNode(node, reg, out var type);
+        if (index == 0)
         {
-            case Constant constant:
-                if (constant.TryComputeValue(out var value, out var type))
-                {
-                    StoreListItem(index, value, type, listName);
-                }
-                break;
-            case Subscript subscript:
-                if (subscript.TryGetNameAndIndex(out var sourceList, out var sourceIndex))
-                {
-                    var targetAddr = Scope.GetListItem(listName, index).Address;
-                    var sourceAddr = Scope.GetListItem(sourceList, sourceIndex).Address;
-                    var reg = Scope.ReserveNextRegister();
-                    Emit(new Instructions.Mov(reg, sourceAddr));
-                    Emit(new Instructions.Mov(targetAddr, reg));
-                    Scope.FreeRegister(reg);
-                }
-                break;
-            default:
-                throw new NotImplementedException();
+            var addr = Scope.SetVariable(type, listName).Address;
+            Emit(new Instructions.Mov(addr, reg));
         }
+        else
+        {
+            var baseVar = Scope.GetVariable(listName);
+            var offset = baseVar.Address.Offset - Scope.OffsetSize.Bytes * index;
+            var addr = new MemoryLocation(baseVar.Address.Base, offset);
+            //TODO: Overwrites
+            Scope.AddVariable($"{listName}[{index}]", type, addr);
+            Emit(new Instructions.Mov(addr, reg));
+        }
+        Scope.FreeRegister(reg);
     }
     
     public void GenAssignment(Assign node)
@@ -194,15 +158,11 @@ public partial class Builder
         {
             if (node.Value is List list)
             {
-                var values = new List<Tuple<Type, object>>();
-                foreach (var item in list.Elements)
+                for (var i = 0; i < list.Elements.Count; i++)
                 {
-                    if (item.TryComputeValue(out var itemVal, out var itemType))
-                    {
-                        values.Add(new Tuple<Type, object>(itemType, itemVal));
-                    }
+                    var item = list.Elements[i];
+                    AssignListItem(item, nameNode.Id, i);
                 }
-                StoreList(values, nameNode.Id);
             }
             else
             {
@@ -318,13 +278,16 @@ public partial class Builder
         }
         else if (targetNode.TryGetNameAndIndex(out var listName, out var index))
         {
-            var itemAddr = Scope.GetListItem(listName, index).Address;
+            var leftReg = Scope.ReserveNextRegister();
+            var itemVar = Scope.GetVariable(listName, index);
+            Emit(new Instructions.Mov(leftReg, itemVar.Address));
+            
             var rightReg = Scope.ReserveNextRegister();
+            LoadNode(node.Value, rightReg, out var type);
+            var resultReg = GenBinOp(op, leftReg, rightReg);
+            SetVariable(resultReg, type, itemVar.Name);
             
-            LoadNode(node.Value, rightReg, out _);
-            var resultReg = GenBinOp(op, itemAddr, rightReg);
-            Emit(new Instructions.Mov(itemAddr, resultReg));
-            
+            Scope.FreeRegister(leftReg);
             Scope.FreeRegister(rightReg);
         }
         else
@@ -450,7 +413,7 @@ public partial class Builder
             case Subscript subscript:
                 if (subscript.TryGetNameAndIndex(out var listName, out var index))
                 {
-                    var item = Scope.GetListItem(listName, index);
+                    var item = Scope.GetVariable(listName, index);
                     Emit(new Instructions.Mov(register, item.Address));
                     type = item.Type;
                 }
@@ -611,43 +574,12 @@ public partial class Builder
         return strConst.Address;
     }
     
-    public MemoryLocation StoreList(List<Tuple<Type, object>> items, string? name = null)
-    {
-        var variableList = new List<Variable>();
-        foreach (var item in items)
-        {
-            variableList.Add(new Variable { Type = item.Item1 });
-        }
-        var listVar = Scope.AddNewList(variableList, name);
-        
-        for(var i = 0; i < items.Count; i++)
-        {
-            var item = listVar.Items[i];
-            if (item.Type == typeof(int))
-            {
-                Emit(new Instructions.Mov(item.Address, (int) items[i].Item2));
-            }
-            else if (item.Type == typeof(string))
-            {
-                item.Address = StoreString((string)items[i].Item2);
-            }
-        }
-        return listVar.Address;
-    }
-    
-    public MemoryLocation StoreListItem(int index, object value, Type type, string name)
-    {
-        var address = Scope.AddNewListItem(index, type, name).Address;
-        Emit(new Instructions.Mov(address, ConvertValueToInt(value, type)));
-        return address;
-    }
-    
     // NOTE: Free after call
     public Register LoadLocationIfMemory(Location location)
     {
         if (location is Register reg) return reg;
         var register = Scope.ReserveNextRegister();
-        Emit(new Instructions.Mov(register, location as MemoryLocation));
+        Emit(new Instructions.Mov(register, (MemoryLocation) location));
         return register;
     }
     
