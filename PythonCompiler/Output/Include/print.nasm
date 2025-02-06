@@ -6,12 +6,12 @@ extern _printf
 
 print:
     ; Save rsp
-    mov rbx, rsp
+    push rsp
     ; Align to 16 byte boundary
     and rsp, -16
     call _printf
     ; Restore rsp
-    mov rsp, rbx
+    pop rsp
     ret
 
 printInt:
