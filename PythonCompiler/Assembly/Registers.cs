@@ -1,11 +1,6 @@
 namespace PythonCompiler.Assembly;
 
-//TODO: Remove?
-public class Location
-{
-}
-
-public class Register : Location
+public class Register
 {
     public Register(string name)
     {
@@ -29,7 +24,7 @@ public class Register : Location
     }
 }
 
-public class StringConstant : Location
+public class StringConstant
 {
     public StringConstant(string name, string value)
     {
@@ -57,18 +52,17 @@ public class StringConstant : Location
     }
 }
 
-
-public class MemoryLocation : Location
+public class MemoryLocation
 {
-    public MemoryLocation(Location baseLocation, int offset)
-    {
-        Base = (Register) baseLocation;
-        Offset = offset;
-    }
-
     public MemoryLocation(string dataLabel)
     {
         DataLabel = dataLabel;
+    }
+    
+    public MemoryLocation(Register baseRegister, int offset)
+    {
+        Base = baseRegister;
+        Offset = offset;
     }
 
     public MemoryLocation(Register baseRegister, Register indexRegister, Instructions.Size scale, int offset)

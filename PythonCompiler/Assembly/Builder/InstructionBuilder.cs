@@ -31,23 +31,23 @@ public partial class Builder
 
     public void Emit(Instruction instruction)
     {
-        Lines.Add(instruction);
+        Lines.Add(instruction.ToString());
     }
 
     public void Emit(Label label)
     {
-        Lines.Add(label);
+        Lines.Add(label.ToString());
     }
     
     public Scope Scope;
     
-    public List<SourceLine> Lines = [];
+    public List<string> Lines = [];
     
     private int _generatedLocalLabelCounter;
 
-    public LocalLabel GetNewLocalLabel()
+    public Label GetNewLocalLabel()
     {
-        return new LocalLabel($".L{_generatedLocalLabelCounter++}");
+        return new Label($".L{_generatedLocalLabelCounter++}");
     }
 
     //TODO: Rename GenStatementList?
@@ -503,13 +503,14 @@ public partial class Builder
     }
     
     // NOTE: Call after everything else has been generated to get accurate stack offset
+    //TODO:?
     public void PrependPrologue()
     {
         // Save the old base pointer
-        Lines.Insert(0, new Instructions.Push(Registers.FramePointer_RBP));
+        Lines.Insert(0, new Instructions.Push(Registers.FramePointer_RBP).ToString());
         // Set the new base pointer
-        Lines.Insert(1, new Instructions.Mov(Registers.FramePointer_RBP, Registers.StackPointer_RSP));
-        Lines.Insert(2, new Instructions.Sub(Registers.StackPointer_RSP, Math.Abs(Scope.CurrentOffset)));
+        Lines.Insert(1, new Instructions.Mov(Registers.FramePointer_RBP, Registers.StackPointer_RSP).ToString());
+        Lines.Insert(2, new Instructions.Sub(Registers.StackPointer_RSP, Math.Abs(Scope.CurrentOffset)).ToString());
     }
 
     public void EndStackFrame()

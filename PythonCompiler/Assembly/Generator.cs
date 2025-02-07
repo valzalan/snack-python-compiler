@@ -81,7 +81,7 @@ public class Subroutine
     }
 
     public Label Label;
-    public List<SourceLine> Lines;
+    public List<string> Lines;
 
     public override string ToString()
     {

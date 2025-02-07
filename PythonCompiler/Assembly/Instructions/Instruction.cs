@@ -1,12 +1,6 @@
 namespace PythonCompiler.Assembly;
 
-//TODO: Remove?
-public class SourceLine
-{
-}
-
-//TODO:?
-public class Label : SourceLine
+public class Label
 {
     public Label(string name)
     {
@@ -21,19 +15,17 @@ public class Label : SourceLine
     }
 }
 
-//TODO:?
-public class LocalLabel : Label
+public abstract class Instruction
 {
-    public LocalLabel(string name) : base(name)
+    protected Instruction()
     {
-        Name = name.StartsWith('.') ? name : $".{name}";
+        Line = $"    {OpCode}\n";
     }
-}
 
-public abstract class Instruction : SourceLine
-{
     public abstract string OpCode { get; }
-    public override string ToString() => $"    {OpCode}\n";
+    public string Line { get; set; }
+
+    public override string ToString() => Line;
 }
 
 public abstract class SingleOperandInstruction : Instruction
@@ -57,10 +49,6 @@ public abstract class SingleOperandInstruction : Instruction
     {
         Line = $"    {OpCode} {address}\n";
     }
-    
-    public string Line;
-
-    public override string ToString() => Line;
 }
 
 public abstract class DoubleOperandInstruction : Instruction
@@ -92,8 +80,4 @@ public abstract class DoubleOperandInstruction : Instruction
     {
         Line = $"    {OpCode} {destination}, {imm}\n";
     }
-
-    public string Line;
-    
-    public override string ToString() => Line;
 }
