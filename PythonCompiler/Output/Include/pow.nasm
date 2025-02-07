@@ -8,9 +8,13 @@ pow:
     ; store current result
     mov [rbp-8], rdi
 
+;TODO: Check
 .loop:
     ; if the power is 1, we are done
     cmp rsi, 1
+    je .end
+    ; if the base is 1 we are also done
+    cmp rdi, 1
     je .end
     ; move the current result into rax
     mov rax, [rbp-8]
