@@ -11,16 +11,6 @@ public static partial class Instructions
         // Register - Immediate
         // Memory - Register
         // Memory - Immediate
-
-        public Compare(Register destination, Operand source) : base(destination, source)
-        {
-            if (source is LabelOperand) throw new ArgumentException();
-        }
-        
-        public Compare(MemoryLocation destination, Operand source) : base(destination, source)
-        {
-            if (source is LabelOperand or MemoryOperand) throw new ArgumentException();
-        }
         
         public Compare(Register destination, Register source) : base(destination, source)
         {

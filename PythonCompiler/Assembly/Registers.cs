@@ -1,5 +1,6 @@
 namespace PythonCompiler.Assembly;
 
+//TODO: Remove?
 public class Location
 {
 }
@@ -28,11 +29,40 @@ public class Register : Location
     }
 }
 
+public class StringConstant : Location
+{
+    public StringConstant(string name, string value)
+    {
+        Name = name;
+        Value = value;
+        Address = new MemoryLocation(name);
+    }
+
+    public string Name;
+    public string Value;
+    //TODO: Remove?
+    public MemoryLocation Address;
+
+    public string GetDeclaringString()
+    {
+        // NOTE: '10': newline character
+        // NOTE: '0': closing zero
+        // NOTE: Python print() prints with a closing newline by default
+        return $"    {Name}: db \"{Value}\", 10, 0\n";
+    }
+
+    public override string ToString()
+    {
+        return $"[{Name}]";
+    }
+}
+
+
 public class MemoryLocation : Location
 {
     public MemoryLocation(Location baseLocation, int offset)
     {
-        Base = baseLocation;
+        Base = (Register) baseLocation;
         Offset = offset;
     }
 
@@ -41,37 +71,40 @@ public class MemoryLocation : Location
         DataLabel = dataLabel;
     }
 
+    public MemoryLocation(Register baseRegister, Register indexRegister, Instructions.Size scale, int offset)
+    {
+        Base = baseRegister;
+        Index = indexRegister;
+        Scale = scale;
+        Offset = offset;
+    }
+
     public string? DataLabel;
-    public Location? Base;
+    
+    public Register? Base;
+    public Register? Index;
+    public Instructions.Size? Scale;
     public int Offset;
     
     public override string ToString()
     {
         if (Base != null)
         {
-            
-            return $"[{Base}{(Offset == 0 ? "" : Offset > 0 ? "+" + Offset : Offset)}]";
-        }
-        if (DataLabel != null)
-        {
-            return $"[{DataLabel}]";
-        }
+            var result = $"[{Base}";
+            if (Index != null)
+            {
+                result += $"+{Index}*{Scale.Bytes}";
+            }
+            if (Offset != 0)
+            {
+                result += Offset > 0 ? "+" + Offset : $"{Offset}";
+            }
 
-        throw new Exception();
-    }
-
-    public override bool Equals(object? obj)
-    {
-        if (obj is MemoryLocation otherAddr)
-        {
-            if (DataLabel != null) return otherAddr.DataLabel == DataLabel;
-            //TODO: Check base location too
-            return otherAddr.Offset == Offset;
+            result += "]";
+            return result;
         }
-        else
-        {
-            return false;
-        }
+        
+        return $"[{DataLabel}]";
     }
 }
 

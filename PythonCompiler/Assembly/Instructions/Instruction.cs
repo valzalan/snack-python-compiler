@@ -1,9 +1,11 @@
 namespace PythonCompiler.Assembly;
 
-public abstract class SourceLine
+//TODO: Remove?
+public class SourceLine
 {
 }
 
+//TODO:?
 public class Label : SourceLine
 {
     public Label(string name)
@@ -19,6 +21,7 @@ public class Label : SourceLine
     }
 }
 
+//TODO:?
 public class LocalLabel : Label
 {
     public LocalLabel(string name) : base(name)
@@ -35,40 +38,62 @@ public abstract class Instruction : SourceLine
 
 public abstract class SingleOperandInstruction : Instruction
 {
-    protected SingleOperandInstruction(Operand operand)
+    protected SingleOperandInstruction(Label operand)
     {
-        Operand = operand;
+        Line = $"    {OpCode} {operand.Name}\n";
     }
     
-    public Operand Operand { get; set; }
+    protected SingleOperandInstruction(Register operand)
+    {
+        Line = $"    {OpCode} {operand}\n";
+    }
     
-    public override string ToString() => $"    {OpCode} {Operand}\n";
+    protected SingleOperandInstruction(int imm)
+    {
+        Line = $"    {OpCode} {imm}\n";
+    }
+
+    protected SingleOperandInstruction(MemoryLocation address)
+    {
+        Line = $"    {OpCode} {address}\n";
+    }
+    
+    public string Line;
+
+    public override string ToString() => Line;
 }
 
 public abstract class DoubleOperandInstruction : Instruction
 {
-    public DoubleOperandInstruction(LocationOperand destination, Operand source)
+    public DoubleOperandInstruction(MemoryLocation destination, Register source)
     {
-        Destination = destination;
-        Source = source;
+        var sizeStr = Instructions.Sizes.QWord;
+        Line = $"    {OpCode} {sizeStr} {destination}, {source}\n";
+    }
+    
+    public DoubleOperandInstruction(MemoryLocation destination, int imm)
+    {
+        var sizeStr = Instructions.Sizes.QWord;
+        Line = $"    {OpCode} {sizeStr} {destination}, {imm}\n";
+    }
+    
+    public DoubleOperandInstruction(Register destination, MemoryLocation source)
+    {
+        var sizeStr = destination.Size;
+        Line = $"    {OpCode} {destination}, {sizeStr} {source}\n";
+    }
+    
+    public DoubleOperandInstruction(Register destination, Register source)
+    {
+        Line = $"    {OpCode} {destination}, {source}\n";
+    }
+    
+    public DoubleOperandInstruction(Register destination, int imm)
+    {
+        Line = $"    {OpCode} {destination}, {imm}\n";
     }
 
-    public LocationOperand Destination;
-    public Operand Source;
+    public string Line;
     
-    public override string ToString()
-    {
-        //TODO: Check for rules AGAIN
-        var sizeStr = Instructions.Sizes.QWord;
-        
-        var destSize = Destination is MemoryOperand ? $"{sizeStr} " : "";
-        var srcSize = Source is MemoryOperand ? $"{sizeStr} " : "";
-        
-        if (Destination is RegisterOperand destOp && Source is MemoryOperand)
-        {
-            srcSize = $"{destOp.RegisterValue.Size} ";
-        }
-        
-        return $"    {OpCode} {destSize}{Destination}, {srcSize}{Source}\n";
-    }
+    public override string ToString() => Line;
 }

@@ -167,11 +167,12 @@
 # x = 77
 # print(x)
 
-y = [11, 22, 33, 44]
-print(y[0])
-print(y[1])
-print(y[2])
-print(y[3])
+x = [11, 22, 33, 44, 55, 66]
+n = 1
+y = [0, 1, 2, 3]
+z = [0, 1, 2, 3]
+for i in range(z[0], y[3]):
+    print(x[y[z[i]]])
 
 # print(y[0])
 # y[0] = y[1]

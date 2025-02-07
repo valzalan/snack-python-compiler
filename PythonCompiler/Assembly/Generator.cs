@@ -52,7 +52,7 @@ public class Generator
         result += DataSectionStr;
         foreach (var item in StringConstants)
         {
-            result += item;
+            result += item.GetDeclaringString();
         }
         
         return result;
@@ -69,28 +69,6 @@ public class Generator
         var strConst = new StringConstant(name, value);
         StringConstants.Add(strConst);
         return strConst;
-    }
-}
-
-public class StringConstant
-{
-    public StringConstant(string name, string value)
-    {
-        Name = name;
-        Value = value;
-        Address = new MemoryLocation(name);
-    }
-
-    public string Name;
-    public string Value;
-    public MemoryLocation Address;
-
-    public override string ToString()
-    {
-        // NOTE: '10': newline character
-        // NOTE: '0': closing zero
-        // NOTE: Python print() prints with a closing newline by default
-        return $"    {Name}: db \"{Value}\", 10, 0\n";
     }
 }
 

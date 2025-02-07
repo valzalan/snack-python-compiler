@@ -145,6 +145,7 @@ public partial class Builder
             var addr = new MemoryLocation(baseVar.Address.Base, offset);
             //TODO: Overwrites
             Scope.AddVariable($"{listName}[{index}]", type, addr);
+            Scope.CurrentOffset -= Scope.OffsetSize.Bytes;
             Emit(new Instructions.Mov(addr, reg));
         }
         Scope.FreeRegister(reg);
@@ -194,11 +195,8 @@ public partial class Builder
         }
     }
 
-    public Register GenBinOp(BinaryOperator binop, Location left, Location right)
+    public Register GenBinOp(BinaryOperator binop, Register leftReg, Register rightReg)
     {
-        var leftReg = LoadLocationIfMemory(left);
-        var rightReg = LoadLocationIfMemory(right);
-        
         switch (binop)
         {
             case BinaryOperators.Add:
@@ -419,20 +417,19 @@ public partial class Builder
                 }
                 else
                 {
+                    subscript.Value.TryGetNameValue(out var listName2);
+                    var baseVar = Scope.GetVariable(listName2);
+                    var baseAddr = baseVar.Address;
+                    var indexReg = Scope.ReserveNextRegister();
+                    LoadNode(subscript.Slice, indexReg, out _);
+                    Emit(new Instructions.Neg(indexReg));
+                    var addr = new MemoryLocation(baseAddr.Base, indexReg, Instructions.Sizes.QWord, baseAddr.Offset);
                     //TODO:
-                    // var name = subscript.Value as Name;
-                    // var indexName = subscript.Slice as Name;
-                    // var addr = Scope.GetVariable(name.Id).Address;
-                    // Emit(new Instructions.Lea(Registers.RAX, addr));
-                    // var indexAddr = Scope.GetVariable(indexName.Id).Address;
-                    // Emit(new Instructions.Add(Registers.RAX, indexAddr));
-                    // Emit(new Instructions.Lea(register, Registers.RAX));
-                    // type = typeof(int);
-                    
-                    // mov eax, [myArray]       ; Load the base address of the array into eax
-                    // add eax, 2               ; Add an offset of 2 to access the third element
-                    // mov al, [eax]            ; Load the value of the third element into the al register
-                    throw new NotImplementedException();
+                    // [base + index * scale + displacement]
+                    // Lines.Add(new SourceLine{Value = $"mov {register}, QWORD [{baseVar.Address.Base} + {indexReg}*{Scope.OffsetSize.Bytes}{baseVar.Address.Offset}]\n"});
+                    Emit(new Instructions.Mov(register, addr));
+                    type = baseVar.Type;
+                    Scope.FreeRegister(indexReg);
                 }
                 break;
             case Call call:
@@ -572,15 +569,6 @@ public partial class Builder
         var strConst = Generator.AddStringConstant(str, name);
         Scope.AddVariable(strConst.Name, typeof(string), strConst.Address);
         return strConst.Address;
-    }
-    
-    // NOTE: Free after call
-    public Register LoadLocationIfMemory(Location location)
-    {
-        if (location is Register reg) return reg;
-        var register = Scope.ReserveNextRegister();
-        Emit(new Instructions.Mov(register, (MemoryLocation) location));
-        return register;
     }
     
     public int ConvertValueToInt(object value, Type type)

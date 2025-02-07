@@ -11,11 +11,6 @@ public static partial class Instructions
         // Register - Immediate
         // Memory - Register
         // Memory - Immediate
-        
-        public Add(MemoryLocation destination, Operand operand) : base(destination, operand)
-        {
-            if (operand is MemoryOperand) throw new ArgumentException();
-        }
 
         public Add(Register destination, Register source) : base(destination, source)
         {

@@ -4,11 +4,11 @@ public static partial class Instructions
 {
     public class Jump : SingleOperandInstruction
     {
-        public Jump(string label) : base(label)
+        public Jump(string label) : base(new Label(label))
         {
         }
         
-        public Jump(LabelOperand operand) : base(operand)
+        public Jump(Label label) : base(label)
         {
         }
 
@@ -21,11 +21,11 @@ public static partial class Instructions
     // NOTE: Cmp flag is zero
     public class JumpIfEqual : SingleOperandInstruction
     {
-        public JumpIfEqual(LabelOperand operand) : base(operand)
+        public JumpIfEqual(string label) : base(new Label(label))
         {
         }
-
-        public JumpIfEqual(string label) : base(label)
+        
+        public JumpIfEqual(Label label) : base(label)
         {
         }
 
@@ -35,11 +35,11 @@ public static partial class Instructions
     // NOTE: Cmp flag is not zero
     public class JumpIfNotEqual : SingleOperandInstruction
     {
-        public JumpIfNotEqual(LabelOperand operand) : base(operand)
+        public JumpIfNotEqual(string label) : base(new Label(label))
         {
         }
-
-        public JumpIfNotEqual(string label) : base(label)
+        
+        public JumpIfNotEqual(Label label) : base(label)
         {
         }
 
@@ -48,11 +48,11 @@ public static partial class Instructions
 
     public class JumpIfGreater : SingleOperandInstruction
     {
-        public JumpIfGreater(LabelOperand operand) : base(operand)
+        public JumpIfGreater(string label) : base(new Label(label))
         {
         }
-
-        public JumpIfGreater(string label) : base(label)
+        
+        public JumpIfGreater(Label label) : base(label)
         {
         }
 
@@ -61,11 +61,11 @@ public static partial class Instructions
     
     public class JumpIfGreaterOrEqual : SingleOperandInstruction
     {
-        public JumpIfGreaterOrEqual(LabelOperand operand) : base(operand)
+        public JumpIfGreaterOrEqual(string label) : base(new Label(label))
         {
         }
-
-        public JumpIfGreaterOrEqual(string label) : base(label)
+        
+        public JumpIfGreaterOrEqual(Label label) : base(label)
         {
         }
 
@@ -74,11 +74,11 @@ public static partial class Instructions
 
     public class JumpIfLess : SingleOperandInstruction
     {
-        public JumpIfLess(LabelOperand operand) : base(operand)
+        public JumpIfLess(string label) : base(new Label(label))
         {
         }
-
-        public JumpIfLess(string label) : base(label)
+        
+        public JumpIfLess(Label label) : base(label)
         {
         }
 
@@ -87,14 +87,14 @@ public static partial class Instructions
 
     public class JumpIfLessOrEqual : SingleOperandInstruction
     {
-        public JumpIfLessOrEqual(LabelOperand operand) : base(operand)
+        public JumpIfLessOrEqual(string label) : base(new Label(label))
         {
         }
-
-        public JumpIfLessOrEqual(string label) : base(label)
+        
+        public JumpIfLessOrEqual(Label label) : base(label)
         {
         }
-
+        
         public override string OpCode => "jle";
     }
 }

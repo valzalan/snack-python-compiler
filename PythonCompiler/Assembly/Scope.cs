@@ -50,9 +50,9 @@ public class Scope
         _registerDict[register] = true;
     }
     
-    private Dictionary<string, Variable> _variables = [];
+    public Dictionary<string, Variable> Variables = [];
     
-    public int CurrentOffset { get; private set; }
+    public int CurrentOffset { get; set; }
     public readonly Instructions.Size OffsetSize = Instructions.Sizes.QWord;
 
     public MemoryLocation GetNextStackAddress()
@@ -68,14 +68,14 @@ public class Scope
     
     public string GetTempVariableName()
     {
-        return $"~temp{_variables.Count}";
+        return $"~temp{Variables.Count}";
     }
 
     public Variable SetVariable(Type type, string? name = null)
     {
         name ??= GetTempVariableName();
         
-        if (_variables.TryGetValue(name, out var existingVar))
+        if (Variables.TryGetValue(name, out var existingVar))
         {
             existingVar.Type = type;
             return existingVar;
@@ -88,7 +88,7 @@ public class Scope
                 Type = type, 
                 Address = GetNextStackAddress()
             };
-            _variables[name] = variable;
+            Variables[name] = variable;
             CurrentOffset -= OffsetSize.Bytes;
             return variable;
         }
@@ -96,7 +96,7 @@ public class Scope
 
     public void AddVariable(string name, Type type, MemoryLocation address)
     {
-        _variables.Add(name, new Variable
+        Variables.Add(name, new Variable
         {
             Name = name,
             Type = type,
@@ -106,12 +106,12 @@ public class Scope
     
     public Variable GetVariable(string name)
     {
-        return _variables[name];
+        return Variables[name];
     }
     
     public Variable GetVariable(string listName, int index)
     {
-        return _variables[GetListItemName(listName, index)];
+        return Variables[GetListItemName(listName, index)];
     }
 
     public string GetListItemName(string listName, int index)

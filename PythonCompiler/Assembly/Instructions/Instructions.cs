@@ -27,10 +27,14 @@ public static partial class Instructions
 
     public class Call : SingleOperandInstruction
     {
-        public Call(LabelOperand label) : base(label)
+        public Call(Label label) : base(label)
         {
         }
 
+        public Call(string label) : base(new Label(label))
+        {
+        }
+        
         public override string OpCode => "call";
     }
     
@@ -71,7 +75,7 @@ public static partial class Instructions
     
     public class Lea : DoubleOperandInstruction
     {
-        public Lea(Register destination, Location source) : base(destination, source)
+        public Lea(Register destination, MemoryLocation source) : base(destination, source)
         {
         }
 
