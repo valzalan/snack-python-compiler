@@ -135,15 +135,16 @@ public partial class Builder
         LoadNode(node, reg, out var type);
         if (index == 0)
         {
-            var addr = Scope.SetVariable(type, listName).Address;
+            var addr = Scope.SetVariable(type, listName, true).Address;
             Emit(new Instructions.Mov(addr, reg));
         }
         else
         {
+            //TODO: Overwrites
             var baseVar = Scope.GetVariable(listName);
             var offset = baseVar.Address.Offset - Scope.OffsetSize.Bytes * index;
             var addr = new MemoryLocation(baseVar.Address.Base, offset);
-            //TODO: Overwrites
+            
             Scope.AddVariable($"{listName}[{index}]", type, addr);
             Scope.CurrentOffset -= Scope.OffsetSize.Bytes;
             Emit(new Instructions.Mov(addr, reg));
@@ -277,7 +278,7 @@ public partial class Builder
         else if (targetNode.TryGetNameAndIndex(out var listName, out var index))
         {
             var leftReg = Scope.ReserveNextRegister();
-            var itemVar = Scope.GetVariable(listName, index);
+            var itemVar = Scope.GetListItem(listName, index);
             Emit(new Instructions.Mov(leftReg, itemVar.Address));
             
             var rightReg = Scope.ReserveNextRegister();
@@ -357,7 +358,6 @@ public partial class Builder
         Scope.FreeRegister(rightReg);
     }
     
-    //TODO: Use location instead of register?
     //TODO: Rename to LoadExpression?
     //TODO: Add StoreExpression method?
     public void LoadNode(Node node, Register register, out Type type)
@@ -411,7 +411,7 @@ public partial class Builder
             case Subscript subscript:
                 if (subscript.TryGetNameAndIndex(out var listName, out var index))
                 {
-                    var item = Scope.GetVariable(listName, index);
+                    var item = Scope.GetListItem(listName, index);
                     Emit(new Instructions.Mov(register, item.Address));
                     type = item.Type;
                 }
@@ -423,10 +423,8 @@ public partial class Builder
                     var indexReg = Scope.ReserveNextRegister();
                     LoadNode(subscript.Slice, indexReg, out _);
                     Emit(new Instructions.Neg(indexReg));
-                    var addr = new MemoryLocation(baseAddr.Base, indexReg, Instructions.Sizes.QWord, baseAddr.Offset);
-                    //TODO:
                     // [base + index * scale + displacement]
-                    // Lines.Add(new SourceLine{Value = $"mov {register}, QWORD [{baseVar.Address.Base} + {indexReg}*{Scope.OffsetSize.Bytes}{baseVar.Address.Offset}]\n"});
+                    var addr = new MemoryLocation(baseAddr.Base, indexReg, Instructions.Sizes.QWord, baseAddr.Offset);
                     Emit(new Instructions.Mov(register, addr));
                     type = baseVar.Type;
                     Scope.FreeRegister(indexReg);
@@ -557,11 +555,21 @@ public partial class Builder
         }
         else
         {
-            var reg = Scope.ReserveNextRegister();
-            LoadNode(node, reg, out type);
-            var addr = Scope.SetVariable(type, name).Address;
-            Emit(new Instructions.Mov(addr, reg));
-            Scope.FreeRegister(reg);
+            var byRef = node is Name n && Scope.GetVariable(n.Id).IsList;
+            if (byRef)
+            {
+                var nameNode = (Name) node;
+                var srcVar = Scope.GetVariable(nameNode.Id);
+                Scope.AddVariable(name, srcVar.Type, srcVar.Address);
+            }
+            else
+            {
+                var reg = Scope.ReserveNextRegister();
+                LoadNode(node, reg, out type);
+                var addr = Scope.SetVariable(type, name).Address;
+                Emit(new Instructions.Mov(addr, reg));
+                Scope.FreeRegister(reg);
+            }
         }
     }
     

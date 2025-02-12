@@ -8,6 +8,26 @@
 # n = y >> x
 # print(n)
 
+# print(1)
+# print(2)
+# print(3)
+
+x = [5,6,7]
+y = x
+z = [11, 22, 33]
+
+y[1] = z[2]
+print(x[1])
+
+
+# print(x[0])
+# print(x[1])
+# print(x[2])
+# # y = x
+# print(x[2])
+# print(x[1])
+# print(x[0])
+
 
 # 11
 # x1 = 2

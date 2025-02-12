@@ -75,6 +75,8 @@ public class MemoryLocation
 
     public string? DataLabel;
     
+    // [base + index * scale + displacement]
+    
     public Register? Base;
     public Register? Index;
     public Instructions.Size? Scale;

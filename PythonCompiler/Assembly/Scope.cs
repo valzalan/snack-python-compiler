@@ -3,8 +3,9 @@ namespace PythonCompiler.Assembly;
 public class Variable
 {
     public string Name;
-    public virtual MemoryLocation Address { get; set; }
-    public virtual Type Type { get; set; }
+    public MemoryLocation Address;
+    public Type Type;
+    public bool IsList;
 }
 
 public class Scope
@@ -50,7 +51,7 @@ public class Scope
         _registerDict[register] = true;
     }
     
-    public Dictionary<string, Variable> Variables = [];
+    public List<Variable> Variables = [];
     
     public int CurrentOffset { get; set; }
     public readonly Instructions.Size OffsetSize = Instructions.Sizes.QWord;
@@ -71,12 +72,13 @@ public class Scope
         return $"~temp{Variables.Count}";
     }
 
-    public Variable SetVariable(Type type, string? name = null)
+    public Variable SetVariable(Type type, string? name = null, bool isList = false)
     {
         name ??= GetTempVariableName();
         
-        if (Variables.TryGetValue(name, out var existingVar))
+        if (NameExists(name))
         {
+            var existingVar = GetVariable(name);
             existingVar.Type = type;
             return existingVar;
         }
@@ -85,10 +87,11 @@ public class Scope
             var variable = new Variable
             {
                 Name = name, 
-                Type = type, 
+                Type = type,
+                IsList = isList,
                 Address = GetNextStackAddress()
             };
-            Variables[name] = variable;
+            Variables.Add(variable);
             CurrentOffset -= OffsetSize.Bytes;
             return variable;
         }
@@ -96,26 +99,32 @@ public class Scope
 
     public void AddVariable(string name, Type type, MemoryLocation address)
     {
-        Variables.Add(name, new Variable
+        Variables.Add(new Variable
         {
             Name = name,
             Type = type,
             Address = address
         });
     }
+
+    public bool NameExists(string name)
+    {
+        return Variables.Any(item => item.Name == name);
+    }
     
     public Variable GetVariable(string name)
     {
-        return Variables[name];
-    }
-    
-    public Variable GetVariable(string listName, int index)
-    {
-        return Variables[GetListItemName(listName, index)];
+        return Variables.First(item => item.Name == name);
     }
 
-    public string GetListItemName(string listName, int index)
+    public Variable GetVariable(int offset)
     {
-        return $"{listName}{(index == 0 ? "" : "[" + index + "]")}";
+        return Variables.First(item => item.Address.Offset == offset);
+    }
+    
+    public Variable GetListItem(string listName, int index)
+    {
+        var firstItem = GetVariable(listName);
+        return GetVariable(firstItem.Address.Offset - index * OffsetSize.Bytes);
     }
 }
