@@ -18,12 +18,17 @@ public partial class Builder
         CurrentNextLoopLabel = nextLoopLabel;
         
         var reg = Scope.ReserveNextRegister();
-        LoadNode(range.Start, reg, out var type);
-        var loopVarAddr = SetVariable(reg, type, loopVarName);
-        Scope.FreeRegister(reg);
         
-        var incrementReg = Scope.ReserveNextRegister();
-        LoadNode(range.Increment, incrementReg, out _);
+        LoadNode(range.Start, reg, out var startType);
+        var loopVarAddr = SetVariable(reg, startType, loopVarName);
+        
+        LoadNode(range.End, reg, out var endType);
+        var loopEndVarAddr = SetVariable(reg, endType, "~loopEndVar");
+        
+        LoadNode(range.Increment, reg, out var incrType);
+        var loopIncAddr = SetVariable(reg, incrType, "~loopIncVar");
+        
+        Scope.FreeRegister(reg);
         
         Emit(new Instructions.Jump(loopTestLabel));
         
@@ -33,17 +38,21 @@ public partial class Builder
         
         Emit(nextLoopLabel);
         // update loop counter
-        Emit(new Instructions.Add(loopVarAddr, incrementReg));
+        var incReg = Scope.ReserveNextRegister();
+        Emit(new Instructions.Mov(incReg, loopIncAddr));
+        Emit(new Instructions.Add(loopVarAddr, incReg));
         
         Emit(loopTestLabel);
         
         var decreasingLabel = GetNewLocalLabel();
 
-        Emit(new Instructions.Compare(incrementReg, 0));
+        Emit(new Instructions.Compare(incReg, 0));
         Emit(new Instructions.JumpIfLess(decreasingLabel));
         
+        Scope.FreeRegister(incReg);
+        
         var endReg = Scope.ReserveNextRegister();
-        LoadNode(range.End, endReg, out _);
+        Emit(new Instructions.Mov(endReg, loopEndVarAddr));
         Emit(new Instructions.Compare(loopVarAddr, endReg));
         Scope.FreeRegister(endReg);
 
@@ -53,15 +62,13 @@ public partial class Builder
         Emit(decreasingLabel);
         
         var endReg2 = Scope.ReserveNextRegister();
-        LoadNode(range.End, endReg2, out _);
+        Emit(new Instructions.Mov(endReg2, loopEndVarAddr));
         Emit(new Instructions.Compare(loopVarAddr, endReg2));
         Scope.FreeRegister(endReg2);
         
         Emit(new Instructions.JumpIfGreater(loopBodyLabel));
         
         Emit(loopEndLabel);
-        
-        Scope.FreeRegister(incrementReg);
     }
     
     //TODO: List arguments

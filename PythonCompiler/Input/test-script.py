@@ -12,12 +12,12 @@
 # print(2)
 # print(3)
 
-x = [5,6,7]
-y = x
-z = [11, 22, 33]
-
-y[1] = z[2]
-print(x[1])
+# x = [5,6,7]
+# y = x
+# z = [11, 22, 33]
+# 
+# y[1] = z[2]
+# print(x[1])
 
 
 # print(x[0])
@@ -93,16 +93,40 @@ print(x[1])
 # print(x)
 
 # n = 30
-# num1 = 0
-# num2 = 1
-# next_number = num2
-# count = 1
+
+# def fib(n):
+#     # print(n)
+#     num1 = 0
+#     num2 = 1
+#     next_number = num2
+#     count = 1
 # 
-# while count <= n:
-#     print(next_number)
-#     count += 1
-#     num1, num2 = num2, next_number
-#     next_number = num1 + num2
+#     while count <= n:
+#         # print(next_number)
+#         count += 1
+#         num1, num2 = num2, next_number
+#         next_number = num1 + num2
+# 
+# print("start")
+# for i in range(0, 100000):
+#     fib(30)
+# print("end")
+
+# for i in range(0, 10):
+#     print(i)
+# def p4():
+#     print(4)
+#     
+# def p3():
+#     print(3)
+#     p4()
+#     
+# def p2():
+#     print(2)
+#     p3()
+#     
+# print(1)
+# p2()
 
 # num = 6
 # 
@@ -381,3 +405,17 @@ print(x[1])
 
 # x = 2
 # print(2)
+
+
+for i in range(-10, 0):
+    print(i)
+    
+print("next")
+
+for i in range(0, 5, 2):
+    print(i)
+
+print("next")
+
+for i in range(7, 0, -1):
+    print(i)
