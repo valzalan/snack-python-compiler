@@ -1,0 +1,173 @@
+
+<!-- saved from url=(0049)https://math.hws.edu/eck/cs220/f22/registers.html -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<title>x86-64 Registers and Instructions</title>
+</head>
+<body>
+
+<h3 align="center">x86-64 Registers</h3>
+<table align="center" cellpadding="7px" cellspacing="0" border="2">
+<tbody><tr>
+   <th>64-bit</th>
+   <th>32-bit</th>
+   <th>16-bit</th>
+   <th>8-bit</th>
+   <th>Special Purpose<br>for functions</th>
+   <th>When calling<br>a function</th>
+   <th>When writing<br>a function</th>
+</tr>
+<tr>
+   <td>rax</td><td>eax</td><td>ax</td><td>ah,al</td>
+      <td>Return Value</td>
+      <td>Might be changed</td>
+      <td>Use freely</td>
+</tr>   
+<tr>
+   <td>rbx</td><td>ebx</td><td>bx</td><td>bh,bl</td>
+      <td>&nbsp;</td>
+      <td>Will not be changed</td>
+      <td>Save before using!</td>
+</tr>   
+<tr>
+   <td>rcx</td><td>ecx</td><td>cx</td><td>ch,cl</td>
+      <td>4<sup>th</sup> integer argument</td>
+      <td>Might be changed</td>
+      <td>Use freely</td>
+</tr>   
+<tr>
+   <td>rdx</td><td>edx</td><td>dx</td><td>dh,dl</td>
+      <td>3<sup>rd</sup> integer argument</td>
+      <td>Might be changed</td>
+      <td>Use freely</td>
+</tr>   
+<tr>
+   <td>rsi</td><td>esi</td><td>si</td><td>sil</td>
+      <td>2<sup>nd</sup> integer argument</td>
+      <td>Might be changed</td>
+      <td>Use freely</td>
+</tr>   
+<tr>
+   <td>rdi</td><td>edi</td><td>di</td><td>sil</td>
+      <td>1<sup>st</sup> integer argument</td>
+      <td>Might be changed</td>
+      <td>Use freely</td>
+</tr>   
+<tr>
+   <td>rbp</td><td>ebp</td><td>bp</td><td>bpl</td>
+      <td>Frame Pointer</td>
+      <td>Maybe Be Careful</td>
+      <td>Maybe Be Careful</td>
+</tr>   
+<tr>
+   <td>rsp</td><td>esp</td><td>sp</td><td>spl</td>
+      <td>Stack Pointer</td>
+      <td>Be Very Careful!</td>
+      <td>Be Very Careful!</td>
+</tr>
+<tr>
+   <td>r8</td><td>r8d</td><td>r8w</td><td>r8b</td>
+      <td>5<sup>th</sup> integer argument</td>
+      <td>Might be changed</td>
+      <td>Use freely</td>
+</tr>
+<tr>
+   <td>r9</td><td>r9d</td><td>r9w</td><td>r9b</td>
+      <td>6<sup>th</sup> integer argument</td>
+      <td>Might be changed</td>
+      <td>Use freely</td>
+</tr>
+<tr>
+   <td>r10</td><td>r10d</td><td>r10w</td><td>r10b</td>
+      <td>&nbsp;</td>
+      <td>Might be changed</td>
+      <td>Use freely</td>
+</tr>
+<tr>
+   <td>r11</td><td>r11d</td><td>r11w</td><td>r11b</td>
+      <td>&nbsp;</td>
+      <td>Might be changed</td>
+      <td>Use freely</td>
+</tr>
+<tr>
+   <td>r12</td><td>r12d</td><td>r12w</td><td>r12b</td>
+      <td>&nbsp;</td>
+      <td>Will not be changed</td>
+      <td>Save before using!</td>
+</tr>
+<tr>
+   <td>r13</td><td>r13d</td><td>r13w</td><td>r13b</td>
+      <td>&nbsp;</td>
+      <td>Will not be changed</td>
+      <td>Save before using!</td>
+</tr>
+<tr>
+   <td>r14</td><td>r14d</td><td>r14w</td><td>r14b</td>
+      <td>&nbsp;</td>
+      <td>Will not be changed</td>
+      <td>Save before using!</td>
+</tr>
+<tr>
+   <td>r15</td><td>r15d</td><td>r15w</td><td>r15b</td>
+      <td>&nbsp;</td>
+      <td>Will not be changed</td>
+      <td>Save before using!</td>
+</tr>
+</tbody></table>
+
+<p align="center">"Might be changed" = "Caller saved";&nbsp; "Will not be changed" = "Callee saved".</p>
+<p align="center"><b>The first 8 floating point arguments are passed in registers xmm0 to xmm7.</b></p>
+
+<br>
+<h3 align="center">Basic x86-64 Instructions</h3>
+<table align="center" cellpadding="7px" cellspacing="0" border="2">
+<tbody><tr>
+    <th>Arithmetic</th>
+    <th>Logic</th>
+    <th>Jumps</th>
+    <th>Stack</th>
+</tr>
+<tr valign="top">
+    <td>
+       add &#10216;dest&#10217; &#10216;src&#10217;<br>
+       sub &#10216;dest&#10217; &#10216;src&#10217;<br>
+       inc &#10216;dest&#10217;<br>
+       dec &#10216;dest&#10217;<br>
+       imul &#10216;dest&#10217; &#10216;src&#10217;<br>
+       div &#10216;dest&#10217;
+    </td>
+    <td>
+       and &#10216;dest&#10217; &#10216;src&#10217;<br>
+       or &#10216;dest&#10217; &#10216;src&#10217;<br>
+       not &#10216;dest&#10217;<br>
+       shr &#10216;dest&#10217;, &#10216;imm&#10217;<br>
+       shr &#10216;dest&#10217;, cl<br>
+       shl &#10216;dest&#10217;, &#10216;imm&#10217;<br>
+       shl &#10216;dest&#10217;, cl<br>
+       sar &#10216;dest&#10217;, &#10216;imm&#10217;<br>
+       sar &#10216;dest&#10217;, cl
+    </td>
+    <td>
+       jmp &#10216;label&#10217;<br>
+       cmp &#10216;dest&#10217; &#10216;src&#10217;<br>
+       je &#10216;label&#10217;<br>
+       jne &#10216;label&#10217;<br>
+       jg &#10216;label&#10217;<br>
+       jge &#10216;label&#10217;<br>
+       jl &#10216;label&#10217;<br>
+       jle &#10216;label&#10217;
+    </td>
+    <td>
+       call &#10216;label&#10217;<br>
+       ret<br>
+       push &#10216;src&#10217;<br>
+       pop &#10216;dest&#10217;
+    </td>
+</tr>
+</tbody></table>
+
+<p align="center">&#10216;dest&#10217; is register or memory<br>
+&#10216;src&#10217; is register or memory or immediate<br>
+&#10216;imm&#10217; is immediate (byte only)
+
+
+</p></body></html>
