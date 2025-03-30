@@ -55,6 +55,8 @@ public class Node
                 return new Constant(targetObj);
             case "int":
                 return new IntConstant(targetObj);
+            case "float":
+                return new FloatConstant(targetObj);
             case "str":
                 return new StringConstant(targetObj);
             case "bool":
@@ -304,6 +306,100 @@ public static class PythonAstExtensions
                     // The bitwise inversion of x is defined as -(x+1).
                     case UnaryOperators.Invert:
                         value = -(intVal + 1);
+                        return true;
+                }
+            }
+        }
+
+        value = 0;
+        return false;
+    }
+    
+    public static bool TryGetFloatValue(this Node node, out float value)
+    {
+        if (node is FloatConstant floatConstant)
+        {
+            value = floatConstant.FloatValue;
+            return true;
+        }
+
+        if (node is Constant constant)
+        {
+            return constant.Value.TryGetFloatValue(out value);
+        }
+
+        if (node is BinOp binOp)
+        {
+            var left = binOp.Left.TryGetIntValue(out var leftVal);
+            var right = binOp.Right.TryGetIntValue(out var rightVal);
+            if (left && right)
+            {
+                switch (binOp.Operator)
+                {
+                    case BinaryOperators.Add:
+                        value = leftVal + rightVal;
+                        break;
+                    case BinaryOperators.Sub:
+                        value = leftVal - rightVal;
+                        break;
+                    case BinaryOperators.Mult:
+                        value = leftVal * rightVal;
+                        break;
+                    //TODO:
+                    case BinaryOperators.Div:
+                        value = leftVal / rightVal;
+                        break;
+                    case BinaryOperators.Mod:
+                        value = leftVal % rightVal;
+                        break;
+                    case BinaryOperators.Pow:
+                        value = (int) Math.Pow(leftVal, rightVal);
+                        break;
+                    //TODO:
+                    case BinaryOperators.FloorDiv:
+                        value = leftVal / rightVal;
+                        break;
+                    // case BinaryOperators.MatMult:
+                    //     break;
+                    case BinaryOperators.BitAnd:
+                        value = leftVal & rightVal;
+                        break;
+                    case BinaryOperators.BitOr:
+                        value = leftVal | rightVal;
+                        break;
+                    case BinaryOperators.BitXor:
+                        value = leftVal ^ rightVal;
+                        break;
+                    case BinaryOperators.LShift:
+                        value = leftVal << rightVal;
+                        break;
+                    case BinaryOperators.RShift:
+                        value = leftVal >> rightVal;
+                        break;
+                    default:
+                        value = 0;
+                        throw new NotImplementedException();
+                }
+                return true;
+            }
+        }
+
+        if (node is UnaryOp unaryOp)
+        {
+            if (unaryOp.Operand.TryGetFloatValue(out var floatVal))
+            {
+                // https://docs.python.org/3/reference/expressions.html#unary-arithmetic-and-bitwise-operations
+                switch (unaryOp.Operator)
+                {
+                    case UnaryOperators.USub:
+                        value = floatVal * -1;
+                        return true;
+                    case UnaryOperators.UAdd:
+                        value = Math.Abs(floatVal);
+                        return true;
+                    // The bitwise inversion of x is defined as -(x+1).
+                    case UnaryOperators.Invert:
+                        value = -(floatVal + 1);
                         return true;
                 }
             }

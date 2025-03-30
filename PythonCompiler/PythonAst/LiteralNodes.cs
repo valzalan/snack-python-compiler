@@ -38,6 +38,24 @@ public class IntConstant : Node
 }
 
 // NOTE: Not officially defined.
+public class FloatConstant : Node
+{
+    public FloatConstant(PyObject pyObject)
+    {
+        var pyFloat = new PyFloat(pyObject);
+        FloatValue = (float) pyFloat.ToDouble();
+    }
+
+    public FloatConstant(int value)
+    {
+        FloatValue = value;
+    }
+
+    public float FloatValue;
+
+    public override string ToString() => FloatValue.ToString();
+}
+// NOTE: Not officially defined.
 public class StringConstant : Node
 {
     public StringConstant(PyObject pyObject)

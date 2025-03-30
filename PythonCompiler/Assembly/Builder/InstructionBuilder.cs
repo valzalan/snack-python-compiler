@@ -102,7 +102,7 @@ public partial class Builder
     
     public void GenFunction(FunctionDef functionDef)
     {
-        var builder = new Builder(functionDef.Name, Scope);
+        var builder = new Builder(functionDef.Name);
         var argCount = functionDef.Args.Args.Count;
         //TODO: Arg types!
         for (var i = 0; i < Math.Min(argCount, 6); i++)
@@ -374,6 +374,10 @@ public partial class Builder
                 {
                     Emit(new Instructions.Mov(register, intVal));
                     type = typeof(int);
+                }
+                else if (constant.TryGetFloatValue(out float floatVal))
+                {
+                    type = typeof(float);
                 }
                 else if (constant.TryGetStringValue(out string str))
                 {

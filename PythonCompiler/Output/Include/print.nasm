@@ -22,6 +22,12 @@ printInt:
     lea rdi, [printfIntFormat]
     call print
     ret
+    
+printFloat:
+    mov rsi, rdi
+    lea rdi, [printfFloatFormat]
+    call print
+    ret
 
 printBool:
     cmp rdi, 0
@@ -38,5 +44,6 @@ printBool:
 section .data
 default rel
     printfIntFormat: db "%d", 10, 0
+    printfFloatFormat: db "%f", 10, 0
     boolTrue: db "True", 10, 0
     boolFalse: db "False", 10, 0
