@@ -37,6 +37,26 @@ public class Scope
         { Registers.RDX, true },
     };
 
+    private Dictionary<Register, bool> _floatRegisterDict = new()
+    {
+        { Registers.Xmm0, true },
+        { Registers.Xmm1, true },
+        { Registers.Xmm2, true },
+        { Registers.Xmm3, true },
+        { Registers.Xmm4, true },
+        { Registers.Xmm5, true },
+        { Registers.Xmm6, true },
+        { Registers.Xmm7, true },
+        { Registers.Xmm8, true },
+        { Registers.Xmm9, true },
+        { Registers.Xmm10, true },
+        { Registers.Xmm11, true },
+        { Registers.Xmm12, true },
+        { Registers.Xmm13, true },
+        { Registers.Xmm14, true },
+        { Registers.Xmm15, true },
+    };
+
     private Dictionary<Register, bool> _registerDict => _realRegisterDict;
     
     public Register ReserveNextRegister()

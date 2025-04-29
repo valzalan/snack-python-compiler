@@ -46,6 +46,7 @@ public class StringConstant
         return $"    {Name}: db \"{Value}\", 10, 0\n";
     }
 
+    //TODO: Might be confusing, dont override?
     public override string ToString()
     {
         return $"[{Name}]";
@@ -170,7 +171,28 @@ public static class Registers
     public static Register R15d => new("r15d", Instructions.Sizes.DWord);
 
     #endregion
+    
+    #region FloatingPoint
 
+    public static Register Xmm0 => new("xmm0");
+    public static Register Xmm1 => new("xmm1");
+    public static Register Xmm2 => new("xmm2");
+    public static Register Xmm3 => new("xmm3");
+    public static Register Xmm4 => new("xmm4");
+    public static Register Xmm5 => new("xmm5");
+    public static Register Xmm6 => new("xmm6");
+    public static Register Xmm7 => new("xmm7");
+    public static Register Xmm8 => new("xmm8");
+    public static Register Xmm9 => new("xmm9");
+    public static Register Xmm10 => new("xmm10");
+    public static Register Xmm11 => new("xmm11");
+    public static Register Xmm12 => new("xmm12");
+    public static Register Xmm13 => new("xmm13");
+    public static Register Xmm14 => new("xmm14");
+    public static Register Xmm15 => new("xmm15");
+
+    #endregion
+    
     #endregion
 
     public static Register GetArgRegister(int pos)
