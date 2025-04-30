@@ -203,6 +203,13 @@ public static class PythonAstExtensions
             type = typeof(int);
             return true;
         }
+        
+        if (node.TryGetFloatValue(out var floatVal))
+        {
+            value = floatVal;
+            type = typeof(float);
+            return true;
+        }
 
         if (node.TryGetBoolValue(out var boolVal))
         {
@@ -546,5 +553,67 @@ public static class PythonAstExtensions
             res += str;
         }
         return res;
+    }
+    
+    public static bool TryGetNodeType(this Node node, Scope scope, out Type type)
+    {
+        switch (node)
+        {
+            case Name name:
+                var variable = scope.GetVariable(name.Id);
+                type = variable.Type;
+                return true;
+            case Constant constant:
+                if (constant.Value is IntConstant)
+                {
+                    type = typeof(int);
+                    return true;
+                }
+                if (constant.Value is FloatConstant)
+                {
+                    type = typeof(float);
+                    return true;
+                }
+                if (constant.Value is StringConstant)
+                {
+                    type = typeof(string);
+                    return true;
+                }
+                if (constant.Value is BoolConstant)
+                {
+                    type = typeof(bool);
+                    return true;
+                }
+                break;
+            case BinOp binOp:
+                if (binOp.TryGetIntValue(out _))
+                {
+                    type = typeof(int);
+                    return true;
+                }
+                break;
+            case BoolOp _:
+                type = typeof(bool);
+                return true;
+            case Subscript subscript:
+                if (subscript.TryGetNameAndIndex(out var listName, out var index))
+                {
+                    var item = scope.GetListItem(listName, index);
+                    type = item.Type;
+                    return true;
+                }
+                else
+                {
+                    subscript.Value.TryGetNameValue(out var listName2);
+                    var baseVar = scope.GetVariable(listName2);
+                    type = baseVar.Type;
+                    return true;
+                }
+            case Call _:
+                type = typeof(int);
+                return true;
+        }
+        type = null;
+        return false;
     }
 }

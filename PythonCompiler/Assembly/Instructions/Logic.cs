@@ -122,6 +122,23 @@ public static partial class Instructions
     // XOR AX,imm16                  ; o16 35 iw            [8086] 
     // XOR EAX,imm32                 ; o32 35 id            [386]
     
+    public class Pxor : DoubleOperandInstruction
+    {
+        public Pxor(Register destination, Register source) : base(destination, source)
+        {
+        }
+        
+        public Pxor(Register destination, MemoryLocation source) : base(destination, source)
+        {
+        }
+        
+        public override string OpCode => "pxor";
+    }
+    
+    // Reference table:
+    
+    // PXOR             xmmreg,xmmrm             WILLAMETTE,SSE2,SO
+    
     public class Not : SingleOperandInstruction
     {
         public Not(Register register) : base(register)

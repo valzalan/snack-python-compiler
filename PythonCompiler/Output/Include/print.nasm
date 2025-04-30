@@ -1,6 +1,7 @@
 global print
 global printInt
 global printBool
+global printFloat
 
 extern _printf
 
@@ -24,7 +25,7 @@ printInt:
     ret
     
 printFloat:
-    mov rsi, rdi
+    cvtss2sd xmm0, xmm0 
     lea rdi, [printfFloatFormat]
     call print
     ret

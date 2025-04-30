@@ -23,12 +23,14 @@ public class Generator
         PrintLabel,
         PrintBoolLabel,
         PrintIntLabel,
+        PrintFloatLabel,
         PowerLabel
     ];
     
     public static Label PrintLabel = new("print");
     public static Label PrintIntLabel = new("printInt");
     public static Label PrintBoolLabel = new("printBool");
+    public static Label PrintFloatLabel = new("printFloat");
     public static Label PowerLabel = new("pow");
     
     public string GenerateAssemblyFileContent()
@@ -50,7 +52,12 @@ public class Generator
         }
 
         result += DataSectionStr;
-        foreach (var item in StringConstants)
+        foreach (var item in DeclaredStrings)
+        {
+            result += item.GetDeclaringString();
+        }
+
+        foreach (var item in DeclaredFloats)
         {
             result += item.GetDeclaringString();
         }
@@ -61,14 +68,24 @@ public class Generator
     public static string TextSectionStr = "section .text\n\n";
     public static string DataSectionStr = "section .data\ndefault rel\n";
     
-    public static List<StringConstant> StringConstants = [];
+    public static List<StringData> DeclaredStrings = [];
+    public static List<FloatData> DeclaredFloats = [];
 
-    public static StringConstant AddStringConstant(string value, string? name = null)
+
+    public static StringData AddStringData(string value, string? name = null)
     {
-        name ??= $"strConst{StringConstants.Count}";
-        var strConst = new StringConstant(name, value);
-        StringConstants.Add(strConst);
-        return strConst;
+        name ??= $"strConst{DeclaredStrings.Count}";
+        var data = new StringData(name, value);
+        DeclaredStrings.Add(data);
+        return data;
+    }
+    
+    public static FloatData AddFloatData(float value, string? name = null)
+    {
+        name ??= $"floatConst{DeclaredFloats.Count}";
+        var data = new FloatData(name, value);
+        DeclaredFloats.Add(data);
+        return data;
     }
 }
 

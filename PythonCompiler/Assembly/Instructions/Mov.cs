@@ -102,20 +102,50 @@ public static partial class Instructions
 // MOV              mem,imm32                386
 
     // NOTE: Move if not sign (SF=0).
-    public class CMovNS : DoubleOperandInstruction
+    public class Cmovns : DoubleOperandInstruction
     {
         // Possible combinations:
         // Register - Register
         // Register - Memory
 
-        public CMovNS(Register destination, Register source) : base(destination, source)
+        public Cmovns(Register destination, Register source) : base(destination, source)
         {
         }
 
-        public CMovNS(Register destination, MemoryLocation source) : base(destination, source)
+        public Cmovns(Register destination, MemoryLocation source) : base(destination, source)
         {
         }
 
         public override string OpCode => "cmovns";
     }
+
+    //TODO: Add separate class for XmmRegisters?
+    public class Movss : DoubleOperandInstruction
+    {
+        // Possible combinations:
+        // XmmRegister - Register
+        // XmmRegister - Memory
+        // Memory - XmmRegister
+        // XmmRegister - XmmRegister
+        
+        public Movss(Register destination, Register source) : base(destination, source)
+        {
+        }
+        
+        public Movss(Register destination, MemoryLocation source) : base(destination, source)
+        {
+        }
+        
+        public Movss(MemoryLocation destination, Register source) : base(destination, source)
+        {
+        }
+
+        public override string OpCode => "movss";
+    }
+    
+    // Reference table:
+    
+    // MOVSS            xmmreg,xmmrm32           KATMAI,SSE 
+    // MOVSS            mem32,xmmreg             KATMAI,SSE 
+    // MOVSS            xmmreg,xmmreg            KATMAI,SSE
 }

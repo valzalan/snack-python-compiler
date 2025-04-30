@@ -37,7 +37,7 @@ public class Scope
         { Registers.RDX, true },
     };
 
-    private Dictionary<Register, bool> _floatRegisterDict = new()
+    private Dictionary<Register, bool> _xmmRegisterDict = new()
     {
         { Registers.Xmm0, true },
         { Registers.Xmm1, true },
@@ -59,16 +59,32 @@ public class Scope
 
     private Dictionary<Register, bool> _registerDict => _realRegisterDict;
     
-    public Register ReserveNextRegister()
+    public Register ReserveNextRegister(bool xmmreg = false)
     {
-        var register = _registerDict.First(pair => pair.Value).Key;
-        _registerDict[register] = false;
-        return register;
+        if (xmmreg)
+        {
+            var register = _xmmRegisterDict.First(pair => pair.Value).Key;
+            _xmmRegisterDict[register] = false;
+            return register;
+        }
+        else
+        {
+            var register = _registerDict.First(pair => pair.Value).Key;
+            _registerDict[register] = false;
+            return register;
+        }
     }
 
     public void FreeRegister(Register register)
     {
-        _registerDict[register] = true;
+        if (_registerDict.ContainsKey(register))
+        {
+            _registerDict[register] = true;
+        }
+        else
+        {
+            _xmmRegisterDict[register] = true;
+        }
     }
     
     public List<Variable> Variables = [];

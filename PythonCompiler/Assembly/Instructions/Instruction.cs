@@ -55,7 +55,7 @@ public abstract class DoubleOperandInstruction : Instruction
 {
     public DoubleOperandInstruction(MemoryLocation destination, Register source)
     {
-        var sizeStr = Instructions.Sizes.QWord;
+        var sizeStr = source.Size;
         Line = $"    {OpCode} {sizeStr} {destination}, {source}\n";
     }
     

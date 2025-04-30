@@ -68,6 +68,11 @@ public static partial class Instructions
         public override string OpCode => "pop";
     }
     
+    public class Leave : Instruction
+    {
+        public override string OpCode => "leave";
+    }
+    
     public class Ret : Instruction
     {
         public override string OpCode => "ret";
@@ -100,4 +105,20 @@ public static partial class Instructions
     {
         public override string OpCode => "cdq";
     }
+
+    public class Cvtss2sd : DoubleOperandInstruction
+    {
+        public Cvtss2sd(Register destination, MemoryLocation source) : base(destination, source)
+        {
+        }
+
+        public Cvtss2sd(Register destination, Register source) : base(destination, source)
+        {
+        }
+
+        public override string OpCode => "cvtss2sd";
+    }
+
+    // CVTSS2SD         xmmreg,xmmrm             WILLAMETTE,SSE2,SD 
+
 }

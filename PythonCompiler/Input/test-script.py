@@ -2,26 +2,26 @@
 
 # ---------- Factorial ----------
 # Result for num=6: 720
-def factorial(num):
-    f = 1
-    for i in range(1, num + 1):
-        f *= i
+# def factorial(num):
+#     f = 1
+#     for i in range(1, num + 1):
+#         f *= i
     # print("The factorial of", num, "is", f)
 
 # ---------- Fibonacci ----------
 
-def fib(n):
-    # print(n)
-    num1 = 0
-    num2 = 1
-    next_number = num2
-    count = 1
-
-    while count <= n:
-        # print(next_number)
-        count += 1
-        num1, num2 = num2, next_number
-        next_number = num1 + num2
+# def fib(n):
+#     # print(n)
+#     num1 = 0
+#     num2 = 1
+#     next_number = num2
+#     count = 1
+# 
+#     while count <= n:
+#         # print(next_number)
+#         count += 1
+#         num1, num2 = num2, next_number
+#         next_number = num1 + num2
 
 # ---------- Prime numbers in range ----------
 # def prime():
@@ -44,17 +44,19 @@ def fib(n):
 #     print(res if res else "No")
 
 # RUN BENCHMARK
-def benchmark():
-    print("start")
-    for _ in range(0, 1000000):
-        fib(30)
-        # factorial(6)
-    print("end")
+# def benchmark():
+#     print("start")
+#     for _ in range(0, 1000000):
+#         fib(30)
+#         # factorial(6)
+#     print("end")
 
 # benchmark()
 
-x = 1.1
+x = 2.12345
+y = 9.99
 print(x)
+print(5.4321)
 
 # list comp rewrite example
 # 

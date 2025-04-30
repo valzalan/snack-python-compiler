@@ -328,7 +328,7 @@ public partial class Builder
                 var tempReg = Scope.ReserveNextRegister();
                 Emit(new Instructions.Mov(tempReg, register));
                 Emit(new Instructions.Neg(tempReg));
-                Emit(new Instructions.CMovNS(register, tempReg));
+                Emit(new Instructions.Cmovns(register, tempReg));
                 break;
             case UnaryOperators.Not:
                 Emit(new Instructions.Not(register));
@@ -366,8 +366,16 @@ public partial class Builder
         {
             case Name name:
                 var variable = Scope.GetVariable(name.Id);
-                Emit(new Instructions.Mov(register, variable.Address));
                 type = variable.Type;
+                if (type == typeof(float))
+                {
+                    Emit(new Instructions.Pxor(register, register));
+                    Emit(new Instructions.Movss(register, variable.Address));
+                }
+                else
+                {
+                    Emit(new Instructions.Mov(register, variable.Address));
+                }
                 break;
             case Constant constant:
                 if (constant.TryGetIntValue(out int intVal))
@@ -377,6 +385,9 @@ public partial class Builder
                 }
                 else if (constant.TryGetFloatValue(out float floatVal))
                 {
+                    var dataAddr = StoreFloat(floatVal);
+                    Emit(new Instructions.Pxor(register, register));
+                    Emit(new Instructions.Movss(register, dataAddr));
                     type = typeof(float);
                 }
                 else if (constant.TryGetStringValue(out string str))
@@ -488,17 +499,29 @@ public partial class Builder
     
     public void GenPrint(Node node)
     {
-        LoadNode(node, Registers.RDI, out var type);
-
+        Type type;
+        //TODO: Rethink these extensions?
+        if (!node.TryGetNodeType(Scope, out type))
+        {
+            throw new Exception();
+        }
+        
         var printLabel = Generator.PrintLabel;
         
         if (type == typeof(int))
         {
+            LoadNode(node, Registers.RDI, out _);
             printLabel = Generator.PrintIntLabel;
         }
         else if(type == typeof(bool))
         {
+            LoadNode(node, Registers.RDI, out _);
             printLabel = Generator.PrintBoolLabel;
+        }
+        else if (type == typeof(float))
+        {
+            LoadNode(node, Registers.Xmm0, out _);
+            printLabel = Generator.PrintFloatLabel;
         }
         
         Emit(new Instructions.Call(printLabel));
@@ -527,12 +550,17 @@ public partial class Builder
     
     public void GenExit()
     {
-        // System call for exit
-        Emit(new Instructions.Mov(Registers.RAX,0x2000001));
-        // Exit code 0
-        Emit(new Instructions.Xor(Registers.RDI, Registers.RDI));
-        // Invoke operating system to exit
-        Emit(new Instructions.SysCall());
+        //TODO: This approach seems safer, though check later
+        Emit(new Instructions.Mov(Registers.RAX, 0));
+        // Emit(new Instructions.Leave());
+        Emit(new Instructions.Ret());
+        
+        // // System call for exit
+        // Emit(new Instructions.Mov(Registers.RAX,0x2000001));
+        // // Exit code 0
+        // Emit(new Instructions.Xor(Registers.RDI, Registers.RDI));
+        // // Invoke operating system to exit
+        // Emit(new Instructions.SysCall());
     }
     
     public MemoryLocation SetVariable(object source, Type type, string? name = null)
@@ -552,10 +580,24 @@ public partial class Builder
     public void StoreValue(Node node, string name)
     {
         Type type;
+        node.TryGetNodeType(Scope, out type);
+        
         if (node.TryComputeValue(out var value, out type))
         {
-            var addr = Scope.SetVariable(type, name).Address;
-            Emit(new Instructions.Mov(addr, ConvertValueToInt(value, type)));
+            if (type == typeof(float))
+            {
+                var dataAddr = StoreFloat((float) value);
+                var register = Scope.ReserveNextRegister(true);
+                Emit(new Instructions.Pxor(register, register));
+                Emit(new Instructions.Movss(register, dataAddr));
+                var addr = Scope.SetVariable(type, name).Address;
+                Emit(new Instructions.Movss(addr, register));
+            }
+            else
+            {
+                var addr = Scope.SetVariable(type, name).Address;
+                Emit(new Instructions.Mov(addr, ConvertValueToInt(value, type)));
+            }
         }
         else
         {
@@ -568,7 +610,7 @@ public partial class Builder
             }
             else
             {
-                var reg = Scope.ReserveNextRegister();
+                var reg = Scope.ReserveNextRegister(type == typeof(float));
                 LoadNode(node, reg, out type);
                 var addr = Scope.SetVariable(type, name).Address;
                 Emit(new Instructions.Mov(addr, reg));
@@ -579,8 +621,14 @@ public partial class Builder
     
     public MemoryLocation StoreString(string str, string? name = null)
     {
-        var strConst = Generator.AddStringConstant(str, name);
+        var strConst = Generator.AddStringData(str, name);
         Scope.AddVariable(strConst.Name, typeof(string), strConst.Address);
+        return strConst.Address;
+    }
+    
+    public MemoryLocation StoreFloat(float value, string? name = null)
+    {
+        var strConst = Generator.AddFloatData(value, name);
         return strConst.Address;
     }
     
