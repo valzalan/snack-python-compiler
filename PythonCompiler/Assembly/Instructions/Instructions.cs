@@ -3,6 +3,8 @@ namespace PythonCompiler.Assembly;
 //NOTE: NASM, 64bit 
 public static partial class Instructions
 {
+    // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
+    
     public static class Sizes
     {
         public static Size Byte = new("BYTE", 1);
@@ -118,7 +120,4 @@ public static partial class Instructions
 
         public override string OpCode => "cvtss2sd";
     }
-
-    // CVTSS2SD         xmmreg,xmmrm             WILLAMETTE,SSE2,SD 
-
 }

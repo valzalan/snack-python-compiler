@@ -53,10 +53,10 @@
 
 # benchmark()
 
-x = 2.12345
-y = 9.99
-print(x)
-print(5.4321)
+x = 4.1
+y = 2.2
+a = x / y
+print(a)
 
 # list comp rewrite example
 # 

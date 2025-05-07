@@ -196,25 +196,59 @@ public partial class Builder
         }
     }
 
-    public Register GenBinOp(BinaryOperator binop, Register leftReg, Register rightReg)
+    public Register GenBinOp(BinaryOperator binop, Register leftReg, Register rightReg, Type leftType, Type rightType)
     {
         switch (binop)
         {
             case BinaryOperators.Add:
-                Emit(new Instructions.Add(leftReg, rightReg));
+                if (leftType == typeof(int) && rightType == typeof(int))
+                {
+                    Emit(new Instructions.Add(leftReg, rightReg));
+                }
+                if (leftType == typeof(float) && rightType == typeof(float))
+                {
+                    Emit(new Instructions.Addss(leftReg, rightReg));
+                }
                 return leftReg;
             case BinaryOperators.Sub:
-                Emit(new Instructions.Sub(leftReg, rightReg));
+                if (leftType == typeof(int) && rightType == typeof(int))
+                {
+                    Emit(new Instructions.Sub(leftReg, rightReg));
+                }
+                if (leftType == typeof(float) && rightType == typeof(float))
+                {
+                    Emit(new Instructions.Subss(leftReg, rightReg));
+                }
                 return leftReg;
             case BinaryOperators.Mult:
-                Emit(new Instructions.Imul(leftReg, rightReg));
+                if (leftType == typeof(int) && rightType == typeof(int))
+                {
+                    Emit(new Instructions.Imul(leftReg, rightReg));
+                }
+                if (leftType == typeof(float) && rightType == typeof(float))
+                {
+                    Emit(new Instructions.Mulss(leftReg, rightReg));
+                }
                 return leftReg;
             case BinaryOperators.Div:
-                Emit(new Instructions.Mov(Registers.RAX, leftReg));
-                Emit(new Instructions.Cdq());
-                Emit(new Instructions.Idiv(rightReg));
-                return Registers.RAX;
+                if (leftType == typeof(int) && rightType == typeof(int))
+                {
+                    Emit(new Instructions.Mov(Registers.RAX, leftReg));
+                    Emit(new Instructions.Cdq());
+                    Emit(new Instructions.Idiv(rightReg));
+                    return Registers.RAX;
+                }
+                if (leftType == typeof(float) && rightType == typeof(float))
+                {
+                    Emit(new Instructions.Divss(leftReg, rightReg));
+                    return leftReg;
+                }
+                else
+                {
+                    throw new NotImplementedException();
+                }
             case BinaryOperators.Mod:
+                //TODO: floating point modulus
                 Emit(new Instructions.Mov(Registers.RAX, leftReg));
                 Emit(new Instructions.Cdq());
                 Emit(new Instructions.Idiv(rightReg));
@@ -264,12 +298,13 @@ public partial class Builder
         if (targetNode is Name nameNode)
         {
             var leftReg = Scope.ReserveNextRegister();
-            var address = Scope.GetVariable(nameNode.Id).Address;
-            Emit(new Instructions.Mov(leftReg, address));
+            var variable = Scope.GetVariable(nameNode.Id);
+            //TODO: Handle loading floats
+            Emit(new Instructions.Mov(leftReg, variable.Address));
             
             var rightReg = Scope.ReserveNextRegister();
             LoadNode(node.Value, rightReg, out var type);
-            var resultReg = GenBinOp(op, leftReg, rightReg);
+            var resultReg = GenBinOp(op, leftReg, rightReg, variable.Type, type);
             SetVariable(resultReg, type, nameNode.Id);
             
             Scope.FreeRegister(leftReg);
@@ -283,7 +318,7 @@ public partial class Builder
             
             var rightReg = Scope.ReserveNextRegister();
             LoadNode(node.Value, rightReg, out var type);
-            var resultReg = GenBinOp(op, leftReg, rightReg);
+            var resultReg = GenBinOp(op, leftReg, rightReg, itemVar.Type, type);
             SetVariable(resultReg, type, itemVar.Name);
             
             Scope.FreeRegister(leftReg);
@@ -345,11 +380,12 @@ public partial class Builder
     {
         //TODO: Is mismatch in types possible?
         LoadNode(binOp.Left, register, out type);
-        var rightReg = Scope.ReserveNextRegister();
+        binOp.Right.TryGetNodeType(Scope, out var rightType);
+        var rightReg = Scope.ReserveNextRegister(rightType == typeof(float));
         LoadNode(binOp.Right, rightReg, out var type2);
         
         //TODO:
-        var resultReg = GenBinOp(binOp.Operator, register, rightReg);
+        var resultReg = GenBinOp(binOp.Operator, register, rightReg, type, type2);
         if (!resultReg.Equals(register))
         {
             Emit(new Instructions.Mov(register, resultReg));
@@ -582,21 +618,21 @@ public partial class Builder
         Type type;
         node.TryGetNodeType(Scope, out type);
         
-        if (node.TryComputeValue(out var value, out type))
+        if (node.TryComputeValue(out var value, out var computedType))
         {
-            if (type == typeof(float))
+            if (computedType == typeof(float))
             {
                 var dataAddr = StoreFloat((float) value);
                 var register = Scope.ReserveNextRegister(true);
                 Emit(new Instructions.Pxor(register, register));
                 Emit(new Instructions.Movss(register, dataAddr));
-                var addr = Scope.SetVariable(type, name).Address;
+                var addr = Scope.SetVariable(computedType, name).Address;
                 Emit(new Instructions.Movss(addr, register));
             }
             else
             {
-                var addr = Scope.SetVariable(type, name).Address;
-                Emit(new Instructions.Mov(addr, ConvertValueToInt(value, type)));
+                var addr = Scope.SetVariable(computedType, name).Address;
+                Emit(new Instructions.Mov(addr, ConvertValueToInt(value, computedType)));
             }
         }
         else
@@ -613,7 +649,14 @@ public partial class Builder
                 var reg = Scope.ReserveNextRegister(type == typeof(float));
                 LoadNode(node, reg, out type);
                 var addr = Scope.SetVariable(type, name).Address;
-                Emit(new Instructions.Mov(addr, reg));
+                if (type == typeof(float))
+                {
+                    Emit(new Instructions.Movss(addr, reg));
+                }
+                else
+                {
+                    Emit(new Instructions.Mov(addr, reg));
+                }
                 Scope.FreeRegister(reg);
             }
         }

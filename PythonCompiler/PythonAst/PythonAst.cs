@@ -586,9 +586,25 @@ public static class PythonAstExtensions
                 }
                 break;
             case BinOp binOp:
+                // TODO: Is this still needed?
                 if (binOp.TryGetIntValue(out _))
                 {
                     type = typeof(int);
+                    return true;
+                }
+                
+                //TODO: Is this still needed?
+                if (binOp.TryGetFloatValue(out _))
+                {
+                    type = typeof(float);
+                    return true;
+                }
+
+                if (binOp.Left.TryGetNodeType(scope, out var leftType) &&
+                    binOp.Right.TryGetNodeType(scope, out var rightType) &&
+                    leftType == rightType)
+                {
+                    type = leftType;
                     return true;
                 }
                 break;

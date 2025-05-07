@@ -2,6 +2,8 @@ namespace PythonCompiler.Assembly;
 
 public static partial class Instructions
 {
+    // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
+    
     public class Jump : SingleOperandInstruction
     {
         public Jump(string label) : base(new Label(label))
