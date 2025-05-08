@@ -81,4 +81,26 @@ public static partial class Instructions
 
         public override string OpCode => "movss";
     }
+    
+    // Push a value onto the FPU register stack
+    public class Fld : SingleOperandInstruction
+    {
+        public Fld(MemoryLocation memoryLocation) : base(memoryLocation)
+        {
+        }
+
+        public override string OpCode => "fld";
+    }
+
+    // https://www.felixcloutier.com/x86/fst:fstp
+    // Store single precision floating point value in memory, and pop FPU register stack
+    public class Fstp : SingleOperandInstruction
+    {
+        public Fstp(MemoryLocation address) : base(address)
+        {
+        }
+
+        public override string OpCode => "fstp";
+    }
+    
 }

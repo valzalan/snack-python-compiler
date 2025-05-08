@@ -178,4 +178,12 @@ public static partial class Instructions
         
         public override string OpCode => "divss";
     }
+
+    // https://www.felixcloutier.com/x86/fprem
+    // Computes the remainder obtained from dividing the value in the ST(0) register (the dividend) by the value in
+    // the ST(1) register (the divisor or modulus), and stores the result in ST(0).
+    public class Fprem : Instruction
+    {
+        public override string OpCode => "fprem";
+    }
 }

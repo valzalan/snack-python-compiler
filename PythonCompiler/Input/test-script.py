@@ -55,7 +55,7 @@
 
 x = 4.1
 y = 2.2
-a = x / y
+a = x % y
 print(a)
 
 # list comp rewrite example

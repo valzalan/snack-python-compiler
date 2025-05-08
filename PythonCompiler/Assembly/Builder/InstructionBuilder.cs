@@ -195,7 +195,8 @@ public partial class Builder
             }
         }
     }
-
+    
+    //TODO: Use variables instead of registers?
     public Register GenBinOp(BinaryOperator binop, Register leftReg, Register rightReg, Type leftType, Type rightType)
     {
         switch (binop)
@@ -248,11 +249,22 @@ public partial class Builder
                     throw new NotImplementedException();
                 }
             case BinaryOperators.Mod:
-                //TODO: floating point modulus
-                Emit(new Instructions.Mov(Registers.RAX, leftReg));
-                Emit(new Instructions.Cdq());
-                Emit(new Instructions.Idiv(rightReg));
-                return Registers.RDX;
+                if (leftType == typeof(int) && rightType == typeof(int))
+                {
+                    Emit(new Instructions.Mov(Registers.RAX, leftReg));
+                    Emit(new Instructions.Cdq());
+                    Emit(new Instructions.Idiv(rightReg));
+                    return Registers.RDX;
+                }
+                if (leftType == typeof(float) && rightType == typeof(float))
+                {
+                    // TODO: Need to know memory location instead of register here
+                    // fld DWORD [rbp-16]
+                    // fld DWORD [rbp-8]
+                    // fprem
+                    // fstp DWORD [rbp-24]
+                }
+                return leftReg;
             case BinaryOperators.Pow:
                 Emit(new Instructions.Mov(Registers.RDI, leftReg));
                 Emit(new Instructions.Mov(Registers.RSI, rightReg));
