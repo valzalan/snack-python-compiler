@@ -555,12 +555,12 @@ public static class PythonAstExtensions
         return res;
     }
     
-    public static bool TryGetNodeType(this Node node, Scope scope, out Type type)
+    public static bool TryGetNodeType(this Node node, Context context, out Type type)
     {
         switch (node)
         {
             case Name name:
-                var variable = scope.GetVariable(name.Id);
+                var variable = context.GetVariable(name.Id);
                 type = variable.Type;
                 return true;
             case Constant constant:
@@ -600,8 +600,8 @@ public static class PythonAstExtensions
                     return true;
                 }
 
-                if (binOp.Left.TryGetNodeType(scope, out var leftType) &&
-                    binOp.Right.TryGetNodeType(scope, out var rightType) &&
+                if (binOp.Left.TryGetNodeType(context, out var leftType) &&
+                    binOp.Right.TryGetNodeType(context, out var rightType) &&
                     leftType == rightType)
                 {
                     type = leftType;
@@ -614,14 +614,14 @@ public static class PythonAstExtensions
             case Subscript subscript:
                 if (subscript.TryGetNameAndIndex(out var listName, out var index))
                 {
-                    var item = scope.GetListItem(listName, index);
+                    var item = context.GetListItem(listName, index);
                     type = item.Type;
                     return true;
                 }
                 else
                 {
                     subscript.Value.TryGetNameValue(out var listName2);
-                    var baseVar = scope.GetVariable(listName2);
+                    var baseVar = context.GetVariable(listName2);
                     type = baseVar.Type;
                     return true;
                 }

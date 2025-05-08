@@ -17,7 +17,7 @@ public partial class Builder
         CurrentLoopEndLabel = loopEndLabel;
         CurrentNextLoopLabel = nextLoopLabel;
         
-        var reg = Scope.ReserveNextRegister();
+        var reg = Context.ReserveNextRegister();
         
         LoadNode(range.Start, reg, out var startType);
         var loopVarAddr = SetVariable(reg, startType, loopVarName);
@@ -28,7 +28,7 @@ public partial class Builder
         LoadNode(range.Increment, reg, out var incrType);
         var loopIncAddr = SetVariable(reg, incrType, "~loopIncVar");
         
-        Scope.FreeRegister(reg);
+        Context.FreeRegister(reg);
         
         Emit(new Instructions.Jump(loopTestLabel));
         
@@ -38,7 +38,7 @@ public partial class Builder
         
         Emit(nextLoopLabel);
         // update loop counter
-        var incReg = Scope.ReserveNextRegister();
+        var incReg = Context.ReserveNextRegister();
         Emit(new Instructions.Mov(incReg, loopIncAddr));
         Emit(new Instructions.Add(loopVarAddr, incReg));
         
@@ -49,22 +49,22 @@ public partial class Builder
         Emit(new Instructions.Compare(incReg, 0));
         Emit(new Instructions.JumpIfLess(decreasingLabel));
         
-        Scope.FreeRegister(incReg);
+        Context.FreeRegister(incReg);
         
-        var endReg = Scope.ReserveNextRegister();
+        var endReg = Context.ReserveNextRegister();
         Emit(new Instructions.Mov(endReg, loopEndVarAddr));
         Emit(new Instructions.Compare(loopVarAddr, endReg));
-        Scope.FreeRegister(endReg);
+        Context.FreeRegister(endReg);
 
         Emit(new Instructions.JumpIfLess(loopBodyLabel));
         Emit(new Instructions.Jump(loopEndLabel));
         
         Emit(decreasingLabel);
         
-        var endReg2 = Scope.ReserveNextRegister();
+        var endReg2 = Context.ReserveNextRegister();
         Emit(new Instructions.Mov(endReg2, loopEndVarAddr));
         Emit(new Instructions.Compare(loopVarAddr, endReg2));
-        Scope.FreeRegister(endReg2);
+        Context.FreeRegister(endReg2);
         
         Emit(new Instructions.JumpIfGreater(loopBodyLabel));
         
@@ -116,9 +116,9 @@ public partial class Builder
 
         if (whileNode.Test is Compare compare)
         {
-            var reg1 = Scope.ReserveNextRegister();
+            var reg1 = Context.ReserveNextRegister();
             LoadNode(compare.Left, reg1, out _);
-            var reg2 = Scope.ReserveNextRegister();
+            var reg2 = Context.ReserveNextRegister();
             LoadNode(compare.Comparators[0], reg2, out _);
             Emit(new Instructions.Compare(reg1, reg2));
         
@@ -148,7 +148,7 @@ public partial class Builder
         }
         else if(whileNode.Test is Name or BoolOp)
         {
-            var reg = Scope.ReserveNextRegister();
+            var reg = Context.ReserveNextRegister();
             LoadNode(whileNode.Test, reg, out _);
             Emit(new Instructions.Compare(reg, 1));
             Emit(new Instructions.JumpIfEqual(loopBodyLabel));

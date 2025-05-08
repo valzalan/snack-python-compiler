@@ -6,11 +6,15 @@ public class Variable
     public MemoryLocation Address;
     public Type Type;
     public bool IsList;
+    
+    // TODO IR?:
+    public Register CurrentRegister;
+    public bool IsLoaded;
 }
 
-public class Scope
+public class Context
 {
-    public Scope()
+    public Context()
     {
         for (var i = 1; i < 100; i++)
         {

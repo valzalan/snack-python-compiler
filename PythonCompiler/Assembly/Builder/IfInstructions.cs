@@ -24,9 +24,9 @@ public partial class Builder
         
         if (ifNode.Test is Compare compare)
         {
-            var reg1 = Scope.ReserveNextRegister();
+            var reg1 = Context.ReserveNextRegister();
             LoadNode(compare.Left, reg1, out _);
-            var reg2 = Scope.ReserveNextRegister();
+            var reg2 = Context.ReserveNextRegister();
             LoadNode(compare.Comparators[0], reg2, out _);
             Emit(new Instructions.Compare(reg1, reg2));
             
@@ -57,7 +57,7 @@ public partial class Builder
         }
         else if(ifNode.Test is Name or BoolOp)
         {
-            var reg = Scope.ReserveNextRegister();
+            var reg = Context.ReserveNextRegister();
             LoadNode(ifNode.Test, reg, out _);
             Emit(new Instructions.Compare(reg, 0));
             Emit(new Instructions.JumpIfEqual(label));

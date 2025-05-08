@@ -5,16 +5,16 @@ namespace PythonCompiler.Assembly;
 
 public partial class Builder
 {
-    public Builder(Label label, Scope? scope = null)
+    public Builder(Label label, Context? scope = null)
     {
         Label = label;
-        Scope = scope ?? new Scope();
+        Context = scope ?? new Context();
     }
 
-    public Builder(string name, Scope? scope = null)
+    public Builder(string name, Context? scope = null)
     {
         Label = new Label(name);
-        Scope = scope ?? new Scope();
+        Context = scope ?? new Context();
     }
     
     public Label Label;
@@ -39,7 +39,7 @@ public partial class Builder
         Lines.Add(label.ToString());
     }
     
-    public Scope Scope;
+    public Context Context;
     
     public List<string> Lines = [];
     
@@ -108,7 +108,7 @@ public partial class Builder
         for (var i = 0; i < Math.Min(argCount, 6); i++)
         {
             var arg = functionDef.Args.Args[i];
-            var variable = builder.Scope.SetVariable(typeof(int), arg.Name);
+            var variable = builder.Context.SetVariable(typeof(int), arg.Name);
             var reg = Registers.GetArgRegister(i);
             builder.Emit(new Instructions.Mov(variable.Address, reg));
         }
@@ -116,11 +116,11 @@ public partial class Builder
         for (var i = argCount - 1; i >= 6; i--)
         {
             var arg = functionDef.Args.Args[i];
-            var size = Scope.OffsetSize.Bytes;
+            var size = Context.OffsetSize.Bytes;
             // Take RBP being pushed to stack also into account
             var offset = size + size * (argCount - i);
             var srcAddr = new MemoryLocation(Registers.FramePointer_RBP, offset);
-            builder.Scope.AddVariable(arg.Name, typeof(int), srcAddr);
+            builder.Context.AddVariable(arg.Name, typeof(int), srcAddr);
         }
         
         builder.Generate(functionDef.Body);
@@ -131,25 +131,25 @@ public partial class Builder
 
     public void AssignListItem(Node node, string listName, int index)
     {
-        var reg = Scope.ReserveNextRegister();
+        var reg = Context.ReserveNextRegister();
         LoadNode(node, reg, out var type);
         if (index == 0)
         {
-            var addr = Scope.SetVariable(type, listName, true).Address;
+            var addr = Context.SetVariable(type, listName, true).Address;
             Emit(new Instructions.Mov(addr, reg));
         }
         else
         {
             //TODO: Overwrites
-            var baseVar = Scope.GetVariable(listName);
-            var offset = baseVar.Address.Offset - Scope.OffsetSize.Bytes * index;
+            var baseVar = Context.GetVariable(listName);
+            var offset = baseVar.Address.Offset - Context.OffsetSize.Bytes * index;
             var addr = new MemoryLocation(baseVar.Address.Base, offset);
             
-            Scope.AddVariable($"{listName}[{index}]", type, addr);
-            Scope.CurrentOffset -= Scope.OffsetSize.Bytes;
+            Context.AddVariable($"{listName}[{index}]", type, addr);
+            Context.CurrentOffset -= Context.OffsetSize.Bytes;
             Emit(new Instructions.Mov(addr, reg));
         }
-        Scope.FreeRegister(reg);
+        Context.FreeRegister(reg);
     }
     
     public void GenAssignment(Assign node)
@@ -309,32 +309,32 @@ public partial class Builder
         
         if (targetNode is Name nameNode)
         {
-            var leftReg = Scope.ReserveNextRegister();
-            var variable = Scope.GetVariable(nameNode.Id);
+            var leftReg = Context.ReserveNextRegister();
+            var variable = Context.GetVariable(nameNode.Id);
             //TODO: Handle loading floats
             Emit(new Instructions.Mov(leftReg, variable.Address));
             
-            var rightReg = Scope.ReserveNextRegister();
+            var rightReg = Context.ReserveNextRegister();
             LoadNode(node.Value, rightReg, out var type);
             var resultReg = GenBinOp(op, leftReg, rightReg, variable.Type, type);
             SetVariable(resultReg, type, nameNode.Id);
             
-            Scope.FreeRegister(leftReg);
-            Scope.FreeRegister(rightReg);
+            Context.FreeRegister(leftReg);
+            Context.FreeRegister(rightReg);
         }
         else if (targetNode.TryGetNameAndIndex(out var listName, out var index))
         {
-            var leftReg = Scope.ReserveNextRegister();
-            var itemVar = Scope.GetListItem(listName, index);
+            var leftReg = Context.ReserveNextRegister();
+            var itemVar = Context.GetListItem(listName, index);
             Emit(new Instructions.Mov(leftReg, itemVar.Address));
             
-            var rightReg = Scope.ReserveNextRegister();
+            var rightReg = Context.ReserveNextRegister();
             LoadNode(node.Value, rightReg, out var type);
             var resultReg = GenBinOp(op, leftReg, rightReg, itemVar.Type, type);
             SetVariable(resultReg, type, itemVar.Name);
             
-            Scope.FreeRegister(leftReg);
-            Scope.FreeRegister(rightReg);
+            Context.FreeRegister(leftReg);
+            Context.FreeRegister(rightReg);
         }
         else
         {
@@ -347,7 +347,7 @@ public partial class Builder
         LoadNode(boolOp.Values[0], register, out type);
         for (var i = 1; i < boolOp.Values.Count; i++)
         {
-            var reg2 = Scope.ReserveNextRegister();
+            var reg2 = Context.ReserveNextRegister();
             LoadNode(boolOp.Values[i], reg2, out type);
             switch (boolOp.Operator)
             {
@@ -358,7 +358,7 @@ public partial class Builder
                     Emit(new Instructions.Or(register, reg2));
                     break;
             }
-            Scope.FreeRegister(reg2);
+            Context.FreeRegister(reg2);
         }
     }
     
@@ -372,7 +372,7 @@ public partial class Builder
                 Emit(new Instructions.Neg(register));
                 break;
             case UnaryOperators.UAdd:
-                var tempReg = Scope.ReserveNextRegister();
+                var tempReg = Context.ReserveNextRegister();
                 Emit(new Instructions.Mov(tempReg, register));
                 Emit(new Instructions.Neg(tempReg));
                 Emit(new Instructions.Cmovns(register, tempReg));
@@ -392,8 +392,8 @@ public partial class Builder
     {
         //TODO: Is mismatch in types possible?
         LoadNode(binOp.Left, register, out type);
-        binOp.Right.TryGetNodeType(Scope, out var rightType);
-        var rightReg = Scope.ReserveNextRegister(rightType == typeof(float));
+        binOp.Right.TryGetNodeType(Context, out var rightType);
+        var rightReg = Context.ReserveNextRegister(rightType == typeof(float));
         LoadNode(binOp.Right, rightReg, out var type2);
         
         //TODO:
@@ -401,9 +401,9 @@ public partial class Builder
         if (!resultReg.Equals(register))
         {
             Emit(new Instructions.Mov(register, resultReg));
-            Scope.FreeRegister(resultReg);
+            Context.FreeRegister(resultReg);
         }
-        Scope.FreeRegister(rightReg);
+        Context.FreeRegister(rightReg);
     }
     
     //TODO: Rename to LoadExpression?
@@ -413,7 +413,7 @@ public partial class Builder
         switch (node)
         {
             case Name name:
-                var variable = Scope.GetVariable(name.Id);
+                var variable = Context.GetVariable(name.Id);
                 type = variable.Type;
                 if (type == typeof(float))
                 {
@@ -474,23 +474,23 @@ public partial class Builder
             case Subscript subscript:
                 if (subscript.TryGetNameAndIndex(out var listName, out var index))
                 {
-                    var item = Scope.GetListItem(listName, index);
+                    var item = Context.GetListItem(listName, index);
                     Emit(new Instructions.Mov(register, item.Address));
                     type = item.Type;
                 }
                 else
                 {
                     subscript.Value.TryGetNameValue(out var listName2);
-                    var baseVar = Scope.GetVariable(listName2);
+                    var baseVar = Context.GetVariable(listName2);
                     var baseAddr = baseVar.Address;
-                    var indexReg = Scope.ReserveNextRegister();
+                    var indexReg = Context.ReserveNextRegister();
                     LoadNode(subscript.Slice, indexReg, out _);
                     Emit(new Instructions.Neg(indexReg));
                     // [base + index * scale + displacement]
                     var addr = new MemoryLocation(baseAddr.Base, indexReg, Instructions.Sizes.QWord, baseAddr.Offset);
                     Emit(new Instructions.Mov(register, addr));
                     type = baseVar.Type;
-                    Scope.FreeRegister(indexReg);
+                    Context.FreeRegister(indexReg);
                 }
                 break;
             case Call call:
@@ -529,10 +529,10 @@ public partial class Builder
                         }
                         else
                         {
-                            var reg = Scope.ReserveNextRegister();
+                            var reg = Context.ReserveNextRegister();
                             LoadNode(callNode.Args[i], reg, out _);
                             Emit(new Instructions.Push(reg));
-                            Scope.FreeRegister(reg);
+                            Context.FreeRegister(reg);
                         }
                     }
                     Emit(new Instructions.Call(name.Id));
@@ -549,7 +549,7 @@ public partial class Builder
     {
         Type type;
         //TODO: Rethink these extensions?
-        if (!node.TryGetNodeType(Scope, out type))
+        if (!node.TryGetNodeType(Context, out type))
         {
             throw new Exception();
         }
@@ -583,7 +583,7 @@ public partial class Builder
         Lines.Insert(0, new Instructions.Push(Registers.FramePointer_RBP).ToString());
         // Set the new base pointer
         Lines.Insert(1, new Instructions.Mov(Registers.FramePointer_RBP, Registers.StackPointer_RSP).ToString());
-        Lines.Insert(2, new Instructions.Sub(Registers.StackPointer_RSP, Math.Abs(Scope.CurrentOffset)).ToString());
+        Lines.Insert(2, new Instructions.Sub(Registers.StackPointer_RSP, Math.Abs(Context.CurrentOffset)).ToString());
     }
 
     public void EndStackFrame()
@@ -613,7 +613,7 @@ public partial class Builder
     
     public MemoryLocation SetVariable(object source, Type type, string? name = null)
     {
-        var address = Scope.SetVariable(type, name).Address;
+        var address = Context.SetVariable(type, name).Address;
         if (source is Register reg)
         {
             Emit(new Instructions.Mov(address, reg));
@@ -628,39 +628,39 @@ public partial class Builder
     public void StoreValue(Node node, string name)
     {
         Type type;
-        node.TryGetNodeType(Scope, out type);
+        node.TryGetNodeType(Context, out type);
         
         if (node.TryComputeValue(out var value, out var computedType))
         {
             if (computedType == typeof(float))
             {
                 var dataAddr = StoreFloat((float) value);
-                var register = Scope.ReserveNextRegister(true);
+                var register = Context.ReserveNextRegister(true);
                 Emit(new Instructions.Pxor(register, register));
                 Emit(new Instructions.Movss(register, dataAddr));
-                var addr = Scope.SetVariable(computedType, name).Address;
+                var addr = Context.SetVariable(computedType, name).Address;
                 Emit(new Instructions.Movss(addr, register));
             }
             else
             {
-                var addr = Scope.SetVariable(computedType, name).Address;
+                var addr = Context.SetVariable(computedType, name).Address;
                 Emit(new Instructions.Mov(addr, ConvertValueToInt(value, computedType)));
             }
         }
         else
         {
-            var byRef = node is Name n && Scope.GetVariable(n.Id).IsList;
+            var byRef = node is Name n && Context.GetVariable(n.Id).IsList;
             if (byRef)
             {
                 var nameNode = (Name) node;
-                var srcVar = Scope.GetVariable(nameNode.Id);
-                Scope.AddVariable(name, srcVar.Type, srcVar.Address);
+                var srcVar = Context.GetVariable(nameNode.Id);
+                Context.AddVariable(name, srcVar.Type, srcVar.Address);
             }
             else
             {
-                var reg = Scope.ReserveNextRegister(type == typeof(float));
+                var reg = Context.ReserveNextRegister(type == typeof(float));
                 LoadNode(node, reg, out type);
-                var addr = Scope.SetVariable(type, name).Address;
+                var addr = Context.SetVariable(type, name).Address;
                 if (type == typeof(float))
                 {
                     Emit(new Instructions.Movss(addr, reg));
@@ -669,7 +669,7 @@ public partial class Builder
                 {
                     Emit(new Instructions.Mov(addr, reg));
                 }
-                Scope.FreeRegister(reg);
+                Context.FreeRegister(reg);
             }
         }
     }
@@ -677,7 +677,7 @@ public partial class Builder
     public MemoryLocation StoreString(string str, string? name = null)
     {
         var strConst = Generator.AddStringData(str, name);
-        Scope.AddVariable(strConst.Name, typeof(string), strConst.Address);
+        Context.AddVariable(strConst.Name, typeof(string), strConst.Address);
         return strConst.Address;
     }
     
