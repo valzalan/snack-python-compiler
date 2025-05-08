@@ -5,16 +5,16 @@ namespace PythonCompiler.Assembly;
 
 public partial class Builder
 {
-    public Builder(Label label, Context? scope = null)
+    public Builder(Label label, Context? context = null)
     {
         Label = label;
-        Context = scope ?? new Context();
+        Context = context ?? new Context();
     }
 
-    public Builder(string name, Context? scope = null)
+    public Builder(string name, Context? context = null)
     {
         Label = new Label(name);
-        Context = scope ?? new Context();
+        Context = context ?? new Context();
     }
     
     public Label Label;
