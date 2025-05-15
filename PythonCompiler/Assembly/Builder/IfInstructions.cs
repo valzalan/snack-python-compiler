@@ -55,20 +55,12 @@ public partial class Builder
                     throw new NotImplementedException();
             }
         }
-        else if(ifNode.Test is Name or BoolOp)
+        else
         {
             var reg = Context.ReserveNextRegister();
             LoadNode(ifNode.Test, reg, out _);
             Emit(new Instructions.Compare(reg, 0));
             Emit(new Instructions.JumpIfEqual(label));
-        }
-        else if (ifNode.Test is Call)
-        {
-            throw new NotImplementedException();
-        }
-        else
-        {
-            throw new NotImplementedException();
         }
         
         if (hasOrElse)
