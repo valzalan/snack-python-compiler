@@ -242,12 +242,8 @@ public partial class Builder
                 if (leftType == typeof(float) && rightType == typeof(float))
                 {
                     Emit(new Instructions.Divss(leftReg, rightReg));
-                    return leftReg;
                 }
-                else
-                {
-                    throw new NotImplementedException();
-                }
+                return leftReg;
             case BinaryOperators.Mod:
                 if (leftType == typeof(int) && rightType == typeof(int))
                 {
@@ -555,22 +551,23 @@ public partial class Builder
         }
         
         var printLabel = Generator.PrintLabel;
+        var reg = Registers.RDI;
         
         if (type == typeof(int))
         {
-            LoadNode(node, Registers.RDI, out _);
             printLabel = Generator.PrintIntLabel;
         }
         else if(type == typeof(bool))
         {
-            LoadNode(node, Registers.RDI, out _);
             printLabel = Generator.PrintBoolLabel;
         }
         else if (type == typeof(float))
         {
-            LoadNode(node, Registers.Xmm0, out _);
+            reg = Registers.Xmm0;
             printLabel = Generator.PrintFloatLabel;
         }
+        
+        LoadNode(node, reg, out _);
         
         Emit(new Instructions.Call(printLabel));
     }
