@@ -121,6 +121,8 @@ public partial class Builder
             var reg2 = Context.ReserveNextRegister();
             LoadNode(compare.Comparators[0], reg2, out _);
             Emit(new Instructions.Compare(reg1, reg2));
+            Context.FreeRegister(reg1);
+            Context.FreeRegister(reg2);
         
             switch (compare.Operators[0])
             {
@@ -146,20 +148,14 @@ public partial class Builder
                     throw new NotImplementedException();
             }
         }
-        else if(whileNode.Test is Name or BoolOp)
+        else
         {
+            //TODO TEST:
             var reg = Context.ReserveNextRegister();
             LoadNode(whileNode.Test, reg, out _);
             Emit(new Instructions.Compare(reg, 1));
             Emit(new Instructions.JumpIfEqual(loopBodyLabel));
-        }
-        else if (whileNode.Test is Call)
-        {
-            throw new NotImplementedException();
-        }
-        else
-        {
-            throw new NotImplementedException();
+            Context.FreeRegister(reg);
         }
         
         Emit(loopEndLabel);

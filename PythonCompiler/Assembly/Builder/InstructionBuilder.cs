@@ -372,6 +372,7 @@ public partial class Builder
                 Emit(new Instructions.Mov(tempReg, register));
                 Emit(new Instructions.Neg(tempReg));
                 Emit(new Instructions.Cmovns(register, tempReg));
+                Context.FreeRegister(tempReg);
                 break;
             case UnaryOperators.Not:
                 Emit(new Instructions.Not(register));
@@ -637,6 +638,7 @@ public partial class Builder
                 Emit(new Instructions.Movss(register, dataAddr));
                 var addr = Context.SetVariable(computedType, name).Address;
                 Emit(new Instructions.Movss(addr, register));
+                Context.FreeRegister(register);
             }
             else
             {

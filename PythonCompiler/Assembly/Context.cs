@@ -85,9 +85,13 @@ public class Context
         {
             _registerDict[register] = true;
         }
-        else
+        else if(_xmmRegisterDict.ContainsKey(register))
         {
             _xmmRegisterDict[register] = true;
+        }
+        else
+        {
+            Console.WriteLine($"Tried to free {register}, but it's not reservable.");
         }
     }
     
