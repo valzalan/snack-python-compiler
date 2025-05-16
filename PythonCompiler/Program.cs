@@ -4,14 +4,17 @@ using PythonCompiler.PythonAst;
 
 namespace PythonCompiler;
 
-class Program
+public class Program
 {
-    static void Main(string[] args)
+    //TODO: Proper way of getting project dir????
+    public static string ProjectDir = "/Users/zalan/Projects/python-compiler/PythonCompiler/";
+    
+    public static void Main(string[] args)
     {
-        //TODO: Proper way of getting project dir????
-        var projectDir = "/Users/zalan/Projects/python-compiler/PythonCompiler/";
+        var readAstScriptPath = args[0];
+        var assemblyFilePath = args[1];
         
-        var path = Path.Combine(projectDir, "Input/read-ast.py");
+        var path = Path.Combine(ProjectDir, readAstScriptPath);
         var content = File.ReadAllText(path);
         var pyAst = GetPythonAst(content);
 
@@ -19,7 +22,8 @@ class Program
         generator.ProcessModule(pyAst);
         var assemblyStr = generator.GenerateAssemblyFileContent();
         Console.Write(assemblyStr);
-        var nasmFilePath = Path.Combine(projectDir, "Output/program.nasm");
+        
+        var nasmFilePath = Path.Combine(ProjectDir, assemblyFilePath);
         File.WriteAllText(nasmFilePath, assemblyStr);
     }
     

@@ -1,0 +1,137 @@
+#Printing
+print("----- Printing -----")
+print("hi")
+print(1)
+print(1.1)
+print(True)
+print(False)
+
+#Variables
+
+#Arithmetic
+print("----- Arithmetic -----")
+x = 1
+y = 2
+a = x + y
+print(a)
+
+x = 5
+y = 3
+a = x - y
+print(a)
+
+x = 2
+y = 4
+a = x * y
+print(a)
+
+x = 4
+y = 2
+a = x / y
+print(a)
+
+x = 9
+y = 2
+a = x % y
+print(a)
+
+x = 4
+y = 2
+a = x ** y
+print(a)
+
+#Conditionals
+print("----- Conditionals -----")
+
+if True:
+    print("const true")
+
+if False:
+    print("const false")
+else:
+    print("else const false")
+
+x = True
+if x:
+    print("var true")
+
+x = False
+y = True
+if x:
+    print("var false")
+elif y:
+    print("var elif true")
+else:
+    print("var else")
+
+x = 2
+y = 1
+if x < y:
+    x = 3
+elif x == y:
+    x = 5
+else:
+    x = 7
+y = 9
+print(x)
+print(y)
+
+# #Loops
+print("----- Loops -----")
+
+for i in range(-10, 0):
+    print(i)
+
+for i in range(0, 5, 2):
+    print(i)
+
+for i in range(7, 0, -1):
+    print(i)
+
+for i in range(0, 10):
+    print(i)
+    if i == 5:
+        continue
+
+for i in range(0, 10):
+    print(i)
+    if i == 3:
+        break
+        
+
+# #Functions
+print("----- Functions -----")
+
+def func1(n1, n2, n3):
+    print(n1, n2, n3)
+
+func1(1, 2, 3)
+
+# TODO: !!!
+# def func2(n1, n2, n3, n4, n5, n6, n7, n8, n9):
+#     print(n1, n2, n3, n4, n5, n6, n7, n8, n9)
+# 
+# func2(1, 2, 3, 4, 5, 6, 7, 8, 9)
+
+#Arrays
+print("----- Arrays -----")
+
+arr = [11, 22, 33, 44]
+print(arr[0])
+print(arr[1])
+print(arr[2])
+print(arr[3])
+
+arr2 = [11, 22, 33, 44, 55, 66]
+n = 1
+arr3 = [0, 1, 2, 3]
+arr4 = [0, 1, 2, 3]
+for i in range(arr4[0], arr3[3]):
+    print(arr2[arr3[arr4[i]]])
+
+x = [5,6,7]
+y = x
+z = [11, 22, 33]
+
+y[1] = z[2]
+print(x[1])

@@ -24,14 +24,14 @@ public class Generator
         PrintBoolLabel,
         PrintIntLabel,
         PrintFloatLabel,
-        PowerLabel
+        PowerLabel,
     ];
     
     public static Label PrintLabel = new("print");
     public static Label PrintIntLabel = new("printInt");
     public static Label PrintBoolLabel = new("printBool");
     public static Label PrintFloatLabel = new("printFloat");
-    public static Label PowerLabel = new("pow");
+    public static Label PowerLabel = new("_power");
     
     public string GenerateAssemblyFileContent()
     {

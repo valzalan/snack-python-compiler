@@ -1,0 +1,86 @@
+using System.Diagnostics;
+
+namespace PythonCompiler.Tests;
+
+public class Test
+{
+    public static void Run()
+    {
+        Console.WriteLine("Running test");
+        Program.Main(["Tests/read-ast.py", "Tests/test.nasm"]);
+        
+        AssembleTest();
+
+        var referenceFilePath = Path.Combine(Program.ProjectDir, "Tests/test_reference_output.txt");
+        var referenceFileContent = File.ReadAllText(referenceFilePath);
+        var referenceList = referenceFileContent.Split("\n");
+        
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = Path.Combine(Program.ProjectDir, "Tests/test"),
+            WorkingDirectory = Program.ProjectDir,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            CreateNoWindow = true
+        };
+        var process = new Process
+        {
+            StartInfo = startInfo,
+        };
+        process.Start();
+        process.WaitForExit();
+        
+        var testCount = referenceList.Length;
+        var passed = 0;
+        var failed = 0;
+        
+        var i = 0;
+        while (!process.StandardOutput.EndOfStream)
+        {
+            var result = process.StandardOutput.ReadLine();
+            if (result != null)
+            {
+                if (result != referenceList[i])
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine($"TEST FAILED: (Output: {result}, Reference: {referenceList[i]})");
+                    failed++;
+                }
+                else
+                {
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine($"TEST PASSED: (Output: {result}, Reference: {referenceList[i]})");
+                    passed++;
+                }
+
+                Console.ForegroundColor = ConsoleColor.White;
+                i++;
+            }
+        }
+        process.WaitForExit();
+        failed += testCount - i;
+        Console.WriteLine("------------------------------");
+        Console.WriteLine($"Total number of tests: {testCount}");
+        Console.WriteLine($"Passed: {passed}");
+        Console.WriteLine($"Failed: {failed}");
+        Console.WriteLine("------------------------------");
+    }
+
+    public static void AssembleTest()
+    {
+        Console.WriteLine("Start assemble");
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = Path.Combine(Program.ProjectDir, "Tests/assemble_test.sh"),
+            WorkingDirectory = Program.ProjectDir
+        };
+        var proc = new Process
+        {
+            StartInfo = startInfo
+        };
+        proc.Start();
+        proc.WaitForExit();
+        Console.WriteLine("Assemble finished");
+    }
+}
+
