@@ -555,81 +555,54 @@ public static class PythonAstExtensions
         return res;
     }
     
-    public static bool TryGetNodeType(this Node node, Context context, out Type type)
+    public static Type GetNodeType(this Node node, Context context)
     {
         switch (node)
         {
+            //TODO: add every node possible!!
             case Name name:
                 var variable = context.GetVariable(name.Id);
-                type = variable.Type;
-                return true;
+                return variable.Type;
             case Constant constant:
-                if (constant.Value is IntConstant)
-                {
-                    type = typeof(int);
-                    return true;
-                }
-                if (constant.Value is FloatConstant)
-                {
-                    type = typeof(float);
-                    return true;
-                }
-                if (constant.Value is StringConstant)
-                {
-                    type = typeof(string);
-                    return true;
-                }
-                if (constant.Value is BoolConstant)
-                {
-                    type = typeof(bool);
-                    return true;
-                }
-                break;
+                if (constant.Value is IntConstant) return typeof(int);
+                if (constant.Value is FloatConstant) return typeof(float);
+                if (constant.Value is StringConstant) return typeof(string);
+                if (constant.Value is BoolConstant) return typeof(bool);
+                throw new NotImplementedException();
+            case Assign assign:
+                return assign.Value.GetNodeType(context);
+            case AugAssign augAssign:
+                //TODO: Implicit conversions!!
+                return augAssign.Value.GetNodeType(context);
             case BinOp binOp:
-                // TODO: Is this still needed?
-                if (binOp.TryGetIntValue(out _))
-                {
-                    type = typeof(int);
-                    return true;
-                }
-                
-                //TODO: Is this still needed?
-                if (binOp.TryGetFloatValue(out _))
-                {
-                    type = typeof(float);
-                    return true;
-                }
-
-                if (binOp.Left.TryGetNodeType(context, out var leftType) &&
-                    binOp.Right.TryGetNodeType(context, out var rightType) &&
-                    leftType == rightType)
-                {
-                    type = leftType;
-                    return true;
-                }
-                break;
+                var leftType = binOp.Left.GetNodeType(context);
+                var rightType = binOp.Left.GetNodeType(context);
+                if (leftType == rightType) return leftType;
+                // TODO: Implicit conversions!!
+                throw new NotImplementedException();
+            case UnaryOp unaryOp:
+                return unaryOp.Operand.GetNodeType(context);
             case BoolOp _:
-                type = typeof(bool);
-                return true;
+                return typeof(bool);
+            case Compare compare:
+                return typeof(bool);
             case Subscript subscript:
                 if (subscript.TryGetNameAndIndex(out var listName, out var index))
                 {
                     var item = context.GetListItem(listName, index);
-                    type = item.Type;
-                    return true;
+                    return item.Type;
                 }
                 else
                 {
                     subscript.Value.TryGetNameValue(out var listName2);
-                    var baseVar = context.GetVariable(listName2);
-                    type = baseVar.Type;
-                    return true;
+                    var baseVar = context.GetVariable(listName2); 
+                    return baseVar.Type;
                 }
             case Call _:
-                type = typeof(int);
-                return true;
+                //TODO: Other return types
+                return typeof(int);
+            default:
+                throw new NotImplementedException();
         }
-        type = null;
-        return false;
     }
 }

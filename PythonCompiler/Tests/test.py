@@ -6,8 +6,6 @@ print(1.1)
 print(True)
 print(False)
 
-#Variables
-
 #Arithmetic
 print("----- Arithmetic -----")
 x = 1
@@ -39,6 +37,22 @@ x = 4
 y = 2
 a = x ** y
 print(a)
+
+print("----- AugAssignment -----")
+#AugAssignment
+x = 1
+x += 1
+print(x)
+
+x *= 3
+print(x)
+
+x -= 1
+print(x)
+
+x = 8
+x /= 2
+print(x)
 
 #Conditionals
 print("----- Conditionals -----")
@@ -122,6 +136,7 @@ print(arr[1])
 print(arr[2])
 print(arr[3])
 
+# TODO: !!!
 arr2 = [11, 22, 33, 44, 55, 66]
 n = 1
 arr3 = [0, 1, 2, 3]
@@ -129,9 +144,11 @@ arr4 = [0, 1, 2, 3]
 for i in range(arr4[0], arr3[3]):
     print(arr2[arr3[arr4[i]]])
 
-x = [5,6,7]
-y = x
-z = [11, 22, 33]
+# TODO: !!!
+# x = [5,6,7]
+# y = x
+# z = [11, 22, 33]
 
-y[1] = z[2]
-print(x[1])
+# y[1] = z[2]
+# 
+# print(x[1])

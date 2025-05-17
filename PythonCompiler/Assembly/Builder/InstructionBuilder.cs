@@ -84,7 +84,7 @@ public partial class Builder
                 GenWhileLoop(whileNode);
                 break;
             case Return ret:
-                LoadNode(ret.Value, Registers.RAX, out _);
+                LoadNode(ret.Value, Registers.RAX);
                 break;
             case Break _:
                 Emit(new Instructions.Jump(CurrentLoopEndLabel));
@@ -131,8 +131,9 @@ public partial class Builder
 
     public void AssignListItem(Node node, string listName, int index)
     {
+        var type = node.GetNodeType(Context);
         var reg = Context.ReserveNextRegister();
-        LoadNode(node, reg, out var type);
+        LoadNode(node, reg);
         if (index == 0)
         {
             var addr = Context.SetVariable(type, listName, true).Address;
@@ -300,6 +301,8 @@ public partial class Builder
     
     public void GenAugAssignment(AugAssign node)
     {
+        //TODO: !!
+        var type = node.GetNodeType(Context);
         var targetNode = node.Target;
         var op = node.Operation;
         
@@ -311,7 +314,7 @@ public partial class Builder
             Emit(new Instructions.Mov(leftReg, variable.Address));
             
             var rightReg = Context.ReserveNextRegister();
-            LoadNode(node.Value, rightReg, out var type);
+            LoadNode(node.Value, rightReg);
             var resultReg = GenBinOp(op, leftReg, rightReg, variable.Type, type);
             SetVariable(resultReg, type, nameNode.Id);
             
@@ -325,7 +328,7 @@ public partial class Builder
             Emit(new Instructions.Mov(leftReg, itemVar.Address));
             
             var rightReg = Context.ReserveNextRegister();
-            LoadNode(node.Value, rightReg, out var type);
+            LoadNode(node.Value, rightReg);
             var resultReg = GenBinOp(op, leftReg, rightReg, itemVar.Type, type);
             SetVariable(resultReg, type, itemVar.Name);
             
@@ -338,13 +341,13 @@ public partial class Builder
         }
     }
     
-    public void LoadBoolOp(BoolOp boolOp, Register register, out Type type)
+    public void LoadBoolOp(BoolOp boolOp, Register register)
     {
-        LoadNode(boolOp.Values[0], register, out type);
+        LoadNode(boolOp.Values[0], register);
         for (var i = 1; i < boolOp.Values.Count; i++)
         {
             var reg2 = Context.ReserveNextRegister();
-            LoadNode(boolOp.Values[i], reg2, out type);
+            LoadNode(boolOp.Values[i], reg2);
             switch (boolOp.Operator)
             {
                 case BooleanOperators.And:
@@ -358,9 +361,9 @@ public partial class Builder
         }
     }
     
-    public void LoadUnaryOp(UnaryOp unaryOp, Register register, out Type type)
+    public void LoadUnaryOp(UnaryOp unaryOp, Register register)
     {
-        LoadNode(unaryOp.Operand, register, out type);
+        LoadNode(unaryOp.Operand, register);
         
         switch (unaryOp.Operator)
         {
@@ -385,16 +388,17 @@ public partial class Builder
         }
     }
 
-    public void LoadBinOp(BinOp binOp, Register register, out Type type)
+    //TODO: Implicit conversions
+    public void LoadBinOp(BinOp binOp, Register register)
     {
-        //TODO: Is mismatch in types possible?
-        LoadNode(binOp.Left, register, out type);
-        binOp.Right.TryGetNodeType(Context, out var rightType);
+        var leftType = binOp.Left.GetNodeType(Context);
+        LoadNode(binOp.Left, register);
+        var rightType = binOp.Right.GetNodeType(Context);
         var rightReg = Context.ReserveNextRegister(rightType == typeof(float));
-        LoadNode(binOp.Right, rightReg, out var type2);
+        LoadNode(binOp.Right, rightReg);
         
         //TODO:
-        var resultReg = GenBinOp(binOp.Operator, register, rightReg, type, type2);
+        var resultReg = GenBinOp(binOp.Operator, register, rightReg, leftType, rightType);
         if (!resultReg.Equals(register))
         {
             Emit(new Instructions.Mov(register, resultReg));
@@ -405,13 +409,13 @@ public partial class Builder
     
     //TODO: Rename to LoadExpression?
     //TODO: Add StoreExpression method?
-    public void LoadNode(Node node, Register register, out Type type)
+    public void LoadNode(Node node, Register register)
     {
+        var type = node.GetNodeType(Context);
         switch (node)
         {
             case Name name:
                 var variable = Context.GetVariable(name.Id);
-                type = variable.Type;
                 if (type == typeof(float))
                 {
                     Emit(new Instructions.Pxor(register, register));
@@ -426,25 +430,21 @@ public partial class Builder
                 if (constant.TryGetIntValue(out int intVal))
                 {
                     Emit(new Instructions.Mov(register, intVal));
-                    type = typeof(int);
                 }
                 else if (constant.TryGetFloatValue(out float floatVal))
                 {
                     var dataAddr = StoreFloat(floatVal);
                     Emit(new Instructions.Pxor(register, register));
                     Emit(new Instructions.Movss(register, dataAddr));
-                    type = typeof(float);
                 }
                 else if (constant.TryGetStringValue(out string str))
                 {
                     var strAddr = StoreString(str);
                     Emit(new Instructions.Lea(register, strAddr));
-                    type = typeof(string);
                 }
                 else if (constant.TryGetBoolValue(out bool boolVal))
                 {
                     Emit(new Instructions.Mov(register, boolVal ? 1 : 0));
-                    type = typeof(bool);
                 }
                 else
                 {
@@ -455,25 +455,23 @@ public partial class Builder
                 if (binOp.TryGetIntValue(out int computedVal))
                 {
                     Emit(new Instructions.Mov(register, computedVal));
-                    type = typeof(int);
                 }
                 else
                 {
-                    LoadBinOp(binOp, register, out type);
+                    LoadBinOp(binOp, register);
                 }
                 break;
             case BoolOp boolOp:
-                LoadBoolOp(boolOp, register, out type);
+                LoadBoolOp(boolOp, register);
                 break;
             case UnaryOp unaryOp:
-                LoadUnaryOp(unaryOp, register, out type);
+                LoadUnaryOp(unaryOp, register);
                 break;
             case Subscript subscript:
                 if (subscript.TryGetNameAndIndex(out var listName, out var index))
                 {
                     var item = Context.GetListItem(listName, index);
                     Emit(new Instructions.Mov(register, item.Address));
-                    type = item.Type;
                 }
                 else
                 {
@@ -481,19 +479,17 @@ public partial class Builder
                     var baseVar = Context.GetVariable(listName2);
                     var baseAddr = baseVar.Address;
                     var indexReg = Context.ReserveNextRegister();
-                    LoadNode(subscript.Slice, indexReg, out _);
+                    LoadNode(subscript.Slice, indexReg);
                     Emit(new Instructions.Neg(indexReg));
                     // [base + index * scale + displacement]
                     var addr = new MemoryLocation(baseAddr.Base, indexReg, Instructions.Sizes.QWord, baseAddr.Offset);
                     Emit(new Instructions.Mov(register, addr));
-                    type = baseVar.Type;
                     Context.FreeRegister(indexReg);
                 }
                 break;
             case Call call:
                 GenCall(call);
                 if(!register.Equals(Registers.RAX)) Emit(new Instructions.Mov(register, Registers.RAX));
-                type = typeof(int);
                 break;
             default:
                 throw new NotImplementedException();
@@ -522,12 +518,12 @@ public partial class Builder
                         if (i < 6)
                         {
                             var reg = Registers.GetArgRegister(i);
-                            LoadNode(callNode.Args[i], reg, out _);
+                            LoadNode(callNode.Args[i], reg);
                         }
                         else
                         {
                             var reg = Context.ReserveNextRegister();
-                            LoadNode(callNode.Args[i], reg, out _);
+                            LoadNode(callNode.Args[i], reg);
                             Emit(new Instructions.Push(reg));
                             Context.FreeRegister(reg);
                         }
@@ -544,12 +540,7 @@ public partial class Builder
     
     public void GenPrint(Node node)
     {
-        Type type;
-        //TODO: Rethink these extensions?
-        if (!node.TryGetNodeType(Context, out type))
-        {
-            throw new Exception();
-        }
+        var type = node.GetNodeType(Context);
         
         var printLabel = Generator.PrintLabel;
         var reg = Registers.RDI;
@@ -568,7 +559,7 @@ public partial class Builder
             printLabel = Generator.PrintFloatLabel;
         }
         
-        LoadNode(node, reg, out _);
+        LoadNode(node, reg);
         
         Emit(new Instructions.Call(printLabel));
     }
@@ -625,8 +616,7 @@ public partial class Builder
     
     public void StoreValue(Node node, string name)
     {
-        Type type;
-        node.TryGetNodeType(Context, out type);
+        var type = node.GetNodeType(Context);
         
         if (node.TryComputeValue(out var value, out var computedType))
         {
@@ -658,7 +648,7 @@ public partial class Builder
             else
             {
                 var reg = Context.ReserveNextRegister(type == typeof(float));
-                LoadNode(node, reg, out type);
+                LoadNode(node, reg);
                 var addr = Context.SetVariable(type, name).Address;
                 if (type == typeof(float))
                 {

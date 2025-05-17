@@ -18,14 +18,17 @@ public partial class Builder
         CurrentNextLoopLabel = nextLoopLabel;
         
         var reg = Context.ReserveNextRegister();
+        var startType = range.Start.GetNodeType(Context);
         
-        LoadNode(range.Start, reg, out var startType);
+        LoadNode(range.Start, reg);
         var loopVarAddr = SetVariable(reg, startType, loopVarName);
-        
-        LoadNode(range.End, reg, out var endType);
+
+        var endType = range.End.GetNodeType(Context);
+        LoadNode(range.End, reg);
         var loopEndVarAddr = SetVariable(reg, endType, "~loopEndVar");
-        
-        LoadNode(range.Increment, reg, out var incrType);
+
+        var incrType = range.Increment.GetNodeType(Context);
+        LoadNode(range.Increment, reg);
         var loopIncAddr = SetVariable(reg, incrType, "~loopIncVar");
         
         Context.FreeRegister(reg);
@@ -117,9 +120,9 @@ public partial class Builder
         if (whileNode.Test is Compare compare)
         {
             var reg1 = Context.ReserveNextRegister();
-            LoadNode(compare.Left, reg1, out _);
+            LoadNode(compare.Left, reg1);
             var reg2 = Context.ReserveNextRegister();
-            LoadNode(compare.Comparators[0], reg2, out _);
+            LoadNode(compare.Comparators[0], reg2);
             Emit(new Instructions.Compare(reg1, reg2));
             Context.FreeRegister(reg1);
             Context.FreeRegister(reg2);
@@ -152,7 +155,7 @@ public partial class Builder
         {
             //TODO TEST:
             var reg = Context.ReserveNextRegister();
-            LoadNode(whileNode.Test, reg, out _);
+            LoadNode(whileNode.Test, reg);
             Emit(new Instructions.Compare(reg, 1));
             Emit(new Instructions.JumpIfEqual(loopBodyLabel));
             Context.FreeRegister(reg);

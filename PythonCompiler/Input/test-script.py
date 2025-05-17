@@ -94,7 +94,6 @@
 
 # b = "stringystring"[0]
 
-#TODO:!!
 # x = [11, 22, 33]
 # y = x
 # x[0] = 9
@@ -117,6 +116,7 @@
 # 0 instead of 6105
 # def compound_interest(principal, rate, time):
 #     print(principal, rate, time)
+#     # TODO: Probably fails because div does not convert implicitly to float
 #     x = 1 + rate / 100
 #     print(x)
 #     y = x ** time
@@ -134,7 +134,6 @@
 #         continue
 #     print(i)
 
-# TODO:! result is 19 instead of 30
 # n = 4
 # sum = 0
 # for i in range(1, n+1):
@@ -160,9 +159,9 @@
 #     print(i)
 
 # 1
-n = 4
-p = 2
-print(n**p)
+# n = 4
+# p = 2
+# print(n**p)
 # 1
 # n = 1
 # p = 0
@@ -296,6 +295,8 @@ print(n**p)
 # 
 # func1(1, 2, 3)
 # 
+
+# TODO: FIX STACK FUCKERY AGAIN
 # def func2(n1, n2, n3, n4, n5, n6, n7, n8, n9):
 #     print(n1, n2, n3, n4, n5, n6, n7, n8, n9)
 # 
