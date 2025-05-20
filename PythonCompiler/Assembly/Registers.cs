@@ -40,10 +40,8 @@ public class StringData
 
     public string GetDeclaringString()
     {
-        // NOTE: '10': newline character
         // NOTE: '0': closing zero
-        // NOTE: Python print() prints with a closing newline by default
-        return $"    {Name}: db \"{Value}\", 10, 0\n";
+        return $"    {Name}: db \"{Value}\", 0\n";
     }
 
     //TODO: Might be confusing, dont override?

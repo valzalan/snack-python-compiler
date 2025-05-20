@@ -24,6 +24,7 @@ public class Generator
         PrintBoolLabel,
         PrintIntLabel,
         PrintFloatLabel,
+        PrintCharLabel,
         PowerLabel,
     ];
     
@@ -31,6 +32,7 @@ public class Generator
     public static Label PrintIntLabel = new("printInt");
     public static Label PrintBoolLabel = new("printBool");
     public static Label PrintFloatLabel = new("printFloat");
+    public static Label PrintCharLabel = new("printChar");
     public static Label PowerLabel = new("_power");
     
     public string GenerateAssemblyFileContent()

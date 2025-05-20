@@ -275,20 +275,25 @@ public partial class Builder
                 return Registers.RAX;
             case BinaryOperators.MatMult:
                 throw new NotImplementedException();
+            // &
             case BinaryOperators.BitAnd:
                 Emit(new Instructions.And(leftReg, rightReg));
                 return leftReg;
+            // |
             case BinaryOperators.BitOr:
                 Emit(new Instructions.Or(leftReg, rightReg));
                 return leftReg;
+            // ^
             case BinaryOperators.BitXor:
                 Emit(new Instructions.Xor(leftReg, rightReg));
                 return leftReg;
+            // <<
             case BinaryOperators.LShift:
                 Emit(new Instructions.Mov(Registers.RCX, rightReg));
                 Emit(new Instructions.Sal(leftReg));
                 Emit(new Instructions.Mov(rightReg, leftReg));
                 return rightReg;
+            // >>
             case BinaryOperators.RShift:
                 Emit(new Instructions.Mov(Registers.RCX, rightReg));
                 Emit(new Instructions.Sar(leftReg));
@@ -504,11 +509,7 @@ public partial class Builder
             {
                 case "print":
                 {
-                    //TODO: Space instead of newline for multiple args
-                    foreach (var node in callNode.Args)
-                    {
-                        GenPrint(node);
-                    }
+                    GenPrint(callNode.Args);
                     break;
                 }
                 default:
@@ -538,30 +539,45 @@ public partial class Builder
         }
     }
     
-    public void GenPrint(Node node)
+    public void GenPrint(List<Node> argNodes)
     {
-        var type = node.GetNodeType(Context);
-        
-        var printLabel = Generator.PrintLabel;
-        var reg = Registers.RDI;
-        
-        if (type == typeof(int))
+        for (var i = 0; i < argNodes.Count; i++)
         {
-            printLabel = Generator.PrintIntLabel;
-        }
-        else if(type == typeof(bool))
-        {
-            printLabel = Generator.PrintBoolLabel;
-        }
-        else if (type == typeof(float))
-        {
-            reg = Registers.Xmm0;
-            printLabel = Generator.PrintFloatLabel;
-        }
+            var node = argNodes[i];
+            var type = node.GetNodeType(Context);
         
-        LoadNode(node, reg);
+            var printLabel = Generator.PrintLabel;
+            var reg = Registers.RDI;
         
-        Emit(new Instructions.Call(printLabel));
+            if (type == typeof(int))
+            {
+                printLabel = Generator.PrintIntLabel;
+            }
+            else if(type == typeof(bool))
+            {
+                printLabel = Generator.PrintBoolLabel;
+            }
+            else if (type == typeof(float))
+            {
+                reg = Registers.Xmm0;
+                printLabel = Generator.PrintFloatLabel;
+            }
+        
+            LoadNode(node, reg);
+        
+            Emit(new Instructions.Call(printLabel));
+
+            //TODO: custom separator argument
+            if (argNodes.Count > 1 && i != argNodes.Count - 1)
+            {
+                // NOTE: Print space between arguments
+                Emit(new Instructions.Mov(Registers.RDI, 32));
+                Emit(new Instructions.Call(Generator.PrintCharLabel));
+            }
+        }
+        // NOTE: Print newline
+        Emit(new Instructions.Mov(Registers.RDI, 10));
+        Emit(new Instructions.Call(Generator.PrintCharLabel));
     }
     
     // NOTE: Call after everything else has been generated to get accurate stack offset

@@ -6,37 +6,95 @@ print(1.1)
 print(True)
 print(False)
 
+# TODO: TEST FLOAT TYPES
 #Arithmetic
-print("----- Arithmetic -----")
+print("----- Binary operators -----")
 x = 1
 y = 2
 a = x + y
-print(a)
+print("int add:", a)
+
+x = 1.1
+y = 2.2
+a = x + y
+print("float add:", a)
 
 x = 5
 y = 3
 a = x - y
-print(a)
+print("int sub:", a)
+
+x = 5.5
+y = 3.3
+a = x - y
+print("float sub:", a)
 
 x = 2
 y = 4
 a = x * y
-print(a)
+print("int mult:", a)
+
+x = 2.2
+y = 4.4
+a = x * y
+print("float mult:", a)
 
 x = 4
 y = 2
 a = x / y
-print(a)
+print("int div:", a)
+
+x = 4.4
+y = 2.2
+a = x / y
+print("float div:", a)
 
 x = 9
 y = 2
 a = x % y
-print(a)
+print("int mod:", a)
+
+# TODO:!!
+# x = 9.9
+# y = 2.2
+# a = x % y
+# print("float mod:", a)
 
 x = 4
 y = 2
 a = x ** y
-print(a)
+print("int pow:", a)
+
+# TODO:!!
+# x = 4.4
+# y = 2.2
+# a = x ** y
+# print("float pow:", a)
+
+x = 4
+y = 2
+a = x & y
+print("And:", a)
+
+x = 4
+y = 2
+a = x | y
+print("Or:", a)
+
+x = 4
+y = 2
+a = x ^ y
+print("Xor:", a)
+
+x = 4
+y = 2
+a = x << y
+print("LeftShift:", a)
+
+x = 4
+y = 2
+a = x >> y
+print("RightShift:", a)
 
 print("----- AugAssignment -----")
 #AugAssignment

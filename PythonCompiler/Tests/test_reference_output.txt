@@ -4,18 +4,27 @@ hi
 1.100000
 True
 False
------ Arithmetic -----
-3
-2
-8
-2
-1
-16
+----- Binary operators -----
+int add: 3
+float add: 3.300000
+int sub: 2
+float sub: 2.200000
+int mult: 8
+float mult: 9.680000
+int div: 2.000000
+float div: 2.000000
+int mod: 1
+int pow: 16
+And: 0
+Or: 6
+Xor: 6
+LeftShift: 16
+RightShift: 1
 ----- AugAssignment -----
 2
 6
 5
-4
+4.000000
 ----- Conditionals -----
 const true
 else const false
@@ -59,9 +68,7 @@ var elif true
 2
 3
 ----- Functions -----
-1
-2
-3
+1 2 3
 ----- Arrays -----
 11
 22

@@ -2,6 +2,7 @@ global print
 global printInt
 global printBool
 global printFloat
+global printChar
 
 extern _printf
 
@@ -21,6 +22,12 @@ print:
 printInt:
     mov rsi, rdi
     lea rdi, [printfIntFormat]
+    call print
+    ret
+    
+printChar:
+    mov rsi, rdi
+    lea rdi, [printfCharFormat]
     call print
     ret
     
@@ -44,7 +51,8 @@ printBool:
     
 section .data
 default rel
-    printfIntFormat: db "%d", 10, 0
-    printfFloatFormat: db "%f", 10, 0
-    boolTrue: db "True", 10, 0
-    boolFalse: db "False", 10, 0
+    printfIntFormat: db "%d", 0
+    printfCharFormat: db "%c", 0
+    printfFloatFormat: db "%f", 0
+    boolTrue: db "True", 0
+    boolFalse: db "False", 0
