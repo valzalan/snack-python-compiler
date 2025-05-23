@@ -58,14 +58,13 @@ public static partial class Instructions
         public override string OpCode => "cmovns";
     }
 
-    //TODO: Add separate class for XmmRegisters?
+    
     public class Movss : DoubleOperandInstruction
     {
         // Possible combinations:
-        // XmmRegister - Register
+        // XmmRegister - XmmRegister
         // XmmRegister - Memory
         // Memory - XmmRegister
-        // XmmRegister - XmmRegister
         
         public Movss(Register destination, Register source) : base(destination, source)
         {

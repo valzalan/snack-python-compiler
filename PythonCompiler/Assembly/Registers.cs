@@ -2,21 +2,25 @@ namespace PythonCompiler.Assembly;
 
 public class Register
 {
-    public Register(string name)
+    public Register(string name, bool isXmmRegister = false)
     {
         Name = name;
+        IsXmmRegister = isXmmRegister;
     }
     
-    public Register(string name, Instructions.Size size)
+    public Register(string name, Instructions.Size size, bool isXmmRegister = false)
     {
         Name = name;
         Size = size;
+        IsXmmRegister = isXmmRegister;
     }
 
     public string Name { get; }
     public Instructions.Size Size { get; } = Instructions.Sizes.QWord;
 
     public override string ToString() => Name;
+    
+    public bool IsXmmRegister { get; }
 
     public override bool Equals(object? obj)
     {
@@ -198,22 +202,22 @@ public static class Registers
     
     #region FloatingPoint
 
-    public static Register Xmm0 => new("xmm0", Instructions.Sizes.DWord);
-    public static Register Xmm1 => new("xmm1", Instructions.Sizes.DWord);
-    public static Register Xmm2 => new("xmm2", Instructions.Sizes.DWord);
-    public static Register Xmm3 => new("xmm3", Instructions.Sizes.DWord);
-    public static Register Xmm4 => new("xmm4", Instructions.Sizes.DWord);
-    public static Register Xmm5 => new("xmm5", Instructions.Sizes.DWord);
-    public static Register Xmm6 => new("xmm6", Instructions.Sizes.DWord);
-    public static Register Xmm7 => new("xmm7", Instructions.Sizes.DWord);
-    public static Register Xmm8 => new("xmm8", Instructions.Sizes.DWord);
-    public static Register Xmm9 => new("xmm9", Instructions.Sizes.DWord);
-    public static Register Xmm10 => new("xmm10", Instructions.Sizes.DWord);
-    public static Register Xmm11 => new("xmm11", Instructions.Sizes.DWord);
-    public static Register Xmm12 => new("xmm12", Instructions.Sizes.DWord);
-    public static Register Xmm13 => new("xmm13", Instructions.Sizes.DWord);
-    public static Register Xmm14 => new("xmm14", Instructions.Sizes.DWord);
-    public static Register Xmm15 => new("xmm15", Instructions.Sizes.DWord);
+    public static Register Xmm0 => new("xmm0", Instructions.Sizes.DWord, true);
+    public static Register Xmm1 => new("xmm1", Instructions.Sizes.DWord, true);
+    public static Register Xmm2 => new("xmm2", Instructions.Sizes.DWord, true);
+    public static Register Xmm3 => new("xmm3", Instructions.Sizes.DWord, true);
+    public static Register Xmm4 => new("xmm4", Instructions.Sizes.DWord, true);
+    public static Register Xmm5 => new("xmm5", Instructions.Sizes.DWord, true);
+    public static Register Xmm6 => new("xmm6", Instructions.Sizes.DWord, true);
+    public static Register Xmm7 => new("xmm7", Instructions.Sizes.DWord, true);
+    public static Register Xmm8 => new("xmm8", Instructions.Sizes.DWord, true);
+    public static Register Xmm9 => new("xmm9", Instructions.Sizes.DWord, true);
+    public static Register Xmm10 => new("xmm10", Instructions.Sizes.DWord, true);
+    public static Register Xmm11 => new("xmm11", Instructions.Sizes.DWord, true);
+    public static Register Xmm12 => new("xmm12", Instructions.Sizes.DWord, true);
+    public static Register Xmm13 => new("xmm13", Instructions.Sizes.DWord, true);
+    public static Register Xmm14 => new("xmm14", Instructions.Sizes.DWord, true);
+    public static Register Xmm15 => new("xmm15", Instructions.Sizes.DWord, true);
 
     #endregion
     

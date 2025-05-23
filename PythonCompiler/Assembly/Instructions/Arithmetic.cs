@@ -39,8 +39,8 @@ public static partial class Instructions
     public class Addss : DoubleOperandInstruction
     {
         // Possible combinations:
-        // Register - Register
-        // Register - Memory
+        // XmmRegister - XmmRegister
+        // XmmRegister - Memory
 
         public Addss(Register destination, Register source) : base(destination, source)
         {
@@ -90,8 +90,8 @@ public static partial class Instructions
     public class Subss : DoubleOperandInstruction
     {
         // Possible combinations:
-        // Register - Register
-        // Register - Memory
+        // XmmRegister - XmmRegister
+        // XmmRegister - Memory
 
         public Subss(Register destination, Register source) : base(destination, source)
         {
@@ -131,8 +131,8 @@ public static partial class Instructions
     public class Mulss : DoubleOperandInstruction
     {
         // Possible combinations:
-        // Register - Register
-        // Register - Memory
+        // XmmRegister - XmmRegister
+        // XmmRegister - Memory
 
         public Mulss(Register destination, Register source) : base(destination, source)
         {
@@ -165,8 +165,8 @@ public static partial class Instructions
     public class Divss : DoubleOperandInstruction
     {
         // Possible combinations:
-        // Register - Register
-        // Register - Memory
+        // XmmRegister - XmmRegister
+        // XmmRegister - Memory
 
         public Divss(Register destination, Register source) : base(destination, source)
         {

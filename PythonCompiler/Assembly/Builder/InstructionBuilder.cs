@@ -402,18 +402,27 @@ public partial class Builder
         var rightReg = Context.ReserveNextRegister(rightType == typeof(float));
         LoadNode(binOp.Right, rightReg);
         
-        //TODO:
+        var resultType = binOp.GetNodeType(Context);
         var resultReg = GenBinOp(binOp.Operator, register, rightReg, leftType, rightType);
-        if (!resultReg.Equals(register))
+        
+        if (resultType == typeof(float) && !resultReg.IsXmmRegister)
+        {
+            Emit(new Instructions.Pxor(register, register));
+            Emit(new Instructions.Cvtsi2ss(register, resultReg));
+            Context.FreeRegister(resultReg);
+        }
+        else if (leftType == typeof(int) && rightType == typeof(int) && !resultReg.Equals(register))
         {
             Emit(new Instructions.Mov(register, resultReg));
             Context.FreeRegister(resultReg);
         }
+        
         Context.FreeRegister(rightReg);
     }
     
     //TODO: Rename to LoadExpression?
     //TODO: Add StoreExpression method?
+    //TODO: Do we really need a register arg for this?
     public void LoadNode(Node node, Register register)
     {
         var type = node.GetNodeType(Context);
@@ -457,9 +466,15 @@ public partial class Builder
                 }
                 break;
             case BinOp binOp:
-                if (binOp.TryGetIntValue(out int computedVal))
+                if (binOp.TryGetIntValue(out var intVar))
                 {
-                    Emit(new Instructions.Mov(register, computedVal));
+                    Emit(new Instructions.Mov(register, intVar));
+                }
+                else if (binOp.TryGetFloatValue(out var floatVal))
+                {
+                    var dataAddr = StoreFloat(floatVal);
+                    Emit(new Instructions.Pxor(register, register));
+                    Emit(new Instructions.Movss(register, dataAddr));
                 }
                 else
                 {

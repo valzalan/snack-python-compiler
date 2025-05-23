@@ -120,4 +120,17 @@ public static partial class Instructions
 
         public override string OpCode => "cvtss2sd";
     }
+    
+    public class Cvtsi2ss : DoubleOperandInstruction
+    {
+        public Cvtsi2ss(Register destination, MemoryLocation source) : base(destination, source)
+        {
+        }
+
+        public Cvtsi2ss(Register destination, Register source) : base(destination, source)
+        {
+        }
+
+        public override string OpCode => "cvtsi2ss";
+    }
 }

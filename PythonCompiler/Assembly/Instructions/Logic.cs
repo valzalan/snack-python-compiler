@@ -79,7 +79,6 @@ public static partial class Instructions
         public override string OpCode => "xor";
     }
     
-    //TODO: DIFFERENTIATE BETWEEN XMM AND REGULAR REGISTERS
     public class Pxor : DoubleOperandInstruction
     {
         public Pxor(Register destination, Register source) : base(destination, source)
