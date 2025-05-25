@@ -223,14 +223,29 @@ public static class Registers
     
     #endregion
 
-    public static Register GetArgRegister(int pos)
+    public static Register GetArgRegister(int pos, bool isFloatingPoint)
     {
-        if (pos == 0) return RDI;
-        if (pos == 1) return RSI;
-        if (pos == 2) return RDX;
-        if (pos == 3) return RCX;
-        if (pos == 4) return R8;
-        if (pos == 5) return R9;
+        if (isFloatingPoint)
+        {
+            if (pos == 0) return Xmm0;
+            if (pos == 1) return Xmm1;
+            if (pos == 2) return Xmm2;
+            if (pos == 3) return Xmm3;
+            if (pos == 4) return Xmm4;
+            if (pos == 5) return Xmm5;
+            if (pos == 6) return Xmm6;
+            if (pos == 7) return Xmm7;
+        }
+        else
+        {
+            if (pos == 0) return RDI;
+            if (pos == 1) return RSI;
+            if (pos == 2) return RDX;
+            if (pos == 3) return RCX;
+            if (pos == 4) return R8;
+            if (pos == 5) return R9;
+        }
+        
         throw new ArgumentException();
     }
 }

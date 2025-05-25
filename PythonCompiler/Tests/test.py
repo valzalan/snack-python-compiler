@@ -5,6 +5,16 @@ print(1)
 print(1.1)
 print(True)
 print(False)
+print(3 + 2 * 4 - 1)
+
+#Assignments
+print("----- Assignments -----")
+x = 7
+y = 5
+z = x
+print(y)
+print(z)
+print(x)
 
 # TODO: TEST FLOAT TYPES
 #Arithmetic
@@ -12,201 +22,275 @@ print("----- Binary operators -----")
 x = 1
 y = 2
 a = x + y
-print("int add:", a)
+print("int add:")
+print(a)
 
 x = 1.1
 y = 2.2
 a = x + y
-print("float add:", a)
+print("float add:")
+print(a)
+
+x = 1
+y = 2.2
+a = x + y
+print("int, float add:")
+print(a)
+
+x = 1.1
+y = 2
+a = x + y
+print("float, int add:")
+print(a)
 
 x = 5
 y = 3
 a = x - y
-print("int sub:", a)
+print("int sub:")
+print(a)
 
 x = 5.5
 y = 3.3
 a = x - y
-print("float sub:", a)
+print("float sub:")
+print(a)
+
+x = 5
+y = 3.3
+a = x - y
+print("int, float sub:")
+print(a)
+
+x = 5.5
+y = 3
+a = x - y
+print("float, int sub:")
+print(a)
 
 x = 2
 y = 4
 a = x * y
-print("int mult:", a)
+print("int mult:")
+print(a)
 
 x = 2.2
 y = 4.4
 a = x * y
-print("float mult:", a)
+print("float mult:")
+print(a)
+
+x = 2
+y = 4.4
+a = x * y
+print("int, float mult:")
+print(a)
+
+x = 2.2
+y = 4
+a = x * y
+print("float, int mult:")
+print(a)
 
 x = 4
 y = 2
 a = x / y
-print("int div:", a)
+print("int div:")
+print(a)
 
+#
 x = 4.4
 y = 2.2
 a = x / y
-print("float div:", a)
+print("float div:")
+print(a)
 
-x = 9
+x = 4
+y = 2.2
+a = x / y
+print("int, float div:")
+print(a)
+
+x = 4.4
 y = 2
-a = x % y
-print("int mod:", a)
+a = x / y
+print("float, int div:")
+print(a)
 
-# TODO:!!
-# x = 9.9
-# y = 2.2
+a = 2
+c = 4.7
+d = 9
+x = d / a * c / d
+print("d / a * c / d:")
+print(x)
+
+n = 4
+x = (n * (n + 1) / 2) * (2 * n + 1) / 3
+print("(n * (n + 1) / 2) * (2 * n + 1) / 3:")
+print(x)
+
+# 
+# x = (-1 + 3) * -(3 * 3)
+# print("(-1 + 3) * -(3 * 3):")
+# print(x)
+
+# x = 9
+# y = 2
 # a = x % y
-# print("float mod:", a)
-
-x = 4
-y = 2
-a = x ** y
-print("int pow:", a)
-
-# TODO:!!
-# x = 4.4
-# y = 2.2
+# print("int mod:", a)
+# 
+# # TODO:!!
+# # x = 9.9
+# # y = 2.2
+# # a = x % y
+# # print("float mod:", a)
+# 
+# x = 4
+# y = 2
 # a = x ** y
-# print("float pow:", a)
-
-x = 4
-y = 2
-a = x & y
-print("And:", a)
-
-x = 4
-y = 2
-a = x | y
-print("Or:", a)
-
-x = 4
-y = 2
-a = x ^ y
-print("Xor:", a)
-
-x = 4
-y = 2
-a = x << y
-print("LeftShift:", a)
-
-x = 4
-y = 2
-a = x >> y
-print("RightShift:", a)
-
-print("----- AugAssignment -----")
-#AugAssignment
-x = 1
-x += 1
-print(x)
-
-x *= 3
-print(x)
-
-x -= 1
-print(x)
-
-x = 8
-x /= 2
-print(x)
-
-#Conditionals
-print("----- Conditionals -----")
-
-if True:
-    print("const true")
-
-if False:
-    print("const false")
-else:
-    print("else const false")
-
-x = True
-if x:
-    print("var true")
-
-x = False
-y = True
-if x:
-    print("var false")
-elif y:
-    print("var elif true")
-else:
-    print("var else")
-
-x = 2
-y = 1
-if x < y:
-    x = 3
-elif x == y:
-    x = 5
-else:
-    x = 7
-y = 9
-print(x)
-print(y)
-
-# #Loops
-print("----- Loops -----")
-
-for i in range(-10, 0):
-    print(i)
-
-for i in range(0, 5, 2):
-    print(i)
-
-for i in range(7, 0, -1):
-    print(i)
-
-for i in range(0, 10):
-    print(i)
-    if i == 5:
-        continue
-
-for i in range(0, 10):
-    print(i)
-    if i == 3:
-        break
-        
-
-# #Functions
-print("----- Functions -----")
-
-def func1(n1, n2, n3):
-    print(n1, n2, n3)
-
-func1(1, 2, 3)
-
-# TODO: !!!
-# def func2(n1, n2, n3, n4, n5, n6, n7, n8, n9):
-#     print(n1, n2, n3, n4, n5, n6, n7, n8, n9)
+# print("int pow:", a)
 # 
-# func2(1, 2, 3, 4, 5, 6, 7, 8, 9)
-
-#Arrays
-print("----- Arrays -----")
-
-arr = [11, 22, 33, 44]
-print(arr[0])
-print(arr[1])
-print(arr[2])
-print(arr[3])
-
-# TODO: !!!
-arr2 = [11, 22, 33, 44, 55, 66]
-n = 1
-arr3 = [0, 1, 2, 3]
-arr4 = [0, 1, 2, 3]
-for i in range(arr4[0], arr3[3]):
-    print(arr2[arr3[arr4[i]]])
-
-# TODO: !!!
-# x = [5,6,7]
-# y = x
-# z = [11, 22, 33]
-
-# y[1] = z[2]
+# # TODO:!!
+# # x = 4.4
+# # y = 2.2
+# # a = x ** y
+# # print("float pow:", a)
 # 
-# print(x[1])
+# x = 4
+# y = 2
+# a = x & y
+# print("And:", a)
+# 
+# x = 4
+# y = 2
+# a = x | y
+# print("Or:", a)
+# 
+# x = 4
+# y = 2
+# a = x ^ y
+# print("Xor:", a)
+# 
+# x = 4
+# y = 2
+# a = x << y
+# print("LeftShift:", a)
+# 
+# x = 4
+# y = 2
+# a = x >> y
+# print("RightShift:", a)
+# 
+# print("----- AugAssignment -----")
+# #AugAssignment
+# x = 1
+# x += 1
+# print(x)
+# 
+# x *= 3
+# print(x)
+# 
+# x -= 1
+# print(x)
+# 
+# x = 8
+# x /= 2
+# print(x)
+# 
+# #Conditionals
+# print("----- Conditionals -----")
+# 
+# if True:
+#     print("const true")
+# 
+# if False:
+#     print("const false")
+# else:
+#     print("else const false")
+# 
+# x = True
+# if x:
+#     print("var true")
+# 
+# x = False
+# y = True
+# if x:
+#     print("var false")
+# elif y:
+#     print("var elif true")
+# else:
+#     print("var else")
+# 
+# x = 2
+# y = 1
+# if x < y:
+#     x = 3
+# elif x == y:
+#     x = 5
+# else:
+#     x = 7
+# y = 9
+# print(x)
+# print(y)
+# 
+# # #Loops
+# print("----- Loops -----")
+# 
+# for i in range(-10, 0):
+#     print(i)
+# 
+# for i in range(0, 5, 2):
+#     print(i)
+# 
+# for i in range(7, 0, -1):
+#     print(i)
+# 
+# for i in range(0, 10):
+#     print(i)
+#     if i == 5:
+#         continue
+# 
+# for i in range(0, 10):
+#     print(i)
+#     if i == 3:
+#         break
+#         
+# 
+# # #Functions
+# print("----- Functions -----")
+# 
+# def func1(n1, n2, n3):
+#     print(n1, n2, n3)
+# 
+# func1(1, 2, 3)
+# 
+# # TODO: !!!
+# # def func2(n1, n2, n3, n4, n5, n6, n7, n8, n9):
+# #     print(n1, n2, n3, n4, n5, n6, n7, n8, n9)
+# # 
+# # func2(1, 2, 3, 4, 5, 6, 7, 8, 9)
+# 
+# #Arrays
+# print("----- Arrays -----")
+# 
+# arr = [11, 22, 33, 44]
+# print(arr[0])
+# print(arr[1])
+# print(arr[2])
+# print(arr[3])
+# 
+# # TODO: !!!
+# arr2 = [11, 22, 33, 44, 55, 66]
+# n = 1
+# arr3 = [0, 1, 2, 3]
+# arr4 = [0, 1, 2, 3]
+# for i in range(arr4[0], arr3[3]):
+#     print(arr2[arr3[arr4[i]]])
+# 
+# # TODO: !!!
+# # x = [5,6,7]
+# # y = x
+# # z = [11, 22, 33]
+# 
+# # y[1] = z[2]
+# # 
+# # print(x[1])

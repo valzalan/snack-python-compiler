@@ -1,5 +1,6 @@
 ﻿using Python.Runtime;
 using PythonCompiler.Assembly;
+using PythonCompiler.Ir;
 using PythonCompiler.PythonAst;
 
 namespace PythonCompiler;
@@ -17,9 +18,22 @@ public class Program
         var path = Path.Combine(ProjectDir, readAstScriptPath);
         var content = File.ReadAllText(path);
         var pyAst = GetPythonAst(content);
-
+        
+        // IR VERSION
+        var irGenerator = new IrBuilder();
+        irGenerator.Build(pyAst.Body);
+        irGenerator.PrintInstructions();
+        
         var generator = new Generator();
-        generator.ProcessModule(pyAst);
+        generator.ProcessIR(irGenerator.IrInstructions);
+        //
+        
+        
+        // OLD VERSION
+        // var generator = new Generator();
+        // generator.ProcessModule(pyAst);
+        //
+        
         var assemblyStr = generator.GenerateAssemblyFileContent();
         Console.Write(assemblyStr);
         

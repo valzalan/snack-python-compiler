@@ -24,7 +24,7 @@ public partial class Builder
     public List<Subroutine> ConvertToSubroutines()
     {
         var result = new List<Subroutine>();
-        result.Add(new Subroutine(this));
+        result.Add(new Subroutine(Label, Lines));
         result.AddRange(Subroutines);
         return result;
     }
@@ -109,7 +109,7 @@ public partial class Builder
         {
             var arg = functionDef.Args.Args[i];
             var variable = builder.Context.SetVariable(typeof(int), arg.Name);
-            var reg = Registers.GetArgRegister(i);
+            var reg = Registers.GetArgRegister(i, false);
             builder.Emit(new Instructions.Mov(variable.Address, reg));
         }
         
@@ -533,7 +533,7 @@ public partial class Builder
                         //TODO: Pass type info to func def
                         if (i < 6)
                         {
-                            var reg = Registers.GetArgRegister(i);
+                            var reg = Registers.GetArgRegister(i, false);
                             LoadNode(callNode.Args[i], reg);
                         }
                         else

@@ -110,10 +110,11 @@ public class Context
     {
         return CurrentOffset - OffsetSize.Bytes;
     }
-    
+
+    private int _tempVarCount;
     public string GetTempVariableName()
     {
-        return $"~temp{Variables.Count}";
+        return $"~temp{_tempVarCount++}";
     }
 
     public Variable SetVariable(Type type, string? name = null, bool isList = false)

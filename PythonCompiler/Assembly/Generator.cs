@@ -1,3 +1,5 @@
+using PythonCompiler.Codegen;
+using PythonCompiler.Ir;
 using PythonCompiler.PythonAst;
 
 namespace PythonCompiler.Assembly;
@@ -14,6 +16,14 @@ public class Generator
     {
         var main = new Builder(MainLabel);
         main.Generate(module.Body);
+        main.GenExit();
+        Subroutines.AddRange(main.ConvertToSubroutines());
+    }
+
+    public void ProcessIR(List<IrInstruction> irInstructions)
+    {
+        var main = new CodeGenerator(MainLabel);
+        main.ProcessIr(irInstructions);
         main.GenExit();
         Subroutines.AddRange(main.ConvertToSubroutines());
     }
@@ -92,11 +102,11 @@ public class Generator
 }
 
 public class Subroutine
-{
-    public Subroutine(Builder builder)
+{ 
+    public Subroutine(Label label, List<string> lines)
     {
-        Label = builder.Label;
-        Lines = builder.Lines;
+        Label = label;
+        Lines = lines;
     }
 
     public Label Label;

@@ -108,8 +108,13 @@ public static partial class Instructions
         public override string OpCode => "cdq";
     }
 
+    // Convert float to double
     public class Cvtss2sd : DoubleOperandInstruction
     {
+        // Combinations:
+        // XmmRegister - Memory
+        // XmmRegister - XmmRegister
+        
         public Cvtss2sd(Register destination, MemoryLocation source) : base(destination, source)
         {
         }
@@ -121,8 +126,13 @@ public static partial class Instructions
         public override string OpCode => "cvtss2sd";
     }
     
+    // Convert int to float
     public class Cvtsi2ss : DoubleOperandInstruction
     {
+        // Combinations:
+        // XmmRegister - Memory
+        // XmmRegister - Register
+        
         public Cvtsi2ss(Register destination, MemoryLocation source) : base(destination, source)
         {
         }
@@ -132,5 +142,23 @@ public static partial class Instructions
         }
 
         public override string OpCode => "cvtsi2ss";
+    }
+    
+    // Convert float to int
+    public class Cvttss2si : DoubleOperandInstruction
+    {
+        // Combinations:
+        // Register - Memory
+        // Register - XmmRegister
+        
+        public Cvttss2si(Register destination, MemoryLocation source) : base(destination, source)
+        {
+        }
+
+        public Cvttss2si(Register destination, Register source) : base(destination, source)
+        {
+        }
+
+        public override string OpCode => "cvttss2si";
     }
 }

@@ -1,5 +1,10 @@
 # EXAMPLE SCRIPTS
 
+x = 5.5
+y = 3.3
+a = x - y
+print(a)
+
 # ---------- Factorial ----------
 # Result for num=6: 720
 # def factorial(num):

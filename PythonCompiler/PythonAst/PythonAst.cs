@@ -1,5 +1,6 @@
 using Python.Runtime;
 using PythonCompiler.Assembly;
+using PythonCompiler.Ir;
 
 namespace PythonCompiler.PythonAst;
 
@@ -600,6 +601,59 @@ public static class PythonAstExtensions
                     var baseVar = context.GetVariable(listName2); 
                     return baseVar.Type;
                 }
+            case Call _:
+                //TODO: Other return types
+                return typeof(int);
+            default:
+                throw new NotImplementedException();
+        }
+    }
+    
+    public static Type GetNodeType(this Node node, IrContext context)
+    {
+        switch (node)
+        {
+            //TODO: add every node possible!!
+            case Name name:
+                var variable = context.GetVariable(name.Id);
+                return variable.Type;
+            case Constant constant:
+                if (constant.Value is IntConstant) return typeof(int);
+                if (constant.Value is FloatConstant) return typeof(float);
+                if (constant.Value is StringConstant) return typeof(string);
+                if (constant.Value is BoolConstant) return typeof(bool);
+                throw new NotImplementedException();
+            case Assign assign:
+                return assign.Value.GetNodeType(context);
+            case AugAssign augAssign:
+                //TODO: Implicit conversions!!
+                return augAssign.Value.GetNodeType(context);
+            case BinOp binOp:
+                if (binOp.Operator is BinaryOperators.Div) return typeof(float);
+                var leftType = binOp.Left.GetNodeType(context);
+                var rightType = binOp.Right.GetNodeType(context);
+                if (leftType == rightType) return leftType;
+                // TODO: Implicit conversions!!
+                if (leftType == typeof(float) || rightType == typeof(float)) return typeof(float);
+                throw new NotImplementedException();
+            case UnaryOp unaryOp:
+                return unaryOp.Operand.GetNodeType(context);
+            case BoolOp _:
+                return typeof(bool);
+            case Compare compare:
+                return typeof(bool);
+            // case Subscript subscript:
+            //     // if (subscript.TryGetNameAndIndex(out var listName, out var index))
+            //     // {
+            //     //     var item = context.GetListItem(listName, index);
+            //     //     return item.Type;
+            //     // }
+            //     // else
+            //     // {
+            //         subscript.Value.TryGetNameValue(out var listName2);
+            //         var baseVar = context.GetVariable(listName2); 
+            //         return baseVar.Type;
+            //     // }
             case Call _:
                 //TODO: Other return types
                 return typeof(int);
