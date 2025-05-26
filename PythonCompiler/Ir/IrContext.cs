@@ -6,7 +6,17 @@ public class IrContext
 
     public VirtualRegister GetNewVirtualRegister(bool isFloat)
     {
-        return new VirtualRegister(_virtualRegisterCount++, isFloat);
+        return new VirtualRegister(_virtualRegisterCount++, isFloat, false, false);
+    }
+
+    public VirtualRegister GetNewVirtualArgRegister(int pos, bool isFloat)
+    {
+        return new VirtualRegister(pos, isFloat, true, false);
+    }
+
+    public VirtualRegister GetVirtualReturnRegister(bool isFloat)
+    {
+        return new VirtualRegister(0, isFloat, false, true);
     }
 
     private Dictionary<string, IrVariable> _variableTable = [];

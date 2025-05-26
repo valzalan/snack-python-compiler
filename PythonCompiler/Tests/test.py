@@ -179,6 +179,43 @@ x = a % b
 print("int mod:")
 print(x)
 
+a = 2
+b = 4
+x = a ** b
+print("int pow:")
+print(x)
+
+a = 2
+b = 0
+x = a ** b
+print("int pow 0 exp:")
+print(x)
+
+a = 2
+b = 1
+x = a ** b
+print("int pow 1 exp:")
+print(x)
+
+a = 2.2
+b = 4.4
+x = a ** b
+print("float pow:")
+print(x)
+
+a = 2
+b = 4.4
+x = a ** b
+print("int, float pow:")
+print(x)
+
+a = 2.2
+b = 4
+x = a ** b
+print("float, int pow:")
+print(x)
+
+
 # 
 # # TODO:!!
 # # x = 9.9

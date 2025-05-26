@@ -265,7 +265,7 @@ public partial class Builder
             case BinaryOperators.Pow:
                 Emit(new Instructions.Mov(Registers.RDI, leftReg));
                 Emit(new Instructions.Mov(Registers.RSI, rightReg));
-                Emit(new Instructions.Call(Generator.PowerLabel));
+                // Emit(new Instructions.Call(Generator.IntPowLabel));
                 return Registers.RAX;
             //TODO: Check
             case BinaryOperators.FloorDiv:

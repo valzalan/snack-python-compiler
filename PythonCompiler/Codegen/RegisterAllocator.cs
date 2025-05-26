@@ -7,20 +7,31 @@ public static class RegisterAllocator
 {
     //TODO: SPILL SPILL!
     
-    //TODO: Check, something might not be right here
-    public static Dictionary<VirtualRegister, Register> Allocate(Context context, List<IrInstruction> ir)
+    public static Dictionary<string, Register> Allocate(Context context, List<IrInstruction> ir)
     {
-        var result = new Dictionary<VirtualRegister, Register>();
+        var result = new Dictionary<string, Register>();
         for (var i = 0; i < ir.Count; i++)
         {
-            var vregs = ir[i].GetVirtualRegisters();
-            foreach (var vreg in vregs)
+            foreach (var vreg in ir[i].Registers)
             {
                 // If not already mapped
-                if (!result.ContainsKey(vreg))
+                if (!result.ContainsKey(vreg.Name))
                 {
-                    var realReg = context.ReserveNextRegister(vreg.IsFloat);
-                    result.Add(vreg, realReg);
+                    if (vreg.IsArg)
+                    {
+                        var realReg = Registers.GetArgRegister(vreg.Id, vreg.IsFloat);
+                        result.Add(vreg.Name, realReg);
+                    }
+                    else if (vreg.IsReturn)
+                    {
+                        var realReg = vreg.IsFloat ? Registers.Xmm0 : Registers.RDX;
+                        result.Add(vreg.Name, realReg);
+                    }
+                    else
+                    {
+                        var realReg = context.ReserveNextRegister(vreg.IsFloat);
+                        result.Add(vreg.Name, realReg);
+                    }
                 }
             }
             
@@ -40,11 +51,11 @@ public static class RegisterAllocator
         return result;
     }
 
-    public static bool CheckLiveness(VirtualRegister vreg, List<IrInstruction> ir)
+    public static bool CheckLiveness(string vregName, List<IrInstruction> ir)
     {
         foreach (var instr in ir)
         {
-            if (instr.GetVirtualRegisters().Any(r => r.Id == vreg.Id)) return true;
+            if (instr.Registers.Any(r => r.Name == vregName)) return true;
         }
         return false;
     }

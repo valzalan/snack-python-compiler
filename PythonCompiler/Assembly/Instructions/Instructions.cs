@@ -126,6 +126,24 @@ public static partial class Instructions
         public override string OpCode => "cvtss2sd";
     }
     
+    // Convert double to float
+    public class Cvtsd2ss : DoubleOperandInstruction
+    {
+        // Combinations:
+        // XmmRegister - Memory
+        // XmmRegister - XmmRegister
+        
+        public Cvtsd2ss(Register destination, MemoryLocation source) : base(destination, source)
+        {
+        }
+
+        public Cvtsd2ss(Register destination, Register source) : base(destination, source)
+        {
+        }
+
+        public override string OpCode => "cvtsd2ss";
+    }
+    
     // Convert int to float
     public class Cvtsi2ss : DoubleOperandInstruction
     {
@@ -144,7 +162,44 @@ public static partial class Instructions
         public override string OpCode => "cvtsi2ss";
     }
     
-    // Convert float to int
+    // Convert int to double
+    public class Cvtsi2sd : DoubleOperandInstruction
+    {
+        // Combinations:
+        // XmmRegister - Memory
+        // XmmRegister - Register
+        
+        public Cvtsi2sd(Register destination, MemoryLocation source) : base(destination, source)
+        {
+        }
+    
+        public Cvtsi2sd(Register destination, Register source) : base(destination, source)
+        {
+        }
+    
+        public override string OpCode => "cvtsi2sd";
+    }
+    
+    // Convert double to int
+    public class Cvtsd2si : DoubleOperandInstruction
+    {
+        // Combinations:
+        // Register - Memory
+        // Register - XmmRegister
+        
+        public Cvtsd2si(Register destination, MemoryLocation source) : base(destination, source)
+        {
+        }
+    
+        public Cvtsd2si(Register destination, Register source) : base(destination, source)
+        {
+        }
+    
+        public override string OpCode => "cvtsd2si";
+    }
+    
+    
+    // Convert float to int with truncation
     public class Cvttss2si : DoubleOperandInstruction
     {
         // Combinations:

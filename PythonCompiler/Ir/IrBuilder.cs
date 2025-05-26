@@ -1,3 +1,5 @@
+using PythonCompiler.Assembly;
+
 namespace PythonCompiler.Ir;
 
 using PythonCompiler.PythonAst;
@@ -71,7 +73,7 @@ public class IrBuilder
     public void GenPrint(Node node)
     {
         var type = node.GetNodeType(Context);
-        var vreg = Context.GetNewVirtualRegister(type == typeof(float));
+        var vreg = Context.GetNewVirtualArgRegister(0, type == typeof(float));
         LoadNode(node, vreg);
         Emit(new IrCall("print", [vreg])
         {
@@ -122,7 +124,7 @@ public class IrBuilder
             {
                 //TODO: Temp only required for floats
                 var tempReg = Context.GetNewVirtualRegister(true);
-                Emit(new IrNeg(destination){Type = type, TempReg = tempReg});
+                Emit(new IrNeg(destination, tempReg){Type = type});
                 break;
             }
             // +
@@ -134,7 +136,7 @@ public class IrBuilder
             case UnaryOperators.Not:
             {
                 var tempReg = Context.GetNewVirtualRegister(false);
-                Emit(new IrNot(destination){TempReg = tempReg});
+                Emit(new IrNot(destination, tempReg));
                 break;
             }
             // ~
@@ -158,16 +160,18 @@ public class IrBuilder
         if ((isDiv && leftType == typeof(int)) || (rightType == typeof(float) && leftType == typeof(int)))
         {
             var freg = Context.GetNewVirtualRegister(true);
-            Emit(new IrConvert(freg, leftReg));
+            Emit(new IrConvert(freg, leftReg, typeof(float), typeof(int)));
             leftReg = freg;
+            leftType = typeof(float);
         }
         var rightReg = Context.GetNewVirtualRegister(rightType == typeof(float));
         LoadNode(binOp.Right, rightReg);
         if ((isDiv && rightType == typeof(int)) || (leftType == typeof(float) && rightType == typeof(int)))
         {
             var freg = Context.GetNewVirtualRegister(true);
-            Emit(new IrConvert(freg, rightReg));
+            Emit(new IrConvert(freg, rightReg, typeof(float), typeof(int)));
             rightReg = freg;
+            rightType = typeof(float);
         }
 
         var resultType = binOp.GetNodeType(Context);
@@ -189,27 +193,16 @@ public class IrBuilder
             case BinaryOperators.Mod:
                 Emit(new IrMod(leftReg, rightReg, register, resultType));
                 break;
-            //     if (leftType == typeof(int) && rightType == typeof(int))
-            //     {
-            //         Emit(new Instructions.Mov(Registers.RAX, leftReg));
-            //         Emit(new Instructions.Cdq());
-            //         Emit(new Instructions.Idiv(rightReg));
-            //         return Registers.RDX;
-            //     }
-            //     if (leftType == typeof(float) && rightType == typeof(float))
-            //     {
-            //         // TODO: Need to know memory location instead of register here
-            //         // fld DWORD [rbp-16]
-            //         // fld DWORD [rbp-8]
-            //         // fprem
-            //         // fstp DWORD [rbp-24]
-            //     }
-            //     return leftReg;
-            // case BinaryOperators.Pow:
-            //     Emit(new Instructions.Mov(Registers.RDI, leftReg));
-            //     Emit(new Instructions.Mov(Registers.RSI, rightReg));
-            //     Emit(new Instructions.Call(Generator.PowerLabel));
-            //     return Registers.RAX;
+            case BinaryOperators.Pow:
+                //TODO: Figure out function implementation
+                var argReg1 = Context.GetNewVirtualArgRegister(0, true);
+                var argReg2 = Context.GetNewVirtualArgRegister(1, true);
+                var retReg = Context.GetVirtualReturnRegister(true);
+                Emit(new IrConvert(argReg1, leftReg, typeof(double), leftType));
+                Emit(new IrConvert(argReg2, rightReg, typeof(double), rightType));
+                Emit(new IrCall(Generator.PowLabel.Name, [argReg1, argReg2]));
+                Emit(new IrConvert(register, retReg, resultType, typeof(double)));
+                break;
             // //TODO: Check
             // case BinaryOperators.FloorDiv:
             //     Emit(new Instructions.Mov(Registers.RAX, leftReg));

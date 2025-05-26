@@ -16,21 +16,24 @@ public enum Operation
 
 public class VirtualRegister
 {
-    public VirtualRegister(int id, bool isFloat)
+    //TODO: Add register type as enums instead
+    public VirtualRegister(int id, bool isFloat, bool isArg, bool isReturn)
     {
         Id = id;
         IsFloat = isFloat;
+        IsArg = isArg;
+        IsReturn = isReturn;
+        Name = $"{(isFloat ? "f" : "r")}{(isArg ? "Arg" : "")}{(isReturn ? "Ret" : "")}{id}";
     }
 
-    public int Id;
-    public bool IsFloat;
+    public readonly int Id;
+    public readonly bool IsFloat;
+    public readonly bool IsArg;
+    public readonly bool IsReturn;
+    
+    public readonly string Name;
 
-    public override string ToString() => $"{(IsFloat ? "f" : "r")}{Id}";
-
-    public override bool Equals(object? obj)
-    {
-        return obj is VirtualRegister vreg && vreg.Id == Id;
-    }
+    public override string ToString() => Name;
 }
 
 public class IrVariable
@@ -44,17 +47,23 @@ public class IrVariable
 //TODO: Add operand class?
 public abstract class IrInstruction
 {
-    //TODO Use operand lists instead?
-    //TODO: Def store registers in a list and add them as necessary
-    public virtual List<VirtualRegister> GetVirtualRegisters()
+    protected IrInstruction()
     {
-        return [];
     }
+
+    protected IrInstruction(List<VirtualRegister> registers)
+    {
+        Registers = registers;
+    }
+
+    //TODO Use operand lists instead?
 
     public virtual string[] GetNames()
     {
         return [];
     }
+
+    public List<VirtualRegister> Registers = [];
     
     //TODO: Is this a good idea?
     public Type Type;
@@ -62,34 +71,35 @@ public abstract class IrInstruction
 
 public class IrConvert : IrInstruction
 {
-    public IrConvert(VirtualRegister destReg, VirtualRegister srcReg)
+    public IrConvert(VirtualRegister destReg, VirtualRegister srcReg, Type destType, Type srcType) 
+        : base([destReg, srcReg])
     {
         DestReg = destReg;
         SrcReg = srcReg;
+        DestType = destType;
+        SrcType = srcType;
     }
+
+    public Type DestType;
+    public Type SrcType;
 
     public VirtualRegister DestReg;
     public VirtualRegister SrcReg;
 
-    public override List<VirtualRegister> GetVirtualRegisters() => [DestReg, SrcReg];
-
-    public override string ToString() => $"CONVERT {DestReg}, {SrcReg}";
+    public override string ToString() => $"CONVERT {DestReg}({DestType.Name}), {SrcReg}({SrcType.Name})";
 }
 
 public class IrLoad : IrInstruction
 {
-    public IrLoad(VirtualRegister destination, string name, Type type)
+    public IrLoad(VirtualRegister destination, string name, Type type) : base([destination])
     {
-        //TODO: Remove later
-        if (destination.IsFloat && type != typeof(float)) throw new ArgumentException();
         Destination = destination;
         Name = name;
         Type = type;
     }
     
-    public IrLoad(VirtualRegister destination, object value, Type type)
+    public IrLoad(VirtualRegister destination, object value, Type type) : base([destination])
     {
-        if (destination.IsFloat && type != typeof(float)) throw new ArgumentException();
         Destination = destination;
         Value = value;
         Type = type;
@@ -106,16 +116,11 @@ public class IrLoad : IrInstruction
     }
 
     public override string ToString() => $"LOAD {Destination} {(IsImmediate ? Value : Name)}({Type.Name})";
-
-    public override List<VirtualRegister> GetVirtualRegisters()
-    {
-        return [Destination];
-    }
 }
 
 public class IrStore : IrInstruction
 {
-    public IrStore(string name, VirtualRegister source, Type type)
+    public IrStore(string name, VirtualRegister source, Type type) : base([source])
     {
         Name = name;
         Source = source;
@@ -129,7 +134,7 @@ public class IrStore : IrInstruction
         Type = type;
     }
     
-    public IrStore(string name, object value, Type type, VirtualRegister tempReg)
+    public IrStore(string name, object value, Type type, VirtualRegister tempReg) : base([tempReg])
     {
         Name = name;
         Value = value;
@@ -144,14 +149,6 @@ public class IrStore : IrInstruction
     public bool IsImmediate => Source == null;
 
     public override string ToString() => $"STORE {Name}, {Value ?? Source} {(Temp != null ? $"<- {Temp}" : "")}({Type.Name})";
-
-    public override List<VirtualRegister> GetVirtualRegisters()
-    {
-        var result = new List<VirtualRegister>();
-        if(Source != null) result.Add(Source);
-        if(Temp != null) result.Add(Temp);
-        return result;
-    }
     
     public override string[] GetNames()
     {
@@ -166,7 +163,7 @@ public class IrCall : IrInstruction
         FunctionName = functionName;
     }
     
-    public IrCall(string functionName, List<VirtualRegister> arguments)
+    public IrCall(string functionName, List<VirtualRegister> arguments) : base(arguments)
     {
         FunctionName = functionName;
         Arguments = arguments;
@@ -177,13 +174,12 @@ public class IrCall : IrInstruction
     
     // TODO: Multiple argument types?
     public override string ToString() => $"CALL {FunctionName}({string.Concat(Arguments)})";
-
-    public override List<VirtualRegister> GetVirtualRegisters() => Arguments;
 }
 
 public abstract class IrDoubleOperandInstruction : IrInstruction
 {
     public IrDoubleOperandInstruction(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg, Type type)
+        : base([leftReg, rightReg, destReg])
     {
         LeftReg = leftReg;
         RightReg = rightReg;
@@ -194,12 +190,7 @@ public abstract class IrDoubleOperandInstruction : IrInstruction
     public VirtualRegister LeftReg;
     public VirtualRegister RightReg;
     public VirtualRegister DestReg;
-
-    public override List<VirtualRegister> GetVirtualRegisters()
-    {
-        return [LeftReg, RightReg, DestReg];
-    }
-
+    
     public abstract string OpCode { get; }
 
     public override string ToString() => $"{OpCode} {LeftReg}, {RightReg} -> {DestReg}({Type.Name})";
@@ -207,7 +198,8 @@ public abstract class IrDoubleOperandInstruction : IrInstruction
 
 public class IrAdd : IrDoubleOperandInstruction
 {
-    public IrAdd(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg, Type type) : base(leftReg, rightReg, destReg, type)
+    public IrAdd(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg, Type type) 
+        : base(leftReg, rightReg, destReg, type)
     {
     }
 
@@ -216,7 +208,8 @@ public class IrAdd : IrDoubleOperandInstruction
 
 public class IrSub : IrDoubleOperandInstruction
 {
-    public IrSub(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg, Type type) : base(leftReg, rightReg, destReg, type)
+    public IrSub(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg, Type type) 
+        : base(leftReg, rightReg, destReg, type)
     {
     }
 
@@ -225,7 +218,8 @@ public class IrSub : IrDoubleOperandInstruction
 
 public class IrMult : IrDoubleOperandInstruction
 {
-    public IrMult(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg, Type type) : base(leftReg, rightReg, destReg, type)
+    public IrMult(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg, Type type) 
+        : base(leftReg, rightReg, destReg, type)
     {
     }
 
@@ -234,7 +228,8 @@ public class IrMult : IrDoubleOperandInstruction
 
 public class IrDiv : IrDoubleOperandInstruction
 {
-    public IrDiv(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg, Type type) : base(leftReg, rightReg, destReg, type)
+    public IrDiv(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg, Type type) 
+        : base(leftReg, rightReg, destReg, type)
     {
     }
 
@@ -243,7 +238,8 @@ public class IrDiv : IrDoubleOperandInstruction
 
 public class IrMod : IrDoubleOperandInstruction
 {
-    public IrMod(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg, Type type) : base(leftReg, rightReg, destReg, type)
+    public IrMod(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg, Type type) 
+        : base(leftReg, rightReg, destReg, type)
     {
     }
 
@@ -252,53 +248,40 @@ public class IrMod : IrDoubleOperandInstruction
 
 public class IrNeg : IrInstruction
 {
-    public IrNeg(VirtualRegister register)
+    public IrNeg(VirtualRegister register, VirtualRegister tempReg) : base([register, tempReg])
     {
         Register = register;
+        TempReg = tempReg;
     }
 
     public VirtualRegister Register;
     public VirtualRegister TempReg;
-
-    public override List<VirtualRegister> GetVirtualRegisters()
-    {
-        return [Register, TempReg];
-    }
 
     public override string ToString() => $"NEG {Register}";
 }
 
 public class IrNot : IrInstruction
 {
-    public IrNot(VirtualRegister register)
+    public IrNot(VirtualRegister register, VirtualRegister tempReg) : base([register, tempReg])
     {
         Register = register;
+        TempReg = tempReg;
     }
 
     public VirtualRegister Register;
     public VirtualRegister TempReg;
-
-    public override List<VirtualRegister> GetVirtualRegisters()
-    {
-        return [Register, TempReg];
-    }
 
     public override string ToString() => $"NOT {Register}";
 }
 
 public class IrInvert : IrInstruction
 {
-    public IrInvert(VirtualRegister register)
+    public IrInvert(VirtualRegister register) : base([register])
     {
         Register = register;
     }
 
     public VirtualRegister Register;
-
-    public override List<VirtualRegister> GetVirtualRegisters()
-    {
-        return [Register];
-    }
 
     public override string ToString() => $"INVERT {Register}";
 }

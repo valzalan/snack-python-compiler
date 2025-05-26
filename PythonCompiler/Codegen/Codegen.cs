@@ -17,7 +17,7 @@ public class CodeGenerator
         Context = context ?? new Context();
     }
     
-    private Dictionary<VirtualRegister, Register> _registerMap = new();
+    private Dictionary<string, Register> _registerMap = new();
     private Dictionary<string, MemoryLocation> _memoryMap = new();
 
     public Label Label;
@@ -117,12 +117,12 @@ public class CodeGenerator
                 throw new NotImplementedException();
         }
     }
-
+    
     private void GenMod(IrMod ir)
     {
-        var leftReg = _registerMap[ir.LeftReg];
-        var rightReg = _registerMap[ir.RightReg];
-        var destReg = _registerMap[ir.DestReg];
+        var leftReg = _registerMap[ir.LeftReg.Name];
+        var rightReg = _registerMap[ir.RightReg.Name];
+        var destReg = _registerMap[ir.DestReg.Name];
         
         if (ir.Type == typeof(int))
         {
@@ -145,14 +145,14 @@ public class CodeGenerator
 
     private void GenInvert(IrInvert ir)
     {
-        var reg = _registerMap[ir.Register];
+        var reg = _registerMap[ir.Register.Name];
         Emit(new Instructions.Not(reg));
     }
 
     private void GenNot(IrNot ir)
     {
-        var reg = _registerMap[ir.Register];
-        var tempReg = _registerMap[ir.TempReg];
+        var reg = _registerMap[ir.Register.Name];
+        var tempReg = _registerMap[ir.TempReg.Name];
         // Mask
         Emit(new Instructions.Mov(tempReg, 1));
         Emit(new Instructions.Xor(reg, tempReg));
@@ -160,14 +160,14 @@ public class CodeGenerator
 
     private void GenNeg(IrNeg ir)
     {
-        var reg = _registerMap[ir.Register];
+        var reg = _registerMap[ir.Register.Name];
         if (ir.Type == typeof(int))
         {
             Emit(new Instructions.Neg(reg));
         }
         else if (ir.Type == typeof(float))
         {
-            var tempReg = _registerMap[ir.TempReg];
+            var tempReg = _registerMap[ir.TempReg.Name];
             Emit(new Instructions.Movss(tempReg, Generator.SignBitMask32.Address));
             Emit(new Instructions.Xorps(reg, tempReg));
         }
@@ -175,24 +175,44 @@ public class CodeGenerator
 
     private void GenConvert(IrConvert ir)
     {
-        var dest = _registerMap[ir.DestReg];
-        var src = _registerMap[ir.SrcReg];
+        var dest = _registerMap[ir.DestReg.Name];
+        var src = _registerMap[ir.SrcReg.Name];
         
-        if (ir.DestReg.IsFloat)
+        if (ir.SrcType == typeof(int) && ir.DestType == typeof(float))
         {
             Emit(new Instructions.Cvtsi2ss(dest, src));
         }
-        else if (ir.SrcReg.IsFloat)
+        else if (ir.SrcType == typeof(int) && ir.DestType == typeof(double))
+        {
+            Emit(new Instructions.Cvtsi2sd(dest, src));
+        }
+        else if (ir.SrcType == typeof(float) && ir.DestType == typeof(int))
         {
             Emit(new Instructions.Cvttss2si(dest, src));
+        }
+        else if (ir.SrcType == typeof(float) && ir.DestType == typeof(double))
+        {
+            Emit(new Instructions.Cvtss2sd(dest, src));
+        }
+        else if (ir.SrcType == typeof(double) && ir.DestType == typeof(int))
+        {
+            Emit(new Instructions.Cvtsd2si(dest, src));
+        }
+        else if (ir.SrcType == typeof(double) && ir.DestType == typeof(float))
+        {
+            Emit(new Instructions.Cvtsd2ss(dest, src));
+        }
+        else
+        {
+            throw new NotImplementedException();
         }
     }
 
     public void GenAdd(IrAdd ir)
     {
-        var leftReg = _registerMap[ir.LeftReg];
-        var rightReg = _registerMap[ir.RightReg];
-        var destReg = _registerMap[ir.DestReg];
+        var leftReg = _registerMap[ir.LeftReg.Name];
+        var rightReg = _registerMap[ir.RightReg.Name];
+        var destReg = _registerMap[ir.DestReg.Name];
 
         if (ir.Type == typeof(int))
         {
@@ -208,9 +228,9 @@ public class CodeGenerator
     
     public void GenSub(IrSub ir)
     {
-        var leftReg = _registerMap[ir.LeftReg];
-        var rightReg = _registerMap[ir.RightReg];
-        var destReg = _registerMap[ir.DestReg];
+        var leftReg = _registerMap[ir.LeftReg.Name];
+        var rightReg = _registerMap[ir.RightReg.Name];
+        var destReg = _registerMap[ir.DestReg.Name];
 
         if (ir.Type == typeof(int))
         {
@@ -226,9 +246,9 @@ public class CodeGenerator
     
     public void GenMult(IrMult ir)
     {
-        var leftReg = _registerMap[ir.LeftReg];
-        var rightReg = _registerMap[ir.RightReg];
-        var destReg = _registerMap[ir.DestReg];
+        var leftReg = _registerMap[ir.LeftReg.Name];
+        var rightReg = _registerMap[ir.RightReg.Name];
+        var destReg = _registerMap[ir.DestReg.Name];
         
         if (ir.Type == typeof(int))
         {
@@ -244,9 +264,9 @@ public class CodeGenerator
     
     public void GenDiv(IrDiv ir)
     {
-        var leftReg = _registerMap[ir.LeftReg];
-        var rightReg = _registerMap[ir.RightReg];
-        var destReg = _registerMap[ir.DestReg];
+        var leftReg = _registerMap[ir.LeftReg.Name];
+        var rightReg = _registerMap[ir.RightReg.Name];
+        var destReg = _registerMap[ir.DestReg.Name];
         
         if (ir.Type == typeof(int))
         {
@@ -264,7 +284,7 @@ public class CodeGenerator
     
     public void GenLoad(IrLoad ir)
     {
-        var reg = _registerMap[ir.Destination];
+        var reg = _registerMap[ir.Destination.Name];
         if (ir.Type == typeof(int))
         {
             if (ir.IsImmediate)
@@ -338,7 +358,7 @@ public class CodeGenerator
             }
             else
             {
-                var reg = _registerMap[ir.Source];
+                var reg = _registerMap[ir.Source.Name];
                 Emit(new Instructions.Mov(address, reg));
             }
         }
@@ -351,7 +371,7 @@ public class CodeGenerator
             }
             else
             {
-                var reg = _registerMap[ir.Source];
+                var reg = _registerMap[ir.Source.Name];
                 Emit(new Instructions.Mov(address, reg));
             }
         }
@@ -360,7 +380,7 @@ public class CodeGenerator
             if (ir.IsImmediate)
             {
                 var name = Context.GetTempVariableName();
-                var reg = _registerMap[ir.Temp];
+                var reg = _registerMap[ir.Temp.Name];
                 var floatData = Generator.AddFloatData((float) ir.Value, $"{Label.Name}_{name}");
                 //TODO: Is pxor really necessary?
                 Emit(new Instructions.Pxor(reg, reg));
@@ -369,7 +389,7 @@ public class CodeGenerator
             }
             else
             {
-                var reg = _registerMap[ir.Source];
+                var reg = _registerMap[ir.Source.Name];
                 Emit(new Instructions.Movss(address, reg));
             }
         }
@@ -389,21 +409,23 @@ public class CodeGenerator
             var argReg = Registers.GetArgRegister(i, vreg.IsFloat);
             if (vreg.IsFloat)
             {
-                Emit(new Instructions.Movss(argReg, _registerMap[vreg]));
+                Emit(new Instructions.Movss(argReg, _registerMap[vreg.Name]));
             }
             else
             {
-                Emit(new Instructions.Mov(argReg, _registerMap[vreg]));
+                Emit(new Instructions.Mov(argReg, _registerMap[vreg.Name]));
             }
         }
         
         switch (call.FunctionName)
         {
             case "print":
-            {
                 GenPrint(call.Type);
                 break;
-            }
+            default:
+                Emit(new Instructions.Call(call.FunctionName));
+                break;
+                
         }
     }
     

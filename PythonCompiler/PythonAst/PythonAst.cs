@@ -629,11 +629,11 @@ public static class PythonAstExtensions
                 //TODO: Implicit conversions!!
                 return augAssign.Value.GetNodeType(context);
             case BinOp binOp:
+                //TODO: pow return types (eg. negative exponent always float)
                 if (binOp.Operator is BinaryOperators.Div) return typeof(float);
                 var leftType = binOp.Left.GetNodeType(context);
                 var rightType = binOp.Right.GetNodeType(context);
                 if (leftType == rightType) return leftType;
-                // TODO: Implicit conversions!!
                 if (leftType == typeof(float) || rightType == typeof(float)) return typeof(float);
                 throw new NotImplementedException();
             case UnaryOp unaryOp:

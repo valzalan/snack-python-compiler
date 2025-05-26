@@ -1,9 +1,40 @@
 # EXAMPLE SCRIPT
 
-a = 126
-x = ~a
-print("bitwise invert:")
+# 13.489468760533386
+# a = 2.2
+# b = 3.3
+# x = a ** b
+# print(x)
+
+a = 2.2
+b = 4
+x = a ** b
 print(x)
+
+# 
+# print(3.4567)
+
+
+# def fmod(x, y):
+#     return x - int(x / y) * y
+
+# a = 10.5
+# b = 4.1
+# x = a % b
+# print(x)
+
+# y = fmod(10.5, 4.1)
+# print(y)
+
+
+
+# #include <math.h> //for trunc()
+# 
+# double MyFmod(double x, double y) {
+# return x - trunc(x / y) * y;
+# }
+
+
 
 # a = 1
 # b = 3

@@ -6,26 +6,12 @@ public class Variable
     public MemoryLocation Address;
     public Type Type;
     public bool IsList;
-    
-    // TODO IR?:
-    public Register CurrentRegister;
-    public bool IsLoaded;
 }
 
 public class Context
 {
-    public Context()
-    {
-        for (var i = 1; i < 100; i++)
-        {
-            _virtualRegisterDict.Add(new Register($"r{i}"), true);
-        }
-    }
-
     // true == free
-    private Dictionary<Register, bool> _virtualRegisterDict = new();
-    //TODO: Register allocation strategy
-    private Dictionary<Register, bool> _realRegisterDict = new()
+    private Dictionary<Register, bool> _registerDict = new()
     {
         { Registers.RBX, true },
         { Registers.R12, true },
@@ -43,14 +29,15 @@ public class Context
 
     private Dictionary<Register, bool> _xmmRegisterDict = new()
     {
-        { Registers.Xmm0, true },
-        { Registers.Xmm1, true },
-        { Registers.Xmm2, true },
-        { Registers.Xmm3, true },
-        { Registers.Xmm4, true },
-        { Registers.Xmm5, true },
-        { Registers.Xmm6, true },
-        { Registers.Xmm7, true },
+        //TODO: Improve reg allocator so these could also be used
+        // { Registers.Xmm0, true },
+        // { Registers.Xmm1, true },
+        // { Registers.Xmm2, true },
+        // { Registers.Xmm3, true },
+        // { Registers.Xmm4, true },
+        // { Registers.Xmm5, true },
+        // { Registers.Xmm6, true },
+        // { Registers.Xmm7, true },
         { Registers.Xmm8, true },
         { Registers.Xmm9, true },
         { Registers.Xmm10, true },
@@ -61,8 +48,6 @@ public class Context
         { Registers.Xmm15, true },
     };
 
-    private Dictionary<Register, bool> _registerDict => _realRegisterDict;
-    
     public Register ReserveNextRegister(bool xmmreg = false)
     {
         if (xmmreg)

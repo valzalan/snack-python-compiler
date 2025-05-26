@@ -66,3 +66,15 @@ bitwise invert:
 -127
 int mod:
 2
+int pow:
+16
+int pow 0 exp:
+1
+int pow 1 exp:
+2
+float pow:
+32.111446
+int, float pow:
+21.112127
+float, int pow:
+23.425602
