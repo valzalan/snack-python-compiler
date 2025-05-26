@@ -16,7 +16,6 @@ print(y)
 print(z)
 print(x)
 
-# TODO: TEST FLOAT TYPES
 #Arithmetic
 print("----- Binary operators -----")
 x = 1
@@ -128,10 +127,51 @@ x = (n * (n + 1) / 2) * (2 * n + 1) / 3
 print("(n * (n + 1) / 2) * (2 * n + 1) / 3:")
 print(x)
 
-# 
-# x = (-1 + 3) * -(3 * 3)
-# print("(-1 + 3) * -(3 * 3):")
-# print(x)
+a = 9
+x = -a
+print("negate int:")
+print(x)
+
+a = 7.9
+x = -a
+print("negate float:")
+print(x)
+
+a = -9
+x = -a
+print("negate negative int:")
+print(x)
+
+a = -7.9
+x = -a
+print("negate negative float:")
+print(x)
+
+a = 1
+b = 3
+x = (-a + b) * -(b * b)
+print("(-a + b) * -(b * b):")
+print(x)
+
+n = 7
+x = -((n * (n + 1) / 2) * (2 * n + 1) / 3)
+print("-((n * (n + 1) / 2) * (2 * n + 1) / 3):")
+print(x)
+
+a = True
+x = not a
+print("not True:")
+print(x)
+
+a = False
+x = not a
+print("not False:")
+print(x)
+
+a = 126
+x = ~a
+print("bitwise invert:")
+print(x)
 
 # x = 9
 # y = 2

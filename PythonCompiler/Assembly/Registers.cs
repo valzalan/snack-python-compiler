@@ -28,9 +28,9 @@ public class Register
     }
 }
 
-public class StringData
+public abstract class ConstData<T>
 {
-    public StringData(string name, string value)
+    public ConstData(string name, T value)
     {
         Name = name;
         Value = value;
@@ -38,15 +38,11 @@ public class StringData
     }
 
     public string Name;
-    public string Value;
+    public T Value;
     //TODO: Remove?
     public MemoryLocation Address;
 
-    public string GetDeclaringString()
-    {
-        // NOTE: '0': closing zero
-        return $"    {Name}: db \"{Value}\", 0\n";
-    }
+    public abstract string GetDeclaringString();
 
     //TODO: Might be confusing, dont override?
     public override string ToString()
@@ -55,29 +51,40 @@ public class StringData
     }
 }
 
-public class FloatData
+public class StringData : ConstData<string>
 {
-    public FloatData(string name, float value)
+    public StringData(string name, string value) : base(name, value)
     {
-        Name = name;
-        Value = value;
-        Address = new MemoryLocation(name);
     }
 
-    public string Name;
-    public float Value;
-    //TODO: Remove?
-    public MemoryLocation Address;
+    public override string GetDeclaringString()
+    {
+        // NOTE: '0': closing zero
+        return $"    {Name}: db \"{Value}\", 0\n";
+    }
+}
 
-    public string GetDeclaringString()
+public class FloatData : ConstData<float>
+{
+    public FloatData(string name, float value) : base(name, value)
+    {
+    }
+
+    public override string GetDeclaringString()
     {
         return $"    {Name}: dd {Value}\n";
     }
+}
 
-    //TODO: Might be confusing, dont override?
-    public override string ToString()
+public class IntData : ConstData<int>
+{
+    public IntData(string name, int value) : base(name, value)
     {
-        return $"[{Name}]";
+    }
+
+    public override string GetDeclaringString()
+    {
+        return $"    {Name}: dd {Value}\n";
     }
 }
 

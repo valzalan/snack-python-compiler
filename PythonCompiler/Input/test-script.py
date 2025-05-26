@@ -1,9 +1,19 @@
-# EXAMPLE SCRIPTS
+# EXAMPLE SCRIPT
 
-x = 5.5
-y = 3.3
-a = x - y
-print(a)
+a = 126
+x = ~a
+print("bitwise invert:")
+print(x)
+
+# a = 1
+# b = 3
+# x = (-a + b) * -(b * b)
+# print("(-a + b) * -(b * b):")
+# print(x)
+# n = 4
+# b = -((n * (n + 1) / 2) * (2 * n + 1) / 3)
+# print(b)
+
 
 # ---------- Factorial ----------
 # Result for num=6: 720

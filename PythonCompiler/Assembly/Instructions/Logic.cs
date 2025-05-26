@@ -92,6 +92,19 @@ public static partial class Instructions
         public override string OpCode => "pxor";
     }
     
+    public class Xorps : DoubleOperandInstruction
+    {
+        public Xorps(Register destination, Register source) : base(destination, source)
+        {
+        }
+        
+        public Xorps(Register destination, MemoryLocation source) : base(destination, source)
+        {
+        }
+        
+        public override string OpCode => "xorps";
+    }
+    
     public class Not : SingleOperandInstruction
     {
         public Not(Register register) : base(register)

@@ -101,11 +101,50 @@ public class CodeGenerator
             case IrDiv irDiv:
                 GenDiv(irDiv);
                 break;
+            case IrNeg irNeg:
+                GenNeg(irNeg);
+                break;
+            case IrNot irNot:
+                GenNot(irNot);
+                break;
+            case IrInvert irInvert:
+                GenInvert(irInvert);
+                break;
             default:
                 throw new NotImplementedException();
         }
     }
-    
+
+    private void GenInvert(IrInvert ir)
+    {
+        var reg = _registerMap[ir.Register];
+        Emit(new Instructions.Not(reg));
+    }
+
+    private void GenNot(IrNot ir)
+    {
+        var reg = _registerMap[ir.Register];
+        var tempReg = _registerMap[ir.TempReg];
+        // Mask
+        Emit(new Instructions.Mov(tempReg, 1));
+        Emit(new Instructions.Xor(reg, tempReg));
+    }
+
+    private void GenNeg(IrNeg ir)
+    {
+        var reg = _registerMap[ir.Register];
+        if (ir.Type == typeof(int))
+        {
+            Emit(new Instructions.Neg(reg));
+        }
+        else if (ir.Type == typeof(float))
+        {
+            var tempReg = _registerMap[ir.TempReg];
+            Emit(new Instructions.Movss(tempReg, Generator.SignBitMask32.Address));
+            Emit(new Instructions.Xorps(reg, tempReg));
+        }
+    }
+
     private void GenConvert(IrConvert ir)
     {
         var dest = _registerMap[ir.DestReg];
@@ -195,42 +234,42 @@ public class CodeGenerator
         }
     }
     
-    public void GenLoad(IrLoad irLoad)
+    public void GenLoad(IrLoad ir)
     {
-        var reg = _registerMap[irLoad.Destination];
-        if (irLoad.Type == typeof(int))
+        var reg = _registerMap[ir.Destination];
+        if (ir.Type == typeof(int))
         {
-            if (irLoad.IsImmediate)
+            if (ir.IsImmediate)
             {
-                Emit(new Instructions.Mov(reg, Convert.ToInt32(irLoad.Value)));
+                Emit(new Instructions.Mov(reg, Convert.ToInt32(ir.Value)));
             }
             else
             {
-                var address = _memoryMap[irLoad.Name];
+                var address = _memoryMap[ir.Name];
                 Emit(new Instructions.Mov(reg, address));
             }
         }
-        else if (irLoad.Type == typeof(float))
+        else if (ir.Type == typeof(float))
         {
-            if (irLoad.IsImmediate)
+            if (ir.IsImmediate)
             {
                 var name = Context.GetTempVariableName();
-                var floatData = Generator.AddFloatData(Convert.ToSingle(irLoad.Value), $"{Label.Name}_{name}");
-                Emit(new Instructions.Pxor(reg, reg));
+                var floatData = Generator.AddFloatData(Convert.ToSingle(ir.Value), $"{Label.Name}_{name}");
+                // Emit(new Instructions.Pxor(reg, reg));
                 Emit(new Instructions.Movss(reg, floatData.Address));
             }
             else
             {
-                var address = _memoryMap[irLoad.Name];
-                Emit(new Instructions.Pxor(reg, reg));
+                var address = _memoryMap[ir.Name];
+                // Emit(new Instructions.Pxor(reg, reg));
                 Emit(new Instructions.Movss(reg, address));
             }
         }
-        else if (irLoad.Type == typeof(string))
+        else if (ir.Type == typeof(string))
         {
-            if (irLoad.IsImmediate)
+            if (ir.IsImmediate)
             {
-                var strConst = Generator.AddStringData((string) irLoad.Value, irLoad.Name);
+                var strConst = Generator.AddStringData((string) ir.Value, ir.Name);
                 Context.AddVariable(strConst.Name, typeof(string), strConst.Address);
                 var strAddr = strConst.Address;
                 Emit(new Instructions.Lea(reg, strAddr));
@@ -240,53 +279,75 @@ public class CodeGenerator
                 throw new NotImplementedException();
             }
         }
-        else if (irLoad.Type == typeof(bool))
+        else if (ir.Type == typeof(bool))
         {
-            if (irLoad.IsImmediate)
+            if (ir.IsImmediate)
             {
-                var boolVal = (bool) irLoad.Value;
+                var boolVal = (bool) ir.Value;
                 Emit(new Instructions.Mov(reg, boolVal ? 1 : 0));
             }
             else
             {
-                var address = _memoryMap[irLoad.Name];
+                var address = _memoryMap[ir.Name];
                 Emit(new Instructions.Mov(reg, address));
             }
         }
+        else
+        {
+            throw new NotImplementedException();
+        }
     }
 
-    public void GenStore(IrStore irStore)
+    public void GenStore(IrStore ir)
     {
-        var address = _memoryMap[irStore.Name];
+        var address = _memoryMap[ir.Name];
         
-        if (irStore.Type == typeof(int))
+        if (ir.Type == typeof(int))
         {
-            if (irStore.IsImmediate)
+            if (ir.IsImmediate)
             {
-                Emit(new Instructions.Mov(address, (int) irStore.Value));
+                Emit(new Instructions.Mov(address, (int) ir.Value));
             }
             else
             {
-                var reg = _registerMap[irStore.Source];
+                var reg = _registerMap[ir.Source];
                 Emit(new Instructions.Mov(address, reg));
             }
         }
-        else if (irStore.Type == typeof(float))
+        else if (ir.Type == typeof(bool))
         {
-            if (irStore.IsImmediate)
+            if (ir.IsImmediate)
+            {
+                var boolVal = (bool) ir.Value;
+                Emit(new Instructions.Mov(address, boolVal ? 1 : 0));
+            }
+            else
+            {
+                var reg = _registerMap[ir.Source];
+                Emit(new Instructions.Mov(address, reg));
+            }
+        }
+        else if (ir.Type == typeof(float))
+        {
+            if (ir.IsImmediate)
             {
                 var name = Context.GetTempVariableName();
-                var reg = _registerMap[irStore.Temp];
-                var floatData = Generator.AddFloatData((float) irStore.Value, $"{Label.Name}_{name}");
-                Emit(new Instructions.Pxor(reg, reg));
+                var reg = _registerMap[ir.Temp];
+                var floatData = Generator.AddFloatData((float) ir.Value, $"{Label.Name}_{name}");
+                //TODO: Is pxor really necessary?
+                // Emit(new Instructions.Pxor(reg, reg));
                 Emit(new Instructions.Movss(reg, floatData.Address));
                 Emit(new Instructions.Movss(address, reg));
             }
             else
             {
-                var reg = _registerMap[irStore.Source];
+                var reg = _registerMap[ir.Source];
                 Emit(new Instructions.Movss(address, reg));
             }
+        }
+        else
+        {
+            throw new NotImplementedException();
         }
     }
     

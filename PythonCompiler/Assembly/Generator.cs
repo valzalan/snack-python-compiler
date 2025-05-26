@@ -68,8 +68,11 @@ public class Generator
         {
             result += item.GetDeclaringString();
         }
-
         foreach (var item in DeclaredFloats)
+        {
+            result += item.GetDeclaringString();
+        }
+        foreach (var item in DeclaredInts)
         {
             result += item.GetDeclaringString();
         }
@@ -82,7 +85,8 @@ public class Generator
     
     public static List<StringData> DeclaredStrings = [];
     public static List<FloatData> DeclaredFloats = [];
-
+    public static IntData SignBitMask32 = new("SignBitMask32", -2147483648);
+    public static List<IntData> DeclaredInts = [SignBitMask32];
 
     public static StringData AddStringData(string value, string? name = null)
     {

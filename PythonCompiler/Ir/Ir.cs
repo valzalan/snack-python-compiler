@@ -1,3 +1,5 @@
+using PythonCompiler.Assembly;
+
 namespace PythonCompiler.Ir;
 
 public enum Operation
@@ -42,7 +44,8 @@ public class IrVariable
 //TODO: Add operand class?
 public abstract class IrInstruction
 {
-    //TODO Use operand lists instead
+    //TODO Use operand lists instead?
+    //TODO: Def store registers in a list and add them as necessary
     public virtual List<VirtualRegister> GetVirtualRegisters()
     {
         return [];
@@ -236,4 +239,57 @@ public class IrDiv : IrDoubleOperandInstruction
     }
 
     public override string OpCode => "DIV";
+}
+
+public class IrNeg : IrInstruction
+{
+    public IrNeg(VirtualRegister register)
+    {
+        Register = register;
+    }
+
+    public VirtualRegister Register;
+    public VirtualRegister TempReg;
+
+    public override List<VirtualRegister> GetVirtualRegisters()
+    {
+        return [Register, TempReg];
+    }
+
+    public override string ToString() => $"NEG {Register}";
+}
+
+public class IrNot : IrInstruction
+{
+    public IrNot(VirtualRegister register)
+    {
+        Register = register;
+    }
+
+    public VirtualRegister Register;
+    public VirtualRegister TempReg;
+
+    public override List<VirtualRegister> GetVirtualRegisters()
+    {
+        return [Register, TempReg];
+    }
+
+    public override string ToString() => $"NOT {Register}";
+}
+
+public class IrInvert : IrInstruction
+{
+    public IrInvert(VirtualRegister register)
+    {
+        Register = register;
+    }
+
+    public VirtualRegister Register;
+
+    public override List<VirtualRegister> GetVirtualRegisters()
+    {
+        return [Register];
+    }
+
+    public override string ToString() => $"INVERT {Register}";
 }

@@ -1,5 +1,3 @@
-using PythonCompiler.Assembly;
-
 namespace PythonCompiler.Ir;
 
 using PythonCompiler.PythonAst;
@@ -83,33 +81,24 @@ public class IrBuilder
     
     public void LoadNode(Node node, VirtualRegister destination)
     {
+        if (node.TryComputeValue(out var value, out var type))
+        {
+            Emit(new IrLoad(destination, value, type));
+            return;
+        }
+        
         switch (node)
         {
             case Name name:
                 var variable = Context.GetVariable(name.Id);
                 Emit(new IrLoad(destination, variable.Name, variable.Type));
                 break;
-            case Constant constant:
-                if (constant.TryComputeValue(out var value, out var type))
-                {
-                    Emit(new IrLoad(destination, value, type));
-                }
-                else
-                {
-                    throw new NotImplementedException();
-                }
-                break;
             case BinOp binOp:
-                if (binOp.TryGetIntValue(out var computedVal))
-                {
-                    Emit(new IrLoad(destination, computedVal, typeof(int)));
-                }
-                else
-                {
-                    LoadBinOp(binOp, destination);
-                }
+                LoadBinOp(binOp, destination);
                 break;
-            
+            case UnaryOp unaryOp:
+                LoadUnaryOp(unaryOp, destination);
+                break;
             
             // case Call call:
             //     GenCall(call);
@@ -120,7 +109,43 @@ public class IrBuilder
                 throw new NotImplementedException();
         }
     }
-    
+
+    private void LoadUnaryOp(UnaryOp unaryOp, VirtualRegister destination)
+    {
+        var type = unaryOp.GetNodeType(Context);
+        LoadNode(unaryOp.Operand, destination);
+        
+        switch (unaryOp.Operator)
+        {
+            // -
+            case UnaryOperators.USub:
+            {
+                //TODO: Temp only required for floats
+                var tempReg = Context.GetNewVirtualRegister(true);
+                Emit(new IrNeg(destination){Type = type, TempReg = tempReg});
+                break;
+            }
+            // +
+            case UnaryOperators.UAdd:
+                //TODO:?
+                // The unary + (plus) operator yields its numeric argument unchanged
+                break;
+            // not
+            case UnaryOperators.Not:
+            {
+                var tempReg = Context.GetNewVirtualRegister(false);
+                Emit(new IrNot(destination){TempReg = tempReg});
+                break;
+            }
+            // ~
+            case UnaryOperators.Invert:
+                Emit(new IrInvert(destination));
+                break;
+            default:
+                throw new NotImplementedException();
+        }
+    }
+
     public void LoadBinOp(BinOp binOp, VirtualRegister register)
     {
         var leftType = binOp.Left.GetNodeType(Context);
@@ -144,7 +169,6 @@ public class IrBuilder
             Emit(new IrConvert(freg, rightReg));
             rightReg = freg;
         }
-        
 
         var resultType = binOp.GetNodeType(Context);
 
