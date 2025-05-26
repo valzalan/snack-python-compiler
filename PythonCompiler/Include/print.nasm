@@ -9,13 +9,13 @@ extern _printf
 ; TODO: registers shouldn't be used here?
 print:
     ; Save rsp
-;    push rsp
+    ; push rsp
     mov r15, rsp
     ; Align to 16 byte boundary
     and rsp, -16
     call _printf
     ; Restore rsp
-;    pop rsp
+    ; pop rsp
     mov rsp, r15
     ret
 
@@ -32,7 +32,9 @@ printChar:
     ret
     
 printFloat:
-    cvtss2sd xmm0, xmm0 
+    cvtss2sd xmm0, xmm0
+    ; Tell printf to pick up one float arg in xmm0
+    mov al, 1
     lea rdi, [printfFloatFormat]
     call print
     ret
