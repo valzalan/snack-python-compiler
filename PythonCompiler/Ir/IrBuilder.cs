@@ -186,6 +186,62 @@ public class IrBuilder
             case BinaryOperators.Div:
                 Emit(new IrDiv(leftReg, rightReg, register, resultType));
                 break;
+            case BinaryOperators.Mod:
+                Emit(new IrMod(leftReg, rightReg, register, resultType));
+                break;
+            //     if (leftType == typeof(int) && rightType == typeof(int))
+            //     {
+            //         Emit(new Instructions.Mov(Registers.RAX, leftReg));
+            //         Emit(new Instructions.Cdq());
+            //         Emit(new Instructions.Idiv(rightReg));
+            //         return Registers.RDX;
+            //     }
+            //     if (leftType == typeof(float) && rightType == typeof(float))
+            //     {
+            //         // TODO: Need to know memory location instead of register here
+            //         // fld DWORD [rbp-16]
+            //         // fld DWORD [rbp-8]
+            //         // fprem
+            //         // fstp DWORD [rbp-24]
+            //     }
+            //     return leftReg;
+            // case BinaryOperators.Pow:
+            //     Emit(new Instructions.Mov(Registers.RDI, leftReg));
+            //     Emit(new Instructions.Mov(Registers.RSI, rightReg));
+            //     Emit(new Instructions.Call(Generator.PowerLabel));
+            //     return Registers.RAX;
+            // //TODO: Check
+            // case BinaryOperators.FloorDiv:
+            //     Emit(new Instructions.Mov(Registers.RAX, leftReg));
+            //     Emit(new Instructions.Cdq());
+            //     Emit(new Instructions.Idiv(rightReg));
+            //     return Registers.RAX;
+            // case BinaryOperators.MatMult:
+            //     throw new NotImplementedException();
+            // // &
+            // case BinaryOperators.BitAnd:
+            //     Emit(new Instructions.And(leftReg, rightReg));
+            //     return leftReg;
+            // // |
+            // case BinaryOperators.BitOr:
+            //     Emit(new Instructions.Or(leftReg, rightReg));
+            //     return leftReg;
+            // // ^
+            // case BinaryOperators.BitXor:
+            //     Emit(new Instructions.Xor(leftReg, rightReg));
+            //     return leftReg;
+            // // <<
+            // case BinaryOperators.LShift:
+            //     Emit(new Instructions.Mov(Registers.RCX, rightReg));
+            //     Emit(new Instructions.Sal(leftReg));
+            //     Emit(new Instructions.Mov(rightReg, leftReg));
+            //     return rightReg;
+            // // >>
+            // case BinaryOperators.RShift:
+            //     Emit(new Instructions.Mov(Registers.RCX, rightReg));
+            //     Emit(new Instructions.Sar(leftReg));
+            //     Emit(new Instructions.Mov(rightReg, leftReg));
+            //     return rightReg;
             default:
                 throw new NotImplementedException();
         }

@@ -173,10 +173,12 @@ x = ~a
 print("bitwise invert:")
 print(x)
 
-# x = 9
-# y = 2
-# a = x % y
-# print("int mod:", a)
+a = 10
+b = 4
+x = a % b
+print("int mod:")
+print(x)
+
 # 
 # # TODO:!!
 # # x = 9.9

@@ -101,6 +101,9 @@ public class CodeGenerator
             case IrDiv irDiv:
                 GenDiv(irDiv);
                 break;
+            case IrMod irMod:
+                GenMod(irMod);
+                break;
             case IrNeg irNeg:
                 GenNeg(irNeg);
                 break;
@@ -112,6 +115,31 @@ public class CodeGenerator
                 break;
             default:
                 throw new NotImplementedException();
+        }
+    }
+
+    private void GenMod(IrMod ir)
+    {
+        var leftReg = _registerMap[ir.LeftReg];
+        var rightReg = _registerMap[ir.RightReg];
+        var destReg = _registerMap[ir.DestReg];
+        
+        if (ir.Type == typeof(int))
+        {
+            Emit(new Instructions.Mov(Registers.RAX, leftReg));
+            Emit(new Instructions.Cdq());
+            Emit(new Instructions.Idiv(rightReg));
+            Emit(new Instructions.Mov(destReg, Registers.RDX));
+        }
+        else if (ir.Type == typeof(float))
+        {
+            //TODO: Float mod
+            // var argReg1 = Registers.GetArgRegister(0, true);
+            // var argReg2 = Registers.GetArgRegister(1, true);
+            // Emit(new Instructions.Movss(argReg1, leftReg));
+            // Emit(new Instructions.Movss(argReg2, rightReg));
+            // Emit(new Instructions.Call("fmod"));
+            // Emit(new Instructions.Movss(destReg, argReg1));
         }
     }
 
@@ -255,13 +283,13 @@ public class CodeGenerator
             {
                 var name = Context.GetTempVariableName();
                 var floatData = Generator.AddFloatData(Convert.ToSingle(ir.Value), $"{Label.Name}_{name}");
-                // Emit(new Instructions.Pxor(reg, reg));
+                Emit(new Instructions.Pxor(reg, reg));
                 Emit(new Instructions.Movss(reg, floatData.Address));
             }
             else
             {
                 var address = _memoryMap[ir.Name];
-                // Emit(new Instructions.Pxor(reg, reg));
+                Emit(new Instructions.Pxor(reg, reg));
                 Emit(new Instructions.Movss(reg, address));
             }
         }
@@ -335,7 +363,7 @@ public class CodeGenerator
                 var reg = _registerMap[ir.Temp];
                 var floatData = Generator.AddFloatData((float) ir.Value, $"{Label.Name}_{name}");
                 //TODO: Is pxor really necessary?
-                // Emit(new Instructions.Pxor(reg, reg));
+                Emit(new Instructions.Pxor(reg, reg));
                 Emit(new Instructions.Movss(reg, floatData.Address));
                 Emit(new Instructions.Movss(address, reg));
             }
@@ -357,6 +385,7 @@ public class CodeGenerator
         for (var i = 0; i < call.Arguments.Count; i++)
         {
             var vreg = call.Arguments[i];
+            //TODO: Should not get registers here, declare the usage in ir instead for reg alloc to work properly
             var argReg = Registers.GetArgRegister(i, vreg.IsFloat);
             if (vreg.IsFloat)
             {

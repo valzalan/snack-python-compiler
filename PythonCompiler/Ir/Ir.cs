@@ -241,6 +241,15 @@ public class IrDiv : IrDoubleOperandInstruction
     public override string OpCode => "DIV";
 }
 
+public class IrMod : IrDoubleOperandInstruction
+{
+    public IrMod(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg, Type type) : base(leftReg, rightReg, destReg, type)
+    {
+    }
+
+    public override string OpCode => "MOD";
+}
+
 public class IrNeg : IrInstruction
 {
     public IrNeg(VirtualRegister register)
