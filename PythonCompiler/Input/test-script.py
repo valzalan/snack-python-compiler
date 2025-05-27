@@ -1,15 +1,21 @@
 # EXAMPLE SCRIPT
 
+a = 345
+b = 3
+x = a >> b
+print("rshift:")
+print(x)
+
 # 13.489468760533386
 # a = 2.2
 # b = 3.3
 # x = a ** b
 # print(x)
 
-a = 2.2
-b = 4
-x = a ** b
-print(x)
+# a = 8
+# b = 2
+# x = a ** b
+# print(x)
 
 # 
 # print(3.4567)

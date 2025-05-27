@@ -211,30 +211,26 @@ public class IrBuilder
             //     return Registers.RAX;
             // case BinaryOperators.MatMult:
             //     throw new NotImplementedException();
-            // // &
-            // case BinaryOperators.BitAnd:
-            //     Emit(new Instructions.And(leftReg, rightReg));
-            //     return leftReg;
-            // // |
-            // case BinaryOperators.BitOr:
-            //     Emit(new Instructions.Or(leftReg, rightReg));
-            //     return leftReg;
-            // // ^
-            // case BinaryOperators.BitXor:
-            //     Emit(new Instructions.Xor(leftReg, rightReg));
-            //     return leftReg;
-            // // <<
-            // case BinaryOperators.LShift:
-            //     Emit(new Instructions.Mov(Registers.RCX, rightReg));
-            //     Emit(new Instructions.Sal(leftReg));
-            //     Emit(new Instructions.Mov(rightReg, leftReg));
-            //     return rightReg;
-            // // >>
-            // case BinaryOperators.RShift:
-            //     Emit(new Instructions.Mov(Registers.RCX, rightReg));
-            //     Emit(new Instructions.Sar(leftReg));
-            //     Emit(new Instructions.Mov(rightReg, leftReg));
-            //     return rightReg;
+            // &
+            case BinaryOperators.BitAnd:
+                Emit(new IrBitAnd(leftReg, rightReg, register));
+                break;
+            // |
+            case BinaryOperators.BitOr:
+                Emit(new IrBitOr(leftReg, rightReg, register));
+                break;
+            // ^
+            case BinaryOperators.BitXor:
+                Emit(new IrBitXor(leftReg, rightReg, register));
+                break;
+            // <<
+            case BinaryOperators.LShift:
+                Emit(new IrLshift(leftReg, rightReg, register));
+                break;
+            // >>
+            case BinaryOperators.RShift:
+                Emit(new IrRshift(leftReg, rightReg, register));
+                break;
             default:
                 throw new NotImplementedException();
         }

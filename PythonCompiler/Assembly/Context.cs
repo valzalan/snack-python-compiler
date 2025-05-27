@@ -4,6 +4,8 @@ public class Variable
 {
     public string Name;
     public MemoryLocation Address;
+    //TODO: Statically unknown types?
+    // We could store type infos dynamically in a table, do lookups everytime its needed and dispatch based on that? I mean it was coming sooner or later
     public Type Type;
     public bool IsList;
 }
@@ -76,7 +78,7 @@ public class Context
         }
         else
         {
-            Console.WriteLine($"Tried to free {register}, but it's not reservable.");
+            Console.WriteLine($"Tried to free {register}, but it's not reservable. It should and will be though");
         }
     }
     

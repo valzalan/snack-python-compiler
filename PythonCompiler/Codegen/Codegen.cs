@@ -104,6 +104,21 @@ public class CodeGenerator
             case IrMod irMod:
                 GenMod(irMod);
                 break;
+            case IrBitAnd irBitAnd:
+                GenBitAnd(irBitAnd);
+                break;
+            case IrBitOr irBitOr:
+                GenBitOr(irBitOr);
+                break;
+            case IrBitXor irBitXor:
+                GenBitXor(irBitXor);
+                break;
+            case IrLshift irLshift:
+                GenLshift(irLshift);
+                break;
+            case IrRshift irRshift:
+                GenRshift(irRshift);
+                break;
             case IrNeg irNeg:
                 GenNeg(irNeg);
                 break;
@@ -117,7 +132,54 @@ public class CodeGenerator
                 throw new NotImplementedException();
         }
     }
-    
+
+    private void GenRshift(IrRshift ir)
+    {
+        var leftReg = _registerMap[ir.LeftReg.Name];
+        var rightReg = _registerMap[ir.RightReg.Name];
+        var destReg = _registerMap[ir.DestReg.Name];
+        Emit(new Instructions.Mov(Registers.RCX, rightReg));
+        Emit(new Instructions.Sar(leftReg));
+        Emit(new Instructions.Mov(destReg, leftReg));
+    }
+
+    private void GenLshift(IrLshift ir)
+    {
+        var leftReg = _registerMap[ir.LeftReg.Name];
+        var rightReg = _registerMap[ir.RightReg.Name];
+        var destReg = _registerMap[ir.DestReg.Name];
+        Emit(new Instructions.Mov(Registers.RCX, rightReg));
+        Emit(new Instructions.Sal(leftReg));
+        Emit(new Instructions.Mov(destReg, leftReg));
+    }
+
+    private void GenBitXor(IrBitXor ir)
+    {
+        var leftReg = _registerMap[ir.LeftReg.Name];
+        var rightReg = _registerMap[ir.RightReg.Name];
+        var destReg = _registerMap[ir.DestReg.Name];
+        Emit(new Instructions.Xor(leftReg, rightReg));
+        Emit(new Instructions.Mov(destReg, leftReg));
+    }
+
+    private void GenBitOr(IrBitOr ir)
+    {
+        var leftReg = _registerMap[ir.LeftReg.Name];
+        var rightReg = _registerMap[ir.RightReg.Name];
+        var destReg = _registerMap[ir.DestReg.Name];
+        Emit(new Instructions.Or(leftReg, rightReg));
+        Emit(new Instructions.Mov(destReg, leftReg));
+    }
+
+    private void GenBitAnd(IrBitAnd ir)
+    {
+        var leftReg = _registerMap[ir.LeftReg.Name];
+        var rightReg = _registerMap[ir.RightReg.Name];
+        var destReg = _registerMap[ir.DestReg.Name];
+        Emit(new Instructions.And(leftReg, rightReg));
+        Emit(new Instructions.Mov(destReg, leftReg));
+    }
+
     private void GenMod(IrMod ir)
     {
         var leftReg = _registerMap[ir.LeftReg.Name];

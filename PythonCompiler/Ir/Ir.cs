@@ -1,5 +1,3 @@
-using PythonCompiler.Assembly;
-
 namespace PythonCompiler.Ir;
 
 public enum Operation
@@ -244,6 +242,56 @@ public class IrMod : IrDoubleOperandInstruction
     }
 
     public override string OpCode => "MOD";
+}
+
+public class IrBitAnd : IrDoubleOperandInstruction
+{
+    public IrBitAnd(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg) 
+        : base(leftReg, rightReg, destReg, typeof(int))
+    {
+    }
+
+    public override string OpCode => "BIT_AND";
+}
+
+public class IrBitOr : IrDoubleOperandInstruction
+{
+    public IrBitOr(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg) 
+        : base(leftReg, rightReg, destReg, typeof(int))
+    {
+    }
+
+    public override string OpCode => "BIT_OR";
+}
+
+public class IrBitXor : IrDoubleOperandInstruction
+{
+    public IrBitXor(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg) 
+        : base(leftReg, rightReg, destReg, typeof(int))
+    {
+    }
+
+    public override string OpCode => "BIT_XOR";
+}
+
+public class IrLshift : IrDoubleOperandInstruction
+{
+    public IrLshift(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg) 
+        : base(leftReg, rightReg, destReg, typeof(int))
+    {
+    }
+
+    public override string OpCode => "LSHIFT";
+}
+
+public class IrRshift : IrDoubleOperandInstruction
+{
+    public IrRshift(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg) 
+        : base(leftReg, rightReg, destReg, typeof(int))
+    {
+    }
+
+    public override string OpCode => "RSHIFT";
 }
 
 public class IrNeg : IrInstruction

@@ -629,7 +629,11 @@ public static class PythonAstExtensions
                 //TODO: Implicit conversions!!
                 return augAssign.Value.GetNodeType(context);
             case BinOp binOp:
-                //TODO: pow return types (eg. negative exponent always float)
+                // GYERE APA KEZDŐDIK
+                //TODO: int pow return type depends on exponent being negative or not. how to handle that? we might have to dip into dynamic types yikes
+                // What if pow always returns floats? i mean... there will be impl. differences anyway. how far can we stray.
+                // Maybe this issue will come back again when dealing with functions in depth. Think about it then.
+                // Well we only have to decide if it should go in regular or xmm reg. That we can do easily, but it breaks later type info
                 if (binOp.Operator is BinaryOperators.Div) return typeof(float);
                 var leftType = binOp.Left.GetNodeType(context);
                 var rightType = binOp.Right.GetNodeType(context);

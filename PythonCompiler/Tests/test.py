@@ -197,10 +197,22 @@ x = a ** b
 print("int pow 1 exp:")
 print(x)
 
+a = 8
+b = -2
+x = a ** b
+print("int pow negative exp:")
+print(x)
+
 a = 2.2
 b = 4.4
 x = a ** b
 print("float pow:")
+print(x)
+
+a = 4.4
+b = -2.2
+x = a ** b
+print("float pow negative exp:")
 print(x)
 
 a = 2
@@ -215,7 +227,35 @@ x = a ** b
 print("float, int pow:")
 print(x)
 
+a = 7
+b = 9
+x = a & b
+print("bit and:")
+print(x)
 
+a = 345
+b = 7128
+x = a & b
+print("bit or:")
+print(x)
+
+a = 345
+b = 7128
+x = a ^ b
+print("bit xor:")
+print(x)
+
+a = 345
+b = 3
+x = a << b
+print("lshift:")
+print(x)
+
+a = 345
+b = 3
+x = a >> b
+print("rshift:")
+print(x)
 # 
 # # TODO:!!
 # # x = 9.9
