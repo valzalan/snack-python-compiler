@@ -101,7 +101,9 @@ public class IrBuilder
             case UnaryOp unaryOp:
                 LoadUnaryOp(unaryOp, destination);
                 break;
-            
+            case BoolOp boolOp:
+                LoadBoolOp(boolOp, destination);
+                break;
             // case Call call:
             //     GenCall(call);
             //     if(!register.Equals(Registers.RAX)) Emit(new Instructions.Mov(register, Registers.RAX));
@@ -109,6 +111,34 @@ public class IrBuilder
             //     break;
             default:
                 throw new NotImplementedException();
+        }
+    }
+    
+    private void LoadBoolOp(BoolOp boolOp, VirtualRegister register)
+    {
+        // In the context of Boolean operations, and also when expressions are used by control flow statements,
+        // the following values are interpreted as false: False, None, numeric zero of all types, and empty strings
+        // and containers (including strings, tuples, lists, dictionaries, sets and frozensets).
+        // All other values are interpreted as true.
+        var resultType = boolOp.GetNodeType(Context);
+        
+        LoadNode(boolOp.Values[0], register);
+        for (var i = 1; i < boolOp.Values.Count; i++)
+        {
+            //TODO: Note that neither and nor or restrict the value and type they return to False and True, but rather return the last evaluated argument.
+            // https://docs.python.org/3.13/reference/expressions.html#boolean-operations
+            // return type
+            var reg2 = Context.GetNewVirtualRegister(false);
+            LoadNode(boolOp.Values[i], reg2);
+            switch (boolOp.Operator)
+            {
+                case BooleanOperators.And:
+                    Emit(new IrAnd(register, reg2, register, resultType));
+                    break;
+                case BooleanOperators.Or:
+                    Emit(new IrOr(register, reg2, register, resultType));
+                    break;
+            }
         }
     }
 

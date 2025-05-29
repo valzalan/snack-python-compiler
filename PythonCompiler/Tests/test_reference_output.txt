@@ -82,3 +82,21 @@ int, float pow:
 21.112127
 float, int pow:
 23.425602
+bit and:
+1
+bit or:
+344
+bit xor:
+6785
+lshift:
+2760
+rshift:
+43
+and:
+False
+or:
+True
+(x or y) and x:
+True
+(x or y) and (x and y):
+False

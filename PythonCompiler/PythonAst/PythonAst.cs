@@ -629,6 +629,7 @@ public static class PythonAstExtensions
                 //TODO: Implicit conversions!!
                 return augAssign.Value.GetNodeType(context);
             case BinOp binOp:
+            {
                 // GYERE APA KEZDŐDIK
                 //TODO: int pow return type depends on exponent being negative or not. how to handle that? we might have to dip into dynamic types yikes
                 // What if pow always returns floats? i mean... there will be impl. differences anyway. how far can we stray.
@@ -640,10 +641,15 @@ public static class PythonAstExtensions
                 if (leftType == rightType) return leftType;
                 if (leftType == typeof(float) || rightType == typeof(float)) return typeof(float);
                 throw new NotImplementedException();
+            }
             case UnaryOp unaryOp:
                 return unaryOp.Operand.GetNodeType(context);
-            case BoolOp _:
-                return typeof(bool);
+            case BoolOp boolOp:
+            {
+                var types = boolOp.Values.Select(value => value.GetNodeType(context)).ToList();
+                if (types.All(v => v == typeof(bool))) return typeof(bool);
+                return typeof(UnknownType);
+            }
             case Compare compare:
                 return typeof(bool);
             // case Subscript subscript:

@@ -10,6 +10,11 @@ public class Variable
     public bool IsList;
 }
 
+// Statically unknown type
+public class UnknownType
+{
+}
+
 public class Context
 {
     // true == free

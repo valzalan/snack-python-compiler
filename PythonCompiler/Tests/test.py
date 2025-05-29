@@ -256,6 +256,33 @@ b = 3
 x = a >> b
 print("rshift:")
 print(x)
+
+x = True
+y = False
+a = x and y
+print("and:")
+print(a)
+
+
+x = True
+y = False
+a = x or y
+print("or:")
+print(a)
+
+x = True
+y = False
+a = (x or y) and x
+print("(x or y) and x:")
+print(a)
+
+x = True
+y = False
+a = (x or y) and (x and y)
+print("(x or y) and (x and y):")
+print(a)
+
+
 # 
 # # TODO:!!
 # # x = 9.9

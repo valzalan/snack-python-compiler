@@ -67,6 +67,8 @@ public class CodeGenerator
         _registerMap = RegisterAllocator.Allocate(Context, irInstructions);
         MapNamesToAddresses();
         
+        Emit(new Instructions.Call(Generator.RuntimeLabel));
+        
         foreach (var instr in IrInstructions)
         {
             Generate(instr);
@@ -128,9 +130,37 @@ public class CodeGenerator
             case IrInvert irInvert:
                 GenInvert(irInvert);
                 break;
+            case IrAnd irAnd:
+                GenAnd(irAnd);
+                break;
+            case IrOr irOr:
+                GenOr(irOr);
+                break;
             default:
                 throw new NotImplementedException();
         }
+    }
+
+    private void GenOr(IrOr ir)
+    {
+        var leftReg = _registerMap[ir.LeftReg.Name];
+        var rightReg = _registerMap[ir.RightReg.Name];
+        var destReg = _registerMap[ir.DestReg.Name];
+        Emit(new Instructions.Or(leftReg, rightReg));
+        // TODO: Load map pointer and variable name pointer
+        // Emit(new Instructions.Mov());
+        // Emit(new Instructions.Call(Generator.GetSymbolTypeLabel));
+        // TODO: Compare and jump based on returned type value?
+        Emit(new Instructions.Mov(destReg, leftReg));
+    }
+    
+    private void GenAnd(IrAnd ir)
+    {
+        var leftReg = _registerMap[ir.LeftReg.Name];
+        var rightReg = _registerMap[ir.RightReg.Name];
+        var destReg = _registerMap[ir.DestReg.Name];
+        Emit(new Instructions.And(leftReg, rightReg));
+        Emit(new Instructions.Mov(destReg, leftReg));
     }
 
     private void GenRshift(IrRshift ir)

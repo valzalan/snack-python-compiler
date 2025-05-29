@@ -294,6 +294,26 @@ public class IrRshift : IrDoubleOperandInstruction
     public override string OpCode => "RSHIFT";
 }
 
+public class IrAnd : IrDoubleOperandInstruction
+{
+    public IrAnd(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg, Type type) 
+        : base(leftReg, rightReg, destReg, type)
+    {
+    }
+
+    public override string OpCode => "AND";
+}
+
+public class IrOr : IrDoubleOperandInstruction
+{
+    public IrOr(VirtualRegister leftReg, VirtualRegister rightReg, VirtualRegister destReg, Type type) 
+        : base(leftReg, rightReg, destReg, type)
+    {
+    }
+
+    public override string OpCode => "OR";
+}
+
 public class IrNeg : IrInstruction
 {
     public IrNeg(VirtualRegister register, VirtualRegister tempReg) : base([register, tempReg])
