@@ -36,6 +36,7 @@ public class Generator
         PrintFloatLabel,
         PrintCharLabel,
         PowLabel,
+        RuntimeLabel,
     ];
     
     public static Label PrintLabel = new("print");
@@ -44,6 +45,8 @@ public class Generator
     public static Label PrintFloatLabel = new("printFloat");
     public static Label PrintCharLabel = new("printChar");
     public static Label PowLabel = new("_pow");
+    public static Label RuntimeLabel = new("_startRuntime");
+    // public static Label GetSymbolTypeLabel = new("_get");
     
     public string GenerateAssemblyFileContent()
     {
