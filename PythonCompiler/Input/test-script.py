@@ -301,7 +301,7 @@
 # print(a)
 # 
 # #Conditionals
-print("----- Conditionals -----")
+# print("----- Conditionals -----")
 
 # if True:
 #     print("const true")
@@ -325,24 +325,31 @@ print("----- Conditionals -----")
 #     print("var else")
 # 
 # 
-x = 2
-y = 1
-if x < y:
-    x = 3
-elif x == y:
-    x = 5
-else:
-    x = 7
-y = 9
-print(x)
-print(y)
+# x = 2
+# y = 1
+# if x < y:
+#     x = 3
+# elif x == y:
+#     x = 5
+# else:
+#     x = 7
+# y = 9
+# print(x)
+# print(y)
 # 
 # #Loops
 # print("----- Loops -----")
 # 
+
 # for i in range(-10, 0):
 #     print(i)
-# 
+
+x = -10
+y = 0
+
+for i in range(x * -1, y, -1):
+    print(i)
+
 # for i in range(0, 5, 2):
 #     print(i)
 # 

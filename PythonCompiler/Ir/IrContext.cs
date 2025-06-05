@@ -26,16 +26,21 @@ public class IrContext
         return _variableTable[name];
     }
 
-    public void AddVariable(string name, Type type)
+    public IrVariable AddVariable(string name, Type type)
     {
         if (!_variableTable.ContainsKey(name))
         {
-            _variableTable.Add(name, new IrVariable{ Name = name, Type = type });
+            var variable = new IrVariable { Name = name, Type = type };
+            _variableTable.Add(name, variable);
+            return variable;
         }
         else
         {
+            //TODO: AddVariable name is a bit confusing for this side effect
             // NOTE: Override type if variable with same name is present
-            _variableTable[name].Type = type;
+            var variable = _variableTable[name];
+            variable.Type = type;
+            return variable;
         }
     }
 

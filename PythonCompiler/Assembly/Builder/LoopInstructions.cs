@@ -77,7 +77,7 @@ public partial class Builder
     //TODO: List arguments
     public void GenForLoop(For forNode)
     {
-        
+        //TODO: Load iter node instead?
         if (forNode.Iter is Call call)
         {
             if (call.Func is Name funcName)

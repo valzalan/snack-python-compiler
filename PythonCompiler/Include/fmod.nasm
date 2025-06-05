@@ -2,6 +2,7 @@ global fmod
 
 extern _trunc
 
+;TODO: CHECK
 fmod:
     push        rbp
     mov         rbp, rsp

@@ -34,6 +34,9 @@ public class IrBuilder
             case If ifNode:
                 GenIf(ifNode);
                 break;
+            case For forNode:
+                GenForLoop(forNode);
+                break;
             case Call call:
                 GenCall(call);
                 break;
@@ -50,6 +53,87 @@ public class IrBuilder
         if (targetNode is Name nameNode)
         { 
             Store(node.Value, nameNode.Id);
+        }
+        else
+        {
+            throw new NotImplementedException();
+        }
+    }
+    
+    public IrLabel CurrentLoopEndLabel;
+    public IrLabel CurrentNextLoopLabel;
+    
+    //TODO: Float types
+    public void GenLoop(List<Node> body, string loopVarName, RangeValues range)
+    {
+        var loopTestLabel = Context.GetNewLocalLabel();
+        var loopBodyLabel = Context.GetNewLocalLabel();
+        var loopEndLabel = Context.GetNewLocalLabel();
+        var nextLoopLabel = Context.GetNewLocalLabel();
+        
+        CurrentLoopEndLabel = loopEndLabel;
+        CurrentNextLoopLabel = nextLoopLabel;
+        
+        var loopVar = Store(range.Start, loopVarName);
+        var loopReg = Load(loopVarName);
+        
+        var endVar = Store(range.End, "~loopEndVar");
+        var endReg = Load(endVar.Name);
+       
+        var incVar = Store(range.Increment, "~loopIncVar");
+        var incReg = Load(incVar.Name);
+        
+        Emit(new IrJump(loopTestLabel));
+        
+        Emit(loopBodyLabel);
+        
+        Build(body);
+        
+        Emit(nextLoopLabel);
+        // update loop counter
+        Emit(new IrAdd(loopReg, incReg, loopReg, typeof(int)));
+        Emit(new IrStore(loopVarName, loopReg, typeof(int)));
+        
+        Emit(loopTestLabel);
+        
+        var decreasingLabel = Context.GetNewLocalLabel();
+
+        Emit(new IrCompare(incReg, 0));
+        Emit(new IrJumpIfLess(decreasingLabel));
+        
+        Emit(new IrCompare(loopReg, endReg));
+        Emit(new IrJumpIfLess(loopBodyLabel));
+        
+        Emit(new IrJump(loopEndLabel));
+        
+        Emit(decreasingLabel);
+        Emit(new IrCompare(loopReg, endReg));
+        Emit(new IrJumpIfGreater(loopBodyLabel));
+        
+        Emit(loopEndLabel);
+    }
+    
+    //TODO: List arguments
+    public void GenForLoop(For forNode)
+    {
+        //TODO: Load iter node instead?
+        if (forNode.Iter is Call call)
+        {
+            if (call.Func is Name funcName)
+            {
+                if (funcName.Id == "range")
+                {
+                    var range = call.GetRangeValues();
+                    if (forNode.Target is Name name)
+                    {
+                        GenLoop(forNode.Body, name.Id, range);
+                    }
+                }
+            }
+            else
+            {
+                throw new NotImplementedException();
+            }
         }
         else
         {
@@ -359,10 +443,18 @@ public class IrBuilder
         }
     }
     
-    public void Store(Node node, string name)
+    public VirtualRegister Load(string name)
+    {
+        var variable = Context.GetVariable(name);
+        var register = Context.GetNewVirtualRegister(variable.Type == typeof(float));
+        Emit(new IrLoad(register, variable.Name, variable.Type));
+        return register;
+    }
+    
+    public IrVariable Store(Node node, string name)
     {
         var type = node.GetNodeType(Context);
-        Context.AddVariable(name, type);
+        var variable = Context.AddVariable(name, type);
         
         if (node.TryComputeValue(out var value, out _))
         {
@@ -391,6 +483,8 @@ public class IrBuilder
             LoadNode(node, destination);
             Emit(new IrStore(name, destination, type));
         }
+
+        return variable;
     }
 
     public void Emit(IrInstruction instruction)
