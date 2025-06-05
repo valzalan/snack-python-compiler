@@ -49,14 +49,14 @@ public partial class Builder
         
         var decreasingLabel = GetNewLocalLabel();
 
-        Emit(new Instructions.Compare(incReg, 0));
+        Emit(new Instructions.Cmp(incReg, 0));
         Emit(new Instructions.JumpIfLess(decreasingLabel));
         
         Context.FreeRegister(incReg);
         
         var endReg = Context.ReserveNextRegister();
         Emit(new Instructions.Mov(endReg, loopEndVarAddr));
-        Emit(new Instructions.Compare(loopVarAddr, endReg));
+        Emit(new Instructions.Cmp(loopVarAddr, endReg));
         Context.FreeRegister(endReg);
 
         Emit(new Instructions.JumpIfLess(loopBodyLabel));
@@ -66,7 +66,7 @@ public partial class Builder
         
         var endReg2 = Context.ReserveNextRegister();
         Emit(new Instructions.Mov(endReg2, loopEndVarAddr));
-        Emit(new Instructions.Compare(loopVarAddr, endReg2));
+        Emit(new Instructions.Cmp(loopVarAddr, endReg2));
         Context.FreeRegister(endReg2);
         
         Emit(new Instructions.JumpIfGreater(loopBodyLabel));
@@ -123,7 +123,7 @@ public partial class Builder
             LoadNode(compare.Left, reg1);
             var reg2 = Context.ReserveNextRegister();
             LoadNode(compare.Comparators[0], reg2);
-            Emit(new Instructions.Compare(reg1, reg2));
+            Emit(new Instructions.Cmp(reg1, reg2));
             Context.FreeRegister(reg1);
             Context.FreeRegister(reg2);
         
@@ -156,7 +156,7 @@ public partial class Builder
             //TODO TEST:
             var reg = Context.ReserveNextRegister();
             LoadNode(whileNode.Test, reg);
-            Emit(new Instructions.Compare(reg, 1));
+            Emit(new Instructions.Cmp(reg, 1));
             Emit(new Instructions.JumpIfEqual(loopBodyLabel));
             Context.FreeRegister(reg);
         }

@@ -1,10 +1,29 @@
 # EXAMPLE SCRIPT
 
-a = 345
-b = 3
-x = a >> b
-print("rshift:")
-print(x)
+
+# x = 1
+# y = 0.0
+# a = x or y
+# print(a)
+
+
+
+# 3
+# 1
+# 3
+# 1.0
+
+# x = 2
+# x += 1
+# print(x)
+# y = 2
+# x -= y
+# print(x)
+# z = 3
+# x *= z
+# print(x)
+# x /= 3
+# print(x)
 
 # 13.489468760533386
 # a = 2.2
@@ -282,8 +301,8 @@ print(x)
 # print(a)
 # 
 # #Conditionals
-# print("----- Conditionals -----")
-# 
+print("----- Conditionals -----")
+
 # if True:
 #     print("const true")
 # 
@@ -306,17 +325,17 @@ print(x)
 #     print("var else")
 # 
 # 
-# x = 2
-# y = 1
-# if x < y:
-#     x = 3
-# elif x == y:
-#     x = 5
-# else:
-#     x = 7
-# y = 9
-# print(x)
-# print(y)
+x = 2
+y = 1
+if x < y:
+    x = 3
+elif x == y:
+    x = 5
+else:
+    x = 7
+y = 9
+print(x)
+print(y)
 # 
 # #Loops
 # print("----- Loops -----")

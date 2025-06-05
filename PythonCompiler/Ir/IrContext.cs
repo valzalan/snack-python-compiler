@@ -39,6 +39,12 @@ public class IrContext
         }
     }
 
+    private int _generatedLocalLabelCounter;
+    public IrLabel GetNewLocalLabel()
+    {
+        return new IrLabel($".L{_generatedLocalLabelCounter++}");
+    }
+    
     // private int _tempVarCount;
     // public string GetNewTempVarName() => $"temp{_tempVarCount++}";
 

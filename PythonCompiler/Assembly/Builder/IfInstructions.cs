@@ -28,7 +28,7 @@ public partial class Builder
             LoadNode(compare.Left, reg1);
             var reg2 = Context.ReserveNextRegister();
             LoadNode(compare.Comparators[0], reg2);
-            Emit(new Instructions.Compare(reg1, reg2));
+            Emit(new Instructions.Cmp(reg1, reg2));
             Context.FreeRegister(reg1);
             Context.FreeRegister(reg2);
             //TODO: Handle multiple operators
@@ -61,7 +61,7 @@ public partial class Builder
             //TODO TEST:
             var reg = Context.ReserveNextRegister();
             LoadNode(ifNode.Test, reg);
-            Emit(new Instructions.Compare(reg, 0));
+            Emit(new Instructions.Cmp(reg, 0));
             Emit(new Instructions.JumpIfEqual(label));
             Context.FreeRegister(reg);
         }

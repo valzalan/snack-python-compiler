@@ -48,7 +48,7 @@ public class CodeGenerator
     {
         foreach (var instr in IrInstructions)
         {
-            foreach (var name in instr.GetNames())
+            foreach (var name in instr.GetSymbolNames())
             {
                 if (!_memoryMap.ContainsKey(name))
                 {
@@ -67,7 +67,7 @@ public class CodeGenerator
         _registerMap = RegisterAllocator.Allocate(Context, irInstructions);
         MapNamesToAddresses();
         
-        Emit(new Instructions.Call(Generator.RuntimeLabel));
+        // Emit(new Instructions.Call(Generator.RuntimeLabel));
         
         foreach (var instr in IrInstructions)
         {
@@ -136,8 +136,96 @@ public class CodeGenerator
             case IrOr irOr:
                 GenOr(irOr);
                 break;
+            case IrCompare irCompare:
+                GenCompare(irCompare);
+                break;
+            case IrJump irJump:
+                GenJump(irJump);
+                break;
+            case IrJumpIfNotEqual irJne:
+                GenJne(irJne);
+                break;
+            case IrJumpIfEqual irJe:
+                GenJe(irJe);
+                break;
+            case IrJumpIfGreaterOrEqual irJge:
+                GenJge(irJge);
+                break;
+            case IrJumpIfGreater irJg:
+                GenJg(irJg);
+                break;
+            case IrJumpIfLessOrEqual irJle:
+                GenJle(irJle);
+                break;
+            case IrJumpIfLess irJl:
+                GenJl(irJl);
+                break;
+            case IrLabel irLabel:
+                GenLabel(irLabel);
+                break;
             default:
                 throw new NotImplementedException();
+        }
+    }
+
+    private void GenLabel(IrLabel irLabel)
+    {
+        Emit(new Label(irLabel.Name));
+    }
+
+    private void GenJl(IrJumpIfLess ir)
+    {
+        var label = ir.Label;
+        Emit(new Instructions.JumpIfLess(new Label(label.Name)));
+    }
+
+    private void GenJle(IrJumpIfLessOrEqual ir)
+    {
+        var label = ir.Label;
+        Emit(new Instructions.JumpIfLessOrEqual(new Label(label.Name)));
+    }
+
+    private void GenJg(IrJumpIfGreater ir)
+    {
+        var label = ir.Label;
+        Emit(new Instructions.JumpIfGreater(new Label(label.Name)));
+    }
+
+    private void GenJge(IrJumpIfGreaterOrEqual ir)
+    {
+        var label = ir.Label;
+        Emit(new Instructions.JumpIfGreaterOrEqual(new Label(label.Name)));
+    }
+
+    private void GenJe(IrJumpIfEqual ir)
+    {
+        var label = ir.Label;
+        Emit(new Instructions.JumpIfEqual(new Label(label.Name)));
+    }
+
+    private void GenJne(IrJumpIfNotEqual ir)
+    {
+        var label = ir.Label;
+        Emit(new Instructions.JumpIfNotEqual(new Label(label.Name)));
+    }
+
+    private void GenJump(IrJump ir)
+    {
+        var label = ir.Label;
+        Emit(new Instructions.Jump(new Label(label.Name)));
+    }
+
+    private void GenCompare(IrCompare ir)
+    {
+        var leftReg = _registerMap[ir.LeftReg.Name];
+        if (ir.RightReg != null)
+        {
+            var rightReg = _registerMap[ir.RightReg.Name];
+            Emit(new Instructions.Cmp(leftReg, rightReg));
+        }
+        else
+        {
+            Emit(new Instructions.Cmp(leftReg, ir.Immediate));
         }
     }
 
@@ -149,8 +237,11 @@ public class CodeGenerator
         Emit(new Instructions.Or(leftReg, rightReg));
         // TODO: Load map pointer and variable name pointer
         // Emit(new Instructions.Mov());
-        // Emit(new Instructions.Call(Generator.GetSymbolTypeLabel));
-        // TODO: Compare and jump based on returned type value?
+        // if (ir.Type == typeof(UnknownType))
+        // {
+        //     // Emit(new Instructions.Call(Generator.GetSymbolTypeLabel));
+        //     // TODO: Compare and jump based on returned type value?
+        // }
         Emit(new Instructions.Mov(destReg, leftReg));
     }
     

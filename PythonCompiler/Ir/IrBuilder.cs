@@ -28,6 +28,12 @@ public class IrBuilder
             case Assign assign:
                 GenAssignment(assign);
                 break;
+            case AugAssign augAssign:
+                // GenAugAssignment(augAssign);
+                break;
+            case If ifNode:
+                GenIf(ifNode);
+                break;
             case Call call:
                 GenCall(call);
                 break;
@@ -44,6 +50,88 @@ public class IrBuilder
         if (targetNode is Name nameNode)
         { 
             Store(node.Value, nameNode.Id);
+        }
+        else
+        {
+            throw new NotImplementedException();
+        }
+    }
+    
+    public void GenIf(If node)
+    {
+        var hasOrElse = node.OrElse.Any();
+
+        IrLabel label, endLabel, elseLabel = null;
+            
+        if (hasOrElse)
+        {
+            elseLabel = Context.GetNewLocalLabel();
+            endLabel = Context.GetNewLocalLabel();
+            label = elseLabel;
+        }
+        else
+        {
+            endLabel = Context.GetNewLocalLabel();
+            label = endLabel;
+        }
+        
+        //TODO: Handle multiple comparisons
+        if (node.Test is Compare compare)
+        {
+            //TODO: Implicit conversions!
+            var leftType = compare.Left.GetNodeType(Context);
+            var reg1 = Context.GetNewVirtualRegister(leftType == typeof(float));
+            LoadNode(compare.Left, reg1);
+            var rightType = compare.Comparators[0].GetNodeType(Context);
+            var reg2 = Context.GetNewVirtualRegister(rightType == typeof(float));
+            LoadNode(compare.Comparators[0], reg2);
+            Emit(new IrCompare(reg1, reg2));
+            switch (compare.Operators[0])
+            {
+                case ComparisonOperators.Eq:
+                    Emit(new IrJumpIfNotEqual(label));
+                    break;
+                case ComparisonOperators.NotEq:
+                    Emit(new IrJumpIfEqual(label));
+                    break;
+                case ComparisonOperators.Lt:
+                    Emit(new IrJumpIfGreaterOrEqual(label));
+                    break;
+                case ComparisonOperators.LtE:
+                    Emit(new IrJumpIfGreater(label));
+                    break;
+                case ComparisonOperators.Gt:
+                    Emit(new IrJumpIfLessOrEqual(label));
+                    break;
+                case ComparisonOperators.GtE:
+                    Emit(new IrJumpIfLess(label));
+                    break;
+                default:
+                    throw new NotImplementedException();
+            }
+        }
+        else
+        {
+            //TODO TEST:
+            var type = node.Test.GetNodeType(Context);
+            var reg = Context.GetNewVirtualRegister(type == typeof(float));
+            LoadNode(node.Test, reg);
+            Emit(new IrCompare(reg, 0));
+            Emit(new IrJumpIfEqual(label));
+        }
+        
+        if (hasOrElse)
+        {
+            Build(node.Body);
+            Emit(new IrJump(endLabel));
+            Emit(elseLabel);
+            Build(node.OrElse);
+            Emit(endLabel);
+        }
+        else
+        {
+            Build(node.Body);
+            Emit(endLabel);
         }
     }
     
@@ -83,7 +171,9 @@ public class IrBuilder
     
     public void LoadNode(Node node, VirtualRegister destination)
     {
-        if (node.TryComputeValue(out var value, out var type))
+        var type = node.GetNodeType(Context);
+        
+        if (node.TryComputeValue(out var value, out _))
         {
             Emit(new IrLoad(destination, value, type));
             return;
@@ -95,8 +185,11 @@ public class IrBuilder
                 var variable = Context.GetVariable(name.Id);
                 Emit(new IrLoad(destination, variable.Name, variable.Type));
                 break;
+            case AugAssign augAssign:
+                LoadBinOp(augAssign.Operation, augAssign.Target, augAssign.Value, type, destination);
+                break;
             case BinOp binOp:
-                LoadBinOp(binOp, destination);
+                LoadBinOp(binOp.Operator, binOp.Left, binOp.Right, type, destination);
                 break;
             case UnaryOp unaryOp:
                 LoadUnaryOp(unaryOp, destination);
@@ -178,14 +271,14 @@ public class IrBuilder
         }
     }
 
-    public void LoadBinOp(BinOp binOp, VirtualRegister register)
+    public void LoadBinOp(BinaryOperator op, Node leftNode, Node rightNode, Type resultType, VirtualRegister register)
     {
-        var leftType = binOp.Left.GetNodeType(Context);
-        var rightType = binOp.Right.GetNodeType(Context);
-        var isDiv = binOp.Operator is BinaryOperators.Div;
+        var leftType = leftNode.GetNodeType(Context);
+        var rightType = rightNode.GetNodeType(Context);
+        var isDiv = op is BinaryOperators.Div;
         
         var leftReg = Context.GetNewVirtualRegister(leftType == typeof(float));
-        LoadNode(binOp.Left, leftReg);
+        LoadNode(leftNode, leftReg);
         // For division, we convert any int values to floats
         if ((isDiv && leftType == typeof(int)) || (rightType == typeof(float) && leftType == typeof(int)))
         {
@@ -195,7 +288,7 @@ public class IrBuilder
             leftType = typeof(float);
         }
         var rightReg = Context.GetNewVirtualRegister(rightType == typeof(float));
-        LoadNode(binOp.Right, rightReg);
+        LoadNode(rightNode, rightReg);
         if ((isDiv && rightType == typeof(int)) || (leftType == typeof(float) && rightType == typeof(int)))
         {
             var freg = Context.GetNewVirtualRegister(true);
@@ -204,9 +297,9 @@ public class IrBuilder
             rightType = typeof(float);
         }
 
-        var resultType = binOp.GetNodeType(Context);
+        // var resultType = binOp.GetNodeType(Context);
 
-        switch (binOp.Operator)
+        switch (op)
         {
             case BinaryOperators.Add:
                 Emit(new IrAdd(leftReg, rightReg, register, resultType));

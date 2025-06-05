@@ -56,7 +56,7 @@ public abstract class IrInstruction
 
     //TODO Use operand lists instead?
 
-    public virtual string[] GetNames()
+    public virtual string[] GetSymbolNames()
     {
         return [];
     }
@@ -65,6 +65,123 @@ public abstract class IrInstruction
     
     //TODO: Is this a good idea?
     public Type Type;
+}
+
+public class IrLabel : IrInstruction
+{
+    public IrLabel(string name)
+    {
+        Name = name;
+    }
+
+    public string Name;
+
+    public override string ToString() => Name;
+}
+
+public class IrCompare : IrInstruction
+{
+    public IrCompare(VirtualRegister leftReg, VirtualRegister rightReg) : base([leftReg, rightReg])
+    {
+        LeftReg = leftReg;
+        RightReg = rightReg;
+    }
+
+    public IrCompare(VirtualRegister leftReg, int immediate) : base([leftReg])
+    {
+        LeftReg = leftReg;
+        Immediate = immediate;
+    }
+
+    public VirtualRegister LeftReg;
+    public VirtualRegister? RightReg;
+    public int Immediate;
+    
+    public override string ToString() => $"COMPARE {LeftReg}, {(RightReg == null ? Immediate : RightReg)}";
+}
+
+public class IrJump : IrInstruction
+{
+    public IrJump(IrLabel label)
+    {
+        Label = label;
+    }
+
+    public IrLabel Label;
+
+    public override string ToString() => $"JUMP {Label}";
+}
+
+public class IrJumpIfNotEqual : IrInstruction
+{
+    public IrJumpIfNotEqual(IrLabel label)
+    {
+        Label = label;
+    }
+
+    public IrLabel Label;
+
+    public override string ToString() => $"JNE {Label}";
+}
+
+public class IrJumpIfEqual : IrInstruction
+{
+    public IrJumpIfEqual(IrLabel label)
+    {
+        Label = label;
+    }
+
+    public IrLabel Label;
+
+    public override string ToString() => $"JE {Label}";
+}
+
+public class IrJumpIfGreaterOrEqual : IrInstruction
+{
+    public IrJumpIfGreaterOrEqual(IrLabel label)
+    {
+        Label = label;
+    }
+
+    public IrLabel Label;
+
+    public override string ToString() => $"JGE {Label}";
+}
+
+public class IrJumpIfGreater : IrInstruction
+{
+    public IrJumpIfGreater(IrLabel label)
+    {
+        Label = label;
+    }
+
+    public IrLabel Label;
+
+    public override string ToString() => $"JG {Label}";
+}
+
+public class IrJumpIfLessOrEqual : IrInstruction
+{
+    public IrJumpIfLessOrEqual(IrLabel label)
+    {
+        Label = label;
+    }
+
+    public IrLabel Label;
+
+    public override string ToString() => $"JLE {Label}";
+}
+
+public class IrJumpIfLess : IrInstruction
+{
+    public IrJumpIfLess(IrLabel label)
+    {
+        Label = label;
+    }
+
+    public IrLabel Label;
+
+    public override string ToString() => $"JL {Label}";
 }
 
 public class IrConvert : IrInstruction
@@ -108,12 +225,23 @@ public class IrLoad : IrInstruction
     public string? Name;
     public bool IsImmediate => Name == null;
 
-    public override string[] GetNames()
+    public override string[] GetSymbolNames()
     {
         return IsImmediate ? [] : [Name];
     }
 
-    public override string ToString() => $"LOAD {Destination} {(IsImmediate ? Value : Name)}({Type.Name})";
+    public override string ToString()
+    {
+        if (IsImmediate)
+        {
+            var immStr = Type == typeof(string) ? $"\"{Value}\"" : Value;
+            return $"LOAD {Destination}, {immStr}({Type.Name})";
+        }
+        else
+        {
+            return $"LOAD {Destination}, {Name}({Type.Name})";
+        }
+    }
 }
 
 public class IrStore : IrInstruction
@@ -148,7 +276,7 @@ public class IrStore : IrInstruction
 
     public override string ToString() => $"STORE {Name}, {Value ?? Source} {(Temp != null ? $"<- {Temp}" : "")}({Type.Name})";
     
-    public override string[] GetNames()
+    public override string[] GetSymbolNames()
     {
         return [Name];
     }
