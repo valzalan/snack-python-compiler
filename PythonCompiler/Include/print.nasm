@@ -10,6 +10,7 @@ extern _printf
 print:
     ; Save rsp
     ; push rsp
+    push r15
     mov r15, rsp
     ; Align to 16 byte boundary
     and rsp, -16
@@ -17,6 +18,7 @@ print:
     ; Restore rsp
     ; pop rsp
     mov rsp, r15
+    pop r15
     ret
 
 printInt:
