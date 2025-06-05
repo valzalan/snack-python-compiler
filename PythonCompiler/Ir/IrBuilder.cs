@@ -37,6 +37,12 @@ public class IrBuilder
             case For forNode:
                 GenForLoop(forNode);
                 break;
+            case Break _:
+                Emit(new IrJump(Context.CurrentLoopEndLabel));
+                break;
+            case Continue _:
+                Emit(new IrJump(Context.CurrentNextLoopLabel));
+                break;
             case Call call:
                 GenCall(call);
                 break;
@@ -60,9 +66,6 @@ public class IrBuilder
         }
     }
     
-    public IrLabel CurrentLoopEndLabel;
-    public IrLabel CurrentNextLoopLabel;
-    
     //TODO: Float types
     public void GenLoop(List<Node> body, string loopVarName, RangeValues range)
     {
@@ -71,8 +74,8 @@ public class IrBuilder
         var loopEndLabel = Context.GetNewLocalLabel();
         var nextLoopLabel = Context.GetNewLocalLabel();
         
-        CurrentLoopEndLabel = loopEndLabel;
-        CurrentNextLoopLabel = nextLoopLabel;
+        Context.CurrentLoopEndLabel = loopEndLabel;
+        Context.CurrentNextLoopLabel = nextLoopLabel;
         
         var loopVar = Store(range.Start, loopVarName);
         var loopReg = Load(loopVarName);

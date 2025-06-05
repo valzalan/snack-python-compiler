@@ -52,6 +52,10 @@ public class IrContext
     
     // private int _tempVarCount;
     // public string GetNewTempVarName() => $"temp{_tempVarCount++}";
+    
+    
+    public IrLabel CurrentLoopEndLabel;
+    public IrLabel CurrentNextLoopLabel;
 
     public void PrintStatus()
     {

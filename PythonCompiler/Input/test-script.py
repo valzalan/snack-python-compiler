@@ -344,11 +344,11 @@
 # for i in range(-10, 0):
 #     print(i)
 
-x = -10
-y = 0
-
-for i in range(x * -1, y, -1):
-    print(i)
+# x = -10
+# y = 0
+# 
+# for i in range(x * -1, y, -1):
+#     print(i)
 
 # for i in range(0, 5, 2):
 #     print(i)
@@ -357,14 +357,17 @@ for i in range(x * -1, y, -1):
 #     print(i)
 # 
 # for i in range(0, 10):
-#     print(i)
 #     if i == 5:
 #         continue
-# 
-# for i in range(0, 10):
 #     print(i)
-#     if i == 3:
-#         break
+
+
+for i in range(0, 10):
+    print(i)
+    if i == 3:
+        break
+
+
 # #Functions
 # print("----- Functions -----")
 # 
