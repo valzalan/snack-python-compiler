@@ -362,12 +362,22 @@
 #     print(i)
 
 
-for i in range(0, 10):
+# for i in range(0, 10):
+#     print(i)
+#     if i == 3:
+#         break
+
+x = True
+i = 0
+while x:
+    i = i + 1
+    if i == 4:
+        continue
+    if i == 9:
+        x = False
     print(i)
-    if i == 3:
-        break
-
-
+    
+    
 # #Functions
 # print("----- Functions -----")
 # 

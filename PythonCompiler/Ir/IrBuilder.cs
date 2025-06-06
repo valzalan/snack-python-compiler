@@ -37,6 +37,9 @@ public class IrBuilder
             case For forNode:
                 GenForLoop(forNode);
                 break;
+            case While whileNode:
+                GenWhileLoop(whileNode);
+                break;
             case Break _:
                 Emit(new IrJump(Context.CurrentLoopEndLabel));
                 break;
@@ -52,7 +55,70 @@ public class IrBuilder
         
         Context.PrintStatus();
     }
-    
+
+    public void GenWhileLoop(While whileNode)
+    {
+        var loopTestLabel = Context.GetNewLocalLabel();
+        var loopBodyLabel = Context.GetNewLocalLabel();
+        var loopEndLabel = Context.GetNewLocalLabel();
+        
+        Context.CurrentLoopEndLabel = loopEndLabel;
+        Context.CurrentNextLoopLabel = loopTestLabel;
+        
+        Emit(new IrJump(loopTestLabel));
+        
+        Emit(loopBodyLabel);
+        Build(whileNode.Body);
+        
+        Emit(loopTestLabel);
+
+        if (whileNode.Test is Compare compare)
+        {
+            var leftType = compare.Left.GetNodeType(Context);
+            var leftReg = Context.GetNewVirtualRegister(leftType == typeof(float));
+            var rightType = compare.Comparators[0].GetNodeType(Context);
+            var rightReg = Context.GetNewVirtualRegister(rightType == typeof(float));
+            LoadNode(compare.Left, leftReg);
+            LoadNode(compare.Comparators[0], rightReg);
+            Emit(new IrCompare(leftReg, rightReg));
+        
+            switch (compare.Operators[0])
+            {
+                case ComparisonOperators.Eq:
+                    Emit(new IrJumpIfEqual(loopBodyLabel));
+                    break;
+                case ComparisonOperators.NotEq:
+                    Emit(new IrJumpIfNotEqual(loopBodyLabel));
+                    break;
+                case ComparisonOperators.Lt:
+                    Emit(new IrJumpIfLess(loopBodyLabel));
+                    break;
+                case ComparisonOperators.LtE:
+                    Emit(new IrJumpIfLessOrEqual(loopBodyLabel));
+                    break;
+                case ComparisonOperators.Gt:
+                    Emit(new IrJumpIfGreater(loopBodyLabel));
+                    break;
+                case ComparisonOperators.GtE:
+                    Emit(new IrJumpIfGreaterOrEqual(loopBodyLabel));
+                    break;
+                default:
+                    throw new NotImplementedException();
+            }
+        }
+        else
+        {
+            //TODO TEST:
+            var type = whileNode.Test.GetNodeType(Context);
+            var reg = Context.GetNewVirtualRegister(type == typeof(float));
+            LoadNode(whileNode.Test, reg);
+            Emit(new IrCompare(reg, 1));
+            Emit(new IrJumpIfEqual(loopBodyLabel));
+        }
+        
+        Emit(loopEndLabel);
+    }
+
     public void GenAssignment(Assign node)
     {
         var targetNode = node.Targets[0];
