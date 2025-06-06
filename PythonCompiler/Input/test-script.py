@@ -325,17 +325,12 @@
 #     print("var else")
 # 
 # 
-# x = 2
-# y = 1
-# if x < y:
-#     x = 3
-# elif x == y:
-#     x = 5
-# else:
-#     x = 7
-# y = 9
+# x = 0
+# y = 1.1
+# if 2 > y:
+#     x = 8.8
+# 
 # print(x)
-# print(y)
 # 
 # #Loops
 # print("----- Loops -----")
@@ -346,13 +341,13 @@
 
 # x = -10
 # y = 0
-# 
+# # 
 # for i in range(x * -1, y, -1):
 #     print(i)
 
-# for i in range(0, 5, 2):
+# for i in range(0, 5, 0):
 #     print(i)
-# 
+
 # for i in range(7, 0, -1):
 #     print(i)
 # 
@@ -367,15 +362,12 @@
 #     if i == 3:
 #         break
 
-x = True
-i = 0
-while x:
-    i = i + 1
-    if i == 4:
-        continue
-    if i == 9:
-        x = False
-    print(i)
+# TODO: !!!
+# x = 1.1
+# while x < 5.1:
+#     print(x)
+#     x = x + 1.1
+    
     
     
 # #Functions

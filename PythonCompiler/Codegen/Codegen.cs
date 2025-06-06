@@ -218,14 +218,23 @@ public class CodeGenerator
     private void GenCompare(IrCompare ir)
     {
         var leftReg = _registerMap[ir.LeftReg.Name];
-        if (ir.RightReg != null)
+        if (ir.Type == typeof(int))
         {
-            var rightReg = _registerMap[ir.RightReg.Name];
-            Emit(new Instructions.Cmp(leftReg, rightReg));
+            if (ir.RightReg != null)
+            {
+                var rightReg = _registerMap[ir.RightReg.Name];
+                Emit(new Instructions.Cmp(leftReg, rightReg));
+            }
+            else
+            {
+                Emit(new Instructions.Cmp(leftReg, ir.Immediate));
+            }
         }
-        else
+        else if (ir.Type == typeof(float))
         {
-            Emit(new Instructions.Cmp(leftReg, ir.Immediate));
+            //TODO: Immediate float value could be in IrCompare?
+            var rightReg = _registerMap[ir.RightReg.Name];
+            Emit(new Instructions.Comiss(leftReg, rightReg));
         }
     }
 

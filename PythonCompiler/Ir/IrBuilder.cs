@@ -76,11 +76,31 @@ public class IrBuilder
         {
             var leftType = compare.Left.GetNodeType(Context);
             var leftReg = Context.GetNewVirtualRegister(leftType == typeof(float));
+            LoadNode(compare.Left, leftReg);
+            
             var rightType = compare.Comparators[0].GetNodeType(Context);
             var rightReg = Context.GetNewVirtualRegister(rightType == typeof(float));
-            LoadNode(compare.Left, leftReg);
             LoadNode(compare.Comparators[0], rightReg);
-            Emit(new IrCompare(leftReg, rightReg));
+            
+            if (rightType == typeof(float) && leftType == typeof(int))
+            {
+                var freg = Context.GetNewVirtualRegister(true);
+                Emit(new IrConvert(freg, leftReg, typeof(float), typeof(int)));
+                leftReg = freg;
+                leftType = typeof(float);
+            }
+            
+            if (leftType == typeof(float) && rightType == typeof(int))
+            {
+                var freg = Context.GetNewVirtualRegister(true);
+                Emit(new IrConvert(freg, rightReg, typeof(float), typeof(int)));
+                rightReg = freg;
+                rightType = typeof(float);
+            }
+            
+            //TODO: Get type from compare node instead? might be more clear
+            // Both left and right types should be the same at this point
+            Emit(new IrCompare(leftReg, rightReg, leftType));
         
             switch (compare.Operators[0])
             {
@@ -170,13 +190,13 @@ public class IrBuilder
         Emit(new IrCompare(incReg, 0));
         Emit(new IrJumpIfLess(decreasingLabel));
         
-        Emit(new IrCompare(loopReg, endReg));
+        Emit(new IrCompare(loopReg, endReg, typeof(int)));
         Emit(new IrJumpIfLess(loopBodyLabel));
         
         Emit(new IrJump(loopEndLabel));
         
         Emit(decreasingLabel);
-        Emit(new IrCompare(loopReg, endReg));
+        Emit(new IrCompare(loopReg, endReg, typeof(int)));
         Emit(new IrJumpIfGreater(loopBodyLabel));
         
         Emit(loopEndLabel);
@@ -233,12 +253,34 @@ public class IrBuilder
         {
             //TODO: Implicit conversions!
             var leftType = compare.Left.GetNodeType(Context);
-            var reg1 = Context.GetNewVirtualRegister(leftType == typeof(float));
-            LoadNode(compare.Left, reg1);
+            var leftReg = Context.GetNewVirtualRegister(leftType == typeof(float));
+            LoadNode(compare.Left, leftReg);
+            
             var rightType = compare.Comparators[0].GetNodeType(Context);
-            var reg2 = Context.GetNewVirtualRegister(rightType == typeof(float));
-            LoadNode(compare.Comparators[0], reg2);
-            Emit(new IrCompare(reg1, reg2));
+            var rightReg = Context.GetNewVirtualRegister(rightType == typeof(float));
+            LoadNode(compare.Comparators[0], rightReg);
+            
+            if (rightType == typeof(float) && leftType == typeof(int))
+            {
+                var freg = Context.GetNewVirtualRegister(true);
+                Emit(new IrConvert(freg, leftReg, typeof(float), typeof(int)));
+                leftReg = freg;
+                leftType = typeof(float);
+            }
+            
+            if (leftType == typeof(float) && rightType == typeof(int))
+            {
+                var freg = Context.GetNewVirtualRegister(true);
+                Emit(new IrConvert(freg, rightReg, typeof(float), typeof(int)));
+                rightReg = freg;
+                rightType = typeof(float);
+            }
+            
+            //TODO: Get type from compare node instead? might be more clear
+            // Both left and right types should be the same at this point
+            Emit(new IrCompare(leftReg, rightReg, leftType));
+            
+            
             switch (compare.Operators[0])
             {
                 case ComparisonOperators.Eq:

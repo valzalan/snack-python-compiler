@@ -81,16 +81,18 @@ public class IrLabel : IrInstruction
 
 public class IrCompare : IrInstruction
 {
-    public IrCompare(VirtualRegister leftReg, VirtualRegister rightReg) : base([leftReg, rightReg])
+    public IrCompare(VirtualRegister leftReg, VirtualRegister rightReg, Type type) : base([leftReg, rightReg])
     {
         LeftReg = leftReg;
         RightReg = rightReg;
+        Type = type;
     }
 
     public IrCompare(VirtualRegister leftReg, int immediate) : base([leftReg])
     {
         LeftReg = leftReg;
         Immediate = immediate;
+        Type = typeof(int);
     }
 
     public VirtualRegister LeftReg;
