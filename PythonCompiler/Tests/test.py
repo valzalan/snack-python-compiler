@@ -342,64 +342,77 @@ print(a)
 # x /= 2
 # print(x)
 # 
-# #Conditionals
-# print("----- Conditionals -----")
-# 
-# if True:
-#     print("const true")
-# 
-# if False:
-#     print("const false")
-# else:
-#     print("else const false")
-# 
-# x = True
-# if x:
-#     print("var true")
-# 
-# x = False
-# y = True
-# if x:
-#     print("var false")
-# elif y:
-#     print("var elif true")
-# else:
-#     print("var else")
-# 
-# x = 2
-# y = 1
-# if x < y:
-#     x = 3
-# elif x == y:
-#     x = 5
-# else:
-#     x = 7
-# y = 9
-# print(x)
-# print(y)
-# 
-# # #Loops
-# print("----- Loops -----")
-# 
-# for i in range(-10, 0):
-#     print(i)
-# 
-# for i in range(0, 5, 2):
-#     print(i)
-# 
-# for i in range(7, 0, -1):
-#     print(i)
-# 
-# for i in range(0, 10):
-#     print(i)
-#     if i == 5:
-#         continue
-# 
-# for i in range(0, 10):
-#     print(i)
-#     if i == 3:
-#         break
-#         
+#Conditionals
+print("----- Conditionals -----")
+
+if True:
+    print("const true")
+
+if False:
+    print("const false")
+else:
+    print("else const false")
+
+x = True
+if x:
+    print("var true")
+
+x = False
+y = True
+if x:
+    print("var false")
+elif y:
+    print("var elif true")
+else:
+    print("var else")
+
+x = 2
+y = 1
+if x < y:
+    x = 3
+elif x == y:
+    x = 5
+else:
+    x = 7
+y = 9
+print(x)
+print(y)
+
+#Loops
+print("----- For loops -----")
+
+print("for i in range(-10, 0):")
+for i in range(-10, 0):
+    print(i)
+
+print("for i in range(0, 5, 2):")
+for i in range(0, 5, 2):
+    print(i)
+
+print("for i in range(7, 0, -1):")
+for i in range(7, 0, -1):
+    print(i)
+
+print("for i in range(0, 10) SKIP 5:")
+for i in range(0, 10):
+    if i == 5:
+        continue
+    print(i)
+
+print("for i in range(0, 10) BREAK 3:")
+for i in range(0, 10):
+    if i == 3:
+        break
+    print(i)
+
+print("----- While loops -----")
+
+x = 1
+while x < 5:
+    print(x)
+    x = x + 1
+    
+    
 # 
 # # #Functions
 # print("----- Functions -----")

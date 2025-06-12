@@ -4,6 +4,8 @@ namespace PythonCompiler.Ir;
 
 using PythonCompiler.PythonAst;
 
+//TODO: Make word usages clear between Build, Gen, Emit
+// Build and gen are kinda the same, emit is misleading i think, it just sounded cool
 public class IrBuilder
 {
     public List<IrInstruction> IrInstructions = [];
@@ -41,10 +43,10 @@ public class IrBuilder
                 GenWhileLoop(whileNode);
                 break;
             case Break _:
-                Emit(new IrJump(Context.CurrentLoopEndLabel));
+                Emit(Operation.Jump, Context.CurrentLoopEndLabel);
                 break;
             case Continue _:
-                Emit(new IrJump(Context.CurrentNextLoopLabel));
+                Emit(Operation.Jump, Context.CurrentNextLoopLabel);
                 break;
             case Call call:
                 GenCall(call);
@@ -65,62 +67,36 @@ public class IrBuilder
         Context.CurrentLoopEndLabel = loopEndLabel;
         Context.CurrentNextLoopLabel = loopTestLabel;
         
-        Emit(new IrJump(loopTestLabel));
+        Emit(Operation.Jump, loopTestLabel);
         
-        Emit(loopBodyLabel);
+        Emit(Operation.Label, loopBodyLabel);
         Build(whileNode.Body);
         
-        Emit(loopTestLabel);
+        Emit(Operation.Label, loopTestLabel);
 
         if (whileNode.Test is Compare compare)
         {
-            var leftType = compare.Left.GetNodeType(Context);
-            var leftReg = Context.GetNewVirtualRegister(leftType == typeof(float));
-            LoadNode(compare.Left, leftReg);
-            
-            var rightType = compare.Comparators[0].GetNodeType(Context);
-            var rightReg = Context.GetNewVirtualRegister(rightType == typeof(float));
-            LoadNode(compare.Comparators[0], rightReg);
-            
-            if (rightType == typeof(float) && leftType == typeof(int))
-            {
-                var freg = Context.GetNewVirtualRegister(true);
-                Emit(new IrConvert(freg, leftReg, typeof(float), typeof(int)));
-                leftReg = freg;
-                leftType = typeof(float);
-            }
-            
-            if (leftType == typeof(float) && rightType == typeof(int))
-            {
-                var freg = Context.GetNewVirtualRegister(true);
-                Emit(new IrConvert(freg, rightReg, typeof(float), typeof(int)));
-                rightReg = freg;
-                rightType = typeof(float);
-            }
-            
-            //TODO: Get type from compare node instead? might be more clear
-            // Both left and right types should be the same at this point
-            Emit(new IrCompare(leftReg, rightReg, leftType));
+            GenCompare(compare);
         
             switch (compare.Operators[0])
             {
                 case ComparisonOperators.Eq:
-                    Emit(new IrJumpIfEqual(loopBodyLabel));
+                    Emit(Operation.JumpIfEqual, loopBodyLabel);
                     break;
                 case ComparisonOperators.NotEq:
-                    Emit(new IrJumpIfNotEqual(loopBodyLabel));
+                    Emit(Operation.JumpIfNotEqual, loopBodyLabel);
                     break;
                 case ComparisonOperators.Lt:
-                    Emit(new IrJumpIfLess(loopBodyLabel));
+                    Emit(Operation.JumpIfLess, loopBodyLabel);
                     break;
                 case ComparisonOperators.LtE:
-                    Emit(new IrJumpIfLessOrEqual(loopBodyLabel));
+                    Emit(Operation.JumpIfLessOrEqual, loopBodyLabel);
                     break;
                 case ComparisonOperators.Gt:
-                    Emit(new IrJumpIfGreater(loopBodyLabel));
+                    Emit(Operation.JumpIfGreater, loopBodyLabel);
                     break;
                 case ComparisonOperators.GtE:
-                    Emit(new IrJumpIfGreaterOrEqual(loopBodyLabel));
+                    Emit(Operation.JumpIfGreaterOrEqual, loopBodyLabel);
                     break;
                 default:
                     throw new NotImplementedException();
@@ -132,11 +108,12 @@ public class IrBuilder
             var type = whileNode.Test.GetNodeType(Context);
             var reg = Context.GetNewVirtualRegister(type == typeof(float));
             LoadNode(whileNode.Test, reg);
-            Emit(new IrCompare(reg, 1));
-            Emit(new IrJumpIfEqual(loopBodyLabel));
+            //TODO: Compare to 0 and invert switch cases?
+            Emit(Operation.Compare, [reg, 1, typeof(int)]);
+            Emit(Operation.JumpIfEqual, loopBodyLabel);
         }
         
-        Emit(loopEndLabel);
+        Emit(Operation.Label, loopEndLabel);
     }
 
     public void GenAssignment(Assign node)
@@ -171,35 +148,36 @@ public class IrBuilder
        
         var incVar = Store(range.Increment, "~loopIncVar");
         var incReg = Load(incVar.Name);
+
+        Emit(Operation.Jump, loopTestLabel);
         
-        Emit(new IrJump(loopTestLabel));
-        
-        Emit(loopBodyLabel);
+        Emit(Operation.Label, loopBodyLabel);
         
         Build(body);
         
-        Emit(nextLoopLabel);
-        // update loop counter
-        Emit(new IrAdd(loopReg, incReg, loopReg, typeof(int)));
-        Emit(new IrStore(loopVarName, loopReg, typeof(int)));
+        Emit(Operation.Label, nextLoopLabel);
         
-        Emit(loopTestLabel);
+        // update loop counter
+        Emit(Operation.Add, [loopReg, incReg, loopReg, typeof(int)]);
+        Emit(Operation.Store, [loopVarName, loopReg, typeof(int)]);
+        
+        Emit(Operation.Label, loopTestLabel);
         
         var decreasingLabel = Context.GetNewLocalLabel();
 
-        Emit(new IrCompare(incReg, 0));
-        Emit(new IrJumpIfLess(decreasingLabel));
+        Emit(Operation.Compare, [incReg, 0, typeof(int)]);
+        Emit(Operation.JumpIfLess, decreasingLabel);
         
-        Emit(new IrCompare(loopReg, endReg, typeof(int)));
-        Emit(new IrJumpIfLess(loopBodyLabel));
+        Emit(Operation.Compare, [loopReg, endReg, typeof(int)]);
+        Emit(Operation.JumpIfLess, loopBodyLabel);
         
-        Emit(new IrJump(loopEndLabel));
+        Emit(Operation.Jump, loopEndLabel);
         
-        Emit(decreasingLabel);
-        Emit(new IrCompare(loopReg, endReg, typeof(int)));
-        Emit(new IrJumpIfGreater(loopBodyLabel));
+        Emit(Operation.Label, decreasingLabel);
+        Emit(Operation.Compare, [loopReg, endReg, typeof(int)]);
+        Emit(Operation.JumpIfGreater, loopBodyLabel);
         
-        Emit(loopEndLabel);
+        Emit(Operation.Label, loopEndLabel);
     }
     
     //TODO: List arguments
@@ -234,7 +212,7 @@ public class IrBuilder
     {
         var hasOrElse = node.OrElse.Any();
 
-        IrLabel label, endLabel, elseLabel = null;
+        LabelOperand label, endLabel, elseLabel = null;
             
         if (hasOrElse)
         {
@@ -248,58 +226,28 @@ public class IrBuilder
             label = endLabel;
         }
         
-        //TODO: Handle multiple comparisons
         if (node.Test is Compare compare)
         {
-            //TODO: Implicit conversions!
-            var leftType = compare.Left.GetNodeType(Context);
-            var leftReg = Context.GetNewVirtualRegister(leftType == typeof(float));
-            LoadNode(compare.Left, leftReg);
-            
-            var rightType = compare.Comparators[0].GetNodeType(Context);
-            var rightReg = Context.GetNewVirtualRegister(rightType == typeof(float));
-            LoadNode(compare.Comparators[0], rightReg);
-            
-            if (rightType == typeof(float) && leftType == typeof(int))
-            {
-                var freg = Context.GetNewVirtualRegister(true);
-                Emit(new IrConvert(freg, leftReg, typeof(float), typeof(int)));
-                leftReg = freg;
-                leftType = typeof(float);
-            }
-            
-            if (leftType == typeof(float) && rightType == typeof(int))
-            {
-                var freg = Context.GetNewVirtualRegister(true);
-                Emit(new IrConvert(freg, rightReg, typeof(float), typeof(int)));
-                rightReg = freg;
-                rightType = typeof(float);
-            }
-            
-            //TODO: Get type from compare node instead? might be more clear
-            // Both left and right types should be the same at this point
-            Emit(new IrCompare(leftReg, rightReg, leftType));
-            
-            
+            GenCompare(compare);
             switch (compare.Operators[0])
             {
                 case ComparisonOperators.Eq:
-                    Emit(new IrJumpIfNotEqual(label));
+                    Emit(Operation.JumpIfNotEqual, label);
                     break;
                 case ComparisonOperators.NotEq:
-                    Emit(new IrJumpIfEqual(label));
+                    Emit(Operation.JumpIfEqual, label);
                     break;
                 case ComparisonOperators.Lt:
-                    Emit(new IrJumpIfGreaterOrEqual(label));
+                    Emit(Operation.JumpIfGreaterOrEqual, label);
                     break;
                 case ComparisonOperators.LtE:
-                    Emit(new IrJumpIfGreater(label));
+                    Emit(Operation.JumpIfGreater, label);
                     break;
                 case ComparisonOperators.Gt:
-                    Emit(new IrJumpIfLessOrEqual(label));
+                    Emit(Operation.JumpIfLessOrEqual, label);
                     break;
                 case ComparisonOperators.GtE:
-                    Emit(new IrJumpIfLess(label));
+                    Emit(Operation.JumpIfLess, label);
                     break;
                 default:
                     throw new NotImplementedException();
@@ -311,23 +259,55 @@ public class IrBuilder
             var type = node.Test.GetNodeType(Context);
             var reg = Context.GetNewVirtualRegister(type == typeof(float));
             LoadNode(node.Test, reg);
-            Emit(new IrCompare(reg, 0));
-            Emit(new IrJumpIfEqual(label));
+            Emit(Operation.Compare, [reg, 0, typeof(int)]);
+            Emit(Operation.JumpIfEqual, label);
         }
         
         if (hasOrElse)
         {
             Build(node.Body);
-            Emit(new IrJump(endLabel));
-            Emit(elseLabel);
+            Emit(Operation.Jump, endLabel);
+            Emit(Operation.Label, elseLabel);
             Build(node.OrElse);
-            Emit(endLabel);
+            Emit(Operation.Label, endLabel);
         }
         else
         {
             Build(node.Body);
-            Emit(endLabel);
+            Emit(Operation.Label, endLabel);
         }
+    }
+
+    //TODO: Handle multiple comparisons
+    public void GenCompare(Compare compare)
+    {
+        var leftType = compare.Left.GetNodeType(Context);
+        var leftReg = Context.GetNewVirtualRegister(leftType == typeof(float));
+        LoadNode(compare.Left, leftReg);
+            
+        var rightType = compare.Comparators[0].GetNodeType(Context);
+        var rightReg = Context.GetNewVirtualRegister(rightType == typeof(float));
+        LoadNode(compare.Comparators[0], rightReg);
+            
+        if (rightType == typeof(float) && leftType == typeof(int))
+        {
+            var freg = Context.GetNewVirtualRegister(true);
+            Emit(Operation.Convert, [freg, leftReg, typeof(float), typeof(int)]);
+            leftReg = freg;
+            leftType = typeof(float);
+        }
+            
+        if (leftType == typeof(float) && rightType == typeof(int))
+        {
+            var freg = Context.GetNewVirtualRegister(true);
+            Emit(Operation.Convert, [freg, rightReg, typeof(float), typeof(int)]);
+            rightReg = freg;
+            rightType = typeof(float);
+        }
+            
+        //TODO: Get type from compare node instead? might be more clear
+        // Both left and right types should be the same at this point
+        Emit(Operation.Compare, [leftReg, rightReg, leftType]);
     }
     
     public void GenCall(Call callNode)
@@ -358,10 +338,14 @@ public class IrBuilder
         var type = node.GetNodeType(Context);
         var vreg = Context.GetNewVirtualArgRegister(0, type == typeof(float));
         LoadNode(node, vreg);
-        Emit(new IrCall("print", [vreg])
-        {
-            Type = type
-        });
+        // Emit(new IrCall("print", [vreg])
+        // {
+        //     Type = type
+        // });
+        var call = new IrCall("print", [vreg]);
+        call.Operands.Add(new TypeOperand(type));
+        Emit(call);
+        // Emit(Operation.Call, ["print", vreg, type]);
     }
     
     public void LoadNode(Node node, VirtualRegister destination)
@@ -370,7 +354,24 @@ public class IrBuilder
         
         if (node.TryComputeValue(out var value, out _))
         {
-            Emit(new IrLoad(destination, value, type));
+            var ir = new IrInstruction(Operation.Load, [destination]);
+            if(type == typeof(int)) ir.Operands.Add(new ImmediateOperand<int>((int) value));
+            if (type == typeof(float))
+            {
+                ir.Operands.Add(new ImmediateOperand<float>((float) value));
+                // Temp register for float imm
+                ir.Operands.Add(new RegisterOperand(Context.GetNewVirtualRegister(true)));
+            }
+
+            if (type == typeof(string))
+            {
+                ir.Operands.Add(new ImmediateOperand<string>((string) value));
+            }
+            
+            if(type == typeof(bool)) ir.Operands.Add(new ImmediateOperand<bool>((bool) value));
+            ir.Operands.Add(new TypeOperand(type));
+            // Emit(Operation.Load, [destination, value, type]);
+            Emit(ir);
             return;
         }
         
@@ -378,7 +379,7 @@ public class IrBuilder
         {
             case Name name:
                 var variable = Context.GetVariable(name.Id);
-                Emit(new IrLoad(destination, variable.Name, variable.Type));
+                Emit(Operation.Load, [destination, variable.Name, variable.Type]);
                 break;
             case AugAssign augAssign:
                 LoadBinOp(augAssign.Operation, augAssign.Target, augAssign.Value, type, destination);
@@ -421,10 +422,10 @@ public class IrBuilder
             switch (boolOp.Operator)
             {
                 case BooleanOperators.And:
-                    Emit(new IrAnd(register, reg2, register, resultType));
+                    Emit(Operation.And, [register, reg2, register, resultType]);
                     break;
                 case BooleanOperators.Or:
-                    Emit(new IrOr(register, reg2, register, resultType));
+                    Emit(Operation.Or, [register, reg2, register, resultType]);
                     break;
             }
         }
@@ -442,7 +443,7 @@ public class IrBuilder
             {
                 //TODO: Temp only required for floats
                 var tempReg = Context.GetNewVirtualRegister(true);
-                Emit(new IrNeg(destination, tempReg){Type = type});
+                Emit(Operation.Neg, [destination, tempReg, type]);
                 break;
             }
             // +
@@ -454,12 +455,12 @@ public class IrBuilder
             case UnaryOperators.Not:
             {
                 var tempReg = Context.GetNewVirtualRegister(false);
-                Emit(new IrNot(destination, tempReg));
+                Emit(Operation.Not, [destination, tempReg]);
                 break;
             }
             // ~
             case UnaryOperators.Invert:
-                Emit(new IrInvert(destination));
+                Emit(Operation.Invert, destination);
                 break;
             default:
                 throw new NotImplementedException();
@@ -478,7 +479,7 @@ public class IrBuilder
         if ((isDiv && leftType == typeof(int)) || (rightType == typeof(float) && leftType == typeof(int)))
         {
             var freg = Context.GetNewVirtualRegister(true);
-            Emit(new IrConvert(freg, leftReg, typeof(float), typeof(int)));
+            Emit(Operation.Convert, [freg, leftReg, typeof(float), typeof(int)]);
             leftReg = freg;
             leftType = typeof(float);
         }
@@ -487,7 +488,7 @@ public class IrBuilder
         if ((isDiv && rightType == typeof(int)) || (leftType == typeof(float) && rightType == typeof(int)))
         {
             var freg = Context.GetNewVirtualRegister(true);
-            Emit(new IrConvert(freg, rightReg, typeof(float), typeof(int)));
+            Emit(Operation.Convert, [freg, rightReg, typeof(float), typeof(int)]);
             rightReg = freg;
             rightType = typeof(float);
         }
@@ -497,29 +498,29 @@ public class IrBuilder
         switch (op)
         {
             case BinaryOperators.Add:
-                Emit(new IrAdd(leftReg, rightReg, register, resultType));
+                Emit(Operation.Add, [leftReg, rightReg, register, resultType]);
                 break;
             case BinaryOperators.Sub:
-                Emit(new IrSub(leftReg, rightReg, register, resultType));
+                Emit(Operation.Sub, [leftReg, rightReg, register, resultType]);
                 break;
             case BinaryOperators.Mult:
-                Emit(new IrMult(leftReg, rightReg, register, resultType));
+                Emit(Operation.Mult, [leftReg, rightReg, register, resultType]);
                 break;
             case BinaryOperators.Div:
-                Emit(new IrDiv(leftReg, rightReg, register, resultType));
+                Emit(Operation.Div, [leftReg, rightReg, register, resultType]);
                 break;
             case BinaryOperators.Mod:
-                Emit(new IrMod(leftReg, rightReg, register, resultType));
+                Emit(Operation.Mod, [leftReg, rightReg, register, resultType]);
                 break;
             case BinaryOperators.Pow:
                 //TODO: Figure out function implementation
-                var argReg1 = Context.GetNewVirtualArgRegister(0, true);
-                var argReg2 = Context.GetNewVirtualArgRegister(1, true);
-                var retReg = Context.GetVirtualReturnRegister(true);
-                Emit(new IrConvert(argReg1, leftReg, typeof(double), leftType));
-                Emit(new IrConvert(argReg2, rightReg, typeof(double), rightType));
-                Emit(new IrCall(Generator.PowLabel.Name, [argReg1, argReg2]));
-                Emit(new IrConvert(register, retReg, resultType, typeof(double)));
+                // var argReg1 = Context.GetNewVirtualArgRegister(0, true);
+                // var argReg2 = Context.GetNewVirtualArgRegister(1, true);
+                // var retReg = Context.GetVirtualReturnRegister(true);
+                // Emit(Operation.Convert, [argReg1, leftReg, typeof(double), leftType]);
+                // Emit(Operation.Convert, [argReg2, rightReg, typeof(double), rightType]);
+                // Emit(Operation.Call, [Generator.PowLabel.Name, argReg1, argReg2]);
+                // Emit(Operation.Convert, [register, retReg, resultType, typeof(double)]);
                 break;
             // //TODO: Check
             // case BinaryOperators.FloorDiv:
@@ -531,23 +532,23 @@ public class IrBuilder
             //     throw new NotImplementedException();
             // &
             case BinaryOperators.BitAnd:
-                Emit(new IrBitAnd(leftReg, rightReg, register));
+                Emit(Operation.BitAnd, [leftReg, rightReg, register]);
                 break;
             // |
             case BinaryOperators.BitOr:
-                Emit(new IrBitOr(leftReg, rightReg, register));
+                Emit(Operation.BitOr, [leftReg, rightReg, register]);
                 break;
             // ^
             case BinaryOperators.BitXor:
-                Emit(new IrBitXor(leftReg, rightReg, register));
+                Emit(Operation.BitXor, [leftReg, rightReg, register]);
                 break;
             // <<
             case BinaryOperators.LShift:
-                Emit(new IrLshift(leftReg, rightReg, register));
+                Emit(Operation.LShift, [leftReg, rightReg, register]);
                 break;
             // >>
             case BinaryOperators.RShift:
-                Emit(new IrRshift(leftReg, rightReg, register));
+                Emit(Operation.RShift, [leftReg, rightReg, register]);
                 break;
             default:
                 throw new NotImplementedException();
@@ -558,7 +559,7 @@ public class IrBuilder
     {
         var variable = Context.GetVariable(name);
         var register = Context.GetNewVirtualRegister(variable.Type == typeof(float));
-        Emit(new IrLoad(register, variable.Name, variable.Type));
+        Emit(Operation.Load, [register, variable.Name, variable.Type]);
         return register;
     }
     
@@ -573,26 +574,26 @@ public class IrBuilder
             {
                 // Storing immediate float value requires a temp register.
                 var tempReg = Context.GetNewVirtualRegister(true);
-                Emit(new IrStore(name, value, type, tempReg));
+                Emit(Operation.Store, [name, value, type, tempReg]);
             }
             else
             {
-                Emit(new IrStore(name, value, type));
+                Emit(Operation.Store, [name, value, type]);
             }
         }
         else if(node.TryGetNameValue(out var sourceName))
         {
             var sourceVar = Context.GetVariable(sourceName);
             var destination = Context.GetNewVirtualRegister(type == typeof(float));
-            Emit(new IrLoad(destination, sourceVar.Name, sourceVar.Type));
-            Emit(new IrStore(name, destination, sourceVar.Type));
+            Emit(Operation.Load, [destination, sourceVar.Name, sourceVar.Type]);
+            Emit(Operation.Store, [name, destination, sourceVar.Type]);
             //TODO: Handle if type changes
         }
         else
         {
             var destination = Context.GetNewVirtualRegister(type == typeof(float));
             LoadNode(node, destination);
-            Emit(new IrStore(name, destination, type));
+            Emit(Operation.Store, [name, destination, type]);
         }
 
         return variable;
@@ -603,6 +604,60 @@ public class IrBuilder
         IrInstructions.Add(instruction);
     }
 
+    public void Emit(Operation operation, List<Operand> operands)
+    {
+        var ir = new IrInstruction(operation, operands);
+        IrInstructions.Add(ir);
+    }
+    
+    public void Emit(Operation operation, Operand operand)
+    {
+        var ir = new IrInstruction(operation, [operand]);
+        IrInstructions.Add(ir);
+    }
+
+    public void Emit(Operation operation, object operand)
+    {
+        var ir = new IrInstruction(operation, [ConvertObjToOperand(operand)]);
+        IrInstructions.Add(ir);
+    }
+    
+    public void Emit(Operation operation, List<object> operands)
+    {
+        var operandList = new List<Operand>();
+        foreach (var item in operands)
+        {
+            operandList.Add(ConvertObjToOperand(item));
+        }
+        var ir = new IrInstruction(operation, operandList);
+        IrInstructions.Add(ir);
+    }
+    
+    public Operand ConvertObjToOperand(object obj)
+    {
+        //TODO: Potential problem with imm string, label, and name?
+        switch(obj)
+        {
+            case VirtualRegister vreg:
+                return new RegisterOperand(vreg);
+            case int intVal:
+                return new ImmediateOperand<int>(intVal);
+            case float floatVal:
+                return new ImmediateOperand<float>(floatVal);
+            case bool boolVal:
+                return new ImmediateOperand<bool>(boolVal);
+            // case string strVal:
+            //     return new ImmediateOperand<string>(strVal);
+            case string name:
+                return new NameOperand(name);
+            case Type type:
+                return new TypeOperand(type);
+            
+            default:
+                throw new NotImplementedException();
+        }
+    }
+    
     public void PrintInstructions()
     {
         foreach (var instr in IrInstructions)

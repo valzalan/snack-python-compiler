@@ -12,7 +12,7 @@ public static class RegisterAllocator
         var result = new Dictionary<string, Register>();
         for (var i = 0; i < ir.Count; i++)
         {
-            foreach (var vreg in ir[i].Registers)
+            foreach (var vreg in ir[i].GetRegisterOperands())
             {
                 // If not already mapped
                 if (!result.ContainsKey(vreg.Name))
@@ -55,7 +55,7 @@ public static class RegisterAllocator
     {
         foreach (var instr in ir)
         {
-            if (instr.Registers.Any(r => r.Name == vregName)) return true;
+            if (instr.GetRegisterOperands().Any(r => r.Name == vregName)) return true;
         }
         return false;
     }

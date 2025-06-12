@@ -45,17 +45,22 @@ public class IrContext
     }
 
     private int _generatedLocalLabelCounter;
-    public IrLabel GetNewLocalLabel()
+    public string GetNewLocalLabelName()
     {
-        return new IrLabel($".L{_generatedLocalLabelCounter++}");
+        return $".L{_generatedLocalLabelCounter++}";
+    }
+
+    public LabelOperand GetNewLocalLabel()
+    {
+        return new LabelOperand(GetNewLocalLabelName());
     }
     
     // private int _tempVarCount;
     // public string GetNewTempVarName() => $"temp{_tempVarCount++}";
     
     
-    public IrLabel CurrentLoopEndLabel;
-    public IrLabel CurrentNextLoopLabel;
+    public LabelOperand CurrentLoopEndLabel;
+    public LabelOperand CurrentNextLoopLabel;
 
     public void PrintStatus()
     {

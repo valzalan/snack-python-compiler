@@ -100,3 +100,53 @@ True
 True
 (x or y) and (x and y):
 False
+----- Conditionals -----
+const true
+else const false
+var true
+var elif true
+7
+9
+----- For loops -----
+for i in range(-10, 0):
+-10
+-9
+-8
+-7
+-6
+-5
+-4
+-3
+-2
+-1
+for i in range(0, 5, 2):
+0
+2
+4
+for i in range(7, 0, -1):
+7
+6
+5
+4
+3
+2
+1
+for i in range(0, 10) SKIP 5:
+0
+1
+2
+3
+4
+6
+7
+8
+9
+for i in range(0, 10) BREAK 3:
+0
+1
+2
+----- While loops -----
+1
+2
+3
+4
