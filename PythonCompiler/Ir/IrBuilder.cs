@@ -338,14 +338,7 @@ public class IrBuilder
         var type = node.GetNodeType(Context);
         var vreg = Context.GetNewVirtualArgRegister(0, type == typeof(float));
         LoadNode(node, vreg);
-        // Emit(new IrCall("print", [vreg])
-        // {
-        //     Type = type
-        // });
-        var call = new IrCall("print", [vreg]);
-        call.Operands.Add(new TypeOperand(type));
-        Emit(call);
-        // Emit(Operation.Call, ["print", vreg, type]);
+        Emit(Operation.Call, ["print", vreg, type]);
     }
     
     public void LoadNode(Node node, VirtualRegister destination)
@@ -514,13 +507,13 @@ public class IrBuilder
                 break;
             case BinaryOperators.Pow:
                 //TODO: Figure out function implementation
-                // var argReg1 = Context.GetNewVirtualArgRegister(0, true);
-                // var argReg2 = Context.GetNewVirtualArgRegister(1, true);
-                // var retReg = Context.GetVirtualReturnRegister(true);
-                // Emit(Operation.Convert, [argReg1, leftReg, typeof(double), leftType]);
-                // Emit(Operation.Convert, [argReg2, rightReg, typeof(double), rightType]);
-                // Emit(Operation.Call, [Generator.PowLabel.Name, argReg1, argReg2]);
-                // Emit(Operation.Convert, [register, retReg, resultType, typeof(double)]);
+                var argReg1 = Context.GetNewVirtualArgRegister(0, true);
+                var argReg2 = Context.GetNewVirtualArgRegister(1, true);
+                var retReg = Context.GetVirtualReturnRegister(true);
+                Emit(Operation.Convert, [argReg1, leftReg, typeof(double), leftType]);
+                Emit(Operation.Convert, [argReg2, rightReg, typeof(double), rightType]);
+                Emit(Operation.Call, [Generator.PowLabel.Name, argReg1, typeof(double), argReg2, typeof(double)]);
+                Emit(Operation.Convert, [register, retReg, resultType, typeof(double)]);
                 break;
             // //TODO: Check
             // case BinaryOperators.FloorDiv:

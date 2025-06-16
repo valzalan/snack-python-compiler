@@ -96,7 +96,7 @@ public class CodeGenerator
                 GenConvert(ir);
                 break;
             case Operation.Call:
-                GenCall(ir as IrCall);
+                GenCall(ir);
                 break;
             case Operation.Add:
                 GenAdd(ir);
@@ -597,12 +597,15 @@ public class CodeGenerator
         }
     }
     
-    public void GenCall(IrCall call)
+    //TODO: How should a call ir look like? reg only, or can contain anything for arguments?
+    
+    public void GenCall(IrInstruction ir)
     {
+        var vregs = ir.GetRegisterOperands();
         //TODO: Spill to stack
-        for (var i = 0; i < call.Arguments.Count; i++)
+        for (var i = 0; i < vregs.Count; i++)
         {
-            var vreg = call.Arguments[i];
+            var vreg = vregs[i];
             //TODO: Should not get registers here, declare the usage in ir instead for reg alloc to work properly
             var argReg = Registers.GetArgRegister(i, vreg.IsFloat);
             if (vreg.IsFloat)
@@ -615,15 +618,16 @@ public class CodeGenerator
             }
         }
         
-        var type = call.GetTypeOperand(0);
+        var type = ir.GetTypeOperand(0);
+        var name = ir.GetName();
         
-        switch (call.FunctionName)
+        switch (name)
         {
             case "print":
                 GenPrint(type);
                 break;
             default:
-                Emit(new Instructions.Call(call.FunctionName));
+                Emit(new Instructions.Call(name));
                 break;
                 
         }
