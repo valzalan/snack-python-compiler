@@ -24,7 +24,7 @@ public static class RegisterAllocator
                     }
                     else if (vreg.IsReturn)
                     {
-                        var realReg = vreg.IsFloat ? Registers.Xmm0 : Registers.RDX;
+                        var realReg = vreg.IsFloat ? Registers.Xmm0 : Registers.RAX;
                         result.Add(vreg.Name, realReg);
                     }
                     else
