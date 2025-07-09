@@ -40,16 +40,6 @@ public class CodeGenerator
         Lines.Add(label.ToString());
     }
     
-    public List<Subroutine> Subroutines = [];
-    
-    public List<Subroutine> ConvertToSubroutines()
-    {
-        var result = new List<Subroutine>();
-        result.Add(new Subroutine(Label, Lines));
-        result.AddRange(Subroutines);
-        return result;
-    }
-    
     public void MapNamesToAddresses()
     {
         foreach (var instr in IrInstructions)
@@ -94,6 +84,9 @@ public class CodeGenerator
                 break;
             case Operation.Convert:
                 GenConvert(ir);
+                break;
+            case Operation.Move:
+                GenMove(ir);
                 break;
             case Operation.Call:
                 GenCall(ir);
@@ -170,8 +163,39 @@ public class CodeGenerator
             case Operation.Label:
                 Emit(new Label(ir.GetLabel()));
                 break;
+            case Operation.Push:
+            {
+                var reg = GetRealRegister(ir, 0);
+                Emit(new Instructions.Push(reg));
+                break;
+            }
+            case Operation.Pop:
+            {
+                var reg = GetRealRegister(ir, 0);
+                Emit(new Instructions.Pop(reg));
+                break;
+            }
+            case Operation.Return:
+                Emit(new Instructions.Ret());
+                break;
             default:
                 throw new NotImplementedException();
+        }
+    }
+    
+    private void GenMove(IrInstruction ir)
+    {
+        var dest = GetRealRegister(ir, 0);
+        var src = GetRealRegister(ir, 1);
+        var type = ir.GetTypeOperand();
+
+        if (type == typeof(int))
+        { 
+            Emit(new Instructions.Mov(dest, src));
+        }
+        else if (type == typeof(float))
+        {
+            Emit(new Instructions.Movss(dest, src));
         }
     }
 
@@ -406,18 +430,30 @@ public class CodeGenerator
     public void GenSub(IrInstruction ir)
     {
         var leftReg = GetRealRegister(ir, 0);
-        var rightReg = GetRealRegister(ir, 1);
-        var destReg = GetRealRegister(ir, 2);
 
         var type = ir.GetTypeOperand(0);
         
         if (type == typeof(int))
         {
-            Emit(new Instructions.Sub(leftReg, rightReg));
-            if(!leftReg.Equals(destReg)) Emit(new Instructions.Mov(destReg, leftReg));
+            if (ir.IsRegisterAt(1))
+            {
+                var rightReg = GetRealRegister(ir, 1);
+                Emit(new Instructions.Sub(leftReg, rightReg));
+                var destReg = GetRealRegister(ir, 2);
+                if(!leftReg.Equals(destReg)) Emit(new Instructions.Mov(destReg, leftReg));
+            }
+            else if (ir.IsImmediateAt(1))
+            {
+                Emit(new Instructions.Sub(leftReg, ir.GetImmediateAt<int>(0)));
+                var destReg = GetRealRegister(ir, 1);
+                if(!leftReg.Equals(destReg)) Emit(new Instructions.Mov(destReg, leftReg));
+            }
         }
         else if (type == typeof(float))
         {
+            var rightReg = GetRealRegister(ir, 1);
+            var destReg = GetRealRegister(ir, 2);
+
             Emit(new Instructions.Subss(leftReg, rightReg));
             if(!leftReg.Equals(destReg)) Emit(new Instructions.Movss(destReg, leftReg));
         }
@@ -597,27 +633,8 @@ public class CodeGenerator
         }
     }
     
-    //TODO: How should a call ir look like? reg only, or can contain anything for arguments?
-    
     public void GenCall(IrInstruction ir)
     {
-        var vregs = ir.GetRegisterOperands();
-        //TODO: Spill to stack
-        for (var i = 0; i < vregs.Count; i++)
-        {
-            var vreg = vregs[i];
-            //TODO: Should not get registers here, declare the usage in ir instead for reg alloc to work properly
-            var argReg = Registers.GetArgRegister(i, vreg.IsFloat);
-            if (vreg.IsFloat)
-            {
-                Emit(new Instructions.Movss(argReg, _registerMap[vreg.Name]));
-            }
-            else
-            {
-                Emit(new Instructions.Mov(argReg, _registerMap[vreg.Name]));
-            }
-        }
-        
         var type = ir.GetTypeOperand(0);
         var name = ir.GetName();
         

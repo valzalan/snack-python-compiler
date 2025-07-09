@@ -11,7 +11,16 @@ public class IrBuilder
     public List<IrInstruction> IrInstructions = [];
 
     public IrContext Context = new();
-    
+
+    public List<IrBuilder> FunctionBuilders = [];
+
+    public string Name;
+
+    public IrBuilder(string name)
+    {
+        Name = name;
+    }
+
     public void Build(List<Node> nodes)
     {
         foreach (var node in nodes)
@@ -51,11 +60,51 @@ public class IrBuilder
             case Call call:
                 GenCall(call);
                 break;
+            case FunctionDef functionDef:
+                GenFunctionDef(functionDef);
+                break;
+            case Return ret:
+                var type = ret.Value.GetNodeType(Context);
+                LoadNode(ret.Value, new VirtualRegister(RegisterType.Return, type == typeof(float)));
+                break;
             default:
                 throw new NotImplementedException();
         }
         
         Context.PrintStatus();
+    }
+
+    //TODO: Arg types!
+    private void GenFunctionDef(FunctionDef functionDef)
+    {
+        var functionBuilder = new IrBuilder(functionDef.Name);
+        var argCount = functionDef.Args.Args.Count;
+        
+        // Register arguments
+        for (var i = 0; i < Math.Min(argCount, 6); i++)
+        {
+            var arg = functionDef.Args.Args[i];
+            var variable = functionBuilder.Context.AddVariable(arg.Name, typeof(int));
+            var reg = new VirtualRegister(RegisterType.Argument, i, false);
+            functionBuilder.Emit(Operation.Store, [variable.Name, reg, variable.Type]);
+        }
+        
+        // Spilled arguments
+        // for (var i = argCount - 1; i >= 6; i--)
+        // {
+        //     var arg = functionDef.Args.Args[i];
+        //     var size = Context.OffsetSize.Bytes;
+        //     // Take RBP being pushed to stack also into account
+        //     var offset = size + size * (argCount - i);
+        //     var srcAddr = new MemoryLocation(Registers.FramePointer_RBP, offset);
+        //     functionBuilder.Context.AddVariable(arg.Name, typeof(int), srcAddr);
+        // }
+        
+        functionBuilder.Build(functionDef.Body);
+        functionBuilder.PrependPrologue();
+        functionBuilder.EndStackFrame();
+        
+        FunctionBuilders.Add(functionBuilder);
     }
 
     public void GenWhileLoop(While whileNode)
@@ -318,13 +367,34 @@ public class IrBuilder
             {
                 case "print":
                 {
-                    //TODO: Handle multiple args, but NOT with seperate print calls. Should build an output string and print that once instead
+                    //TODO: Handle multiple args, but NOT with separate print calls. Should build an output string and print that once instead
                     foreach (var node in callNode.Args)
                     {
                         GenPrint(node);
                     }
                     break;
                 }
+                default:
+                    for (var i = 0; i < callNode.Args.Count; i++)
+                    {
+                        //TODO: Pass type info to func def
+                        if (i < 6)
+                        {
+                            var reg = new VirtualRegister(RegisterType.Argument, i, false);
+                            LoadNode(callNode.Args[i], reg);
+                        }
+                        //TODO: SPILL ARGS ki kéne találni hogy hogy kezelem a címeket az ir-ban. nevekkel most, itt az mán nem lesz elég asszem
+                        // else
+                        // {
+                        //     // var reg = Context.ReserveNextRegister();
+                        //     var reg = Context.GetNewVirtualRegister(false);
+                        //     LoadNode(callNode.Args[i], reg);
+                        //     Emit(Operation.Push, reg);//new Instructions.Push(reg));
+                        //     // Context.FreeRegister(reg);
+                        // }
+                    }
+                    Emit(Operation.Call, [name.Id, typeof(int)]);
+                    break;
             }
         }
         else
@@ -336,11 +406,12 @@ public class IrBuilder
     public void GenPrint(Node node)
     {
         var type = node.GetNodeType(Context);
-        var vreg = Context.GetNewVirtualArgRegister(0, type == typeof(float));
+        var vreg = new VirtualRegister(RegisterType.Argument, 0, type == typeof(float));
         LoadNode(node, vreg);
         Emit(Operation.Call, ["print", vreg, type]);
     }
     
+    //TODO: Will have to think about if determining the destination ahead of time is a good idea
     public void LoadNode(Node node, VirtualRegister destination)
     {
         var type = node.GetNodeType(Context);
@@ -386,11 +457,16 @@ public class IrBuilder
             case BoolOp boolOp:
                 LoadBoolOp(boolOp, destination);
                 break;
-            // case Call call:
-            //     GenCall(call);
-            //     if(!register.Equals(Registers.RAX)) Emit(new Instructions.Mov(register, Registers.RAX));
-            //     type = typeof(int);
-            //     break;
+            case Call call:
+                GenCall(call);
+                if (destination.Type != RegisterType.Return)
+                {
+                    var retReg = new VirtualRegister(RegisterType.Return, type == typeof(float));
+                    Emit(Operation.Move, [destination, retReg, type]);
+                }
+                // if(!register.Equals(Registers.RAX)) Emit(new Instructions.Mov(register, Registers.RAX));
+                // type = typeof(int);
+                break;
             default:
                 throw new NotImplementedException();
         }
@@ -507,9 +583,9 @@ public class IrBuilder
                 break;
             case BinaryOperators.Pow:
                 //TODO: Figure out function implementation
-                var argReg1 = Context.GetNewVirtualArgRegister(0, true);
-                var argReg2 = Context.GetNewVirtualArgRegister(1, true);
-                var retReg = Context.GetVirtualReturnRegister(true);
+                var argReg1 = new VirtualRegister(RegisterType.Argument, 0, true);
+                var argReg2 = new VirtualRegister(RegisterType.Argument, 1, true);
+                var retReg = new VirtualRegister(RegisterType.Return, true);
                 Emit(Operation.Convert, [argReg1, leftReg, typeof(double), leftType]);
                 Emit(Operation.Convert, [argReg2, rightReg, typeof(double), rightType]);
                 Emit(Operation.Call, [Generator.PowLabel.Name, argReg1, typeof(double), argReg2, typeof(double)]);
@@ -591,10 +667,59 @@ public class IrBuilder
 
         return variable;
     }
+    
+    public void PrependPrologue()
+    {
+        //TODO: These could be statics
+        var framePtr = new VirtualRegister(RegisterType.FramePointer);
+        var stackPtr = new VirtualRegister(RegisterType.StackPointer);
+        
+        // Save the old base pointer
+        IrInstructions.Insert(0, new IrInstruction(Operation.Push, [framePtr]));
+        // Set the new base pointer
+        IrInstructions.Insert(1, new IrInstruction(Operation.Move, [framePtr, stackPtr, typeof(int)]));
+        var offset = Math.Abs(Context.CurrentOffset);
+        // Allocate space on the stack
+        IrInstructions.Insert(2, new IrInstruction(Operation.Sub, [stackPtr, offset, stackPtr, typeof(int)]));
+        
+        
+        // // Save the old base pointer
+        // Lines.Insert(0, new Instructions.Push(Registers.FramePointer_RBP).ToString());
+        // // Set the new base pointer
+        // Lines.Insert(1, new Instructions.Mov(Registers.FramePointer_RBP, Registers.StackPointer_RSP).ToString());
+        // Lines.Insert(2, new Instructions.Sub(Registers.StackPointer_RSP, Math.Abs(Context.CurrentOffset)).ToString());
+    }
+    
+    public void EndStackFrame()
+    {
+        //TODO: These could be statics
+        var framePtr = new VirtualRegister(RegisterType.FramePointer);
+        var stackPtr = new VirtualRegister(RegisterType.StackPointer);
+        
+        // Clean up local variables
+        Emit(Operation.Move, [stackPtr, framePtr, typeof(int)]);
+        // Restore the old base pointer
+        Emit(Operation.Pop, [framePtr]);
+        // Return
+        Emit(Operation.Return);
+        
+        
+        // // Clean up local variables
+        // Emit(new Instructions.Mov(Registers.StackPointer_RSP, Registers.FramePointer_RBP));
+        // // Restore the old base pointer
+        // Emit(new Instructions.Pop(Registers.FramePointer_RBP));
+        // // Return
+        // Emit(new Instructions.Ret());
+    }
 
     public void Emit(IrInstruction instruction)
     {
         IrInstructions.Add(instruction);
+    }
+
+    public void Emit(Operation operation)
+    {
+        IrInstructions.Add(new IrInstruction(operation));
     }
 
     public void Emit(Operation operation, List<Operand> operands)
@@ -605,57 +730,40 @@ public class IrBuilder
     
     public void Emit(Operation operation, Operand operand)
     {
-        var ir = new IrInstruction(operation, [operand]);
+        var ir = new IrInstruction(operation, operand);
         IrInstructions.Add(ir);
     }
 
     public void Emit(Operation operation, object operand)
     {
-        var ir = new IrInstruction(operation, [ConvertObjToOperand(operand)]);
+        var ir = new IrInstruction(operation, [operand]);
         IrInstructions.Add(ir);
     }
     
     public void Emit(Operation operation, List<object> operands)
     {
-        var operandList = new List<Operand>();
-        foreach (var item in operands)
-        {
-            operandList.Add(ConvertObjToOperand(item));
-        }
-        var ir = new IrInstruction(operation, operandList);
+        var ir = new IrInstruction(operation, operands);
         IrInstructions.Add(ir);
-    }
-    
-    public Operand ConvertObjToOperand(object obj)
-    {
-        //TODO: Potential problem with imm string, label, and name?
-        switch(obj)
-        {
-            case VirtualRegister vreg:
-                return new RegisterOperand(vreg);
-            case int intVal:
-                return new ImmediateOperand<int>(intVal);
-            case float floatVal:
-                return new ImmediateOperand<float>(floatVal);
-            case bool boolVal:
-                return new ImmediateOperand<bool>(boolVal);
-            // case string strVal:
-            //     return new ImmediateOperand<string>(strVal);
-            case string name:
-                return new NameOperand(name);
-            case Type type:
-                return new TypeOperand(type);
-            
-            default:
-                throw new NotImplementedException();
-        }
     }
     
     public void PrintInstructions()
     {
+        Console.WriteLine($"{Name}:");
         foreach (var instr in IrInstructions)
         {
-            Console.WriteLine(instr);
+            Console.WriteLine($"    {instr}");
         }
+        Console.WriteLine();
+        
+        foreach (var function in FunctionBuilders)
+        {
+            Console.WriteLine($"{function.Name}:");
+            foreach (var instr in function.IrInstructions)
+            {
+                Console.WriteLine($"    {instr}");
+            }
+            Console.WriteLine();
+        }
+        Console.WriteLine();
     }
 }

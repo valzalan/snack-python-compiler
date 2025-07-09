@@ -1,13 +1,11 @@
+using static PythonCompiler.Ir.RegisterType;
+
 namespace PythonCompiler.Ir;
 
 public enum Operation
 {
     Load,
     Store,
-    
-    //TODO: What if we delete this, and add type info to each operand? Insert conversion instrs based on them?
-    Convert,
-    
     Call,
     Add,
     Sub,
@@ -32,28 +30,77 @@ public enum Operation
     JumpIfGreater,
     JumpIfLessOrEqual,
     JumpIfLess,
+    Return,
+    
+    Push,
+    Pop,
+    Move,
+    
+    // Weird ones:
+    //TODO: What if we delete this, and add type info to each operand? Insert conversion instrs based on them?
+    Convert,
     
     // Label is not an operation
     Label,
 }
 
+public enum RegisterType
+{
+    General,
+    Argument,
+    Return,
+    FramePointer,
+    StackPointer
+}
+
 public class VirtualRegister
 {
-    //TODO: Add register type as enums instead
-    public VirtualRegister(int id, bool isFloat, bool isArg, bool isReturn)
+    public VirtualRegister(RegisterType type)
     {
+        Type = type;
+        
+        if (type == FramePointer)
+        {
+            Name = "framePtr";
+        }
+        else if (type == StackPointer)
+        {
+            Name = "stackPtr";
+        }
+        else
+        {
+            throw new Exception();
+        }
+    }
+
+    public VirtualRegister(RegisterType type, bool isFloat)
+    {
+        if (type != Return) throw new Exception();
+        
+        IsFloat = isFloat;
+        Type = type;
+        
+        Name = isFloat ? "fRet" : "rRet";
+    }
+    
+    public VirtualRegister(RegisterType type, int id, bool isFloat)
+    {
+        if (type == FramePointer || type == StackPointer || type == Return)
+            throw new Exception();
+        
+        Type = type;
         Id = id;
         IsFloat = isFloat;
-        IsArg = isArg;
-        IsReturn = isReturn;
-        Name = $"{(isFloat ? "f" : "r")}{(isArg ? "Arg" : "")}{(isReturn ? "Ret" : "")}{id}";
+
+        var name = isFloat ? "f" : "r";
+        if (type == Argument) name += "Arg";
+        name += $"{id}";
+        Name = name;
     }
 
     public readonly int Id;
-    public readonly bool IsFloat;
-    public readonly bool IsArg;
-    public readonly bool IsReturn;
-    
+    public bool IsFloat;
+    public RegisterType Type;
     public readonly string Name;
 
     public override string ToString() => Name;
@@ -151,39 +198,29 @@ public class TypeOperand : Operand
 //     Immediate,
 // }
 
-//TODO: Sketch out every ir instruction's structure
-
+//TODO: Use absolute positions when indexing operands!
 public class IrInstruction
 {
-    // protected IrInstruction()
-    // {
-    // }
-    //
-    // protected IrInstruction(List<VirtualRegister> registers)
-    // {
-    //     Registers = registers;
-    // }
-
     public IrInstruction(Operation operation)
     {
         Operation = operation;
     }
     
-    public IrInstruction(Operation operation, List<Operand> operands)
+    public IrInstruction(Operation operation, object operand)
     {
         Operation = operation;
-        Operands = operands;
+        Operands = [ConvertObjToOperand(operand)];
     }
     
-    public IrInstruction(Operation operation, List<VirtualRegister> vregs)
+    public IrInstruction(Operation operation, List<object> operands)
     {
         Operation = operation;
-        var operands = new List<Operand>();
-        foreach (var vreg in vregs)
+        var operandList = new List<Operand>();
+        foreach (var obj in operands)
         {
-            operands.Add(new RegisterOperand(vreg));
+            operandList.Add(ConvertObjToOperand(obj));
         }
-        Operands = operands;
+        Operands = operandList;
     }
     
     //TODO: Is this a good idea?
@@ -194,7 +231,7 @@ public class IrInstruction
 
     //TODO: Explicit numbered operands instead of list? meh
     //TODO: def have to think about positions more for Codegen.
-    public List<Operand> Operands;
+    public List<Operand> Operands = [];
     
     public List<VirtualRegister> GetRegisterOperands()
     {
@@ -211,28 +248,6 @@ public class IrInstruction
     // public Operand Operand3;
     // public Operand Operand4;
     
-    //TODO: Meh
-    public void AddRegister(VirtualRegister vreg)
-    {
-        Operands.Add(new RegisterOperand(vreg));
-    }
-
-    public void AddName(string name)
-    {
-        Operands.Add(new NameOperand(name));
-    }
-
-    public void AddLabel(string label)
-    {
-        Operands.Add(new LabelOperand(label));
-    }
-
-    public void AddImmediate<T>(T value)
-    {
-        Operands.Add(new ImmediateOperand<T>(value));
-    }
-    
-    //TODO: Use absolute positions instead because this can get confusing?
     public string GetName(int pos = 0)
     {
         var i = 0;
@@ -329,5 +344,31 @@ public class IrInstruction
         }
 
         return result;
+    }
+    
+    public static Operand ConvertObjToOperand(object obj)
+    {
+        //TODO: Potential problem with imm string, label, and name?
+        switch(obj)
+        {
+            case Operand operand:
+                return operand;
+            case VirtualRegister vreg:
+                return new RegisterOperand(vreg);
+            case int intVal:
+                return new ImmediateOperand<int>(intVal);
+            case float floatVal:
+                return new ImmediateOperand<float>(floatVal);
+            case bool boolVal:
+                return new ImmediateOperand<bool>(boolVal);
+            // case string strVal:
+            //     return new ImmediateOperand<string>(strVal);
+            case string name:
+                return new NameOperand(name);
+            case Type type:
+                return new TypeOperand(type);
+            default:
+                throw new NotImplementedException();
+        }
     }
 }

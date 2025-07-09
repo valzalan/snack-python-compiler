@@ -19,20 +19,12 @@ public class Program
         var content = File.ReadAllText(path);
         var pyAst = GetPythonAst(content);
         
-        // IR VERSION
-        var irGenerator = new IrBuilder();
-        irGenerator.Build(pyAst.Body);
-        irGenerator.PrintInstructions();
+        var irBuilder = new IrBuilder("Main");
+        irBuilder.Build(pyAst.Body);
+        irBuilder.PrintInstructions();
         
         var generator = new Generator();
-        generator.ProcessIR(irGenerator.IrInstructions);
-        //
-        
-        
-        // OLD VERSION
-        // var generator = new Generator();
-        // generator.ProcessModule(pyAst);
-        //
+        generator.ProcessIr(irBuilder);
         
         var assemblyStr = generator.GenerateAssemblyFileContent();
         Console.Write(assemblyStr);

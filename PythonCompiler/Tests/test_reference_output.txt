@@ -150,3 +150,8 @@ for i in range(0, 10) BREAK 3:
 2
 3
 4
+----- Functions -----
+simple function:
+6
+nested function calls to check proper stack frames:
+3

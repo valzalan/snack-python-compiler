@@ -1,25 +1,22 @@
+using PythonCompiler.Assembly;
+
 namespace PythonCompiler.Ir;
 
 public class IrContext
 {
     private int _virtualRegisterCount;
-
+    
     public VirtualRegister GetNewVirtualRegister(bool isFloat)
     {
-        return new VirtualRegister(_virtualRegisterCount++, isFloat, false, false);
-    }
-
-    public VirtualRegister GetNewVirtualArgRegister(int pos, bool isFloat)
-    {
-        return new VirtualRegister(pos, isFloat, true, false);
-    }
-
-    public VirtualRegister GetVirtualReturnRegister(bool isFloat)
-    {
-        return new VirtualRegister(0, isFloat, false, true);
+        return new VirtualRegister(RegisterType.General, _virtualRegisterCount++, isFloat);
     }
 
     private Dictionary<string, IrVariable> _variableTable = [];
+    
+    public int CurrentOffset { get; set; }
+    
+    //TODO: Remove?
+    public readonly Instructions.Size OffsetSize = Instructions.Sizes.QWord;
 
     public IrVariable GetVariable(string name)
     {
@@ -32,6 +29,7 @@ public class IrContext
         {
             var variable = new IrVariable { Name = name, Type = type };
             _variableTable.Add(name, variable);
+            CurrentOffset -= OffsetSize.Bytes;
             return variable;
         }
         else

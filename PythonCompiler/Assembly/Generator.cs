@@ -6,26 +6,30 @@ namespace PythonCompiler.Assembly;
 
 // NOTE: x86-64 Intel CoreI7 MacOs
 // TODO: Avoid name collisions later
+
+//TODO: RENAME THIS BASTARD
+// EBBŐL CSAK EGY LEHET MÉG
 public class Generator
 {
     public List<Subroutine> Subroutines = [];
     
     public static Label MainLabel = new("_main");
-    
-    public void ProcessModule(Module module)
-    {
-        var main = new Builder(MainLabel);
-        main.Generate(module.Body);
-        main.GenExit();
-        Subroutines.AddRange(main.ConvertToSubroutines());
-    }
 
-    public void ProcessIR(List<IrInstruction> irInstructions)
+    //TODO: RENAME
+    public void ProcessIr(IrBuilder irBuilder)
     {
         var main = new CodeGenerator(MainLabel);
-        main.ProcessIr(irInstructions);
+        main.ProcessIr(irBuilder.IrInstructions);
         main.GenExit();
-        Subroutines.AddRange(main.ConvertToSubroutines());
+        Subroutines.Add(new Subroutine(main.Label, main.Lines));
+
+        foreach (var builder in irBuilder.FunctionBuilders)
+        {
+            var function = new CodeGenerator(builder.Name);
+            function.ProcessIr(builder.IrInstructions);
+            //TODO: Prologue and epilogue
+            Subroutines.Add(new Subroutine(function.Label, function.Lines));
+        }
     }
 
     public List<Label> ExternLabels =

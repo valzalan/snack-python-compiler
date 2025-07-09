@@ -412,16 +412,26 @@ while x < 5:
     print(x)
     x = x + 1
     
-    
-# 
-# # #Functions
-# print("----- Functions -----")
-# 
-# def func1(n1, n2, n3):
-#     print(n1, n2, n3)
-# 
-# func1(1, 2, 3)
-# 
+# Functions
+print("----- Functions -----")
+
+def func1(n1, n2, n3):
+    return n1 + n2 + n3
+
+print("simple function:")
+print(func1(1, 2, 3))
+
+def func2(n1):
+    res = n1 + 1
+    return res
+
+def func3(n1, n2):
+    res = func2(n1) + n2
+    return res
+
+print("nested function calls to check proper stack frames:")
+print(func3(1, 1))
+
 # # TODO: !!!
 # # def func2(n1, n2, n3, n4, n5, n6, n7, n8, n9):
 # #     print(n1, n2, n3, n4, n5, n6, n7, n8, n9)

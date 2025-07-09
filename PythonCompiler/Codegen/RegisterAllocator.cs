@@ -17,20 +17,28 @@ public static class RegisterAllocator
                 // If not already mapped
                 if (!result.ContainsKey(vreg.Name))
                 {
-                    if (vreg.IsArg)
+                    switch (vreg.Type)
                     {
-                        var realReg = Registers.GetArgRegister(vreg.Id, vreg.IsFloat);
-                        result.Add(vreg.Name, realReg);
-                    }
-                    else if (vreg.IsReturn)
-                    {
-                        var realReg = vreg.IsFloat ? Registers.Xmm0 : Registers.RAX;
-                        result.Add(vreg.Name, realReg);
-                    }
-                    else
-                    {
-                        var realReg = context.ReserveNextRegister(vreg.IsFloat);
-                        result.Add(vreg.Name, realReg);
+                        case RegisterType.General:
+                            var realReg = context.ReserveNextRegister(vreg.IsFloat);
+                            result.Add(vreg.Name, realReg);
+                            break;
+                        case RegisterType.Argument:
+                            var argReg = Registers.GetArgRegister(vreg.Id, vreg.IsFloat);
+                            result.Add(vreg.Name, argReg);
+                            break;
+                        case RegisterType.Return:
+                            var retReg = vreg.IsFloat ? Registers.Xmm0 : Registers.RAX;
+                            result.Add(vreg.Name, retReg);
+                            break;
+                        case RegisterType.FramePointer:
+                            result.Add(vreg.Name, Registers.FramePointer_RBP);
+                            break;
+                        case RegisterType.StackPointer:
+                            result.Add(vreg.Name, Registers.StackPointer_RSP);
+                            break;
+                        default:
+                            throw new ArgumentOutOfRangeException();
                     }
                 }
             }
