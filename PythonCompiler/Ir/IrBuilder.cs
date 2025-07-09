@@ -40,7 +40,7 @@ public class IrBuilder
                 GenAssignment(assign);
                 break;
             case AugAssign augAssign:
-                // GenAugAssignment(augAssign);
+                GenAugAssignment(augAssign);
                 break;
             case If ifNode:
                 GenIf(ifNode);
@@ -176,6 +176,18 @@ public class IrBuilder
         {
             throw new NotImplementedException();
         }
+    }
+    
+    public void GenAugAssignment(AugAssign node)
+    {
+        var type = node.GetNodeType(Context);
+        var name = node.Target.GetName();
+        var reg = Context.GetNewVirtualRegister(type == typeof(float));
+        
+        LoadBinOp(node.Operation, node.Target, node.Value, type, reg);
+        
+        var variable = Context.AddVariable(name, type);
+        Emit(Operation.Store, [name, reg, type]);
     }
     
     //TODO: Float types

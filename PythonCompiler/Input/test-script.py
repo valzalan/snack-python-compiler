@@ -374,17 +374,67 @@
 #     print(x)
 #     x = x + 1
 
-def func2(n1):
-    x = n1 + 1
-    return x
+# def func2(n1):
+#     x = n1 + 1
+#     return x
+# 
+# def func(n1, n2):
+#     x = func2(n1) + n2
+#     return x
+# 
+# n = func(1, 1)
+# print(n)
 
-def func(n1, n2):
-    x = func2(n1) + n2
-    return x
+# AUG ASSIGNMENT TESTS, include /= in all tests
 
-n = func(1, 1)
-print(n)
-    
+# "+=" | "-=" | "*=" | "@=" | "/=" | "//=" | "%=" | "**="
+# | ">>=" | "<<=" | "&=" | "^=" | "|="
+
+x = 1
+y = 1.1
+
+x += y
+print(x)
+
+
+# Imm int only
+x = 1
+# x += 1
+# print("int +=")
+# print(x)
+# x -= 1
+# print("int -=")
+# print(x)
+# x *= 3
+# print("int *=")
+# print(x)
+x /= 2
+print("int /=")
+print(x)
+
+# imm float only
+# x = 1.1
+# x += 1.2
+# print("float +=")
+# print(x)
+# x -= 1.1
+# print("float -=")
+# print(x)
+# x *= 3.3
+# print("float *=")
+# print(x)
+# x /= 2.2
+# print("float /=")
+# print(x)
+# 
+# # variable value
+# 
+# x = 5
+# y = 2
+# x += y
+# print("var +=")
+# print(x)
+
 # #Functions
 # print("----- Functions -----")
 # 

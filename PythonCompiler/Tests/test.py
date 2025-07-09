@@ -326,22 +326,47 @@ print(a)
 # a = x >> y
 # print("RightShift:", a)
 # 
-# print("----- AugAssignment -----")
-# #AugAssignment
-# x = 1
-# x += 1
-# print(x)
-# 
-# x *= 3
-# print(x)
-# 
-# x -= 1
-# print(x)
-# 
-# x = 8
-# x /= 2
-# print(x)
-# 
+
+print("----- AugAssignment -----")
+
+# Imm int only
+x = 1
+x += 1
+print("int +=")
+print(x)
+x -= 1
+print("int -=")
+print(x)
+x *= 3
+print("int *=")
+print(x)
+x /= 2
+print("int /=")
+print(x)
+
+# imm float only
+x = 1.1
+x += 1.2
+print("float +=")
+print(x)
+x -= 1.1
+print("float -=")
+print(x)
+x *= 3.3
+print("float *=")
+print(x)
+x /= 2.2
+print("float /=")
+print(x)
+
+# variable value
+
+x = 5
+y = 2
+x += y
+print("var +=")
+print(x)
+
 #Conditionals
 print("----- Conditionals -----")
 

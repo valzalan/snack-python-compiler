@@ -100,6 +100,25 @@ True
 True
 (x or y) and (x and y):
 False
+----- AugAssignment -----
+int +=
+2
+int -=
+1
+int *=
+3
+int /=
+1.500000
+float +=
+2.300000
+float -=
+1.200000
+float *=
+3.960001
+float /=
+1.800000
+var +=
+7
 ----- Conditionals -----
 const true
 else const false

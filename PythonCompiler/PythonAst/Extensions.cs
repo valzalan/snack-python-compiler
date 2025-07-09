@@ -341,6 +341,12 @@ public static class PythonAstExtensions
         return false;
     }
 
+    public static string GetName(this Node node)
+    {
+        var nameNode = node as Name;
+        return nameNode.Id;
+    }
+
     public static bool TryGetNameAndIndex(this Node node, out string name, out int index)
     {
         if (node is Subscript subscript && subscript.Value.TryGetNameValue(out name))
@@ -435,8 +441,14 @@ public static class PythonAstExtensions
             case Assign assign:
                 return assign.Value.GetNodeType(context);
             case AugAssign augAssign:
-                //TODO: Implicit conversions!!
-                return augAssign.Value.GetNodeType(context);
+            {
+                if (augAssign.Operation is BinaryOperators.Div) return typeof(float);
+                var leftType = augAssign.Target.GetNodeType(context);
+                var rightType = augAssign.Value.GetNodeType(context);
+                if (leftType == rightType) return leftType;
+                if (leftType == typeof(float) || rightType == typeof(float)) return typeof(float);
+                throw new NotImplementedException();
+            }
             case BinOp binOp:
             {
                 // GYERE APA KEZDŐDIK
