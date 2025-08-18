@@ -172,6 +172,25 @@ public class IrBuilder
         { 
             Store(node.Value, nameNode.Id);
         }
+        else if (targetNode is Tuple tuple)
+        {
+            if (node.Value is Tuple valueTuple)
+            {
+                for (var i = 0; i < tuple.Elements.Count; i++)
+                {
+                    var targetName = tuple.Elements[i] as Name;
+                    Store(valueTuple.Elements[i], targetName.Id);
+                }
+            }
+            else
+            {
+                foreach (var item in tuple.Elements)
+                {
+                    var targetItem = item as Name;
+                    Store(node.Value, targetItem.Id);
+                }
+            }
+        }
         else
         {
             throw new NotImplementedException();
