@@ -1,42 +1,42 @@
-using PythonCompiler.Assembly;
 using PythonCompiler.Ir;
+using ValueType = PythonCompiler.Assembly.ValueType;
 
 namespace PythonCompiler.PythonAst;
 
 public static class PythonAstExtensions
 {
-    public static bool TryComputeValue(this Node node, out object? value, out Type? type)
+    public static bool TryComputeValue(this Node node, out object? value, out ValueType type)
     {
         if (node.TryGetIntValue(out var intVal))
         {
             value = intVal;
-            type = typeof(int);
+            type = ValueType.Int;
             return true;
         }
         
         if (node.TryGetFloatValue(out var floatVal))
         {
             value = floatVal;
-            type = typeof(float);
+            type = ValueType.Float;
             return true;
         }
 
         if (node.TryGetBoolValue(out var boolVal))
         {
             value = boolVal;
-            type = typeof(bool);
+            type = ValueType.Boolean;
             return true;
         }
 
         if (node.TryGetStringValue(out var strVal))
         {
             value = strVal;
-            type = typeof(string);
+            type = ValueType.String;
             return true;
         }
 
         value = null;
-        type = null;
+        type = ValueType.Unknown;
         return false;
     }
     
@@ -371,60 +371,60 @@ public static class PythonAstExtensions
         return res;
     }
     
-    public static Type GetNodeType(this Node node, Context context)
-    {
-        switch (node)
-        {
-            //TODO: add every node possible!!
-            case Name name:
-                var variable = context.GetVariable(name.Id);
-                return variable.Type;
-            case Constant constant:
-                if (constant.Value is IntConstant) return typeof(int);
-                if (constant.Value is FloatConstant) return typeof(float);
-                if (constant.Value is StringConstant) return typeof(string);
-                if (constant.Value is BoolConstant) return typeof(bool);
-                throw new NotImplementedException();
-            case Assign assign:
-                return assign.Value.GetNodeType(context);
-            case AugAssign augAssign:
-                //TODO: Implicit conversions!!
-                return augAssign.Value.GetNodeType(context);
-            case BinOp binOp:
-                if (binOp.Operator is BinaryOperators.Div) return typeof(float);
-                var leftType = binOp.Left.GetNodeType(context);
-                var rightType = binOp.Left.GetNodeType(context);
-                if (leftType == rightType) return leftType;
-                // TODO: Implicit conversions!!
-                if (leftType == typeof(float) || rightType == typeof(float)) return typeof(float);
-                throw new NotImplementedException();
-            case UnaryOp unaryOp:
-                return unaryOp.Operand.GetNodeType(context);
-            case BoolOp _:
-                return typeof(bool);
-            case Compare compare:
-                return typeof(bool);
-            case Subscript subscript:
-                if (subscript.TryGetNameAndIndex(out var listName, out var index))
-                {
-                    var item = context.GetListItem(listName, index);
-                    return item.Type;
-                }
-                else
-                {
-                    subscript.Value.TryGetNameValue(out var listName2);
-                    var baseVar = context.GetVariable(listName2); 
-                    return baseVar.Type;
-                }
-            case Call _:
-                //TODO: Other return types
-                return typeof(int);
-            default:
-                throw new NotImplementedException();
-        }
-    }
+    // public static Type GetNodeType(this Node node, Context context)
+    // {
+    //     switch (node)
+    //     {
+    //         //TODO: add every node possible!!
+    //         case Name name:
+    //             var variable = context.GetVariable(name.Id);
+    //             return variable.Type;
+    //         case Constant constant:
+    //             if (constant.Value is IntConstant) return typeof(int);
+    //             if (constant.Value is FloatConstant) return typeof(float);
+    //             if (constant.Value is StringConstant) return typeof(string);
+    //             if (constant.Value is BoolConstant) return typeof(bool);
+    //             throw new NotImplementedException();
+    //         case Assign assign:
+    //             return assign.Value.GetNodeType(context);
+    //         case AugAssign augAssign:
+    //             //TODO: Implicit conversions!!
+    //             return augAssign.Value.GetNodeType(context);
+    //         case BinOp binOp:
+    //             if (binOp.Operator is BinaryOperators.Div) return typeof(float);
+    //             var leftType = binOp.Left.GetNodeType(context);
+    //             var rightType = binOp.Left.GetNodeType(context);
+    //             if (leftType == rightType) return leftType;
+    //             // TODO: Implicit conversions!!
+    //             if (leftType == typeof(float) || rightType == typeof(float)) return typeof(float);
+    //             throw new NotImplementedException();
+    //         case UnaryOp unaryOp:
+    //             return unaryOp.Operand.GetNodeType(context);
+    //         case BoolOp _:
+    //             return typeof(bool);
+    //         case Compare compare:
+    //             return typeof(bool);
+    //         case Subscript subscript:
+    //             if (subscript.TryGetNameAndIndex(out var listName, out var index))
+    //             {
+    //                 var item = context.GetListItem(listName, index);
+    //                 return item.Type;
+    //             }
+    //             else
+    //             {
+    //                 subscript.Value.TryGetNameValue(out var listName2);
+    //                 var baseVar = context.GetVariable(listName2); 
+    //                 return baseVar.Type;
+    //             }
+    //         case Call _:
+    //             //TODO: Other return types
+    //             return typeof(int);
+    //         default:
+    //             throw new NotImplementedException();
+    //     }
+    // }
     
-    public static Type GetNodeType(this Node node, IrContext context)
+    public static ValueType GetNodeType(this Node node, IrContext context)
     {
         switch (node)
         {
@@ -433,20 +433,20 @@ public static class PythonAstExtensions
                 var variable = context.GetVariable(name.Id);
                 return variable.Type;
             case Constant constant:
-                if (constant.Value is IntConstant) return typeof(int);
-                if (constant.Value is FloatConstant) return typeof(float);
-                if (constant.Value is StringConstant) return typeof(string);
-                if (constant.Value is BoolConstant) return typeof(bool);
+                if (constant.Value is IntConstant) return ValueType.Int;
+                if (constant.Value is FloatConstant) return ValueType.Float;
+                if (constant.Value is StringConstant) return ValueType.String;
+                if (constant.Value is BoolConstant) return ValueType.Boolean;
                 throw new NotImplementedException();
             case Assign assign:
                 return assign.Value.GetNodeType(context);
             case AugAssign augAssign:
             {
-                if (augAssign.Operation is BinaryOperators.Div) return typeof(float);
+                if (augAssign.Operation is BinaryOperators.Div) return ValueType.Float;
                 var leftType = augAssign.Target.GetNodeType(context);
                 var rightType = augAssign.Value.GetNodeType(context);
                 if (leftType == rightType) return leftType;
-                if (leftType == typeof(float) || rightType == typeof(float)) return typeof(float);
+                if (leftType == ValueType.Float || rightType == ValueType.Float) return ValueType.Float;
                 throw new NotImplementedException();
             }
             case BinOp binOp:
@@ -456,11 +456,11 @@ public static class PythonAstExtensions
                 // What if pow always returns floats? i mean... there will be impl. differences anyway. how far can we stray.
                 // Maybe this issue will come back again when dealing with functions in depth. Think about it then.
                 // Well we only have to decide if it should go in regular or xmm reg. That we can do easily, but it breaks later type info
-                if (binOp.Operator is BinaryOperators.Div) return typeof(float);
+                if (binOp.Operator is BinaryOperators.Div) return ValueType.Float;
                 var leftType = binOp.Left.GetNodeType(context);
                 var rightType = binOp.Right.GetNodeType(context);
                 if (leftType == rightType) return leftType;
-                if (leftType == typeof(float) || rightType == typeof(float)) return typeof(float);
+                if (leftType == ValueType.Float || rightType == ValueType.Float) return ValueType.Float;
                 throw new NotImplementedException();
             }
             case UnaryOp unaryOp:
@@ -468,11 +468,11 @@ public static class PythonAstExtensions
             case BoolOp boolOp:
             {
                 var types = boolOp.Values.Select(value => value.GetNodeType(context)).ToList();
-                if (types.All(v => v == typeof(bool))) return typeof(bool);
-                return typeof(UnknownType);
+                if (types.All(v => v == ValueType.Boolean)) return ValueType.Boolean;
+                return ValueType.Unknown;
             }
             case Compare compare:
-                return typeof(bool);
+                return ValueType.Boolean;
             // case Subscript subscript:
             //     // if (subscript.TryGetNameAndIndex(out var listName, out var index))
             //     // {
@@ -487,7 +487,9 @@ public static class PythonAstExtensions
             //     // }
             case Call _:
                 //TODO: Other return types
-                return typeof(int);
+                return ValueType.Int;
+            case List _:
+                return ValueType.Reference;
             default:
                 throw new NotImplementedException();
         }

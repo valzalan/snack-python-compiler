@@ -488,3 +488,33 @@ print(func3(1, 1))
 # # y[1] = z[2]
 # # 
 # # print(x[1])
+
+
+print("------ Example function tests -------")
+print("Factorial 6:")
+
+# ---------- Factorial ----------
+# Result for num=6: 720
+def factorial(num):
+    f = 1
+    for i in range(1, num + 1):
+        f *= i
+    print("The factorial of", num, "is", f)
+
+factorial(6)
+
+print("Fibonacci 30:")
+# ---------- Fibonacci ----------
+def fib(n):
+    num1 = 0
+    num2 = 1
+    next_number = num2
+    count = 1
+
+    while count <= n:
+        print(next_number)
+        count += 1
+        num1, num2 = num2, next_number
+        next_number = num1 + num2
+
+fib(30)

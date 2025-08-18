@@ -6,13 +6,20 @@ public class Variable
     public MemoryLocation Address;
     //TODO: Statically unknown types?
     // We could store type infos dynamically in a table, do lookups everytime its needed and dispatch based on that? I mean it was coming sooner or later
-    public Type Type;
+    public ValueType Type;
     public bool IsList;
 }
 
-// Statically unknown type
-public class UnknownType
+public enum ValueType
 {
+    Int,
+    Float,
+    Double,
+    Boolean,
+    String,
+    Reference,
+    // Statically unknown type
+    Unknown,
 }
 
 public class Context
@@ -109,7 +116,7 @@ public class Context
         return $"~temp{_tempVarCount++}";
     }
 
-    public Variable SetVariable(Type type, string? name = null, bool isList = false)
+    public Variable SetVariable(ValueType type, string? name = null, bool isList = false)
     {
         name ??= GetTempVariableName();
         
@@ -134,7 +141,7 @@ public class Context
         }
     }
 
-    public void AddVariable(string name, Type type, MemoryLocation address)
+    public void AddVariable(string name, ValueType type, MemoryLocation address)
     {
         Variables.Add(new Variable
         {

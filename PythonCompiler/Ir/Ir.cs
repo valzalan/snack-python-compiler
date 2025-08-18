@@ -1,4 +1,5 @@
 using static PythonCompiler.Ir.RegisterType;
+using ValueType = PythonCompiler.Assembly.ValueType;
 
 namespace PythonCompiler.Ir;
 
@@ -109,9 +110,9 @@ public class VirtualRegister
 public class IrVariable
 {
     public string Name;
-    public Type Type;
+    public ValueType Type;
 
-    public override string ToString() => $"{Name}, {Type.Name}";
+    public override string ToString() => $"{Name}, {Enum.GetName(typeof(ValueType), Type)}";
 }
 
 public abstract class Operand
@@ -180,14 +181,14 @@ public class ImmediateOperand : Operand
 //TODO: I dont think we should have type operands. Convert ir has registers as operands, add type info as properties?
 public class TypeOperand : Operand
 {
-    public TypeOperand(Type type)
+    public TypeOperand(ValueType type)
     {
         Type = type;
     }
 
-    public Type Type;
+    public ValueType Type;
 
-    public override string ToString() => Type.Name;
+    public override string ToString() => Enum.GetName(typeof(ValueType), Type);
 }
 
 // public enum OperandType
@@ -289,7 +290,7 @@ public class IrInstruction
         throw new Exception();
     }
 
-    public Type GetTypeOperand(int pos = 0)
+    public ValueType GetTypeOperand(int pos = 0)
     {
         var i = 0;
         foreach (var operand in Operands)
@@ -365,7 +366,7 @@ public class IrInstruction
             //     return new ImmediateOperand<string>(strVal);
             case string name:
                 return new NameOperand(name);
-            case Type type:
+            case ValueType type:
                 return new TypeOperand(type);
             default:
                 throw new NotImplementedException();

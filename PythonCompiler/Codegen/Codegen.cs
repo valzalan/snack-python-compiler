@@ -1,5 +1,6 @@
 using PythonCompiler.Assembly;
 using PythonCompiler.Ir;
+using ValueType = PythonCompiler.Assembly.ValueType;
 
 namespace PythonCompiler.Codegen;
 
@@ -189,11 +190,11 @@ public class CodeGenerator
         var src = GetRealRegister(ir, 1);
         var type = ir.GetTypeOperand();
 
-        if (type == typeof(int))
+        if (type == ValueType.Int)
         { 
             Emit(new Instructions.Mov(dest, src));
         }
-        else if (type == typeof(float))
+        else if (type == ValueType.Float)
         {
             Emit(new Instructions.Movss(dest, src));
         }
@@ -204,7 +205,7 @@ public class CodeGenerator
         var leftReg = GetRealRegister(ir, 0);
         var type = ir.GetTypeOperand();
         
-        if (type == typeof(int))
+        if (type == ValueType.Int)
         {
             if(ir.IsRegisterAt(1))
             {
@@ -220,7 +221,7 @@ public class CodeGenerator
                 throw new NotImplementedException();
             }
         }
-        else if (type == typeof(float))
+        else if (type == ValueType.Float)
         {
             //TODO: Immediate float value could be in IrCompare?
             var rightReg = GetRealRegister(ir, 1);
@@ -315,14 +316,14 @@ public class CodeGenerator
 
         var type = ir.GetTypeOperand();
         
-        if (type == typeof(int))
+        if (type == ValueType.Int)
         {
             Emit(new Instructions.Mov(Registers.RAX, leftReg));
             Emit(new Instructions.Cdq());
             Emit(new Instructions.Idiv(rightReg));
             Emit(new Instructions.Mov(destReg, Registers.RDX));
         }
-        else if (type == typeof(float))
+        else if (type == ValueType.Float)
         {
             //TODO: Float mod
             // var argReg1 = Registers.GetArgRegister(0, true);
@@ -355,11 +356,11 @@ public class CodeGenerator
         var reg = GetRealRegister(ir, 0);
         var type = ir.GetTypeOperand();
         
-        if (type == typeof(int))
+        if (type == ValueType.Int)
         {
             Emit(new Instructions.Neg(reg));
         }
-        else if (type == typeof(float))
+        else if (type == ValueType.Float)
         {
             var tempReg = GetRealRegister(ir, 1);
 
@@ -377,27 +378,27 @@ public class CodeGenerator
         var leftType = ir.GetTypeOperand(0);
         var rightType = ir.GetTypeOperand(1);
         
-        if (rightType == typeof(int) && leftType == typeof(float))
+        if (rightType == ValueType.Int && leftType == ValueType.Float)
         {
             Emit(new Instructions.Cvtsi2ss(leftReg, rightReg));
         }
-        else if (rightType == typeof(int) && leftType == typeof(double))
+        else if (rightType == ValueType.Int && leftType == ValueType.Double)
         {
             Emit(new Instructions.Cvtsi2sd(leftReg, rightReg));
         }
-        else if (rightType == typeof(float) && leftType == typeof(int))
+        else if (rightType == ValueType.Float && leftType == ValueType.Int)
         {
             Emit(new Instructions.Cvttss2si(leftReg, rightReg));
         }
-        else if (rightType == typeof(float) && leftType == typeof(double))
+        else if (rightType == ValueType.Float && leftType == ValueType.Double)
         {
             Emit(new Instructions.Cvtss2sd(leftReg, rightReg));
         }
-        else if (rightType == typeof(double) && leftType == typeof(int))
+        else if (rightType == ValueType.Double && leftType == ValueType.Int)
         {
             Emit(new Instructions.Cvtsd2si(leftReg, rightReg));
         }
-        else if (rightType == typeof(double) && leftType == typeof(float))
+        else if (rightType == ValueType.Double && leftType == ValueType.Float)
         {
             Emit(new Instructions.Cvtsd2ss(leftReg, rightReg));
         }
@@ -415,12 +416,12 @@ public class CodeGenerator
 
         var type = ir.GetTypeOperand(0);
         
-        if (type == typeof(int))
+        if (type == ValueType.Int)
         {
             Emit(new Instructions.Add(leftReg, rightReg));
             if(!leftReg.Equals(destReg)) Emit(new Instructions.Mov(destReg, leftReg));
         }
-        else if (type == typeof(float))
+        else if (type == ValueType.Float)
         {
             Emit(new Instructions.Addss(leftReg, rightReg));
             if(!leftReg.Equals(destReg)) Emit(new Instructions.Movss(destReg, leftReg));
@@ -433,7 +434,7 @@ public class CodeGenerator
 
         var type = ir.GetTypeOperand(0);
         
-        if (type == typeof(int))
+        if (type == ValueType.Int)
         {
             if (ir.IsRegisterAt(1))
             {
@@ -449,7 +450,7 @@ public class CodeGenerator
                 if(!leftReg.Equals(destReg)) Emit(new Instructions.Mov(destReg, leftReg));
             }
         }
-        else if (type == typeof(float))
+        else if (type == ValueType.Float)
         {
             var rightReg = GetRealRegister(ir, 1);
             var destReg = GetRealRegister(ir, 2);
@@ -467,12 +468,12 @@ public class CodeGenerator
 
         var type = ir.GetTypeOperand(0);
         
-        if (type == typeof(int))
+        if (type == ValueType.Int)
         {
             Emit(new Instructions.Imul(leftReg, rightReg));
             if(!leftReg.Equals(destReg)) Emit(new Instructions.Mov(destReg, leftReg));
         }
-        else if (type == typeof(float))
+        else if (type == ValueType.Float)
         {
             Emit(new Instructions.Mulss(leftReg, rightReg));
             if(!leftReg.Equals(destReg)) Emit(new Instructions.Movss(destReg, leftReg));
@@ -487,14 +488,14 @@ public class CodeGenerator
 
         var type = ir.GetTypeOperand(0);
         
-        if (type == typeof(int))
+        if (type == ValueType.Int)
         {
             Emit(new Instructions.Mov(Registers.RAX, leftReg));
             Emit(new Instructions.Cdq());
             Emit(new Instructions.Idiv(rightReg));
             Emit(new Instructions.Mov(destReg, Registers.RAX));
         }
-        else if (type == typeof(float))
+        else if (type == ValueType.Float)
         {
             Emit(new Instructions.Divss(leftReg, rightReg));
             if(!leftReg.Equals(destReg)) Emit(new Instructions.Movss(destReg, leftReg));
@@ -507,7 +508,7 @@ public class CodeGenerator
         var value = ir.Operands[1];
         var type = ir.GetTypeOperand(0);
         
-        if (type == typeof(int))
+        if (type == ValueType.Int)
         {
             if(value is ImmediateOperand<int> imm)
             {
@@ -523,7 +524,7 @@ public class CodeGenerator
                 throw new NotImplementedException();
             }
         }
-        else if (type == typeof(float))
+        else if (type == ValueType.Float)
         {
             if (value is ImmediateOperand<float> imm)
             {
@@ -543,13 +544,13 @@ public class CodeGenerator
                 throw new NotImplementedException();
             }
         }
-        else if (type == typeof(string))
+        else if (type == ValueType.String)
         {
             if (value is ImmediateOperand<string> imm)
             {
                 // var name = ir.GetName(0);
                 var strConst = Generator.AddStringData(imm.Value);
-                Context.AddVariable(strConst.Name, typeof(string), strConst.Address);
+                Context.AddVariable(strConst.Name, ValueType.String, strConst.Address);
                 var strAddr = strConst.Address;
                 Emit(new Instructions.Lea(reg, strAddr));
             }
@@ -558,7 +559,7 @@ public class CodeGenerator
                 throw new NotImplementedException();
             }
         }
-        else if (type == typeof(bool))
+        else if (type == ValueType.Boolean)
         {
             if (value is ImmediateOperand<bool> imm)
             {
@@ -584,7 +585,7 @@ public class CodeGenerator
         var type = ir.GetTypeOperand(0);
         var value = ir.Operands[1];
         
-        if (type == typeof(int))
+        if (type == ValueType.Int)
         {
             if (value is ImmediateOperand<int> imm)
             {
@@ -596,7 +597,7 @@ public class CodeGenerator
                 Emit(new Instructions.Mov(address, reg));
             }
         }
-        else if (type == typeof(bool))
+        else if (type == ValueType.Boolean)
         {
             if (value is ImmediateOperand<bool> imm)
             {
@@ -609,7 +610,7 @@ public class CodeGenerator
                 Emit(new Instructions.Mov(address, reg));
             }
         }
-        else if (type == typeof(float))
+        else if (type == ValueType.Float)
         {
             if (value is ImmediateOperand<float> imm)
             {
@@ -650,21 +651,21 @@ public class CodeGenerator
         }
     }
     
-    public void GenPrint(Type type)
+    public void GenPrint(ValueType type)
     {
-        if (type == typeof(int))
+        if (type == ValueType.Int)
         {
             Emit(new Instructions.Call(Generator.PrintIntLabel));
         }
-        else if(type == typeof(bool))
+        else if(type == ValueType.Boolean)
         {
             Emit(new Instructions.Call(Generator.PrintBoolLabel));
         }
-        else if (type == typeof(float))
+        else if (type == ValueType.Float)
         {
             Emit(new Instructions.Call(Generator.PrintFloatLabel));
         }
-        else if (type == typeof(string))
+        else if (type == ValueType.String)
         {
             Emit(new Instructions.Call(Generator.PrintLabel));
         }
