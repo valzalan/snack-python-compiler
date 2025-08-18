@@ -17,7 +17,7 @@ public enum ValueType
     Double,
     Boolean,
     String,
-    Reference,
+    List,
     // Statically unknown type
     Unknown,
 }

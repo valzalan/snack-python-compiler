@@ -1,3 +1,4 @@
+using PythonCompiler.Assembly;
 using static PythonCompiler.Ir.RegisterType;
 using ValueType = PythonCompiler.Assembly.ValueType;
 
@@ -244,6 +245,7 @@ public class IrInstruction
         return result;
     }
     
+    //TODO: EZ KELL MERT TIPUS ALAPON KAVARODÁS VAN GECIRE
     // public Operand Operand1;
     // public Operand Operand2;
     // public Operand Operand3;
@@ -366,6 +368,9 @@ public class IrInstruction
             //     return new ImmediateOperand<string>(strVal);
             case string name:
                 return new NameOperand(name);
+            //TODO:??
+            // case Label label:
+            //     return new LabelOperand(label.Name);
             case ValueType type:
                 return new TypeOperand(type);
             default:

@@ -693,6 +693,20 @@ public class IrBuilder
             Emit(Operation.Store, [name, destination, sourceVar.Type]);
             //TODO: Handle if type changes
         }
+        else if (node is List listNode)
+        {
+            //TODO:
+            // Emit(Operation.Call, [Generator.CreateListLabel, name, ValueType.String]);
+
+            foreach (var itemNode in listNode.Elements)
+            {
+                if(itemNode.TryComputeValue(out var itemValue, out _))
+                {
+                    //TODO:
+                    // Emit(Operation.Call, [Generator.AddListItemLabel, name, ValueType.String, itemValue, ValueType.Int]);
+                }
+            }
+        }
         else
         {
             var destination = Context.GetNewVirtualRegister(type == ValueType.Float);

@@ -489,7 +489,7 @@ public static class PythonAstExtensions
                 //TODO: Other return types
                 return ValueType.Int;
             case List _:
-                return ValueType.Reference;
+                return ValueType.List;
             default:
                 throw new NotImplementedException();
         }

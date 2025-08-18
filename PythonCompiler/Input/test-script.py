@@ -1,12 +1,11 @@
 # EXAMPLE SCRIPT
-
+x = []
+# x = [1, 2, 3, 4, 5]
 
 # x = 1
 # y = 0.0
 # a = x or y
 # print(a)
-
-
 
 # 3
 # 1
@@ -77,7 +76,9 @@
 #     f = 1
 #     for i in range(1, num + 1):
 #         f *= i
-    # print("The factorial of", num, "is", f)
+#     print("The factorial of", num, "is", f)
+# 
+# factorial(6)
 
 # ---------- Fibonacci ----------
 
@@ -89,10 +90,12 @@
 #     count = 1
 # 
 #     while count <= n:
-#         # print(next_number)
+#         print(next_number)
 #         count += 1
 #         num1, num2 = num2, next_number
 #         next_number = num1 + num2
+# 
+# fib(30)
 
 # ---------- Prime numbers in range ----------
 # def prime():
@@ -390,15 +393,15 @@
 # "+=" | "-=" | "*=" | "@=" | "/=" | "//=" | "%=" | "**="
 # | ">>=" | "<<=" | "&=" | "^=" | "|="
 
-x = 1
-y = 1.1
-
-x += y
-print(x)
+# x = 1
+# y = 1.1
+# 
+# x += y
+# print(x)
 
 
 # Imm int only
-x = 1
+# x = 1
 # x += 1
 # print("int +=")
 # print(x)
@@ -408,9 +411,9 @@ x = 1
 # x *= 3
 # print("int *=")
 # print(x)
-x /= 2
-print("int /=")
-print(x)
+# x /= 2
+# print("int /=")
+# print(x)
 
 # imm float only
 # x = 1.1
