@@ -27,7 +27,7 @@ public class CodeGenerator
 
     public Register GetRealRegister(IrInstruction ir, int pos)
     {
-        var vreg = ir.GetRegister(pos);
+        var vreg = ir.GetOperandAt<RegisterOperand>(pos).Register;
         return _registerMap[vreg.Name];
     }
     
@@ -49,8 +49,7 @@ public class CodeGenerator
             {
                 if (operand is NameOperand n && !_memoryMap.ContainsKey(n.Name))
                 {
-                    var type = instr.GetTypeOperand(0);
-                    var address = Context.SetVariable(type, n.Name).Address;
+                    var address = Context.SetVariable(n.Type, n.Name).Address;
                     _memoryMap.Add(n.Name, address);
                 }
             }
@@ -65,7 +64,7 @@ public class CodeGenerator
         _registerMap = RegisterAllocator.Allocate(Context, irInstructions);
         MapNamesToAddresses();
         
-        Emit(new Instructions.Call(Generator.StartRuntimeLabel));
+        // Emit(new Instructions.Call(Generator.StartRuntimeLabel));
         
         foreach (var instr in IrInstructions)
         {
@@ -141,28 +140,28 @@ public class CodeGenerator
                 GenCompare(ir);
                 break;
             case Operation.Jump:
-                Emit(new Instructions.Jump(ir.GetLabel()));
+                Emit(new Instructions.Jump(ir.GetOperandAt<LabelOperand>(0).Label));
                 break;
             case Operation.JumpIfEqual:
-                Emit(new Instructions.JumpIfEqual(ir.GetLabel()));
+                Emit(new Instructions.JumpIfEqual(ir.GetOperandAt<LabelOperand>(0).Label));
                 break;
             case Operation.JumpIfNotEqual:
-                Emit(new Instructions.JumpIfNotEqual(ir.GetLabel()));
+                Emit(new Instructions.JumpIfNotEqual(ir.GetOperandAt<LabelOperand>(0).Label));
                 break;
             case Operation.JumpIfGreater:
-                Emit(new Instructions.JumpIfGreater(ir.GetLabel()));
+                Emit(new Instructions.JumpIfGreater(ir.GetOperandAt<LabelOperand>(0).Label));
                 break;
             case Operation.JumpIfGreaterOrEqual:
-                Emit(new Instructions.JumpIfGreaterOrEqual(ir.GetLabel()));
+                Emit(new Instructions.JumpIfGreaterOrEqual(ir.GetOperandAt<LabelOperand>(0).Label));
                 break;
             case Operation.JumpIfLess:
-                Emit(new Instructions.JumpIfLess(ir.GetLabel()));
+                Emit(new Instructions.JumpIfLess(ir.GetOperandAt<LabelOperand>(0).Label));
                 break;
             case Operation.JumpIfLessOrEqual:
-                Emit(new Instructions.JumpIfLessOrEqual(ir.GetLabel()));
+                Emit(new Instructions.JumpIfLessOrEqual(ir.GetOperandAt<LabelOperand>(0).Label));
                 break;
             case Operation.Label:
-                Emit(new Label(ir.GetLabel()));
+                Emit(new Label(ir.GetOperandAt<LabelOperand>(0).Label));
                 break;
             case Operation.Push:
             {
@@ -186,26 +185,24 @@ public class CodeGenerator
     
     private void GenMove(IrInstruction ir)
     {
-        var dest = GetRealRegister(ir, 0);
+        var dst = GetRealRegister(ir, 0);
         var src = GetRealRegister(ir, 1);
-        var type = ir.GetTypeOperand();
-
-        if (type == ValueType.Int)
+        
+        if (!dst.IsXmmRegister)
         { 
-            Emit(new Instructions.Mov(dest, src));
+            Emit(new Instructions.Mov(dst, src));
         }
-        else if (type == ValueType.Float)
+        else
         {
-            Emit(new Instructions.Movss(dest, src));
+            Emit(new Instructions.Movss(dst, src));
         }
     }
 
     private void GenCompare(IrInstruction ir)
     {
         var leftReg = GetRealRegister(ir, 0);
-        var type = ir.GetTypeOperand();
         
-        if (type == ValueType.Int)
+        if (!leftReg.IsXmmRegister)
         {
             if(ir.IsRegisterAt(1))
             {
@@ -214,14 +211,14 @@ public class CodeGenerator
             }
             else if(ir.IsImmediateAt(1))
             {
-                Emit(new Instructions.Cmp(leftReg, ir.GetImmediateAt<int>(0)));
+                Emit(new Instructions.Cmp(leftReg, ir.GetOperandAt<ImmediateOperand<int>>(1).Value));
             }
             else
             {
                 throw new NotImplementedException();
             }
         }
-        else if (type == ValueType.Float)
+        else
         {
             //TODO: Immediate float value could be in IrCompare?
             var rightReg = GetRealRegister(ir, 1);
@@ -314,16 +311,14 @@ public class CodeGenerator
         var rightReg = GetRealRegister(ir, 1);
         var destReg = GetRealRegister(ir, 2);
 
-        var type = ir.GetTypeOperand();
-        
-        if (type == ValueType.Int)
+        if (!leftReg.IsXmmRegister)
         {
             Emit(new Instructions.Mov(Registers.RAX, leftReg));
             Emit(new Instructions.Cdq());
             Emit(new Instructions.Idiv(rightReg));
             Emit(new Instructions.Mov(destReg, Registers.RDX));
         }
-        else if (type == ValueType.Float)
+        else
         {
             //TODO: Float mod
             // var argReg1 = Registers.GetArgRegister(0, true);
@@ -354,13 +349,12 @@ public class CodeGenerator
     private void GenNeg(IrInstruction ir)
     {
         var reg = GetRealRegister(ir, 0);
-        var type = ir.GetTypeOperand();
         
-        if (type == ValueType.Int)
+        if (!reg.IsXmmRegister)
         {
             Emit(new Instructions.Neg(reg));
         }
-        else if (type == ValueType.Float)
+        else
         {
             var tempReg = GetRealRegister(ir, 1);
 
@@ -374,9 +368,8 @@ public class CodeGenerator
         var leftReg = GetRealRegister(ir, 0);
         var rightReg = GetRealRegister(ir, 1);
 
-        //TODO: ABSOLUTE POSITIONS!
-        var leftType = ir.GetTypeOperand(0);
-        var rightType = ir.GetTypeOperand(1);
+        var leftType = ir.GetOperandAt<TypeOperand>(2).Type;
+        var rightType = ir.GetOperandAt<TypeOperand>(3).Type;
         
         if (rightType == ValueType.Int && leftType == ValueType.Float)
         {
@@ -414,14 +407,14 @@ public class CodeGenerator
         var rightReg = GetRealRegister(ir, 1);
         var destReg = GetRealRegister(ir, 2);
 
-        var type = ir.GetTypeOperand(0);
+        // var type = ir.GetTypeOperand(0);
         
-        if (type == ValueType.Int)
+        if (!leftReg.IsXmmRegister)
         {
             Emit(new Instructions.Add(leftReg, rightReg));
             if(!leftReg.Equals(destReg)) Emit(new Instructions.Mov(destReg, leftReg));
         }
-        else if (type == ValueType.Float)
+        else
         {
             Emit(new Instructions.Addss(leftReg, rightReg));
             if(!leftReg.Equals(destReg)) Emit(new Instructions.Movss(destReg, leftReg));
@@ -432,9 +425,9 @@ public class CodeGenerator
     {
         var leftReg = GetRealRegister(ir, 0);
 
-        var type = ir.GetTypeOperand(0);
+        // var type = ir.GetTypeOperand(0);
         
-        if (type == ValueType.Int)
+        if (!leftReg.IsXmmRegister)
         {
             if (ir.IsRegisterAt(1))
             {
@@ -445,12 +438,12 @@ public class CodeGenerator
             }
             else if (ir.IsImmediateAt(1))
             {
-                Emit(new Instructions.Sub(leftReg, ir.GetImmediateAt<int>(0)));
-                var destReg = GetRealRegister(ir, 1);
+                Emit(new Instructions.Sub(leftReg, ir.GetOperandAt<ImmediateOperand<int>>(1).Value));
+                var destReg = GetRealRegister(ir, 2);
                 if(!leftReg.Equals(destReg)) Emit(new Instructions.Mov(destReg, leftReg));
             }
         }
-        else if (type == ValueType.Float)
+        else
         {
             var rightReg = GetRealRegister(ir, 1);
             var destReg = GetRealRegister(ir, 2);
@@ -466,14 +459,14 @@ public class CodeGenerator
         var rightReg = GetRealRegister(ir, 1);
         var destReg = GetRealRegister(ir, 2);
 
-        var type = ir.GetTypeOperand(0);
+        // var type = ir.GetTypeOperand(0);
         
-        if (type == ValueType.Int)
+        if (!leftReg.IsXmmRegister)
         {
             Emit(new Instructions.Imul(leftReg, rightReg));
             if(!leftReg.Equals(destReg)) Emit(new Instructions.Mov(destReg, leftReg));
         }
-        else if (type == ValueType.Float)
+        else
         {
             Emit(new Instructions.Mulss(leftReg, rightReg));
             if(!leftReg.Equals(destReg)) Emit(new Instructions.Movss(destReg, leftReg));
@@ -486,16 +479,16 @@ public class CodeGenerator
         var rightReg = GetRealRegister(ir, 1);
         var destReg = GetRealRegister(ir, 2);
 
-        var type = ir.GetTypeOperand(0);
+        // var type = ir.GetTypeOperand(0);
         
-        if (type == ValueType.Int)
+        if (!leftReg.IsXmmRegister)
         {
             Emit(new Instructions.Mov(Registers.RAX, leftReg));
             Emit(new Instructions.Cdq());
             Emit(new Instructions.Idiv(rightReg));
             Emit(new Instructions.Mov(destReg, Registers.RAX));
         }
-        else if (type == ValueType.Float)
+        else
         {
             Emit(new Instructions.Divss(leftReg, rightReg));
             if(!leftReg.Equals(destReg)) Emit(new Instructions.Movss(destReg, leftReg));
@@ -506,7 +499,7 @@ public class CodeGenerator
     {
         var reg = GetRealRegister(ir, 0);
         var value = ir.Operands[1];
-        var type = ir.GetTypeOperand(0);
+        var type = ir.GetOperandAt<TypeOperand>(2).Type;
         
         if (type == ValueType.Int)
         {
@@ -566,10 +559,9 @@ public class CodeGenerator
                 var intVal = imm.Value ? 1 : 0;
                 Emit(new Instructions.Mov(reg, intVal));
             }
-            else
+            else if(value is NameOperand n)
             {
-                var name = ir.GetName(0);
-                var address = _memoryMap[name];
+                var address = _memoryMap[n.Name];
                 Emit(new Instructions.Mov(reg, address));
             }
         }
@@ -581,9 +573,10 @@ public class CodeGenerator
 
     public void GenStore(IrInstruction ir)
     {
-        var address = _memoryMap[ir.GetName(0)];
-        var type = ir.GetTypeOperand(0);
+        var name = ir.GetOperandAt<NameOperand>(0).Name;
+        var address = _memoryMap[name];
         var value = ir.Operands[1];
+        var type = ir.GetOperandAt<TypeOperand>(2).Type;
         
         if (type == ValueType.Int)
         {
@@ -593,7 +586,7 @@ public class CodeGenerator
             }
             else
             {
-                var reg = GetRealRegister(ir, 0);
+                var reg = GetRealRegister(ir, 1);
                 Emit(new Instructions.Mov(address, reg));
             }
         }
@@ -606,7 +599,7 @@ public class CodeGenerator
             }
             else
             {
-                var reg = GetRealRegister(ir, 0);
+                var reg = GetRealRegister(ir, 1);
                 Emit(new Instructions.Mov(address, reg));
             }
         }
@@ -614,9 +607,9 @@ public class CodeGenerator
         {
             if (value is ImmediateOperand<float> imm)
             {
-                var name = Context.GetTempVariableName();
-                var reg = GetRealRegister(ir, 0);
-                var floatData = Generator.AddFloatData(imm.Value, $"{Label.Name}_{name}");
+                var tempName = Context.GetTempVariableName();
+                var reg = GetRealRegister(ir, 3);
+                var floatData = Generator.AddFloatData(imm.Value, $"{Label.Name}_{tempName}");
                 //TODO: Is pxor really necessary?
                 Emit(new Instructions.Pxor(reg, reg));
                 Emit(new Instructions.Movss(reg, floatData.Address));
@@ -624,7 +617,7 @@ public class CodeGenerator
             }
             else
             {
-                var reg = GetRealRegister(ir, 0);
+                var reg = GetRealRegister(ir, 1);
                 Emit(new Instructions.Movss(address, reg));
             }
         }
@@ -636,16 +629,18 @@ public class CodeGenerator
     
     public void GenCall(IrInstruction ir)
     {
-        var type = ir.GetTypeOperand(0);
-        var name = ir.GetName();
+        var label = ir.GetOperandAt<LabelOperand>(0).Label;
         
-        switch (name)
+        switch (label)
         {
             case "print":
+            {
+                var type = ir.GetOperandAt<TypeOperand>(2).Type;
                 GenPrint(type);
                 break;
+            }
             default:
-                Emit(new Instructions.Call(name));
+                Emit(new Instructions.Call(label));
                 break;
                 
         }
@@ -677,7 +672,7 @@ public class CodeGenerator
     
     public void GenExit()
     {
-        Emit(new Instructions.Call(Generator.StopRuntimeLabel));
+        // Emit(new Instructions.Call(Generator.StopRuntimeLabel));
         
         //TODO: This approach seems safer, though check later
         Emit(new Instructions.Mov(Registers.RAX, 0));

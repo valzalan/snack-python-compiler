@@ -4,45 +4,85 @@ using ValueType = PythonCompiler.Assembly.ValueType;
 
 namespace PythonCompiler.Ir;
 
+//TODO: This ordering based stuff is getting clunkier?
 public enum Operation
 {
-    Load,
-    Store,
-    Call,
-    Add,
-    Sub,
-    Mult,
-    Div,
-    Mod,
-    BitAnd,
-    BitOr,
-    BitXor,
-    LShift,
-    RShift,
-    And,
-    Or,
-    Neg,
-    Not,
-    Invert,
-    Compare,
-    Jump,
-    JumpIfNotEqual,
-    JumpIfEqual,
-    JumpIfGreaterOrEqual,
-    JumpIfGreater,
-    JumpIfLessOrEqual,
-    JumpIfLess,
-    Return,
+    // NOTE: every name operand should be followed by a type operand NO
     
+    // [reg, reg / value / name, type]
+    Load,
+    // [name, reg / value, type, reg (opt)]
+    Store,
+    //TODO: This one might should only have a label operand, args should be handled by prev ir instructions no?
+    
+    // [label, type]
+    // [label, reg, type, (... reg, type)]
+    Call,
+    // [reg, reg / value, reg]
+    Add,
+    // [reg, reg / value, reg]
+    Sub,
+    //TODO: Can value be here at 2.?
+    // [reg, reg / value?, reg]
+    Mult,
+    //TODO: Can value be here at 2.?
+    // [reg, reg / value?, reg]
+    Div,
+    // [reg, reg, reg]
+    Mod,
+    // [reg, reg, reg]
+    BitAnd,
+    // [reg, reg, reg]
+    BitOr,
+    // [reg, reg, reg]
+    BitXor,
+    // [reg, reg, reg]
+    LShift,
+    // [reg, reg, reg]
+    RShift,
+    // [reg, reg, reg]
+    And,
+    // [reg, reg, reg]
+    Or,
+    // [reg, reg]
+    Neg,
+    // [reg, reg]
+    Not,
+    // [reg]
+    Invert,
+    // [reg, reg / value]
+    Compare,
+    // [label]
+    Jump,
+    // [label]
+    JumpIfNotEqual,
+    // [label]
+    JumpIfEqual,
+    // [label]
+    JumpIfGreaterOrEqual,
+    // [label]
+    JumpIfGreater,
+    // [label]
+    JumpIfLessOrEqual,
+    // [label]
+    JumpIfLess,
+    // []
+    Return,
+    // [reg, (...) reg]
     Push,
+    // [reg, (...) reg]
     Pop,
+    // [reg, reg / value]
     Move,
     
     // Weird ones:
     //TODO: What if we delete this, and add type info to each operand? Insert conversion instrs based on them?
+    
+    // [reg, reg, type, type]
     Convert,
     
     // Label is not an operation
+    // [label]
     Label,
 }
 
@@ -134,14 +174,16 @@ public class RegisterOperand : Operand
 
 public class NameOperand : Operand
 {
-    public NameOperand(string name)
+    public NameOperand(string name, ValueType type)
     {
         Name = name;
+        Type = type;
     }
 
     public string Name;
+    public ValueType Type;
 
-    public override string ToString() => Name;
+    public override string ToString() => $"{Name} ({Enum.GetName(typeof(ValueType), Type)})";
 }
 
 public class LabelOperand : Operand
@@ -158,12 +200,15 @@ public class LabelOperand : Operand
 
 public class ImmediateOperand<T> : ImmediateOperand
 {
-    public ImmediateOperand(T value)
+    public ImmediateOperand(T value, ValueType type)
     {
         Value = value;
+        Type = type;
     }
 
     public T Value;
+    //TODO: Why?
+    public ValueType Type;
 
     public override string ToString()
     {
@@ -172,14 +217,11 @@ public class ImmediateOperand<T> : ImmediateOperand
     }
 }
 
-
-//TODO: Bool flag instead?
+//TODO: Bool flag instead? HE?
 public class ImmediateOperand : Operand
 {
 }
 
-
-//TODO: I dont think we should have type operands. Convert ir has registers as operands, add type info as properties?
 public class TypeOperand : Operand
 {
     public TypeOperand(ValueType type)
@@ -250,77 +292,83 @@ public class IrInstruction
     // public Operand Operand2;
     // public Operand Operand3;
     // public Operand Operand4;
-    
-    public string GetName(int pos = 0)
-    {
-        var i = 0;
-        foreach (var operand in Operands)
-        {
-            if (operand is NameOperand n)
-            {
-                if (i == pos) return n.Name;
-                i++;
-            }
-        }
 
-        throw new Exception();
+    public T GetOperandAt<T>(int pos) where T : Operand
+    {
+        return (T)Operands[pos];
     }
     
-    public VirtualRegister GetRegister(int pos = 0)
-    {
-        var i = 0;
-        foreach (var operand in Operands)
-        {
-            if (operand is RegisterOperand r)
-            {
-                if (i == pos) return r.Register;
-                i++;
-            }
-        }
-
-        throw new Exception();
-    }
+    // Ezeket kéne lehet inkább kivenni
+    // public string GetName(int pos = 0)
+    // {
+    //     var i = 0;
+    //     foreach (var operand in Operands)
+    //     {
+    //         if (operand is NameOperand n)
+    //         {
+    //             if (i == pos) return n.Name;
+    //             i++;
+    //         }
+    //     }
+    //
+    //     throw new Exception();
+    // }
+    
+    // public VirtualRegister GetRegister(int pos = 0)
+    // {
+    //     var i = 0;
+    //     foreach (var operand in Operands)
+    //     {
+    //         if (operand is RegisterOperand r)
+    //         {
+    //             if (i == pos) return r.Register;
+    //             i++;
+    //         }
+    //     }
+    //
+    //     throw new Exception();
+    // }
 
     //TODO: is there an ir with multiple label operands?
-    public string GetLabel()
-    {
-        foreach (var operand in Operands)
-        {
-            if (operand is LabelOperand l) return l.Label;
-        }
+    // public string GetLabel()
+    // {
+    //     foreach (var operand in Operands)
+    //     {
+    //         if (operand is LabelOperand l) return l.Label;
+    //     }
+    //
+    //     throw new Exception();
+    // }
 
-        throw new Exception();
-    }
+    // public ValueType GetTypeOperand(int pos = 0)
+    // {
+    //     var i = 0;
+    //     foreach (var operand in Operands)
+    //     {
+    //         if (operand is TypeOperand t)
+    //         {
+    //             if (i == pos) return t.Type;
+    //             i++;
+    //         }
+    //     }
+    //
+    //     throw new Exception();
+    // }
 
-    public ValueType GetTypeOperand(int pos = 0)
-    {
-        var i = 0;
-        foreach (var operand in Operands)
-        {
-            if (operand is TypeOperand t)
-            {
-                if (i == pos) return t.Type;
-                i++;
-            }
-        }
-
-        throw new Exception();
-    }
-
-    public T GetImmediateAt<T>(int pos)
-    {
-        var i = 0;
-        foreach (var operand in Operands)
-        {
-            if (operand is ImmediateOperand<T> imm)
-            {
-                if (i == pos) return imm.Value;
-                i++;
-            }
-        }
-
-        throw new Exception();
-    }
+    // public T GetImmediateAt<T>(int pos)
+    // {
+    //     var i = 0;
+    //     foreach (var operand in Operands)
+    //     {
+    //         if (operand is ImmediateOperand<T> imm)
+    //         {
+    //             if (i == pos) return imm.Value;
+    //             i++;
+    //         }
+    //     }
+    //
+    //     throw new Exception();
+    // }
 
     public bool IsRegisterAt(int pos)
     {
@@ -335,6 +383,11 @@ public class IrInstruction
     public bool IsNameAt(int pos)
     {
         return Operands[pos] is NameOperand;
+    }
+
+    public bool IsTypeAt(int pos)
+    {
+        return Operands[pos] is TypeOperand;
     }
     
     public override string ToString()
@@ -359,18 +412,19 @@ public class IrInstruction
             case VirtualRegister vreg:
                 return new RegisterOperand(vreg);
             case int intVal:
-                return new ImmediateOperand<int>(intVal);
+                return new ImmediateOperand<int>(intVal, ValueType.Int);
             case float floatVal:
-                return new ImmediateOperand<float>(floatVal);
+                return new ImmediateOperand<float>(floatVal, ValueType.Float);
             case bool boolVal:
-                return new ImmediateOperand<bool>(boolVal);
+                return new ImmediateOperand<bool>(boolVal, ValueType.Boolean);
             // case string strVal:
             //     return new ImmediateOperand<string>(strVal);
-            case string name:
-                return new NameOperand(name);
-            //TODO:??
-            // case Label label:
-            //     return new LabelOperand(label.Name);
+            case string _:
+                throw new Exception();
+            case IrVariable irVar:
+                return new NameOperand(irVar.Name, irVar.Type);
+            case Label label:
+                return new LabelOperand(label.Name);
             case ValueType type:
                 return new TypeOperand(type);
             default:

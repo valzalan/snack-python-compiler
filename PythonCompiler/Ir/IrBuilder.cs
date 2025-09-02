@@ -87,7 +87,7 @@ public class IrBuilder
             var arg = functionDef.Args.Args[i];
             var variable = functionBuilder.Context.AddVariable(arg.Name, ValueType.Int);
             var reg = new VirtualRegister(RegisterType.Argument, i, false);
-            functionBuilder.Emit(Operation.Store, [variable.Name, reg, variable.Type]);
+            functionBuilder.Emit(Operation.Store, [variable, reg, variable.Type]);
         }
         
         // Spilled arguments
@@ -159,7 +159,7 @@ public class IrBuilder
             var reg = Context.GetNewVirtualRegister(type == ValueType.Float);
             LoadNode(whileNode.Test, reg);
             //TODO: Compare to 0 and invert switch cases?
-            Emit(Operation.Compare, [reg, 1, ValueType.Int]);
+            Emit(Operation.Compare, [reg, 1]);
             Emit(Operation.JumpIfEqual, loopBodyLabel);
         }
         
@@ -207,7 +207,7 @@ public class IrBuilder
         LoadBinOp(node.Operation, node.Target, node.Value, type, reg);
         
         var variable = Context.AddVariable(name, type);
-        Emit(Operation.Store, [name, reg, type]);
+        Emit(Operation.Store, [variable, reg, type]);
     }
     
     //TODO: Float types
@@ -239,23 +239,23 @@ public class IrBuilder
         Emit(Operation.Label, nextLoopLabel);
         
         // update loop counter
-        Emit(Operation.Add, [loopReg, incReg, loopReg, ValueType.Int]);
-        Emit(Operation.Store, [loopVarName, loopReg, ValueType.Int]);
+        Emit(Operation.Add, [loopReg, incReg, loopReg]);
+        Emit(Operation.Store, [loopVar, loopReg, loopVar.Type]);
         
         Emit(Operation.Label, loopTestLabel);
         
         var decreasingLabel = Context.GetNewLocalLabel();
 
-        Emit(Operation.Compare, [incReg, 0, ValueType.Int]);
+        Emit(Operation.Compare, [incReg, 0]);
         Emit(Operation.JumpIfLess, decreasingLabel);
         
-        Emit(Operation.Compare, [loopReg, endReg, ValueType.Int]);
+        Emit(Operation.Compare, [loopReg, endReg]);
         Emit(Operation.JumpIfLess, loopBodyLabel);
         
         Emit(Operation.Jump, loopEndLabel);
         
         Emit(Operation.Label, decreasingLabel);
-        Emit(Operation.Compare, [loopReg, endReg, ValueType.Int]);
+        Emit(Operation.Compare, [loopReg, endReg]);
         Emit(Operation.JumpIfGreater, loopBodyLabel);
         
         Emit(Operation.Label, loopEndLabel);
@@ -340,7 +340,7 @@ public class IrBuilder
             var type = node.Test.GetNodeType(Context);
             var reg = Context.GetNewVirtualRegister(type == ValueType.Float);
             LoadNode(node.Test, reg);
-            Emit(Operation.Compare, [reg, 0, ValueType.Int]);
+            Emit(Operation.Compare, [reg, 0]);
             Emit(Operation.JumpIfEqual, label);
         }
         
@@ -385,10 +385,8 @@ public class IrBuilder
             rightReg = freg;
             rightType = ValueType.Float;
         }
-            
-        //TODO: Get type from compare node instead? might be more clear
-        // Both left and right types should be the same at this point
-        Emit(Operation.Compare, [leftReg, rightReg, leftType]);
+        
+        Emit(Operation.Compare, [leftReg, rightReg]);
     }
     
     public void GenCall(Call callNode)
@@ -425,7 +423,9 @@ public class IrBuilder
                         //     // Context.FreeRegister(reg);
                         // }
                     }
-                    Emit(Operation.Call, [name.Id, ValueType.Int]);
+
+                    var label = new LabelOperand(name.Id);
+                    Emit(Operation.Call, [label, ValueType.Int]);
                     break;
             }
         }
@@ -440,7 +440,8 @@ public class IrBuilder
         var type = node.GetNodeType(Context);
         var vreg = new VirtualRegister(RegisterType.Argument, 0, type == ValueType.Float);
         LoadNode(node, vreg);
-        Emit(Operation.Call, ["print", vreg, type]);
+        var label = new LabelOperand("print");
+        Emit(Operation.Call, [label, vreg, type]);
     }
     
     //TODO: Will have to think about if determining the destination ahead of time is a good idea
@@ -451,21 +452,33 @@ public class IrBuilder
         if (node.TryComputeValue(out var value, out _))
         {
             var ir = new IrInstruction(Operation.Load, [destination]);
-            if(type == ValueType.Int) ir.Operands.Add(new ImmediateOperand<int>((int) value));
+
+            if (type == ValueType.Int)
+            {
+                ir.Operands.Add(new ImmediateOperand<int>((int) value, type));
+                ir.Operands.Add(new TypeOperand(type));
+            }
+            
             if (type == ValueType.Float)
             {
-                ir.Operands.Add(new ImmediateOperand<float>((float) value));
+                ir.Operands.Add(new ImmediateOperand<float>((float) value, type));
+                ir.Operands.Add(new TypeOperand(type));
                 // Temp register for float imm
                 ir.Operands.Add(new RegisterOperand(Context.GetNewVirtualRegister(true)));
             }
 
             if (type == ValueType.String)
             {
-                ir.Operands.Add(new ImmediateOperand<string>((string) value));
+                ir.Operands.Add(new ImmediateOperand<string>((string) value, type));
+                ir.Operands.Add(new TypeOperand(type));
+            }
+
+            if (type == ValueType.Boolean)
+            {
+                ir.Operands.Add(new ImmediateOperand<bool>((bool) value, type));
+                ir.Operands.Add(new TypeOperand(type));
             }
             
-            if(type == ValueType.Boolean) ir.Operands.Add(new ImmediateOperand<bool>((bool) value));
-            ir.Operands.Add(new TypeOperand(type));
             // Emit(Operation.Load, [destination, value, type]);
             Emit(ir);
             return;
@@ -475,7 +488,7 @@ public class IrBuilder
         {
             case Name name:
                 var variable = Context.GetVariable(name.Id);
-                Emit(Operation.Load, [destination, variable.Name, variable.Type]);
+                Emit(Operation.Load, [destination, variable, variable.Type]);
                 break;
             case AugAssign augAssign:
                 LoadBinOp(augAssign.Operation, augAssign.Target, augAssign.Value, type, destination);
@@ -494,7 +507,7 @@ public class IrBuilder
                 if (destination.Type != RegisterType.Return)
                 {
                     var retReg = new VirtualRegister(RegisterType.Return, type == ValueType.Float);
-                    Emit(Operation.Move, [destination, retReg, type]);
+                    Emit(Operation.Move, [destination, retReg]);
                 }
                 // if(!register.Equals(Registers.RAX)) Emit(new Instructions.Mov(register, Registers.RAX));
                 // type = ValueType.Int;
@@ -526,10 +539,10 @@ public class IrBuilder
             switch (boolOp.Operator)
             {
                 case BooleanOperators.And:
-                    Emit(Operation.And, [register, reg2, register, resultType]);
+                    Emit(Operation.And, [register, reg2, register]);
                     break;
                 case BooleanOperators.Or:
-                    Emit(Operation.Or, [register, reg2, register, resultType]);
+                    Emit(Operation.Or, [register, reg2, register]);
                     break;
             }
         }
@@ -537,7 +550,7 @@ public class IrBuilder
 
     private void LoadUnaryOp(UnaryOp unaryOp, VirtualRegister destination)
     {
-        var type = unaryOp.GetNodeType(Context);
+        // var type = unaryOp.GetNodeType(Context);
         LoadNode(unaryOp.Operand, destination);
         
         switch (unaryOp.Operator)
@@ -547,7 +560,7 @@ public class IrBuilder
             {
                 //TODO: Temp only required for floats
                 var tempReg = Context.GetNewVirtualRegister(true);
-                Emit(Operation.Neg, [destination, tempReg, type]);
+                Emit(Operation.Neg, [destination, tempReg]);
                 break;
             }
             // +
@@ -602,19 +615,19 @@ public class IrBuilder
         switch (op)
         {
             case BinaryOperators.Add:
-                Emit(Operation.Add, [leftReg, rightReg, register, resultType]);
+                Emit(Operation.Add, [leftReg, rightReg, register]);
                 break;
             case BinaryOperators.Sub:
-                Emit(Operation.Sub, [leftReg, rightReg, register, resultType]);
+                Emit(Operation.Sub, [leftReg, rightReg, register]);
                 break;
             case BinaryOperators.Mult:
-                Emit(Operation.Mult, [leftReg, rightReg, register, resultType]);
+                Emit(Operation.Mult, [leftReg, rightReg, register]);
                 break;
             case BinaryOperators.Div:
-                Emit(Operation.Div, [leftReg, rightReg, register, resultType]);
+                Emit(Operation.Div, [leftReg, rightReg, register]);
                 break;
             case BinaryOperators.Mod:
-                Emit(Operation.Mod, [leftReg, rightReg, register, resultType]);
+                Emit(Operation.Mod, [leftReg, rightReg, register]);
                 break;
             case BinaryOperators.Pow:
                 //TODO: Figure out function implementation
@@ -623,7 +636,7 @@ public class IrBuilder
                 var retReg = new VirtualRegister(RegisterType.Return, true);
                 Emit(Operation.Convert, [argReg1, leftReg, ValueType.Double, leftType]);
                 Emit(Operation.Convert, [argReg2, rightReg, ValueType.Double, rightType]);
-                Emit(Operation.Call, [Generator.PowLabel.Name, argReg1, ValueType.Double, argReg2, ValueType.Double]);
+                Emit(Operation.Call, [Generator.PowLabel, argReg1, ValueType.Double, argReg2, ValueType.Double]);
                 Emit(Operation.Convert, [register, retReg, resultType, ValueType.Double]);
                 break;
             // //TODO: Check
@@ -663,7 +676,7 @@ public class IrBuilder
     {
         var variable = Context.GetVariable(name);
         var register = Context.GetNewVirtualRegister(variable.Type == ValueType.Float);
-        Emit(Operation.Load, [register, variable.Name, variable.Type]);
+        Emit(Operation.Load, [register, variable, variable.Type]);
         return register;
     }
     
@@ -678,19 +691,19 @@ public class IrBuilder
             {
                 // Storing immediate float value requires a temp register.
                 var tempReg = Context.GetNewVirtualRegister(true);
-                Emit(Operation.Store, [name, value, type, tempReg]);
+                Emit(Operation.Store, [variable, value, type, tempReg]);
             }
             else
             {
-                Emit(Operation.Store, [name, value, type]);
+                Emit(Operation.Store, [variable, value, type]);
             }
         }
         else if(node.TryGetNameValue(out var sourceName))
         {
             var sourceVar = Context.GetVariable(sourceName);
             var destination = Context.GetNewVirtualRegister(type == ValueType.Float);
-            Emit(Operation.Load, [destination, sourceVar.Name, sourceVar.Type]);
-            Emit(Operation.Store, [name, destination, sourceVar.Type]);
+            Emit(Operation.Load, [destination, sourceVar, sourceVar.Type]);
+            Emit(Operation.Store, [variable, destination, sourceVar.Type]);
             //TODO: Handle if type changes
         }
         else if (node is List listNode)
@@ -711,7 +724,7 @@ public class IrBuilder
         {
             var destination = Context.GetNewVirtualRegister(type == ValueType.Float);
             LoadNode(node, destination);
-            Emit(Operation.Store, [name, destination, type]);
+            Emit(Operation.Store, [variable, destination, type]);
         }
 
         return variable;
@@ -726,10 +739,10 @@ public class IrBuilder
         // Save the old base pointer
         IrInstructions.Insert(0, new IrInstruction(Operation.Push, [framePtr]));
         // Set the new base pointer
-        IrInstructions.Insert(1, new IrInstruction(Operation.Move, [framePtr, stackPtr, ValueType.Int]));
+        IrInstructions.Insert(1, new IrInstruction(Operation.Move, [framePtr, stackPtr]));
         var offset = Math.Abs(Context.CurrentOffset);
         // Allocate space on the stack
-        IrInstructions.Insert(2, new IrInstruction(Operation.Sub, [stackPtr, offset, stackPtr, ValueType.Int]));
+        IrInstructions.Insert(2, new IrInstruction(Operation.Sub, [stackPtr, offset, stackPtr]));
         
         
         // // Save the old base pointer
@@ -746,7 +759,7 @@ public class IrBuilder
         var stackPtr = new VirtualRegister(RegisterType.StackPointer);
         
         // Clean up local variables
-        Emit(Operation.Move, [stackPtr, framePtr, ValueType.Int]);
+        Emit(Operation.Move, [stackPtr, framePtr]);
         // Restore the old base pointer
         Emit(Operation.Pop, [framePtr]);
         // Return
