@@ -27,8 +27,8 @@ public class Test
         {
             StartInfo = startInfo,
         };
+        Console.WriteLine("Starting test process.");
         process.Start();
-        process.WaitForExit();
         
         var testCount = referenceList.Length;
         var passed = 0;
@@ -58,6 +58,8 @@ public class Test
             }
         }
         process.WaitForExit();
+        Console.WriteLine("Test process finished.");
+        
         failed += testCount - i;
         Console.WriteLine("------------------------------");
         Console.WriteLine($"Total number of tests: {testCount}");

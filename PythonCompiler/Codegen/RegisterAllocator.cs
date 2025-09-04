@@ -17,29 +17,28 @@ public static class RegisterAllocator
                 // If not already mapped
                 if (!result.ContainsKey(vreg.Name))
                 {
+                    Register realReg;
                     switch (vreg.Type)
                     {
                         case RegisterType.General:
-                            var realReg = context.ReserveNextRegister(vreg.IsFloat);
-                            result.Add(vreg.Name, realReg);
+                            realReg = context.ReserveNextRegister(vreg.IsFloat);
                             break;
                         case RegisterType.Argument:
-                            var argReg = Registers.GetArgRegister(vreg.Id, vreg.IsFloat);
-                            result.Add(vreg.Name, argReg);
+                            realReg = Registers.GetArgRegister(vreg.Id, vreg.IsFloat);
                             break;
                         case RegisterType.Return:
-                            var retReg = vreg.IsFloat ? Registers.Xmm0 : Registers.RAX;
-                            result.Add(vreg.Name, retReg);
+                            realReg = vreg.IsFloat ? Registers.Xmm0 : Registers.RAX;
                             break;
                         case RegisterType.FramePointer:
-                            result.Add(vreg.Name, Registers.FramePointer_RBP);
+                            realReg = Registers.FramePointer_RBP;
                             break;
                         case RegisterType.StackPointer:
-                            result.Add(vreg.Name, Registers.StackPointer_RSP);
+                            realReg = Registers.StackPointer_RSP;
                             break;
                         default:
                             throw new ArgumentOutOfRangeException();
                     }
+                    result.Add(vreg.Name, realReg);
                 }
             }
             

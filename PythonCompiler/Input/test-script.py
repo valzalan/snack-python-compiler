@@ -1,12 +1,20 @@
 # EXAMPLE SCRIPT
-x = [5, 6, 7]
+# x = [5, 6, 7]
+# 
+# print("x[0]:")
+# print(x[0])
+# print("x[1]:")
+# print(x[1])
+# print("x[2]:")
+# print(x[2])
 
-print("x[0]:")
-print(x[0])
-print("x[1]:")
-print(x[1])
-print("x[2]:")
-print(x[2])
+def factorial(num):
+    f = 1
+    for i in range(1, num + 1):
+        f *= i
+    print("The factorial of", num, "is", f)
+
+factorial(6)
 
 # x = [1, 2, 3, 4, 5]
 # x = 1

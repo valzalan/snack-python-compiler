@@ -11,7 +11,7 @@ __attribute__((force_align_arg_pointer))
 void startRuntime()
 {
     debugPrint("runtime.c:startRuntime\n");
-    printf("Runtime started.\n");
+    debugPrint("Runtime started.\n");
 
     listMap = malloc(sizeof(Map));
     listMap->size = 0;
@@ -24,7 +24,7 @@ __attribute__((force_align_arg_pointer))
 void stopRuntime()
 {
     debugPrint("runtime.c:stopRuntime\n");
-    printf("Stopping runtime.\n");
+    debugPrint("Stopping runtime.\n");
 
     //TODO: Free individual lists and their nodes
     free(listMap);

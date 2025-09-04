@@ -251,7 +251,6 @@ public class TypeOperand : Operand
 //     Immediate,
 // }
 
-//TODO: Use absolute positions when indexing operands?
 public class IrInstruction
 {
     public IrInstruction(Operation operation)
