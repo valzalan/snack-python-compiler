@@ -4,8 +4,9 @@
 #include <string.h>
 
 // Function to get the index of a key in the keys array
-int getIndex(const Map* map, char key[])
+int getIndex(Map* map, char key[])
 {
+    debugPrint("map.c:getIndex(key: %s)\n", key);
     for (int i = 0; i < map->size; i++) {
         if (strcmp(map->keys[i], key) == 0) {
             return i;
@@ -15,8 +16,9 @@ int getIndex(const Map* map, char key[])
 }
 
 // Function to insert a key-value pair into the map
-void insert(Map* map, char key[], int value)
+void insert(Map* map, char key[], List* value)
 {
+    debugPrint("map.c:insert(key: %s)\n", key);
     int index = getIndex(map, key);
     if (index == -1) { // Key not found
         strcpy(map->keys[map->size], key);
@@ -29,11 +31,12 @@ void insert(Map* map, char key[], int value)
 }
 
 // Function to get the value of a key in the map
-int get(Map* map, char key[])
+List* get(Map* map, char key[])
 {
+    debugPrint("map.c:get(key: %s)\n", key);
     int index = getIndex(map, key);
     if (index == -1) { // Key not found
-        return -1;
+        return NULL;
     }
     else { // Key found
         return map->values[index];
@@ -43,24 +46,27 @@ int get(Map* map, char key[])
 // Function to print the map
 void printMap(Map* map)
 {
+    printf("map.c:printMap\n");
     for (int i = 0; i < map->size; i++) {
-        printf("%s: %d\n", map->keys[i], map->values[i]);
+        printf("%s: %p\n", map->keys[i], map->values[i]);
     }
 }
 
 void testMap()
 {
-    Map map;
-    map.size = 0;
-
-    insert(&map, "Geeks", INT);
-    insert(&map, "GFG", FLOAT);
-    insert(&map, "GeeksforGeeks", STRING);
-
-    printf("Value of complete Map: \n");
-    printMap(&map);
-
-    printf("\nValue of apple: %d\n", get(&map, "GFG"));
-    printf("Index of GeeksforGeeks: %d\n",
-           getIndex(&map, "GeeksforGeeks"));
+    printf("map.c:testMap\n");
+    // TODO:
+    // List* list1 = createList("list1");
+    // insertAtEnd(&list1, 2);
+    // insertAtEnd(&list1, 3);
+    //
+    // List* list2 = createList("list2");
+    // insertAtEnd(&list2, 5);
+    // insertAtEnd(&list2, 6);
+    //
+    // printf("Printing list1:\n");
+    // printLinkedList(list1);
+    //
+    // printf("Printing list2:\n");
+    // printLinkedList(list2);
 }

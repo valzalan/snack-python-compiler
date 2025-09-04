@@ -1,6 +1,5 @@
 #ifndef LINKED_LIST_H
 #define LINKED_LIST_H
-#include "runtime.h"
 
 typedef struct Node {
     int data;
@@ -8,20 +7,22 @@ typedef struct Node {
     struct Node* prev;
 } Node;
 
-// Function to create a new node with given value as data
+typedef struct List
+{
+    int size;
+    Node* head;
+} List;
+
 Node* createNode(int data);
-// Function to insert a node at the beginning
-void insertAtBeginning(Node** head, int data);
-// Function to insert a node at the end
-void insertAtEnd(Node** head, int data);
-// Function to insert a node at a specified position
-void insertAtPosition(Node** head, int data, int position);
-// Function to delete a node from the beginning
-void deleteAtBeginning(Node** head);
-// Function to delete a node from the end
-void deleteAtEnd(Node** head);
-// Function to delete a node from a specified position
-void deleteAtPosition(Node** head, int position);
+int getItemAt(List* list, int index);
+void insertAtBeginning(List* list, int data);
+void insertAtEnd(List* list, int data);
+void setItemAt(List* list, int data, int index);
+void insertAt(List* list, int data, int index);
+void deleteAtBeginning(List* list);
+void deleteAtEnd(List* list);
+void deleteAt(List* list, int index);
+void printLinkedList(Node* head);
 void testLinkedList();
 
 #endif //LINKED_LIST_H

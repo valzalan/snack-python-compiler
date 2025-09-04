@@ -1,5 +1,4 @@
 using PythonCompiler.Assembly;
-using static PythonCompiler.Ir.RegisterType;
 using ValueType = PythonCompiler.Assembly.ValueType;
 
 namespace PythonCompiler.Ir;
@@ -17,6 +16,7 @@ public enum Operation
     
     // [label, type]
     // [label, reg, type, (... reg, type)]
+    //TODO: Remove reg operands from call IR, unused.
     Call,
     // [reg, reg / value, reg]
     Add,
@@ -101,11 +101,11 @@ public class VirtualRegister
     {
         Type = type;
         
-        if (type == FramePointer)
+        if (type == RegisterType.FramePointer)
         {
             Name = "framePtr";
         }
-        else if (type == StackPointer)
+        else if (type == RegisterType.StackPointer)
         {
             Name = "stackPtr";
         }
@@ -117,7 +117,7 @@ public class VirtualRegister
 
     public VirtualRegister(RegisterType type, bool isFloat)
     {
-        if (type != Return) throw new Exception();
+        if (type != RegisterType.Return) throw new Exception();
         
         IsFloat = isFloat;
         Type = type;
@@ -127,7 +127,7 @@ public class VirtualRegister
     
     public VirtualRegister(RegisterType type, int id, bool isFloat)
     {
-        if (type == FramePointer || type == StackPointer || type == Return)
+        if (type == RegisterType.FramePointer || type == RegisterType.StackPointer || type == RegisterType.Return)
             throw new Exception();
         
         Type = type;
@@ -135,7 +135,7 @@ public class VirtualRegister
         IsFloat = isFloat;
 
         var name = isFloat ? "f" : "r";
-        if (type == Argument) name += "Arg";
+        if (type == RegisterType.Argument) name += "Arg";
         name += $"{id}";
         Name = name;
     }
@@ -146,6 +146,18 @@ public class VirtualRegister
     public readonly string Name;
 
     public override string ToString() => Name;
+
+    public static VirtualRegister Return => new(RegisterType.Return, false);
+    public static VirtualRegister FloatReturn => new(RegisterType.Return, true);
+    public static VirtualRegister Arg1 => new(RegisterType.Argument, 0, false);
+    public static VirtualRegister Arg2 => new(RegisterType.Argument, 1, false);
+    public static VirtualRegister Arg3 => new(RegisterType.Argument, 2, false);
+    public static VirtualRegister Arg4 => new(RegisterType.Argument, 3, false);
+
+    public static VirtualRegister FloatArg1 => new(RegisterType.Argument, 0, true);
+    public static VirtualRegister FloatArg2 => new(RegisterType.Argument, 1, true);
+    public static VirtualRegister FloatArg3 => new(RegisterType.Argument, 2, true);
+    public static VirtualRegister FloatArg4 => new(RegisterType.Argument, 3, true);
 }
 
 public class IrVariable
@@ -200,15 +212,12 @@ public class LabelOperand : Operand
 
 public class ImmediateOperand<T> : ImmediateOperand
 {
-    public ImmediateOperand(T value, ValueType type)
+    public ImmediateOperand(T value)
     {
         Value = value;
-        Type = type;
     }
 
     public T Value;
-    //TODO: Why?
-    public ValueType Type;
 
     public override string ToString()
     {
@@ -412,11 +421,11 @@ public class IrInstruction
             case VirtualRegister vreg:
                 return new RegisterOperand(vreg);
             case int intVal:
-                return new ImmediateOperand<int>(intVal, ValueType.Int);
+                return new ImmediateOperand<int>(intVal);
             case float floatVal:
-                return new ImmediateOperand<float>(floatVal, ValueType.Float);
+                return new ImmediateOperand<float>(floatVal);
             case bool boolVal:
-                return new ImmediateOperand<bool>(boolVal, ValueType.Boolean);
+                return new ImmediateOperand<bool>(boolVal);
             // case string strVal:
             //     return new ImmediateOperand<string>(strVal);
             case string _:

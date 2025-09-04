@@ -1,19 +1,21 @@
 #ifndef MAP_H
 #define MAP_H
 
-#define MAX_SIZE 100 // Maximum number of elements in the map
+#include "linked_list.h"
+
+#define MAX_SIZE 100
 
 typedef struct Map Map;
 
 struct Map {
-    int size; // Current number of elements in the map
-    char keys[MAX_SIZE][100]; // Array to store the keys
-    int values[MAX_SIZE]; // Array to store the values
+    int size;
+    char keys[MAX_SIZE][100];
+    List* values[MAX_SIZE];
 };
 
-int getIndex(const Map* map, char key[]);
-void insert(Map* map, char key[], int value);
-int get(Map* map, char key[]);
+int getIndex(Map* map, char key[]);
+void insert(Map* map, char key[], List* list);
+List* get(Map* map, char key[]);
 void printMap(Map* map);
 void testMap();
 #endif //MAP_H

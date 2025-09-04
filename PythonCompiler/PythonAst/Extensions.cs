@@ -490,6 +490,9 @@ public static class PythonAstExtensions
                 return ValueType.Int;
             case List _:
                 return ValueType.List;
+            case Subscript _:
+                //TODO: !!!!
+                return ValueType.Int;
             default:
                 throw new NotImplementedException();
         }

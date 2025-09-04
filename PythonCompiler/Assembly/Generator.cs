@@ -42,22 +42,24 @@ public class Generator
         PowLabel,
         StartRuntimeLabel,
         StopRuntimeLabel,
-        AddListItemLabel
+        AddListItemLabel,
+        CreateListLabel,
+        GetListItemLabel,
     ];
     
-    // Are these labels or names????? fuck me
     public static Label PrintLabel = new("print");
     public static Label PrintIntLabel = new("printInt");
     public static Label PrintBoolLabel = new("printBool");
     public static Label PrintFloatLabel = new("printFloat");
     public static Label PrintCharLabel = new("printChar");
+    
     public static Label PowLabel = new("_pow");
+    
     public static Label StartRuntimeLabel = new("_startRuntime");
     public static Label StopRuntimeLabel = new("_stopRuntime");
     public static Label CreateListLabel = new("_createList");
     public static Label AddListItemLabel = new("_addListItem");
-    
-    // public static Label GetSymbolTypeLabel = new("_get");
+    public static Label GetListItemLabel = new("_getListItem");
     
     public string GenerateAssemblyFileContent()
     {

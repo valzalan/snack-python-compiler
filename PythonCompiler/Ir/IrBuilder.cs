@@ -455,13 +455,13 @@ public class IrBuilder
 
             if (type == ValueType.Int)
             {
-                ir.Operands.Add(new ImmediateOperand<int>((int) value, type));
+                ir.Operands.Add(new ImmediateOperand<int>((int) value));
                 ir.Operands.Add(new TypeOperand(type));
             }
             
             if (type == ValueType.Float)
             {
-                ir.Operands.Add(new ImmediateOperand<float>((float) value, type));
+                ir.Operands.Add(new ImmediateOperand<float>((float) value));
                 ir.Operands.Add(new TypeOperand(type));
                 // Temp register for float imm
                 ir.Operands.Add(new RegisterOperand(Context.GetNewVirtualRegister(true)));
@@ -469,13 +469,13 @@ public class IrBuilder
 
             if (type == ValueType.String)
             {
-                ir.Operands.Add(new ImmediateOperand<string>((string) value, type));
+                ir.Operands.Add(new ImmediateOperand<string>((string) value));
                 ir.Operands.Add(new TypeOperand(type));
             }
 
             if (type == ValueType.Boolean)
             {
-                ir.Operands.Add(new ImmediateOperand<bool>((bool) value, type));
+                ir.Operands.Add(new ImmediateOperand<bool>((bool) value));
                 ir.Operands.Add(new TypeOperand(type));
             }
             
@@ -515,8 +515,25 @@ public class IrBuilder
             case List list:
                 //TODO: Load list pointer
                 break;
+            case Subscript subscript:
+                LoadSubscript(subscript, destination);
+                break;
             default:
                 throw new NotImplementedException();
+        }
+    }
+
+    private void LoadSubscript(Subscript subscript, VirtualRegister register)
+    {
+        var name = subscript.Value.GetName();
+        
+        Emit(Operation.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), ValueType.String]);
+        
+        if (subscript.Slice.TryGetIntValue(out var value))
+        {
+            Emit(Operation.Load, [VirtualRegister.Arg2, new ImmediateOperand<int>(value), ValueType.Int]);
+            Emit(Operation.Call, [Generator.GetListItemLabel]);
+            Emit(Operation.Move, [register, VirtualRegister.Return]);
         }
     }
     
@@ -631,13 +648,11 @@ public class IrBuilder
                 break;
             case BinaryOperators.Pow:
                 //TODO: Figure out function implementation
-                var argReg1 = new VirtualRegister(RegisterType.Argument, 0, true);
-                var argReg2 = new VirtualRegister(RegisterType.Argument, 1, true);
-                var retReg = new VirtualRegister(RegisterType.Return, true);
-                Emit(Operation.Convert, [argReg1, leftReg, ValueType.Double, leftType]);
-                Emit(Operation.Convert, [argReg2, rightReg, ValueType.Double, rightType]);
-                Emit(Operation.Call, [Generator.PowLabel, argReg1, ValueType.Double, argReg2, ValueType.Double]);
-                Emit(Operation.Convert, [register, retReg, resultType, ValueType.Double]);
+                Emit(Operation.Convert, [VirtualRegister.FloatArg1, leftReg, ValueType.Double, leftType]);
+                Emit(Operation.Convert, [VirtualRegister.FloatArg2, rightReg, ValueType.Double, rightType]);
+                //TODO: CALL SHOULDNT HAVE REGISTER ARGUMENTS I THINK IT IS DECIDED BUT CHECK LATER
+                Emit(Operation.Call, [Generator.PowLabel, VirtualRegister.FloatArg1, ValueType.Double, VirtualRegister.FloatArg2, ValueType.Double]);
+                Emit(Operation.Convert, [register, VirtualRegister.FloatReturn, resultType, ValueType.Double]);
                 break;
             // //TODO: Check
             // case BinaryOperators.FloorDiv:
@@ -708,15 +723,18 @@ public class IrBuilder
         }
         else if (node is List listNode)
         {
-            //TODO:
-            // Emit(Operation.Call, [Generator.CreateListLabel, name, ValueType.String]);
+            Emit(Operation.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), ValueType.String]);
+            Emit(Operation.Call, [Generator.CreateListLabel]);
 
-            foreach (var itemNode in listNode.Elements)
+            for (var i = 0; i < listNode.Elements.Count; i++)
             {
-                if(itemNode.TryComputeValue(out var itemValue, out _))
+                var itemNode = listNode.Elements[i];
+                if(itemNode.TryGetIntValue(out var itemValue))
                 {
-                    //TODO:
-                    // Emit(Operation.Call, [Generator.AddListItemLabel, name, ValueType.String, itemValue, ValueType.Int]);
+                    Emit(Operation.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), ValueType.String]);
+                    Emit(Operation.Load, [VirtualRegister.Arg2, new ImmediateOperand<int>(itemValue), ValueType.Int]);
+                    Emit(Operation.Load, [VirtualRegister.Arg3, new ImmediateOperand<int>(i), ValueType.Int]);
+                    Emit(Operation.Call, [Generator.AddListItemLabel]);
                 }
             }
         }
