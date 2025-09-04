@@ -356,7 +356,7 @@ public class CodeGenerator
         {
             var tempReg = GetRealRegister(ir, 1);
 
-            Emit(new Instructions.Movss(tempReg, Generator.SignBitMask32.Address));
+            Emit(new Instructions.Movss(tempReg, Generator.SignBitMask32));
             Emit(new Instructions.Xorps(reg, tempReg));
         }
     }
@@ -519,10 +519,9 @@ public class CodeGenerator
         {
             if (value is ImmediateOperand<float> imm)
             {
-                var name = Context.GetTempVariableName();
-                var floatData = Generator.AddFloatData(imm.Value, $"{Label.Name}_{name}");
+                var floatName = Generator.AddFloatConstant(imm.Value);
                 Emit(new Instructions.Pxor(reg, reg));
-                Emit(new Instructions.Movss(reg, floatData.Address));
+                Emit(new Instructions.Movss(reg, new MemoryLocation(floatName)));
             }
             else if(value is NameOperand n)
             {
@@ -540,9 +539,9 @@ public class CodeGenerator
             if (value is ImmediateOperand<string> imm)
             {
                 // var name = ir.GetName(0);
-                var strConst = Generator.AddStringData(imm.Value);
-                Context.AddVariable(strConst.Name, ValueType.String, strConst.Address);
-                var strAddr = strConst.Address;
+                var strName = Generator.AddStringConstant(imm.Value);
+                var strAddr = new MemoryLocation(strName);
+                Context.AddVariable(strName, ValueType.String, strAddr);
                 Emit(new Instructions.Lea(reg, strAddr));
             }
             else
@@ -605,12 +604,11 @@ public class CodeGenerator
         {
             if (value is ImmediateOperand<float> imm)
             {
-                var tempName = Context.GetTempVariableName();
                 var reg = GetRealRegister(ir, 3);
-                var floatData = Generator.AddFloatData(imm.Value, $"{Label.Name}_{tempName}");
+                var floatName = Generator.AddFloatConstant(imm.Value);
                 //TODO: Is pxor really necessary?
                 Emit(new Instructions.Pxor(reg, reg));
-                Emit(new Instructions.Movss(reg, floatData.Address));
+                Emit(new Instructions.Movss(reg, new MemoryLocation(floatName)));
                 Emit(new Instructions.Movss(address, reg));
             }
             else

@@ -28,66 +28,6 @@ public class Register
     }
 }
 
-public abstract class ConstData<T>
-{
-    public ConstData(string name, T value)
-    {
-        Name = name;
-        Value = value;
-        Address = new MemoryLocation(name);
-    }
-
-    public string Name;
-    public T Value;
-    //TODO: Remove?
-    public MemoryLocation Address;
-
-    public abstract string GetDeclaringString();
-
-    //TODO: Might be confusing, dont override?
-    public override string ToString()
-    {
-        return $"[{Name}]";
-    }
-}
-
-public class StringData : ConstData<string>
-{
-    public StringData(string name, string value) : base(name, value)
-    {
-    }
-
-    public override string GetDeclaringString()
-    {
-        // NOTE: '0': closing zero
-        return $"    {Name}: db \"{Value}\", 0\n";
-    }
-}
-
-public class FloatData : ConstData<float>
-{
-    public FloatData(string name, float value) : base(name, value)
-    {
-    }
-
-    public override string GetDeclaringString()
-    {
-        return $"    {Name}: dd {Value}\n";
-    }
-}
-
-public class IntData : ConstData<int>
-{
-    public IntData(string name, int value) : base(name, value)
-    {
-    }
-
-    public override string GetDeclaringString()
-    {
-        return $"    {Name}: dd {Value}\n";
-    }
-}
-
 public class MemoryLocation
 {
     public MemoryLocation(string dataLabel)

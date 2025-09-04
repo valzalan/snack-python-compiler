@@ -81,17 +81,18 @@ public class Generator
         }
 
         result += DataSectionStr;
+        
         foreach (var item in DeclaredStrings)
         {
-            result += item.GetDeclaringString();
+            result += GetDataDeclaration(item.Key, item.Value);
         }
         foreach (var item in DeclaredFloats)
         {
-            result += item.GetDeclaringString();
+            result += GetDataDeclaration(item.Key, item.Value);
         }
         foreach (var item in DeclaredInts)
         {
-            result += item.GetDeclaringString();
+            result += GetDataDeclaration(item.Key, item.Value);
         }
         
         return result;
@@ -100,26 +101,44 @@ public class Generator
     public static string TextSectionStr = "section .text\n\n";
     public static string DataSectionStr = "section .data\ndefault rel\n";
     
-    public static List<StringData> DeclaredStrings = [];
-    public static List<FloatData> DeclaredFloats = [];
-    public static IntData SignBitMask32 = new("SignBitMask32", -2147483648);
-    public static List<IntData> DeclaredInts = [SignBitMask32];
-
-    public static StringData AddStringData(string value, string? name = null)
+    public static Dictionary<string, string> DeclaredStrings = [];
+    public static Dictionary<float, string> DeclaredFloats = [];
+    
+    public static MemoryLocation SignBitMask32 = new("SignBitMask32");
+    
+    public static Dictionary<int, string> DeclaredInts = new()
     {
-        name ??= $"strConst{DeclaredStrings.Count}";
-        var data = new StringData(name, value);
-        DeclaredStrings.Add(data);
-        return data;
+        {-2147483648, SignBitMask32.DataLabel!}
+    };
+    
+    public static string AddStringConstant(string value)
+    {
+        if (DeclaredStrings.TryGetValue(value, out var name))
+        {
+            return name;
+        }
+
+        name ??= $"str{DeclaredStrings.Count}";
+        DeclaredStrings.Add(value, name);
+        return name;
     }
     
-    public static FloatData AddFloatData(float value, string? name = null)
+    public static string AddFloatConstant(float value)
     {
-        name ??= $"floatConst{DeclaredFloats.Count}";
-        var data = new FloatData(name, value);
-        DeclaredFloats.Add(data);
-        return data;
+        if (DeclaredFloats.TryGetValue(value, out var name))
+        {
+            return name;
+        }
+        
+        name ??= $"f{DeclaredFloats.Count}";
+        DeclaredFloats.Add(value, name);
+        return name;
     }
+
+    // NOTE: '0': closing zero
+    public static string GetDataDeclaration(string value, string name) => $"    {name}: db \"{value}\", 0\n";
+    public static string GetDataDeclaration(float value, string name) =>  $"    {name}: dd {value}\n";
+    public static string GetDataDeclaration(int value, string name) =>    $"    {name}: dd {value}\n";
 }
 
 public class Subroutine
