@@ -64,8 +64,6 @@ public class CodeGenerator
         _registerMap = RegisterAllocator.Allocate(Context, irInstructions);
         MapNamesToAddresses();
         
-        Emit(new Instructions.Call(Generator.StartRuntimeLabel));
-        
         foreach (var instr in IrInstructions)
         {
             Generate(instr);

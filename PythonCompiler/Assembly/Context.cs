@@ -91,7 +91,7 @@ public class Context
         else
         {
             // It should and will be though.
-            Console.WriteLine($"Tried to free {register}, but it's not reservable.");
+            // Console.WriteLine($"Tried to free {register}, but it's not reservable.");
         }
     }
     

@@ -19,6 +19,7 @@ public class Generator
     public void ProcessIr(IrBuilder irBuilder)
     {
         var main = new CodeGenerator(MainLabel);
+        main.Emit(new Instructions.Call(StartRuntimeLabel));
         main.ProcessIr(irBuilder.IrInstructions);
         main.GenExit();
         Subroutines.Add(new Subroutine(main.Label, main.Lines));

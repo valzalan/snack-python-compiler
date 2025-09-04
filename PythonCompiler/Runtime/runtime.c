@@ -37,10 +37,8 @@ List* createList(char* name)
     List* list = malloc(sizeof(List));
     list->head = NULL;
     list->size = 0;
-    // printf("listMap: %d\n", listMap);
-    // printf("listMap.size: %d\n", listMap->size);
+   
     insert(listMap, name, list);
-    // printf("listMap.size: %d\n", listMap->size);
     return list;
 }
 
@@ -52,11 +50,7 @@ void addListItem(char* listName, int value, int index)
 {
     debugPrint("runtime.c:addListItem(listName: %s, value: %d, index: %d)\n", listName, value, index);
     List* list = get(listMap, listName);
-
-    // setItemAt()
-    //TODO:??
     insertAt(list, value, index);
-
     // insertAtEnd(&head, value);
 }
 
