@@ -11,20 +11,15 @@ __attribute__((force_align_arg_pointer))
 void startRuntime()
 {
     debugPrint("runtime.c:startRuntime\n");
-    debugPrint("Runtime started.\n");
 
     listMap = malloc(sizeof(Map));
     listMap->size = 0;
-
-    // testLinkedList();
-    // testMap();
 }
 
 __attribute__((force_align_arg_pointer))
 void stopRuntime()
 {
     debugPrint("runtime.c:stopRuntime\n");
-    debugPrint("Stopping runtime.\n");
 
     //TODO: Free individual lists and their nodes
     free(listMap);

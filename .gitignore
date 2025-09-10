@@ -4,3 +4,12 @@ obj/
 riderModule.iml
 /_ReSharper.Caches/
 *.o
+*.DotSettings.user
+.idea
+.jython_cache
+*.pdf
+*.css
+PythonCompiler/Output/program
+PythonCompiler/Output/program.nasm
+PythonCompiler/Tests/test
+PythonCompiler/Tests/test.nasm

@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// Function to get the index of a key in the keys array
 int getIndex(Map* map, char key[])
 {
     debugPrint("map.c:getIndex(key: %s)\n", key);
@@ -12,38 +11,36 @@ int getIndex(Map* map, char key[])
             return i;
         }
     }
-    return -1; // Key not found
+    return -1;
 }
 
-// Function to insert a key-value pair into the map
 void insert(Map* map, char key[], List* value)
 {
     debugPrint("map.c:insert(key: %s)\n", key);
     int index = getIndex(map, key);
-    if (index == -1) { // Key not found
+    if (index == -1) {
         strcpy(map->keys[map->size], key);
         map->values[map->size] = value;
         map->size++;
     }
-    else { // Key found
+    else {
         map->values[index] = value;
     }
 }
 
-// Function to get the value of a key in the map
 List* get(Map* map, char key[])
 {
     debugPrint("map.c:get(key: %s)\n", key);
     int index = getIndex(map, key);
-    if (index == -1) { // Key not found
+    if (index == -1) {
+        printf("Key not found\n");
         return NULL;
     }
-    else { // Key found
+    else {
         return map->values[index];
     }
 }
 
-// Function to print the map
 void printMap(Map* map)
 {
     printf("map.c:printMap\n");

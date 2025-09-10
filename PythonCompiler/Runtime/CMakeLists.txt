@@ -8,8 +8,6 @@ add_executable(Runtime main.c
         runtime.h
         map.c
         map.h
-        symbol_table.c
-        symbol_table.h
         linked_list.c
         linked_list.h
 )

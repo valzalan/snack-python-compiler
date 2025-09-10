@@ -34,7 +34,7 @@ public class IrContext
         }
         else
         {
-            //TODO: AddVariable name is a bit confusing for this side effect
+            // TODO: AddVariable name is a bit confusing for this side effect
             // NOTE: Override type if variable with same name is present
             existing.Type = type;
             return existing;
