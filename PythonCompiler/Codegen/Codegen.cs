@@ -43,7 +43,7 @@ public class CodeGenerator
     
     public void MapNamesToAddresses()
     {
-        foreach (var instr in IrInstructions)
+        foreach (var instr in _irInstructions)
         {
             foreach (var operand in instr.Operands)
             {
@@ -56,15 +56,15 @@ public class CodeGenerator
         }
     }
 
-    private List<IrInstruction> IrInstructions = [];
+    private List<IrInstruction> _irInstructions = [];
 
     public void ProcessIr(List<IrInstruction> irInstructions)
     {
-        IrInstructions = irInstructions;
+        _irInstructions = irInstructions;
         _registerMap = RegisterAllocator.Allocate(Context, irInstructions);
         MapNamesToAddresses();
         
-        foreach (var instr in IrInstructions)
+        foreach (var instr in _irInstructions)
         {
             Generate(instr);
         }
@@ -574,52 +574,62 @@ public class CodeGenerator
         var address = _memoryMap[name];
         var value = ir.Operands[1];
         var type = ir.GetOperandAt<TypeOperand>(2).Type;
-        
-        if (type == ValueType.Int)
+
+        switch (type)
         {
-            if (value is ImmediateOperand<int> imm)
+            case ValueType.Int:
             {
-                Emit(new Instructions.Mov(address, imm.Value));
+                if (value is ImmediateOperand<int> imm)
+                {
+                    Emit(new Instructions.Mov(address, imm.Value));
+                }
+                else
+                {
+                    var reg = GetRealRegister(ir, 1);
+                    Emit(new Instructions.Mov(address, reg));
+                }
+                break;
             }
-            else
+            case ValueType.Boolean:
             {
-                var reg = GetRealRegister(ir, 1);
-                Emit(new Instructions.Mov(address, reg));
+                if (value is ImmediateOperand<bool> imm)
+                {
+                    var intVal = imm.Value ? 1 : 0;
+                    Emit(new Instructions.Mov(address, intVal));
+                }
+                else
+                {
+                    var reg = GetRealRegister(ir, 1);
+                    Emit(new Instructions.Mov(address, reg));
+                }
+                break;
             }
-        }
-        else if (type == ValueType.Boolean)
-        {
-            if (value is ImmediateOperand<bool> imm)
+            case ValueType.Float:
             {
-                var intVal = imm.Value ? 1 : 0;
-                Emit(new Instructions.Mov(address, intVal));
+                if (value is ImmediateOperand<float> imm)
+                {
+                    var reg = GetRealRegister(ir, 3);
+                    var floatName = Generator.AddFloatConstant(imm.Value);
+                    //TODO: Is pxor really necessary?
+                    Emit(new Instructions.Pxor(reg, reg));
+                    Emit(new Instructions.Movss(reg, new MemoryLocation(floatName)));
+                    Emit(new Instructions.Movss(address, reg));
+                }
+                else
+                {
+                    var reg = GetRealRegister(ir, 1);
+                    Emit(new Instructions.Movss(address, reg));
+                }
+                break;
             }
-            else
-            {
-                var reg = GetRealRegister(ir, 1);
-                Emit(new Instructions.Mov(address, reg));
-            }
-        }
-        else if (type == ValueType.Float)
-        {
-            if (value is ImmediateOperand<float> imm)
-            {
-                var reg = GetRealRegister(ir, 3);
-                var floatName = Generator.AddFloatConstant(imm.Value);
-                //TODO: Is pxor really necessary?
-                Emit(new Instructions.Pxor(reg, reg));
-                Emit(new Instructions.Movss(reg, new MemoryLocation(floatName)));
-                Emit(new Instructions.Movss(address, reg));
-            }
-            else
-            {
-                var reg = GetRealRegister(ir, 1);
-                Emit(new Instructions.Movss(address, reg));
-            }
-        }
-        else
-        {
-            throw new NotImplementedException();
+            // case ValueType.String:
+            //     //TODO:??
+            //     break;
+            // case ValueType.List:
+            //     //TODO:??
+            //     break;
+            default:
+                throw new NotImplementedException();
         }
     }
     
@@ -644,21 +654,28 @@ public class CodeGenerator
     
     public void GenPrint(ValueType type)
     {
-        if (type == ValueType.Int)
+        switch (type)
         {
-            Emit(new Instructions.Call(Generator.PrintIntLabel));
-        }
-        else if(type == ValueType.Boolean)
-        {
-            Emit(new Instructions.Call(Generator.PrintBoolLabel));
-        }
-        else if (type == ValueType.Float)
-        {
-            Emit(new Instructions.Call(Generator.PrintFloatLabel));
-        }
-        else if (type == ValueType.String)
-        {
-            Emit(new Instructions.Call(Generator.PrintLabel));
+            case ValueType.Int:
+                Emit(new Instructions.Call(Generator.PrintIntLabel));
+                break;
+            case ValueType.Float:
+                Emit(new Instructions.Call(Generator.PrintFloatLabel));
+                break;
+            case ValueType.Boolean:
+                Emit(new Instructions.Call(Generator.PrintBoolLabel));
+                break;
+            case ValueType.String:
+                Emit(new Instructions.Call(Generator.PrintLabel));
+                break;
+            // case ValueType.Double:
+            //     break;
+            // case ValueType.List:
+            //     break;
+            // case ValueType.Unknown:
+            //     break;
+            default:
+                throw new NotImplementedException();
         }
         
         // NOTE: Print newline

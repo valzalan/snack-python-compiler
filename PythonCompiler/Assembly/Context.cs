@@ -10,6 +10,7 @@ public class Variable
     public bool IsList;
 }
 
+//TODO: Rename to PyType or smth?
 public enum ValueType
 {
     Int,

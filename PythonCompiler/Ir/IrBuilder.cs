@@ -168,33 +168,34 @@ public class IrBuilder
 
     public void GenAssignment(Assign node)
     {
-        var targetNode = node.Targets[0];
-        if (targetNode is Name nameNode)
-        { 
-            Store(node.Value, nameNode.Id);
-        }
-        else if (targetNode is Tuple tuple)
+        switch (node.Targets[0])
         {
-            if (node.Value is Tuple valueTuple)
-            {
-                for (var i = 0; i < tuple.Elements.Count; i++)
+            case Name name:
+                Store(node.Value, name.Id);
+                break;
+            case Tuple tuple:
+                if (node.Value is Tuple valueTuple)
                 {
-                    var targetName = tuple.Elements[i] as Name;
-                    Store(valueTuple.Elements[i], targetName.Id);
+                    for (var i = 0; i < tuple.Elements.Count; i++)
+                    {
+                        var targetName = tuple.Elements[i] as Name;
+                        Store(valueTuple.Elements[i], targetName.Id);
+                    }
                 }
-            }
-            else
-            {
-                foreach (var item in tuple.Elements)
+                else
                 {
-                    var targetItem = item as Name;
-                    Store(node.Value, targetItem.Id);
+                    foreach (var item in tuple.Elements)
+                    {
+                        var targetItem = item as Name;
+                        Store(node.Value, targetItem.Id);
+                    }
                 }
-            }
-        }
-        else
-        {
-            throw new NotImplementedException();
+                break;
+            case Subscript subscript:
+                //TODO:
+                break;
+            default:
+                throw new NotImplementedException();
         }
     }
     
