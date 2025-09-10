@@ -221,7 +221,7 @@ public class ImmediateOperand<T> : ImmediateOperand
 
     public override string ToString()
     {
-        if (Value is string) return "\"{Value}\"";
+        if (Value is string) return $"\"{Value}\"";
         return Value.ToString();
     }
 }
