@@ -10,11 +10,13 @@ public class Variable
     public bool IsList;
 }
 
-//TODO: Rename to PyType or smth?
+//TODO: This enum is used for higher lvl python type logic, and lower lvl asm type logic too. Bit confusing.
+//TODO: Or is it actually just for low lvl asm logic? Def check later.
 public enum PyType
 {
     Int,
     Float,
+    //TODO: Double is not a PyType, but is required currently.
     Double,
     Boolean,
     String,

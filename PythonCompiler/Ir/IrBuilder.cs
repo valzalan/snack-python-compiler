@@ -153,7 +153,6 @@ public class IrBuilder
         }
         else
         {
-            //TODO TEST:
             var type = whileNode.Test.GetNodeType(Context);
             var reg = Context.GetNewVirtualRegister(type == PyType.Float);
             LoadNode(whileNode.Test, reg);
@@ -357,7 +356,6 @@ public class IrBuilder
         }
         else
         {
-            //TODO TEST:
             var type = node.Test.GetNodeType(Context);
             var reg = Context.GetNewVirtualRegister(type == PyType.Float);
             LoadNode(node.Test, reg);
@@ -772,18 +770,13 @@ public class IrBuilder
     
     public void PrependPrologue()
     {
-        //TODO: These could be statics
-        var framePtr = new VirtualRegister(RegisterType.FramePointer);
-        var stackPtr = new VirtualRegister(RegisterType.StackPointer);
-        
         // Save the old base pointer
-        IrInstructions.Insert(0, new IrInstruction(Operation.Push, [framePtr]));
+        IrInstructions.Insert(0, new IrInstruction(Operation.Push, [VirtualRegister.FramePtr]));
         // Set the new base pointer
-        IrInstructions.Insert(1, new IrInstruction(Operation.Move, [framePtr, stackPtr]));
+        IrInstructions.Insert(1, new IrInstruction(Operation.Move, [VirtualRegister.FramePtr, VirtualRegister.StackPtr]));
         var offset = Math.Abs(Context.CurrentOffset);
         // Allocate space on the stack
-        IrInstructions.Insert(2, new IrInstruction(Operation.Sub, [stackPtr, offset, stackPtr]));
-        
+        IrInstructions.Insert(2, new IrInstruction(Operation.Sub, [VirtualRegister.StackPtr, offset, VirtualRegister.StackPtr]));
         
         // // Save the old base pointer
         // Lines.Insert(0, new Instructions.Push(Registers.FramePointer_RBP).ToString());
@@ -794,17 +787,12 @@ public class IrBuilder
     
     public void EndStackFrame()
     {
-        //TODO: These could be statics
-        var framePtr = new VirtualRegister(RegisterType.FramePointer);
-        var stackPtr = new VirtualRegister(RegisterType.StackPointer);
-        
         // Clean up local variables
-        Emit(Operation.Move, [stackPtr, framePtr]);
+        Emit(Operation.Move, [VirtualRegister.StackPtr, VirtualRegister.FramePtr]);
         // Restore the old base pointer
-        Emit(Operation.Pop, [framePtr]);
+        Emit(Operation.Pop, [VirtualRegister.FramePtr]);
         // Return
         Emit(Operation.Return);
-        
         
         // // Clean up local variables
         // Emit(new Instructions.Mov(Registers.StackPointer_RSP, Registers.FramePointer_RBP));

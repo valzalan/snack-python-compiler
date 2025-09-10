@@ -2,11 +2,8 @@ using PythonCompiler.Assembly;
 
 namespace PythonCompiler.Ir;
 
-//TODO: This ordering based stuff is getting clunkier?
 public enum Operation
 {
-    // NOTE: every name operand should be followed by a type operand NO
-    
     // [reg, reg / value / name, type]
     Load,
     // [name, reg / value, type, reg (opt)]
@@ -146,6 +143,9 @@ public class VirtualRegister
 
     public override string ToString() => Name;
 
+    public static VirtualRegister FramePtr = new(RegisterType.FramePointer);
+    public static VirtualRegister StackPtr = new(RegisterType.StackPointer);
+    
     public static VirtualRegister Return => new(RegisterType.Return, false);
     public static VirtualRegister FloatReturn => new(RegisterType.Return, true);
     public static VirtualRegister Arg1 => new(RegisterType.Argument, 0, false);
@@ -164,7 +164,7 @@ public class IrVariable
     public string Name;
     public PyType Type;
 
-    public override string ToString() => $"{Name}, {Enum.GetName(typeof(PyType), Type)}";
+    public override string ToString() => $"{Name}, {Enum.GetName(Type)}";
 }
 
 public abstract class Operand
@@ -194,7 +194,7 @@ public class NameOperand : Operand
     public string Name;
     public PyType Type;
 
-    public override string ToString() => $"{Name} ({Enum.GetName(typeof(PyType), Type)})";
+    public override string ToString() => $"{Name} ({Enum.GetName(Type)})";
 }
 
 public class LabelOperand : Operand
@@ -225,7 +225,6 @@ public class ImmediateOperand<T> : ImmediateOperand
     }
 }
 
-//TODO: Bool flag instead? HE?
 public class ImmediateOperand : Operand
 {
 }
@@ -239,7 +238,7 @@ public class TypeOperand : Operand
 
     public PyType Type;
 
-    public override string ToString() => Enum.GetName(typeof(PyType), Type);
+    public override string ToString() => Enum.GetName(Type);
 }
 
 // public enum OperandType
@@ -273,15 +272,9 @@ public class IrInstruction
         }
         Operands = operandList;
     }
-    
-    //TODO: Is this a good idea?
-    //TODO: I dont think an instruction should have a type. the operands should have them separately
-    // public Type Type;
 
     public Operation Operation;
-
-    //TODO: Explicit numbered operands instead of list? meh
-    //TODO: def have to think about positions more for Codegen.
+    
     public List<Operand> Operands = [];
     
     public List<VirtualRegister> GetRegisterOperands()
@@ -293,89 +286,11 @@ public class IrInstruction
         }
         return result;
     }
-    
-    //TODO: EZ KELL MERT TIPUS ALAPON KAVARODÁS VAN GECIRE
-    // public Operand Operand1;
-    // public Operand Operand2;
-    // public Operand Operand3;
-    // public Operand Operand4;
 
     public T GetOperandAt<T>(int pos) where T : Operand
     {
         return (T)Operands[pos];
     }
-    
-    // Ezeket kéne lehet inkább kivenni
-    // public string GetName(int pos = 0)
-    // {
-    //     var i = 0;
-    //     foreach (var operand in Operands)
-    //     {
-    //         if (operand is NameOperand n)
-    //         {
-    //             if (i == pos) return n.Name;
-    //             i++;
-    //         }
-    //     }
-    //
-    //     throw new Exception();
-    // }
-    
-    // public VirtualRegister GetRegister(int pos = 0)
-    // {
-    //     var i = 0;
-    //     foreach (var operand in Operands)
-    //     {
-    //         if (operand is RegisterOperand r)
-    //         {
-    //             if (i == pos) return r.Register;
-    //             i++;
-    //         }
-    //     }
-    //
-    //     throw new Exception();
-    // }
-
-    //TODO: is there an ir with multiple label operands?
-    // public string GetLabel()
-    // {
-    //     foreach (var operand in Operands)
-    //     {
-    //         if (operand is LabelOperand l) return l.Label;
-    //     }
-    //
-    //     throw new Exception();
-    // }
-
-    // public ValueType GetTypeOperand(int pos = 0)
-    // {
-    //     var i = 0;
-    //     foreach (var operand in Operands)
-    //     {
-    //         if (operand is TypeOperand t)
-    //         {
-    //             if (i == pos) return t.Type;
-    //             i++;
-    //         }
-    //     }
-    //
-    //     throw new Exception();
-    // }
-
-    // public T GetImmediateAt<T>(int pos)
-    // {
-    //     var i = 0;
-    //     foreach (var operand in Operands)
-    //     {
-    //         if (operand is ImmediateOperand<T> imm)
-    //         {
-    //             if (i == pos) return imm.Value;
-    //             i++;
-    //         }
-    //     }
-    //
-    //     throw new Exception();
-    // }
 
     public bool IsRegisterAt(int pos)
     {

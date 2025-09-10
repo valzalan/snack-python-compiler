@@ -25,7 +25,7 @@ public class IrContext
 
     public IrVariable AddVariable(string name, PyType type)
     {
-        if (!_variableTable.ContainsKey(name))
+        if (!_variableTable.TryGetValue(name, out var existing))
         {
             var variable = new IrVariable { Name = name, Type = type };
             _variableTable.Add(name, variable);
@@ -36,9 +36,8 @@ public class IrContext
         {
             //TODO: AddVariable name is a bit confusing for this side effect
             // NOTE: Override type if variable with same name is present
-            var variable = _variableTable[name];
-            variable.Type = type;
-            return variable;
+            existing.Type = type;
+            return existing;
         }
     }
 

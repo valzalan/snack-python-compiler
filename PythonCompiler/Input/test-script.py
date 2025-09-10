@@ -1,7 +1,7 @@
 # EXAMPLE SCRIPT
 x = [5, 6, 7]
 
-y = x
+# y = x
 
 
 # x[-4] = 11

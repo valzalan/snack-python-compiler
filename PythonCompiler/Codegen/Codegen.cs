@@ -403,8 +403,6 @@ public class CodeGenerator
         var leftReg = GetRealRegister(ir, 0);
         var rightReg = GetRealRegister(ir, 1);
         var destReg = GetRealRegister(ir, 2);
-
-        // var type = ir.GetTypeOperand(0);
         
         if (!leftReg.IsXmmRegister)
         {
@@ -421,8 +419,6 @@ public class CodeGenerator
     public void GenSub(IrInstruction ir)
     {
         var leftReg = GetRealRegister(ir, 0);
-
-        // var type = ir.GetTypeOperand(0);
         
         if (!leftReg.IsXmmRegister)
         {
@@ -455,8 +451,6 @@ public class CodeGenerator
         var leftReg = GetRealRegister(ir, 0);
         var rightReg = GetRealRegister(ir, 1);
         var destReg = GetRealRegister(ir, 2);
-
-        // var type = ir.GetTypeOperand(0);
         
         if (!leftReg.IsXmmRegister)
         {
@@ -475,8 +469,6 @@ public class CodeGenerator
         var leftReg = GetRealRegister(ir, 0);
         var rightReg = GetRealRegister(ir, 1);
         var destReg = GetRealRegister(ir, 2);
-
-        // var type = ir.GetTypeOperand(0);
         
         if (!leftReg.IsXmmRegister)
         {
@@ -537,7 +529,6 @@ public class CodeGenerator
         {
             if (value is ImmediateOperand<string> imm)
             {
-                // var name = ir.GetName(0);
                 var strName = Generator.AddStringConstant(imm.Value);
                 var strAddr = new MemoryLocation(strName);
                 Context.AddVariable(strName, PyType.String, strAddr);
