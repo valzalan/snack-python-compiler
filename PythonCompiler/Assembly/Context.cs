@@ -6,12 +6,12 @@ public class Variable
     public MemoryLocation Address;
     //TODO: Statically unknown types?
     // We could store type infos dynamically in a table, do lookups everytime its needed and dispatch based on that? I mean it was coming sooner or later
-    public ValueType Type;
+    public PyType Type;
     public bool IsList;
 }
 
 //TODO: Rename to PyType or smth?
-public enum ValueType
+public enum PyType
 {
     Int,
     Float,
@@ -118,7 +118,7 @@ public class Context
         return $"~temp{_tempVarCount++}";
     }
 
-    public Variable SetVariable(ValueType type, string? name = null, bool isList = false)
+    public Variable SetVariable(PyType type, string? name = null, bool isList = false)
     {
         name ??= GetTempVariableName();
         
@@ -143,7 +143,7 @@ public class Context
         }
     }
 
-    public void AddVariable(string name, ValueType type, MemoryLocation address)
+    public void AddVariable(string name, PyType type, MemoryLocation address)
     {
         Variables.Add(new Variable
         {

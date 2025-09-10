@@ -19,8 +19,19 @@ Node* createNode(int data)
 int getItemAt(List* list, int index)
 {
     debugPrint("linked_list.c:getItemAt(index: %d)\n", index);
-    Node** head = &list->head;
 
+    if (index < 0) {
+        index = list->size + index;
+    }
+
+    if (index >= list->size || index < 0)
+    {
+        printf("Index is out of bounds.\n");
+        //TODO: Call some kind of exception handler instead of return.
+        return 0;
+    }
+
+    Node** head = &list->head;
     Node* temp = *head;
 
     if (index == 0) return temp->data;
@@ -30,7 +41,7 @@ int getItemAt(List* list, int index)
     }
     
     if (temp == NULL) {
-        //TODO: THROW ERROR
+        //TODO: Call some kind of exception handler
         printf("Position greater than the number of nodes.\n");
         return 0;
     }
@@ -47,11 +58,13 @@ void insertAtBeginning(List* list, int data)
 
     if (*head == NULL) {
         *head = newNode;
+        list->size++;
         return;
     }
     newNode->next = *head;
     (*head)->prev = newNode;
     *head = newNode;
+    list->size++;
 }
 
 void insertAtEnd(List* list, int data)
@@ -63,6 +76,7 @@ void insertAtEnd(List* list, int data)
 
     if (*head == NULL) {
         *head = newNode;
+        list->size++;
         return;
     }
 
@@ -72,16 +86,24 @@ void insertAtEnd(List* list, int data)
     }
     temp->next = newNode;
     newNode->prev = temp;
+    list->size++;
 }
 
 void setItemAt(List* list, int data, int index)
 {
     debugPrint("linked_list.c:setItemAt(data: %d, index: %d)\n", data, index);
-    Node** head = &list->head;
+
     if (index < 0) {
-        printf("Negative index.\n");
+        index = list->size + index;
+    }
+
+    if (index >= list->size || index < 0)
+    {
+        printf("Index is out of bounds.\n");
         return;
     }
+
+    Node** head = &list->head;
 
     if (index == 0) {
         (*head)->data = data;
@@ -89,13 +111,8 @@ void setItemAt(List* list, int data, int index)
     }
 
     Node* temp = *head;
-    for (int i = 0; temp != NULL && i < index - 1; i++) {
+    for (int i = 0; temp != NULL && i < index; i++) {
         temp = temp->next;
-    }
-
-    if (temp == NULL) {
-        printf("Position greater than the number of nodes.\n");
-        return;
     }
 
     temp->data = data;
@@ -107,7 +124,7 @@ void insertAt(List* list, int data, int index)
     Node** head = &list->head;
 
     if (index < 0) {
-        printf("Negative index.\n");
+        //TODO:
         return;
     }
 
@@ -131,6 +148,7 @@ void insertAt(List* list, int data, int index)
         temp->next->prev = newNode;
     }
     temp->next = newNode;
+    list->size++;
 }
 
 void deleteAtBeginning(List* list)
@@ -147,6 +165,7 @@ void deleteAtBeginning(List* list)
         (*head)->prev = NULL;
     }
     free(temp);
+    list->size--;
 }
 
 void deleteAtEnd(List* list)
@@ -169,6 +188,7 @@ void deleteAtEnd(List* list)
     }
     temp->prev->next = NULL;
     free(temp);
+    list->size--;
 }
 
 void deleteAt(List* list, int index)
@@ -198,6 +218,7 @@ void deleteAt(List* list, int index)
         temp->prev->next = temp->next;
     }
     free(temp);
+    list->size--;
 }
 
 void printLinkedList(Node* head)

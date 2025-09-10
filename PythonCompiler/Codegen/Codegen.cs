@@ -1,6 +1,5 @@
 using PythonCompiler.Assembly;
 using PythonCompiler.Ir;
-using ValueType = PythonCompiler.Assembly.ValueType;
 
 namespace PythonCompiler.Codegen;
 
@@ -369,27 +368,27 @@ public class CodeGenerator
         var leftType = ir.GetOperandAt<TypeOperand>(2).Type;
         var rightType = ir.GetOperandAt<TypeOperand>(3).Type;
         
-        if (rightType == ValueType.Int && leftType == ValueType.Float)
+        if (rightType == PyType.Int && leftType == PyType.Float)
         {
             Emit(new Instructions.Cvtsi2ss(leftReg, rightReg));
         }
-        else if (rightType == ValueType.Int && leftType == ValueType.Double)
+        else if (rightType == PyType.Int && leftType == PyType.Double)
         {
             Emit(new Instructions.Cvtsi2sd(leftReg, rightReg));
         }
-        else if (rightType == ValueType.Float && leftType == ValueType.Int)
+        else if (rightType == PyType.Float && leftType == PyType.Int)
         {
             Emit(new Instructions.Cvttss2si(leftReg, rightReg));
         }
-        else if (rightType == ValueType.Float && leftType == ValueType.Double)
+        else if (rightType == PyType.Float && leftType == PyType.Double)
         {
             Emit(new Instructions.Cvtss2sd(leftReg, rightReg));
         }
-        else if (rightType == ValueType.Double && leftType == ValueType.Int)
+        else if (rightType == PyType.Double && leftType == PyType.Int)
         {
             Emit(new Instructions.Cvtsd2si(leftReg, rightReg));
         }
-        else if (rightType == ValueType.Double && leftType == ValueType.Float)
+        else if (rightType == PyType.Double && leftType == PyType.Float)
         {
             Emit(new Instructions.Cvtsd2ss(leftReg, rightReg));
         }
@@ -499,7 +498,7 @@ public class CodeGenerator
         var value = ir.Operands[1];
         var type = ir.GetOperandAt<TypeOperand>(2).Type;
         
-        if (type == ValueType.Int)
+        if (type == PyType.Int)
         {
             if(value is ImmediateOperand<int> imm)
             {
@@ -515,7 +514,7 @@ public class CodeGenerator
                 throw new NotImplementedException();
             }
         }
-        else if (type == ValueType.Float)
+        else if (type == PyType.Float)
         {
             if (value is ImmediateOperand<float> imm)
             {
@@ -534,14 +533,14 @@ public class CodeGenerator
                 throw new NotImplementedException();
             }
         }
-        else if (type == ValueType.String)
+        else if (type == PyType.String)
         {
             if (value is ImmediateOperand<string> imm)
             {
                 // var name = ir.GetName(0);
                 var strName = Generator.AddStringConstant(imm.Value);
                 var strAddr = new MemoryLocation(strName);
-                Context.AddVariable(strName, ValueType.String, strAddr);
+                Context.AddVariable(strName, PyType.String, strAddr);
                 Emit(new Instructions.Lea(reg, strAddr));
             }
             else
@@ -549,7 +548,7 @@ public class CodeGenerator
                 throw new NotImplementedException();
             }
         }
-        else if (type == ValueType.Boolean)
+        else if (type == PyType.Boolean)
         {
             if (value is ImmediateOperand<bool> imm)
             {
@@ -577,7 +576,7 @@ public class CodeGenerator
 
         switch (type)
         {
-            case ValueType.Int:
+            case PyType.Int:
             {
                 if (value is ImmediateOperand<int> imm)
                 {
@@ -590,7 +589,7 @@ public class CodeGenerator
                 }
                 break;
             }
-            case ValueType.Boolean:
+            case PyType.Boolean:
             {
                 if (value is ImmediateOperand<bool> imm)
                 {
@@ -604,7 +603,7 @@ public class CodeGenerator
                 }
                 break;
             }
-            case ValueType.Float:
+            case PyType.Float:
             {
                 if (value is ImmediateOperand<float> imm)
                 {
@@ -652,20 +651,20 @@ public class CodeGenerator
         }
     }
     
-    public void GenPrint(ValueType type)
+    public void GenPrint(PyType type)
     {
         switch (type)
         {
-            case ValueType.Int:
+            case PyType.Int:
                 Emit(new Instructions.Call(Generator.PrintIntLabel));
                 break;
-            case ValueType.Float:
+            case PyType.Float:
                 Emit(new Instructions.Call(Generator.PrintFloatLabel));
                 break;
-            case ValueType.Boolean:
+            case PyType.Boolean:
                 Emit(new Instructions.Call(Generator.PrintBoolLabel));
                 break;
-            case ValueType.String:
+            case PyType.String:
                 Emit(new Instructions.Call(Generator.PrintLabel));
                 break;
             // case ValueType.Double:

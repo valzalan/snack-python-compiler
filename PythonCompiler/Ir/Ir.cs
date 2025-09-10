@@ -1,5 +1,4 @@
 using PythonCompiler.Assembly;
-using ValueType = PythonCompiler.Assembly.ValueType;
 
 namespace PythonCompiler.Ir;
 
@@ -163,9 +162,9 @@ public class VirtualRegister
 public class IrVariable
 {
     public string Name;
-    public ValueType Type;
+    public PyType Type;
 
-    public override string ToString() => $"{Name}, {Enum.GetName(typeof(ValueType), Type)}";
+    public override string ToString() => $"{Name}, {Enum.GetName(typeof(PyType), Type)}";
 }
 
 public abstract class Operand
@@ -186,16 +185,16 @@ public class RegisterOperand : Operand
 
 public class NameOperand : Operand
 {
-    public NameOperand(string name, ValueType type)
+    public NameOperand(string name, PyType type)
     {
         Name = name;
         Type = type;
     }
 
     public string Name;
-    public ValueType Type;
+    public PyType Type;
 
-    public override string ToString() => $"{Name} ({Enum.GetName(typeof(ValueType), Type)})";
+    public override string ToString() => $"{Name} ({Enum.GetName(typeof(PyType), Type)})";
 }
 
 public class LabelOperand : Operand
@@ -233,14 +232,14 @@ public class ImmediateOperand : Operand
 
 public class TypeOperand : Operand
 {
-    public TypeOperand(ValueType type)
+    public TypeOperand(PyType type)
     {
         Type = type;
     }
 
-    public ValueType Type;
+    public PyType Type;
 
-    public override string ToString() => Enum.GetName(typeof(ValueType), Type);
+    public override string ToString() => Enum.GetName(typeof(PyType), Type);
 }
 
 // public enum OperandType
@@ -433,7 +432,7 @@ public class IrInstruction
                 return new NameOperand(irVar.Name, irVar.Type);
             case Label label:
                 return new LabelOperand(label.Name);
-            case ValueType type:
+            case PyType type:
                 return new TypeOperand(type);
             default:
                 throw new NotImplementedException();

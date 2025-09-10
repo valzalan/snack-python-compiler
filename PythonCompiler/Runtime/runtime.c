@@ -42,16 +42,32 @@ List* createList(char* name)
     return list;
 }
 
-//TODO: Think about how these would be called from asm side, ideally should not care if the operation is an insert or set?
+//TODO: Think about how these would be called from asm side, ideally should not care if the operation is an insert or set? idk if this is true. not really. there is a distinction from python side too
 
-// TODO: Rename to setListItem?
 __attribute__((force_align_arg_pointer))
-void addListItem(char* listName, int value, int index)
+void appendListItem(char* listName, int value)
 {
-    debugPrint("runtime.c:addListItem(listName: %s, value: %d, index: %d)\n", listName, value, index);
+    debugPrint("runtime.c:appendListItem(listName: %s, value: %d)\n", listName, value);
     List* list = get(listMap, listName);
-    insertAt(list, value, index);
-    // insertAtEnd(&head, value);
+    insertAtEnd(list, value);
+}
+
+__attribute__((force_align_arg_pointer))
+void prependListItem(char* listName, int value)
+{
+    debugPrint("runtime.c:prependListItem(listName: %s, value: %d)\n", listName, value);
+    List* list = get(listMap, listName);
+    insertAtBeginning(list, value);
+}
+
+//TODO: insertListItemAt ?
+
+__attribute__((force_align_arg_pointer))
+void setListItem(char* listName, int value, int index)
+{
+    debugPrint("runtime.c:setListItem(listName: %s, value: %d, index: %d)\n", listName, value, index);
+    List* list = get(listMap, listName);
+    setItemAt(list, value, index);
 }
 
 __attribute__((force_align_arg_pointer))

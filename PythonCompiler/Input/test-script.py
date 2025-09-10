@@ -1,8 +1,15 @@
 # EXAMPLE SCRIPT
 x = [5, 6, 7]
-print(x[0])
-x[0] = 9
-print(x[0])
+
+y = x
+
+
+# x[-4] = 11
+# print(x[-4])
+
+# print(x[0])
+# x[0] = 9
+# print(x[0])
 
 # print("x[1]:")
 # print(x[1])

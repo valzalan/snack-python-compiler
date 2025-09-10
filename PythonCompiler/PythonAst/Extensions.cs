@@ -1,42 +1,42 @@
+using PythonCompiler.Assembly;
 using PythonCompiler.Ir;
-using ValueType = PythonCompiler.Assembly.ValueType;
 
 namespace PythonCompiler.PythonAst;
 
 public static class PythonAstExtensions
 {
-    public static bool TryComputeValue(this Node node, out object? value, out ValueType type)
+    public static bool TryComputeValue(this Node node, out object? value, out PyType type)
     {
         if (node.TryGetIntValue(out var intVal))
         {
             value = intVal;
-            type = ValueType.Int;
+            type = PyType.Int;
             return true;
         }
         
         if (node.TryGetFloatValue(out var floatVal))
         {
             value = floatVal;
-            type = ValueType.Float;
+            type = PyType.Float;
             return true;
         }
 
         if (node.TryGetBoolValue(out var boolVal))
         {
             value = boolVal;
-            type = ValueType.Boolean;
+            type = PyType.Boolean;
             return true;
         }
 
         if (node.TryGetStringValue(out var strVal))
         {
             value = strVal;
-            type = ValueType.String;
+            type = PyType.String;
             return true;
         }
 
         value = null;
-        type = ValueType.Unknown;
+        type = PyType.Unknown;
         return false;
     }
     
@@ -371,7 +371,7 @@ public static class PythonAstExtensions
         return res;
     }
     
-    public static ValueType GetNodeType(this Node node, IrContext context)
+    public static PyType GetNodeType(this Node node, IrContext context)
     {
         switch (node)
         {
@@ -380,20 +380,20 @@ public static class PythonAstExtensions
                 var variable = context.GetVariable(name.Id);
                 return variable.Type;
             case Constant constant:
-                if (constant.Value is IntConstant) return ValueType.Int;
-                if (constant.Value is FloatConstant) return ValueType.Float;
-                if (constant.Value is StringConstant) return ValueType.String;
-                if (constant.Value is BoolConstant) return ValueType.Boolean;
+                if (constant.Value is IntConstant) return PyType.Int;
+                if (constant.Value is FloatConstant) return PyType.Float;
+                if (constant.Value is StringConstant) return PyType.String;
+                if (constant.Value is BoolConstant) return PyType.Boolean;
                 throw new NotImplementedException();
             case Assign assign:
                 return assign.Value.GetNodeType(context);
             case AugAssign augAssign:
             {
-                if (augAssign.Operation is BinaryOperators.Div) return ValueType.Float;
+                if (augAssign.Operation is BinaryOperators.Div) return PyType.Float;
                 var leftType = augAssign.Target.GetNodeType(context);
                 var rightType = augAssign.Value.GetNodeType(context);
                 if (leftType == rightType) return leftType;
-                if (leftType == ValueType.Float || rightType == ValueType.Float) return ValueType.Float;
+                if (leftType == PyType.Float || rightType == PyType.Float) return PyType.Float;
                 throw new NotImplementedException();
             }
             case BinOp binOp:
@@ -403,11 +403,11 @@ public static class PythonAstExtensions
                 // What if pow always returns floats? i mean... there will be impl. differences anyway. how far can we stray.
                 // Maybe this issue will come back again when dealing with functions in depth. Think about it then.
                 // Well we only have to decide if it should go in regular or xmm reg. That we can do easily, but it breaks later type info
-                if (binOp.Operator is BinaryOperators.Div) return ValueType.Float;
+                if (binOp.Operator is BinaryOperators.Div) return PyType.Float;
                 var leftType = binOp.Left.GetNodeType(context);
                 var rightType = binOp.Right.GetNodeType(context);
                 if (leftType == rightType) return leftType;
-                if (leftType == ValueType.Float || rightType == ValueType.Float) return ValueType.Float;
+                if (leftType == PyType.Float || rightType == PyType.Float) return PyType.Float;
                 throw new NotImplementedException();
             }
             case UnaryOp unaryOp:
@@ -415,11 +415,11 @@ public static class PythonAstExtensions
             case BoolOp boolOp:
             {
                 var types = boolOp.Values.Select(value => value.GetNodeType(context)).ToList();
-                if (types.All(v => v == ValueType.Boolean)) return ValueType.Boolean;
-                return ValueType.Unknown;
+                if (types.All(v => v == PyType.Boolean)) return PyType.Boolean;
+                return PyType.Unknown;
             }
             case Compare compare:
-                return ValueType.Boolean;
+                return PyType.Boolean;
             // case Subscript subscript:
             //     // if (subscript.TryGetNameAndIndex(out var listName, out var index))
             //     // {
@@ -434,12 +434,12 @@ public static class PythonAstExtensions
             //     // }
             case Call _:
                 //TODO: Other return types
-                return ValueType.Int;
+                return PyType.Int;
             case List _:
-                return ValueType.List;
+                return PyType.List;
             case Subscript _:
                 //TODO: !!!!
-                return ValueType.Int;
+                return PyType.Int;
             default:
                 throw new NotImplementedException();
         }

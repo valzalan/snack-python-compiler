@@ -1,5 +1,4 @@
 using PythonCompiler.Assembly;
-using ValueType = PythonCompiler.Assembly.ValueType;
 
 namespace PythonCompiler.Ir;
 
@@ -24,7 +23,7 @@ public class IrContext
         return _variableTable[name];
     }
 
-    public IrVariable AddVariable(string name, ValueType type)
+    public IrVariable AddVariable(string name, PyType type)
     {
         if (!_variableTable.ContainsKey(name))
         {

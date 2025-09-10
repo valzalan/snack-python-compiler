@@ -17,7 +17,9 @@ enum Type {
 void startRuntime();
 void stopRuntime();
 List* createList(char* name);
-void addListItem(char* listName, int value, int index);
+void appendListItem(char* listName, int value);
+void prependListItem(char* listName, int value);
+void setListItem(char* listName, int value, int index);
 int getListItem(char* listName, int index);
 void printList(char* listName);
 

@@ -1,5 +1,4 @@
 using PythonCompiler.Assembly;
-using ValueType = PythonCompiler.Assembly.ValueType;
 
 namespace PythonCompiler.Ir;
 
@@ -66,13 +65,13 @@ public class IrBuilder
                 break;
             case Return ret:
                 var type = ret.Value.GetNodeType(Context);
-                LoadNode(ret.Value, new VirtualRegister(RegisterType.Return, type == ValueType.Float));
+                LoadNode(ret.Value, new VirtualRegister(RegisterType.Return, type == PyType.Float));
                 break;
             default:
                 throw new NotImplementedException();
         }
         
-        Context.PrintStatus();
+        // Context.PrintStatus();
     }
 
     //TODO: Arg types!
@@ -85,7 +84,7 @@ public class IrBuilder
         for (var i = 0; i < Math.Min(argCount, 6); i++)
         {
             var arg = functionDef.Args.Args[i];
-            var variable = functionBuilder.Context.AddVariable(arg.Name, ValueType.Int);
+            var variable = functionBuilder.Context.AddVariable(arg.Name, PyType.Int);
             var reg = new VirtualRegister(RegisterType.Argument, i, false);
             functionBuilder.Emit(Operation.Store, [variable, reg, variable.Type]);
         }
@@ -156,7 +155,7 @@ public class IrBuilder
         {
             //TODO TEST:
             var type = whileNode.Test.GetNodeType(Context);
-            var reg = Context.GetNewVirtualRegister(type == ValueType.Float);
+            var reg = Context.GetNewVirtualRegister(type == PyType.Float);
             LoadNode(whileNode.Test, reg);
             //TODO: Compare to 0 and invert switch cases?
             Emit(Operation.Compare, [reg, 1]);
@@ -192,7 +191,28 @@ public class IrBuilder
                 }
                 break;
             case Subscript subscript:
-                //TODO:
+                var listName = subscript.Value.GetName();
+                Emit(Operation.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(listName), PyType.String]);
+                
+                if (node.Value.TryGetIntValue(out var value))
+                {
+                    Emit(Operation.Load, [VirtualRegister.Arg2, new ImmediateOperand<int>(value), PyType.Int]);
+                }
+                else
+                {
+                    //TODO: Load node
+                }
+                
+                if (subscript.Slice.TryGetIntValue(out var index))
+                {
+                    Emit(Operation.Load, [VirtualRegister.Arg3, new ImmediateOperand<int>(index), PyType.Int]);
+                }
+                else
+                {
+                    //TODO: Load node
+                }
+                
+                Emit(Operation.Call, [Generator.SetListItemLabel]);
                 break;
             default:
                 throw new NotImplementedException();
@@ -203,7 +223,7 @@ public class IrBuilder
     {
         var type = node.GetNodeType(Context);
         var name = node.Target.GetName();
-        var reg = Context.GetNewVirtualRegister(type == ValueType.Float);
+        var reg = Context.GetNewVirtualRegister(type == PyType.Float);
         
         LoadBinOp(node.Operation, node.Target, node.Value, type, reg);
         
@@ -339,7 +359,7 @@ public class IrBuilder
         {
             //TODO TEST:
             var type = node.Test.GetNodeType(Context);
-            var reg = Context.GetNewVirtualRegister(type == ValueType.Float);
+            var reg = Context.GetNewVirtualRegister(type == PyType.Float);
             LoadNode(node.Test, reg);
             Emit(Operation.Compare, [reg, 0]);
             Emit(Operation.JumpIfEqual, label);
@@ -364,27 +384,27 @@ public class IrBuilder
     public void GenCompare(Compare compare)
     {
         var leftType = compare.Left.GetNodeType(Context);
-        var leftReg = Context.GetNewVirtualRegister(leftType == ValueType.Float);
+        var leftReg = Context.GetNewVirtualRegister(leftType == PyType.Float);
         LoadNode(compare.Left, leftReg);
             
         var rightType = compare.Comparators[0].GetNodeType(Context);
-        var rightReg = Context.GetNewVirtualRegister(rightType == ValueType.Float);
+        var rightReg = Context.GetNewVirtualRegister(rightType == PyType.Float);
         LoadNode(compare.Comparators[0], rightReg);
             
-        if (rightType == ValueType.Float && leftType == ValueType.Int)
+        if (rightType == PyType.Float && leftType == PyType.Int)
         {
             var freg = Context.GetNewVirtualRegister(true);
-            Emit(Operation.Convert, [freg, leftReg, ValueType.Float, ValueType.Int]);
+            Emit(Operation.Convert, [freg, leftReg, PyType.Float, PyType.Int]);
             leftReg = freg;
-            leftType = ValueType.Float;
+            leftType = PyType.Float;
         }
             
-        if (leftType == ValueType.Float && rightType == ValueType.Int)
+        if (leftType == PyType.Float && rightType == PyType.Int)
         {
             var freg = Context.GetNewVirtualRegister(true);
-            Emit(Operation.Convert, [freg, rightReg, ValueType.Float, ValueType.Int]);
+            Emit(Operation.Convert, [freg, rightReg, PyType.Float, PyType.Int]);
             rightReg = freg;
-            rightType = ValueType.Float;
+            rightType = PyType.Float;
         }
         
         Emit(Operation.Compare, [leftReg, rightReg]);
@@ -426,7 +446,7 @@ public class IrBuilder
                     }
 
                     var label = new LabelOperand(name.Id);
-                    Emit(Operation.Call, [label, ValueType.Int]);
+                    Emit(Operation.Call, [label, PyType.Int]);
                     break;
             }
         }
@@ -439,7 +459,7 @@ public class IrBuilder
     public void GenPrint(Node node)
     {
         var type = node.GetNodeType(Context);
-        var vreg = new VirtualRegister(RegisterType.Argument, 0, type == ValueType.Float);
+        var vreg = new VirtualRegister(RegisterType.Argument, 0, type == PyType.Float);
         LoadNode(node, vreg);
         var label = new LabelOperand("print");
         Emit(Operation.Call, [label, vreg, type]);
@@ -454,13 +474,13 @@ public class IrBuilder
         {
             var ir = new IrInstruction(Operation.Load, [destination]);
 
-            if (type == ValueType.Int)
+            if (type == PyType.Int)
             {
                 ir.Operands.Add(new ImmediateOperand<int>((int) value));
                 ir.Operands.Add(new TypeOperand(type));
             }
             
-            if (type == ValueType.Float)
+            if (type == PyType.Float)
             {
                 ir.Operands.Add(new ImmediateOperand<float>((float) value));
                 ir.Operands.Add(new TypeOperand(type));
@@ -468,13 +488,13 @@ public class IrBuilder
                 ir.Operands.Add(new RegisterOperand(Context.GetNewVirtualRegister(true)));
             }
 
-            if (type == ValueType.String)
+            if (type == PyType.String)
             {
                 ir.Operands.Add(new ImmediateOperand<string>((string) value));
                 ir.Operands.Add(new TypeOperand(type));
             }
 
-            if (type == ValueType.Boolean)
+            if (type == PyType.Boolean)
             {
                 ir.Operands.Add(new ImmediateOperand<bool>((bool) value));
                 ir.Operands.Add(new TypeOperand(type));
@@ -507,7 +527,7 @@ public class IrBuilder
                 GenCall(call);
                 if (destination.Type != RegisterType.Return)
                 {
-                    var retReg = new VirtualRegister(RegisterType.Return, type == ValueType.Float);
+                    var retReg = new VirtualRegister(RegisterType.Return, type == PyType.Float);
                     Emit(Operation.Move, [destination, retReg]);
                 }
                 // if(!register.Equals(Registers.RAX)) Emit(new Instructions.Mov(register, Registers.RAX));
@@ -528,11 +548,11 @@ public class IrBuilder
     {
         var name = subscript.Value.GetName();
         
-        Emit(Operation.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), ValueType.String]);
+        Emit(Operation.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), PyType.String]);
         
         if (subscript.Slice.TryGetIntValue(out var value))
         {
-            Emit(Operation.Load, [VirtualRegister.Arg2, new ImmediateOperand<int>(value), ValueType.Int]);
+            Emit(Operation.Load, [VirtualRegister.Arg2, new ImmediateOperand<int>(value), PyType.Int]);
             Emit(Operation.Call, [Generator.GetListItemLabel]);
             Emit(Operation.Move, [register, VirtualRegister.Return]);
         }
@@ -568,7 +588,6 @@ public class IrBuilder
 
     private void LoadUnaryOp(UnaryOp unaryOp, VirtualRegister destination)
     {
-        // var type = unaryOp.GetNodeType(Context);
         LoadNode(unaryOp.Operand, destination);
         
         switch (unaryOp.Operator)
@@ -602,30 +621,30 @@ public class IrBuilder
         }
     }
 
-    public void LoadBinOp(BinaryOperator op, Node leftNode, Node rightNode, ValueType resultType, VirtualRegister register)
+    public void LoadBinOp(BinaryOperator op, Node leftNode, Node rightNode, PyType resultType, VirtualRegister register)
     {
         var leftType = leftNode.GetNodeType(Context);
         var rightType = rightNode.GetNodeType(Context);
         var isDiv = op is BinaryOperators.Div;
         
-        var leftReg = Context.GetNewVirtualRegister(leftType == ValueType.Float);
+        var leftReg = Context.GetNewVirtualRegister(leftType == PyType.Float);
         LoadNode(leftNode, leftReg);
         // For division, we convert any int values to floats
-        if ((isDiv && leftType == ValueType.Int) || (rightType == ValueType.Float && leftType == ValueType.Int))
+        if ((isDiv && leftType == PyType.Int) || (rightType == PyType.Float && leftType == PyType.Int))
         {
             var freg = Context.GetNewVirtualRegister(true);
-            Emit(Operation.Convert, [freg, leftReg, ValueType.Float, ValueType.Int]);
+            Emit(Operation.Convert, [freg, leftReg, PyType.Float, PyType.Int]);
             leftReg = freg;
-            leftType = ValueType.Float;
+            leftType = PyType.Float;
         }
-        var rightReg = Context.GetNewVirtualRegister(rightType == ValueType.Float);
+        var rightReg = Context.GetNewVirtualRegister(rightType == PyType.Float);
         LoadNode(rightNode, rightReg);
-        if ((isDiv && rightType == ValueType.Int) || (leftType == ValueType.Float && rightType == ValueType.Int))
+        if ((isDiv && rightType == PyType.Int) || (leftType == PyType.Float && rightType == PyType.Int))
         {
             var freg = Context.GetNewVirtualRegister(true);
-            Emit(Operation.Convert, [freg, rightReg, ValueType.Float, ValueType.Int]);
+            Emit(Operation.Convert, [freg, rightReg, PyType.Float, PyType.Int]);
             rightReg = freg;
-            rightType = ValueType.Float;
+            rightType = PyType.Float;
         }
 
         // var resultType = binOp.GetNodeType(Context);
@@ -649,11 +668,11 @@ public class IrBuilder
                 break;
             case BinaryOperators.Pow:
                 //TODO: Figure out function implementation
-                Emit(Operation.Convert, [VirtualRegister.FloatArg1, leftReg, ValueType.Double, leftType]);
-                Emit(Operation.Convert, [VirtualRegister.FloatArg2, rightReg, ValueType.Double, rightType]);
+                Emit(Operation.Convert, [VirtualRegister.FloatArg1, leftReg, PyType.Double, leftType]);
+                Emit(Operation.Convert, [VirtualRegister.FloatArg2, rightReg, PyType.Double, rightType]);
                 //TODO: CALL SHOULDNT HAVE REGISTER ARGUMENTS I THINK IT IS DECIDED BUT CHECK LATER
-                Emit(Operation.Call, [Generator.PowLabel, VirtualRegister.FloatArg1, ValueType.Double, VirtualRegister.FloatArg2, ValueType.Double]);
-                Emit(Operation.Convert, [register, VirtualRegister.FloatReturn, resultType, ValueType.Double]);
+                Emit(Operation.Call, [Generator.PowLabel, VirtualRegister.FloatArg1, PyType.Double, VirtualRegister.FloatArg2, PyType.Double]);
+                Emit(Operation.Convert, [register, VirtualRegister.FloatReturn, resultType, PyType.Double]);
                 break;
             // //TODO: Check
             // case BinaryOperators.FloorDiv:
@@ -691,7 +710,7 @@ public class IrBuilder
     public VirtualRegister Load(string name)
     {
         var variable = Context.GetVariable(name);
-        var register = Context.GetNewVirtualRegister(variable.Type == ValueType.Float);
+        var register = Context.GetNewVirtualRegister(variable.Type == PyType.Float);
         Emit(Operation.Load, [register, variable, variable.Type]);
         return register;
     }
@@ -703,7 +722,7 @@ public class IrBuilder
         
         if (node.TryComputeValue(out var value, out _))
         {
-            if (type == ValueType.Float)
+            if (type == PyType.Float)
             {
                 // Storing immediate float value requires a temp register.
                 var tempReg = Context.GetNewVirtualRegister(true);
@@ -717,31 +736,33 @@ public class IrBuilder
         else if(node.TryGetNameValue(out var sourceName))
         {
             var sourceVar = Context.GetVariable(sourceName);
-            var destination = Context.GetNewVirtualRegister(type == ValueType.Float);
+            var destination = Context.GetNewVirtualRegister(type == PyType.Float);
             Emit(Operation.Load, [destination, sourceVar, sourceVar.Type]);
             Emit(Operation.Store, [variable, destination, sourceVar.Type]);
             //TODO: Handle if type changes
         }
         else if (node is List listNode)
         {
-            Emit(Operation.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), ValueType.String]);
+            Emit(Operation.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), PyType.String]);
             Emit(Operation.Call, [Generator.CreateListLabel]);
 
-            for (var i = 0; i < listNode.Elements.Count; i++)
+            foreach (var itemNode in listNode.Elements)
             {
-                var itemNode = listNode.Elements[i];
                 if(itemNode.TryGetIntValue(out var itemValue))
                 {
-                    Emit(Operation.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), ValueType.String]);
-                    Emit(Operation.Load, [VirtualRegister.Arg2, new ImmediateOperand<int>(itemValue), ValueType.Int]);
-                    Emit(Operation.Load, [VirtualRegister.Arg3, new ImmediateOperand<int>(i), ValueType.Int]);
-                    Emit(Operation.Call, [Generator.AddListItemLabel]);
+                    Emit(Operation.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), PyType.String]);
+                    Emit(Operation.Load, [VirtualRegister.Arg2, new ImmediateOperand<int>(itemValue), PyType.Int]);
+                    Emit(Operation.Call, [Generator.AppendListItemLabel]);
+                }
+                else
+                {
+                    throw new NotImplementedException();
                 }
             }
         }
         else
         {
-            var destination = Context.GetNewVirtualRegister(type == ValueType.Float);
+            var destination = Context.GetNewVirtualRegister(type == PyType.Float);
             LoadNode(node, destination);
             Emit(Operation.Store, [variable, destination, type]);
         }

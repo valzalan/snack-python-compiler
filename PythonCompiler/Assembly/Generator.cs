@@ -43,8 +43,10 @@ public class Generator
         PowLabel,
         StartRuntimeLabel,
         StopRuntimeLabel,
-        AddListItemLabel,
         CreateListLabel,
+        AppendListItemLabel,
+        PrependListItemLabel,
+        SetListItemLabel,
         GetListItemLabel,
     ];
     
@@ -59,7 +61,9 @@ public class Generator
     public static Label StartRuntimeLabel = new("_startRuntime");
     public static Label StopRuntimeLabel = new("_stopRuntime");
     public static Label CreateListLabel = new("_createList");
-    public static Label AddListItemLabel = new("_addListItem");
+    public static Label AppendListItemLabel = new("_appendListItem");
+    public static Label PrependListItemLabel = new("_prependListItem");
+    public static Label SetListItemLabel = new("_setListItem");
     public static Label GetListItemLabel = new("_getListItem");
     
     public string GenerateAssemblyFileContent()
