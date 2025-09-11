@@ -6,7 +6,7 @@ namespace PythonCompiler.Assembly;
 
 // NOTE: x86-64 Intel CoreI7 MacOs
 // TODO: Avoid name collisions later
-// TODO: RENAME THIS BASTARD
+// TODO: Rename?
 // EBBŐL CSAK EGY LEHET MÉG
 public class Generator
 {

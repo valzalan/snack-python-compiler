@@ -192,25 +192,8 @@ public class IrBuilder
             case Subscript subscript:
                 var listName = subscript.Value.GetName();
                 Emit(Operation.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(listName), PyType.String]);
-                
-                if (node.Value.TryGetIntValue(out var value))
-                {
-                    Emit(Operation.Load, [VirtualRegister.Arg2, new ImmediateOperand<int>(value), PyType.Int]);
-                }
-                else
-                {
-                    //TODO: Load node
-                }
-                
-                if (subscript.Slice.TryGetIntValue(out var index))
-                {
-                    Emit(Operation.Load, [VirtualRegister.Arg3, new ImmediateOperand<int>(index), PyType.Int]);
-                }
-                else
-                {
-                    //TODO: Load node
-                }
-                
+                LoadNode(node.Value, VirtualRegister.Arg2);
+                LoadNode(subscript.Slice, VirtualRegister.Arg3);
                 Emit(Operation.Call, [Generator.SetListItemLabel]);
                 break;
             default:
@@ -463,97 +446,79 @@ public class IrBuilder
         Emit(Operation.Call, [label, vreg, type]);
     }
     
-    //TODO: Will have to think about if determining the destination ahead of time is a good idea
+    //TODO: Will have to think about if determining the destination ahead of time is a good idea. It for sure is needed sometimes.
+    // Maybe a bool flag to set a desired destination, else get random one and return that?
     public void LoadNode(Node node, VirtualRegister destination)
     {
-        var type = node.GetNodeType(Context);
-        
-        if (node.TryComputeValue(out var value, out _))
+        if (node.TryGetIntValue(out var intVal))
         {
-            var ir = new IrInstruction(Operation.Load, [destination]);
-
-            if (type == PyType.Int)
-            {
-                ir.Operands.Add(new ImmediateOperand<int>((int) value));
-                ir.Operands.Add(new TypeOperand(type));
-            }
-            
-            if (type == PyType.Float)
-            {
-                ir.Operands.Add(new ImmediateOperand<float>((float) value));
-                ir.Operands.Add(new TypeOperand(type));
-                // Temp register for float imm
-                ir.Operands.Add(new RegisterOperand(Context.GetNewVirtualRegister(true)));
-            }
-
-            if (type == PyType.String)
-            {
-                ir.Operands.Add(new ImmediateOperand<string>((string) value));
-                ir.Operands.Add(new TypeOperand(type));
-            }
-
-            if (type == PyType.Boolean)
-            {
-                ir.Operands.Add(new ImmediateOperand<bool>((bool) value));
-                ir.Operands.Add(new TypeOperand(type));
-            }
-            
-            // Emit(Operation.Load, [destination, value, type]);
-            Emit(ir);
-            return;
+            Emit(Operation.Load, [destination, intVal, PyType.Int]);
         }
-        
-        switch (node)
+        else if (node.TryGetFloatValue(out var floatVal))
         {
-            case Name name:
-                var variable = Context.GetVariable(name.Id);
-                Emit(Operation.Load, [destination, variable, variable.Type]);
-                break;
-            case AugAssign augAssign:
-                LoadBinOp(augAssign.Operation, augAssign.Target, augAssign.Value, type, destination);
-                break;
-            case BinOp binOp:
-                LoadBinOp(binOp.Operator, binOp.Left, binOp.Right, type, destination);
-                break;
-            case UnaryOp unaryOp:
-                LoadUnaryOp(unaryOp, destination);
-                break;
-            case BoolOp boolOp:
-                LoadBoolOp(boolOp, destination);
-                break;
-            case Call call:
-                GenCall(call);
-                if (destination.Type != RegisterType.Return)
-                {
-                    var retReg = new VirtualRegister(RegisterType.Return, type == PyType.Float);
-                    Emit(Operation.Move, [destination, retReg]);
-                }
-                // if(!register.Equals(Registers.RAX)) Emit(new Instructions.Mov(register, Registers.RAX));
-                // type = ValueType.Int;
-                break;
-            case List list:
-                //TODO: Load list pointer
-                break;
-            case Subscript subscript:
-                LoadSubscript(subscript, destination);
-                break;
-            default:
-                throw new NotImplementedException();
+            // Temp register needed for float imm
+            Emit(Operation.Load, [destination, floatVal, PyType.Float, Context.GetNewVirtualRegister(true)]);
+        }
+        else if (node.TryGetBoolValue(out var boolVal))
+        {
+            Emit(Operation.Load, [destination, boolVal, PyType.Boolean]);
+        }
+        else if(node.TryGetStringValue(out var str))
+        {
+            Emit(Operation.Load, [destination, new ImmediateOperand<string>(str), PyType.String]);
+        }
+        else
+        {
+            var type = node.GetNodeType(Context);
+            
+            switch (node)
+            {
+                case Name name:
+                    var variable = Context.GetVariable(name.Id);
+                    Emit(Operation.Load, [destination, variable, variable.Type]);
+                    break;
+                case AugAssign augAssign:
+                    LoadBinOp(augAssign.Operation, augAssign.Target, augAssign.Value, type, destination);
+                    break;
+                case BinOp binOp:
+                    LoadBinOp(binOp.Operator, binOp.Left, binOp.Right, type, destination);
+                    break;
+                case UnaryOp unaryOp:
+                    LoadUnaryOp(unaryOp, destination);
+                    break;
+                case BoolOp boolOp:
+                    LoadBoolOp(boolOp, destination);
+                    break;
+                case Call call:
+                    GenCall(call);
+                    if (destination.Type != RegisterType.Return)
+                    {
+                        var retReg = new VirtualRegister(RegisterType.Return, type == PyType.Float);
+                        Emit(Operation.Move, [destination, retReg]);
+                    }
+                    // if(!register.Equals(Registers.RAX)) Emit(new Instructions.Mov(register, Registers.RAX));
+                    // type = ValueType.Int;
+                    break;
+                case List list:
+                    throw new NotImplementedException();
+                    //TODO: Load list pointer?? What
+                    break;
+                case Subscript subscript:
+                    LoadSubscript(subscript, destination);
+                    break;
+                default:
+                    throw new NotImplementedException();
+            }
         }
     }
 
     private void LoadSubscript(Subscript subscript, VirtualRegister register)
     {
         var name = subscript.Value.GetName();
-        
         Emit(Operation.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), PyType.String]);
-        
-        if (subscript.Slice.TryGetIntValue(out var value))
-        {
-            Emit(Operation.Load, [VirtualRegister.Arg2, new ImmediateOperand<int>(value), PyType.Int]);
-            Emit(Operation.Call, [Generator.GetListItemLabel]);
-            Emit(Operation.Move, [register, VirtualRegister.Return]);
-        }
+        LoadNode(subscript.Slice, VirtualRegister.Arg2);
+        Emit(Operation.Call, [Generator.GetListItemLabel]);
+        Emit(Operation.Move, [register, VirtualRegister.Return]);
     }
     
     private void LoadBoolOp(BoolOp boolOp, VirtualRegister register)
@@ -746,16 +711,9 @@ public class IrBuilder
 
             foreach (var itemNode in listNode.Elements)
             {
-                if(itemNode.TryGetIntValue(out var itemValue))
-                {
-                    Emit(Operation.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), PyType.String]);
-                    Emit(Operation.Load, [VirtualRegister.Arg2, new ImmediateOperand<int>(itemValue), PyType.Int]);
-                    Emit(Operation.Call, [Generator.AppendListItemLabel]);
-                }
-                else
-                {
-                    throw new NotImplementedException();
-                }
+                LoadNode(itemNode, VirtualRegister.Arg2);
+                Emit(Operation.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), PyType.String]);
+                Emit(Operation.Call, [Generator.AppendListItemLabel]);
             }
         }
         else

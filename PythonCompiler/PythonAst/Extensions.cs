@@ -328,7 +328,7 @@ public static class PythonAstExtensions
         return false;
     }
 
-    //TODO: Remove?
+    //TODO: Remove, or expand rather?
     public static bool TryGetNameValue(this Node node, out string name)
     {
         if (node is Name nameNode)
@@ -398,7 +398,6 @@ public static class PythonAstExtensions
             }
             case BinOp binOp:
             {
-                // GYERE APA KEZDŐDIK
                 //TODO: int pow return type depends on exponent being negative or not. how to handle that? we might have to dip into dynamic types yikes
                 // What if pow always returns floats? i mean... there will be impl. differences anyway. how far can we stray.
                 // Maybe this issue will come back again when dealing with functions in depth. Think about it then.

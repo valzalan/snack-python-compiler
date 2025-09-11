@@ -1,5 +1,41 @@
 # EXAMPLE SCRIPT
-x = [5, 6, 7]
+# arr = [5, 6, 7, 8]
+# 
+# x = 2
+# arr[x] = 98
+# print(arr[2])
+
+
+arr = [1, 2, 3, 4]
+print(arr[0])
+print(arr[1])
+print(arr[2])
+print(arr[3])
+
+arr[0] = 5
+print(arr[0])
+arr[1] = 6
+print(arr[1])
+arr[-1] = 8
+print(arr[-1])
+arr[-2] = 7
+print(arr[-2])
+
+arr[1 + 2] = 99
+print(arr[3])
+
+x = 2
+arr[x] = 98
+print(arr[x])
+
+n1 = 1
+n2 = 2
+n3 = 3
+arr2 = [n1, n2, n3]
+
+print(arr2[0])
+print(arr2[1])
+print(arr2[2])
 
 # y = x
 
