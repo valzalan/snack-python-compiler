@@ -187,12 +187,12 @@ nested function calls to check proper stack frames:
 98
 ----- Lists end ------
 ------ Example function tests -------
-Factorial 6:
+factorial(6):
 The factorial of
 6
 is
 720
-Fibonacci 30:
+fib(30):
 1
 2
 3
@@ -223,3 +223,5 @@ Fibonacci 30:
 514229
 832040
 1346269
+compound_interest(10000, 10, 5):
+6105.102539

@@ -509,7 +509,7 @@ print("----- Lists end ------")
 
 
 print("------ Example function tests -------")
-print("Factorial 6:")
+print("factorial(6):")
 
 # ---------- Factorial ----------
 # Result for num=6: 720
@@ -521,7 +521,7 @@ def factorial(num):
 
 factorial(6)
 
-print("Fibonacci 30:")
+print("fib(30):")
 # ---------- Fibonacci ----------
 def fib(n):
     num1 = 0
@@ -536,3 +536,13 @@ def fib(n):
         next_number = num1 + num2
 
 fib(30)
+
+print("compound_interest(10000, 10, 5):")
+def compound_interest(principal, rate, time):
+    x = 1 + rate / 100
+    y = x ** time
+    amount = principal * y
+    ci = amount - principal
+    print(ci)
+
+compound_interest(10000, 10, 5)
