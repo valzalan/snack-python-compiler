@@ -7,12 +7,19 @@
 #define DEBUG false
 #define debugPrint(...) if(DEBUG) printf(__VA_ARGS__);
 
-enum Type {
+enum PyType {
     INT,
     FLOAT,
     BOOL,
     STRING
-  };
+};
+
+//TODO:?
+struct PyVar
+{
+    enum PyType Type;
+    void* Value;
+};
 
 void startRuntime();
 void stopRuntime();

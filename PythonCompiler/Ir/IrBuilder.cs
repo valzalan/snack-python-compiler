@@ -448,8 +448,18 @@ public class IrBuilder
     
     //TODO: Will have to think about if determining the destination ahead of time is a good idea. It for sure is needed sometimes.
     // Maybe a bool flag to set a desired destination, else get random one and return that?
+    // WHAT HAPPENS WHEN THE NODE WE HAVE TO LOAD IS A FLOAT BUT DESTINATION IS AN INT REGISTER. LIKE NOW. DESTINATION MUST NOT BE STATIC INPUT HERE.
+    // RegisterType could be an input. But is there a case where we WANT to specify an EXACT register? Could be optional.
     public void LoadNode(Node node, VirtualRegister destination)
     {
+        var type = node.GetNodeType(Context);
+        
+        //TODO: Itt kéne csereberélni VAGY eldönteni hogy na akkor milyen destination. a type alapján
+        
+        //TODO NOW: Add exception to throw when this happens maybe not here but check current asm output. this shouldnt run
+        // Either add check for asm instr. or ir instr. or both. Maybe both.
+        // This might be solved after introducing separate XmmRegister class, revisit later.
+        
         if (node.TryGetIntValue(out var intVal))
         {
             Emit(Operation.Load, [destination, intVal, PyType.Int]);
@@ -469,8 +479,6 @@ public class IrBuilder
         }
         else
         {
-            var type = node.GetNodeType(Context);
-            
             switch (node)
             {
                 case Name name:

@@ -91,6 +91,8 @@ public enum RegisterType
     StackPointer
 }
 
+//TODO: Maybe virtual registers should not have a distinction between float and int?
+// I mean they kinda must have in some way, unless type info is in ir, then we can use that
 public class VirtualRegister
 {
     public VirtualRegister(RegisterType type)

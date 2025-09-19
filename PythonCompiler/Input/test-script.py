@@ -1,41 +1,48 @@
 # EXAMPLE SCRIPT
-# arr = [5, 6, 7, 8]
+arr = [5.5, 6.6, 7.7, 8.8]
+
+print(arr[0])
+
+
 # 
 # x = 2
 # arr[x] = 98
 # print(arr[2])
 
 
-arr = [1, 2, 3, 4]
-print(arr[0])
-print(arr[1])
-print(arr[2])
-print(arr[3])
+# 6105.100000000006
+# 6105.102539
 
-arr[0] = 5
-print(arr[0])
-arr[1] = 6
-print(arr[1])
-arr[-1] = 8
-print(arr[-1])
-arr[-2] = 7
-print(arr[-2])
-
-arr[1 + 2] = 99
-print(arr[3])
-
-x = 2
-arr[x] = 98
-print(arr[x])
-
-n1 = 1
-n2 = 2
-n3 = 3
-arr2 = [n1, n2, n3]
-
-print(arr2[0])
-print(arr2[1])
-print(arr2[2])
+# arr = [1, 2, 3, 4]
+# print(arr[0])
+# print(arr[1])
+# print(arr[2])
+# print(arr[3])
+# 
+# arr[0] = 5
+# print(arr[0])
+# arr[1] = 6
+# print(arr[1])
+# arr[-1] = 8
+# print(arr[-1])
+# arr[-2] = 7
+# print(arr[-2])
+# 
+# arr[1 + 2] = 99
+# print(arr[3])
+# 
+# x = 2
+# arr[x] = 98
+# print(arr[x])
+# 
+# n1 = 1
+# n2 = 2
+# n3 = 3
+# arr2 = [n1, n2, n3]
+# 
+# print(arr2[0])
+# print(arr2[1])
+# print(arr2[2])
 
 # y = x
 
@@ -156,26 +163,6 @@ print(arr2[2])
 # 
 # fib(30)
 
-# ---------- Prime numbers in range ----------
-# def prime():
-#     x, y = 2, 7  # define the range [x, y]
-# 
-#     # create a boolean list to mark primes, assume all are prime initially
-#     primes = [True] * (y + 1)
-# 
-#     # 0 and 1 are not prime
-#     primes[0], primes[1] = False, False
-# 
-#     # Sieve of Eratosthenes to mark non-primes
-#     for i in range(2, int(y ** 0.5) + 1):
-#         if primes[i]:
-#             for j in range(i * i, y + 1, i):
-#                 primes[j] = False
-# 
-#     # collect primes in the range [x, y]
-#     res = [i for i in range(x, y + 1) if primes[i]]
-#     print(res if res else "No")
-
 # RUN BENCHMARK
 # def benchmark():
 #     print("start")
@@ -245,11 +232,8 @@ print(arr2[2])
 # # Driver code
 # simple_interest(8, 6, 8)
 
-#TODO:!!!
-# 0 instead of 6105
 # def compound_interest(principal, rate, time):
 #     print(principal, rate, time)
-#     # TODO: Probably fails because div does not convert implicitly to float
 #     x = 1 + rate / 100
 #     print(x)
 #     y = x ** time

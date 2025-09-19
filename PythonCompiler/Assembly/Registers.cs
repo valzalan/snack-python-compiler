@@ -1,5 +1,7 @@
 namespace PythonCompiler.Assembly;
 
+//TODO: Add XmmRegister as a separate class!
+
 public class Register
 {
     public Register(string name, bool isXmmRegister = false)
@@ -16,6 +18,7 @@ public class Register
     }
 
     public string Name { get; }
+    //TODO: How do sizes work for xmm regs? What are we currently using this stuff for?
     public Instructions.Size Size { get; } = Instructions.Sizes.QWord;
 
     public override string ToString() => Name;

@@ -4,7 +4,8 @@
 
 #include "runtime.h"
 
-// TODO: use type enum and pointers for data
+// TODO: use type enum and void pointers for data? Use struct with type enum AND void pointer?
+// Would void pointers work? why wouldnt it
 
 Node* createNode(int data)
 {
