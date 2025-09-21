@@ -37,8 +37,6 @@ List* createList(char* name)
     return list;
 }
 
-//TODO: Think about how these would be called from asm side, ideally should not care if the operation is an insert or set? idk if this is true. not really. there is a distinction from python side too
-
 __attribute__((force_align_arg_pointer))
 void appendListItem_int(char* listName, int value)
 {

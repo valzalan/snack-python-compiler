@@ -217,7 +217,7 @@ public class CodeGenerator
         }
         else
         {
-            //TODO: Immediate float value could be in IrCompare?
+            //TODO: Can immediate float value could in IrCompare?
             var rightReg = GetRealRegister(ir, 1);
             Emit(new Instructions.Comiss(leftReg, rightReg));
         }

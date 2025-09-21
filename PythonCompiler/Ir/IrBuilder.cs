@@ -875,23 +875,28 @@ public class IrBuilder
         IrInstructions.Add(ir);
     }
     
-    public void PrintInstructions()
+    public void Print()
     {
-        Console.WriteLine($"{Name}:");
-        foreach (var instr in IrInstructions)
-        {
-            Console.WriteLine($"    {instr}");
-        }
-        Console.WriteLine();
-        
+        PrintInstructions(Name, IrInstructions);
         foreach (var function in FunctionBuilders)
         {
-            Console.WriteLine($"{function.Name}:");
-            foreach (var instr in function.IrInstructions)
+            PrintInstructions(function.Name, function.IrInstructions);
+        }
+    }
+
+    public void PrintInstructions(string label, List<IrInstruction> irList)
+    {
+        Console.WriteLine($"{label}:");
+        foreach (var ir in irList)
+        {
+            if (ir.Operation == Operation.Label)
             {
-                Console.WriteLine($"    {instr}");
+                Console.WriteLine($"{ir}");
             }
-            Console.WriteLine();
+            else
+            { 
+                Console.WriteLine($"    {ir}");
+            }
         }
         Console.WriteLine();
     }

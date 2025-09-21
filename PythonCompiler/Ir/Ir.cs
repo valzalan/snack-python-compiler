@@ -437,6 +437,11 @@ public class IrInstruction
     
     public override string ToString()
     {
+        if (Operation == Operation.Label)
+        {
+            return GetLabel(0);
+        }
+        
         var result = Enum.GetName(Operation);
         for(var i = 0; i < Operands.Count; i++)
         {

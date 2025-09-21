@@ -200,10 +200,11 @@ void printLinkedList(Node* head)
     printf("\n");
 }
 
+//TODO:
 void testLinkedList()
 {
     printf("linked_list.c:testLinkedList\n");
-    // TODO:
+    
     // Node* head = NULL;
     //
     // int n1 = 10;
@@ -224,6 +225,4 @@ void testLinkedList()
     //
     // printf("After Deletions:\n");
     // printLinkedList(head);
-
-    //TODO test getItemAt!
 }

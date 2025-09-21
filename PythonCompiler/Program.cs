@@ -21,7 +21,7 @@ public class Program
         
         var irBuilder = new IrBuilder("Main");
         irBuilder.Build(pyAst.Body);
-        irBuilder.PrintInstructions();
+        irBuilder.Print();
         
         var generator = new Generator();
         generator.ProcessIr(irBuilder);
