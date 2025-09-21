@@ -137,25 +137,25 @@ public class CodeGenerator
                 GenCompare(ir);
                 break;
             case Operation.Jump:
-                Emit(new Instructions.Jump(ir.GetLabel(0)));
+                Emit(new Instructions.Jmp(ir.GetLabel(0)));
                 break;
             case Operation.JumpIfEqual:
-                Emit(new Instructions.JumpIfEqual(ir.GetLabel(0)));
+                Emit(new Instructions.Je(ir.GetLabel(0)));
                 break;
             case Operation.JumpIfNotEqual:
-                Emit(new Instructions.JumpIfNotEqual(ir.GetLabel(0)));
+                Emit(new Instructions.Jne(ir.GetLabel(0)));
                 break;
             case Operation.JumpIfGreater:
-                Emit(new Instructions.JumpIfGreater(ir.GetLabel(0)));
+                Emit(new Instructions.Jg(ir.GetLabel(0)));
                 break;
             case Operation.JumpIfGreaterOrEqual:
-                Emit(new Instructions.JumpIfGreaterOrEqual(ir.GetLabel(0)));
+                Emit(new Instructions.Jge(ir.GetLabel(0)));
                 break;
             case Operation.JumpIfLess:
-                Emit(new Instructions.JumpIfLess(ir.GetLabel(0)));
+                Emit(new Instructions.Jl(ir.GetLabel(0)));
                 break;
             case Operation.JumpIfLessOrEqual:
-                Emit(new Instructions.JumpIfLessOrEqual(ir.GetLabel(0)));
+                Emit(new Instructions.Jle(ir.GetLabel(0)));
                 break;
             case Operation.Label:
                 Emit(new Label(ir.GetLabel(0)));

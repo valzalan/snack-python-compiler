@@ -30,25 +30,14 @@ public class UnaryOp : Node
 
 #region UnaryOperators
 
-public class UnaryOperator : Node { }
+public class UnaryOperator : Node;
 
 public static class UnaryOperators
 {
-    public class UAdd : UnaryOperator
-    {
-    }
-
-    public class USub : UnaryOperator
-    {
-    }
-
-    public class Not : UnaryOperator
-    {
-    }
-
-    public class Invert : UnaryOperator
-    {
-    }
+    public class UAdd : UnaryOperator;
+    public class USub : UnaryOperator;
+    public class Not : UnaryOperator;
+    public class Invert : UnaryOperator;
 }
 
 #endregion
@@ -70,61 +59,23 @@ public class BinOp : Node
 
 #region BinaryOperators
 
-public class BinaryOperator : Node { }
+public class BinaryOperator : Node;
 
 public static class BinaryOperators
 {
-    public class Add : BinaryOperator
-    {
-    }
-
-    public class Sub : BinaryOperator
-    {
-    }
-
-    public class Mult : BinaryOperator
-    {
-    }
-
-    public class Div : BinaryOperator
-    {
-    }
-
-    public class FloorDiv : BinaryOperator
-    {
-    }
-
-    public class Mod : BinaryOperator
-    {
-    }
-
-    public class Pow : BinaryOperator
-    {
-    }
-
-    public class LShift : BinaryOperator
-    {
-    }
-
-    public class RShift : BinaryOperator
-    {
-    }
-
-    public class BitOr : BinaryOperator
-    {
-    }
-
-    public class BitXor : BinaryOperator
-    {
-    }
-
-    public class BitAnd : BinaryOperator
-    {
-    }
-
-    public class MatMult : BinaryOperator
-    {
-    }
+    public class Add : BinaryOperator;
+    public class Sub : BinaryOperator;
+    public class Mult : BinaryOperator;
+    public class Div : BinaryOperator;
+    public class FloorDiv : BinaryOperator;
+    public class Mod : BinaryOperator;
+    public class Pow : BinaryOperator;
+    public class LShift : BinaryOperator;
+    public class RShift : BinaryOperator;
+    public class BitOr : BinaryOperator;
+    public class BitXor : BinaryOperator;
+    public class BitAnd : BinaryOperator;
+    public class MatMult : BinaryOperator;
 }
 
 #endregion
@@ -144,17 +95,12 @@ public class BoolOp : Node
 
 #region BooleanOperators
 
-public class BooleanOperator : Node { }
+public class BooleanOperator : Node;
 
 public static class BooleanOperators
 {
-    public class And : BooleanOperator
-    {
-    }
-
-    public class Or : BooleanOperator
-    {
-    }
+    public class And : BooleanOperator;
+    public class Or : BooleanOperator;
 }
 
 #endregion
@@ -180,49 +126,20 @@ public class Compare : Node
 
 #region ComparisonOperators
 
-public class ComparisonOperator : Node { }
+public class ComparisonOperator : Node;
 
 public static class ComparisonOperators
 {
-    public class Eq : ComparisonOperator
-    {
-    }
-
-    public class NotEq : ComparisonOperator
-    {
-    }
-
-    public class Lt : ComparisonOperator
-    {
-    }
-
-    public class LtE : ComparisonOperator
-    {
-    }
-
-    public class Gt : ComparisonOperator
-    {
-    }
-
-    public class GtE : ComparisonOperator
-    {
-    }
-
-    public class Is : ComparisonOperator
-    {
-    }
-
-    public class IsNot : ComparisonOperator
-    {
-    }
-
-    public class In : ComparisonOperator
-    {
-    }
-
-    public class NotIn : ComparisonOperator
-    {
-    }
+    public class Eq : ComparisonOperator;
+    public class NotEq : ComparisonOperator;
+    public class Lt : ComparisonOperator;
+    public class LtE : ComparisonOperator;
+    public class Gt : ComparisonOperator;
+    public class GtE : ComparisonOperator;
+    public class Is : ComparisonOperator;
+    public class IsNot : ComparisonOperator;
+    public class In : ComparisonOperator;
+    public class NotIn : ComparisonOperator;
 }
 
 #endregion

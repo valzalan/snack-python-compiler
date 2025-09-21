@@ -57,13 +57,8 @@ public class While : Node
     public List<Node> OrElse;
 }
 
-public class Break : Node
-{
-}
-
-public class Continue : Node
-{
-}
+public class Break : Node;
+public class Continue : Node;
 
 public class Try : Node
 {

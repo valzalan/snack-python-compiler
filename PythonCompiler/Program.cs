@@ -5,7 +5,7 @@ using PythonCompiler.PythonAst;
 
 namespace PythonCompiler;
 
-public class Program
+public static class Program
 {
     //TODO: Proper way of getting project dir????
     public static string ProjectDir = "/Users/zalan/Projects/python-compiler/PythonCompiler/";

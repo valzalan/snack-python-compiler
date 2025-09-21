@@ -47,6 +47,10 @@ public enum Operation
     // [label]
     Jump,
     // [label]
+    
+    //TODO: Should we introduce Jbe, Jb, Jp and family OR keep these somewhat abstract and switch in codegen?
+    // If the ir's purpose is to abstract away the switching logic for floating point then we should keep these abstract as well.
+    // CHECK if there's any difference between the pairs (or if they're even pairs?)
     JumpIfNotEqual,
     // [label]
     JumpIfEqual,
@@ -469,7 +473,7 @@ public class IrInstruction
                 return new ImmediateOperand<bool>(boolVal);
             // case string strVal:
             //     return new ImmediateOperand<string>(strVal);
-            case string _:
+            case string:
                 throw new Exception();
             case Variable irVar:
                 return new NameOperand(irVar.Name, irVar.Type);

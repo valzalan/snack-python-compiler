@@ -51,10 +51,10 @@ public class IrBuilder
             case While whileNode:
                 GenWhileLoop(whileNode);
                 break;
-            case Break _:
+            case Break:
                 Emit(Operation.Jump, Context.CurrentLoopEndLabel);
                 break;
-            case Continue _:
+            case Continue:
                 Emit(Operation.Jump, Context.CurrentNextLoopLabel);
                 break;
             case Call call:
@@ -889,14 +889,7 @@ public class IrBuilder
         Console.WriteLine($"{label}:");
         foreach (var ir in irList)
         {
-            if (ir.Operation == Operation.Label)
-            {
-                Console.WriteLine($"{ir}");
-            }
-            else
-            { 
-                Console.WriteLine($"    {ir}");
-            }
+            Console.WriteLine(ir.Operation == Operation.Label ? $"{ir}" : $"    {ir}");
         }
         Console.WriteLine();
     }

@@ -5,7 +5,7 @@ namespace PythonCompiler.PythonAst;
 
 public static class PythonAstExtensions
 {
-    public static bool TryComputeValue(this Node node, out object? value, out PyType type)
+    public static bool TryComputeValue(this Node node, out object value, out PyType type)
     {
         if (node.TryGetIntValue(out var intVal))
         {
@@ -55,8 +55,8 @@ public static class PythonAstExtensions
 
         if (node is BinOp binOp)
         {
-            var left = binOp.Left.TryGetIntValue(out int leftVal);
-            var right = binOp.Right.TryGetIntValue(out int rightVal);
+            var left = binOp.Left.TryGetIntValue(out var leftVal);
+            var right = binOp.Right.TryGetIntValue(out var rightVal);
             if (left && right)
             {
                 switch (binOp.Operator)
@@ -422,10 +422,10 @@ public static class PythonAstExtensions
             }
             case Compare compare:
                 return PyType.Boolean;
-            case Call _:
+            case Call:
                 //TODO: Other return types
                 return PyType.Int;
-            case List _:
+            case List:
                 return PyType.List;
             case Subscript subscript:
             {

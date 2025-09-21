@@ -4,13 +4,13 @@ public static partial class Instructions
 {
     // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
     
-    public class Jump : SingleOperandInstruction
+    public class Jmp : SingleOperandInstruction
     {
-        public Jump(string label) : base(new Label(label))
+        public Jmp(string label) : base(new Label(label))
         {
         }
         
-        public Jump(Label label) : base(label)
+        public Jmp(Label label) : base(label)
         {
         }
 
@@ -18,16 +18,16 @@ public static partial class Instructions
     }
     
     // NOTE: There are some very similarly-named instructions like JB (Jump if Below) and JL (Jump if Less),
-    // and the difference is that JB is used for unsigned comparisons, and JL is used for signed comparisons.
+    // and the difference is that JB is used for unsigned AND FLOATING POINT? comparisons, and JL is used for signed comparisons.
     
     // NOTE: Cmp flag is zero
-    public class JumpIfEqual : SingleOperandInstruction
+    public class Je : SingleOperandInstruction
     {
-        public JumpIfEqual(string label) : base(new Label(label))
+        public Je(string label) : base(new Label(label))
         {
         }
         
-        public JumpIfEqual(Label label) : base(label)
+        public Je(Label label) : base(label)
         {
         }
 
@@ -35,68 +35,81 @@ public static partial class Instructions
     }
     
     // NOTE: Cmp flag is not zero
-    public class JumpIfNotEqual : SingleOperandInstruction
+    public class Jne : SingleOperandInstruction
     {
-        public JumpIfNotEqual(string label) : base(new Label(label))
+        public Jne(string label) : base(new Label(label))
         {
         }
         
-        public JumpIfNotEqual(Label label) : base(label)
+        public Jne(Label label) : base(label)
         {
         }
 
         public override string OpCode => "jne";
     }
 
-    public class JumpIfGreater : SingleOperandInstruction
+    public class Jg : SingleOperandInstruction
     {
-        public JumpIfGreater(string label) : base(new Label(label))
+        public Jg(string label) : base(new Label(label))
         {
         }
         
-        public JumpIfGreater(Label label) : base(label)
+        public Jg(Label label) : base(label)
         {
         }
 
         public override string OpCode => "jg";
     }
     
-    public class JumpIfGreaterOrEqual : SingleOperandInstruction
+    public class Jge : SingleOperandInstruction
     {
-        public JumpIfGreaterOrEqual(string label) : base(new Label(label))
+        public Jge(string label) : base(new Label(label))
         {
         }
         
-        public JumpIfGreaterOrEqual(Label label) : base(label)
+        public Jge(Label label) : base(label)
         {
         }
 
         public override string OpCode => "jge";
     }
 
-    public class JumpIfLess : SingleOperandInstruction
+    public class Jl : SingleOperandInstruction
     {
-        public JumpIfLess(string label) : base(new Label(label))
+        public Jl(string label) : base(new Label(label))
         {
         }
         
-        public JumpIfLess(Label label) : base(label)
+        public Jl(Label label) : base(label)
         {
         }
 
         public override string OpCode => "jl";
     }
 
-    public class JumpIfLessOrEqual : SingleOperandInstruction
+    public class Jle : SingleOperandInstruction
     {
-        public JumpIfLessOrEqual(string label) : base(new Label(label))
+        public Jle(string label) : base(new Label(label))
         {
         }
         
-        public JumpIfLessOrEqual(Label label) : base(label)
+        public Jle(Label label) : base(label)
         {
         }
         
         public override string OpCode => "jle";
+    }
+    
+    public class Jbe : SingleOperandInstruction
+    {
+        public Jbe(string label) : base(new Label(label))
+        {
+        }
+        
+        public Jbe(Label label) : base(label)
+        {
+        }
+        
+        public override string OpCode => "jbe";
     }
 }

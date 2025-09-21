@@ -1,10 +1,10 @@
 # EXAMPLE SCRIPT
-arr = [5.5, 6, 7.7, 8]
-
-print(arr[0])
-print(arr[1])
-print(arr[2])
-print(arr[3])
+# arr = [5.5, 6, 7.7, 8]
+# 
+# print(arr[0])
+# print(arr[1])
+# print(arr[2])
+# print(arr[3])
 
 
 # 
@@ -411,6 +411,22 @@ print(arr[3])
 #     if i == 3:
 #         break
 
+x = +1
+
+# if 1.1 > 5.1:
+#     print("sad")
+# else:
+#     print("greater!!!")
+#     
+# if 1 < 5:
+#     print("less!")
+# else:
+#     print("sad again")
+    
+# 1.1
+# 2.2
+# 3.3000000000000003
+# 4.4
 # TODO: !!!
 # x = 1.1
 # while x < 5.1:
@@ -493,7 +509,6 @@ print(arr[3])
 # func1(1, 2, 3)
 # 
 
-# TODO: FIX STACK FUCKERY AGAIN
 # def func2(n1, n2, n3, n4, n5, n6, n7, n8, n9):
 #     print(n1, n2, n3, n4, n5, n6, n7, n8, n9)
 # 

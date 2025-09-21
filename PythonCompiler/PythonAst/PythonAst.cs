@@ -88,6 +88,8 @@ public class Node
             
             case "UnaryOp":
                 return new UnaryOp(targetObj);
+            case "UAdd":
+                return new UnaryOperators.UAdd();
             case "USub":
                 return new UnaryOperators.USub();
             case "Not":
