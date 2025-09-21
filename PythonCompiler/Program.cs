@@ -31,11 +31,16 @@ public static class Program
         
         var nasmFilePath = Path.Combine(ProjectDir, assemblyFilePath);
         File.WriteAllText(nasmFilePath, assemblyStr);
+        
+        PythonEngine.Shutdown();
     }
     
     public static Module GetPythonAst(string pyCode)
     {
         PyObject pyObject;
+        //NOTE: Default formatter is BinaryFormatter, which is no longer supported on .NET 9
+        // https://learn.microsoft.com/en-gb/dotnet/standard/serialization/binaryformatter-security-guide
+        Python.Runtime.RuntimeData.FormatterFactory = () => new NoopFormatter();
         PythonEngine.Initialize();
         using (Py.GIL())
         {
