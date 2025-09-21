@@ -86,7 +86,7 @@ public class CodeGenerator
                 GenMove(ir);
                 break;
             case Operation.Call:
-                GenCall(ir);
+                Emit(new Instructions.Call(ir.GetLabel(0)));
                 break;
             case Operation.Add:
                 GenAdd(ir);
@@ -616,56 +616,6 @@ public class CodeGenerator
             default:
                 throw new NotImplementedException();
         }
-    }
-    
-    public void GenCall(IrInstruction ir)
-    {
-        var label = ir.GetLabel(0);
-        
-        switch (label)
-        {
-            case "print":
-            {
-                var type = ir.GetType(2);
-                GenPrint(type);
-                break;
-            }
-            default:
-                Emit(new Instructions.Call(label));
-                break;
-                
-        }
-    }
-    
-    public void GenPrint(PyType type)
-    {
-        switch (type)
-        {
-            case PyType.Int:
-                Emit(new Instructions.Call(Generator.PrintIntLabel));
-                break;
-            case PyType.Float:
-                Emit(new Instructions.Call(Generator.PrintFloatLabel));
-                break;
-            case PyType.Boolean:
-                Emit(new Instructions.Call(Generator.PrintBoolLabel));
-                break;
-            case PyType.String:
-                Emit(new Instructions.Call(Generator.PrintLabel));
-                break;
-            // case ValueType.Double:
-            //     break;
-            // case ValueType.List:
-            //     break;
-            // case ValueType.Unknown:
-            //     break;
-            default:
-                throw new NotImplementedException();
-        }
-        
-        // NOTE: Print newline
-        Emit(new Instructions.Mov(Registers.RDI, 10));
-        Emit(new Instructions.Call(Generator.PrintCharLabel));
     }
     
     public void GenExit()

@@ -441,8 +441,7 @@ public class IrBuilder
                         // }
                     }
 
-                    var label = new LabelOperand(name.Id);
-                    Emit(Operation.Call, [label, PyType.Int]);
+                    Emit(Operation.Call, new LabelOperand(name.Id));
                     break;
             }
         }
@@ -457,8 +456,34 @@ public class IrBuilder
         var type = node.GetNodeType(Context);
         var vreg = new VirtualRegister(RegisterType.Argument, 0, type == PyType.Float);
         LoadNode(node, vreg);
-        var label = new LabelOperand("print");
-        Emit(Operation.Call, [label, vreg, type]);
+        
+        switch (type)
+        {
+            case PyType.Int:
+                Emit(Operation.Call, Generator.PrintIntLabel);
+                break;
+            case PyType.Float:
+                Emit(Operation.Call, Generator.PrintFloatLabel);
+                break;
+            case PyType.Boolean:
+                Emit(Operation.Call, Generator.PrintBoolLabel);
+                break;
+            case PyType.String:
+                Emit(Operation.Call, Generator.PrintLabel);
+                break;
+            // case PyType.Double:
+            //     break;
+            // case PyType.List:
+            //     break;
+            // case PyType.Unknown:
+            //     break;
+            default:
+                throw new NotImplementedException();
+        }
+        
+        // NOTE: Print newline
+        Emit(Operation.Load, [VirtualRegister.Arg1, 10, PyType.Int]);
+        Emit(Operation.Call, Generator.PrintCharLabel);
     }
     
     //TODO: Will have to think about if determining the destination ahead of time is a good idea. It for sure is needed sometimes.
@@ -676,11 +701,9 @@ public class IrBuilder
                 Emit(Operation.Mod, [leftReg, rightReg, register]);
                 break;
             case BinaryOperators.Pow:
-                //TODO: Figure out function implementation
                 Emit(Operation.Convert, [VirtualRegister.FloatArg1, leftReg, PyType.Double, leftType]);
                 Emit(Operation.Convert, [VirtualRegister.FloatArg2, rightReg, PyType.Double, rightType]);
-                //TODO: CALL SHOULDNT HAVE REGISTER ARGUMENTS I THINK IT IS DECIDED BUT CHECK LATER
-                Emit(Operation.Call, [Generator.PowLabel, VirtualRegister.FloatArg1, PyType.Double, VirtualRegister.FloatArg2, PyType.Double]);
+                Emit(Operation.Call, [Generator.PowLabel]);
                 Emit(Operation.Convert, [register, VirtualRegister.FloatReturn, resultType, PyType.Double]);
                 break;
             // //TODO: Check

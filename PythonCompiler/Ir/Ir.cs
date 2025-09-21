@@ -8,11 +8,7 @@ public enum Operation
     Load,
     // [name, reg / value, type, reg (opt)]
     Store,
-    //TODO: This one might should only have a label operand, args should be handled by prev ir instructions no?
-    
-    // [label, type]
-    // [label, reg, type, (... reg, type)]
-    //TODO: Remove reg operands from call IR, unused.
+    // [label]
     Call,
     // [reg, reg / value, reg]
     Add,
@@ -417,7 +413,7 @@ public class IrInstruction
     
     public bool TryGetBoolImm(int pos, out bool value)
     {
-        if (IsStringImmAt(pos))
+        if (IsBoolImmAt(pos))
         {
             value = GetOperandAt<ImmediateOperand<bool>>(pos).Value;
             return true;
