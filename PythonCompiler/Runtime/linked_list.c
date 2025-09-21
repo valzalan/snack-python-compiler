@@ -7,17 +7,18 @@
 // TODO: use type enum and void pointers for data? Use struct with type enum AND void pointer?
 // Would void pointers work? why wouldnt it
 
-Node* createNode(int data)
+Node* createNode(int intData, float floatData)
 {
-    debugPrint("linked_list.c:createNode(data: %d)\n", data);
+    debugPrint("linked_list.c:createNode(intData: %d, floatData: %f)\n", intData, floatData);
     Node* newNode = malloc(sizeof(Node));
-    newNode->data = data;
+    newNode->intData = intData;
+    newNode->floatData = floatData;
     newNode->next = NULL;
     newNode->prev = NULL;
     return newNode;
 }
 
-int getItemAt(List* list, int index)
+Node* getItemAt(List* list, int index)
 {
     debugPrint("linked_list.c:getItemAt(index: %d)\n", index);
 
@@ -35,27 +36,25 @@ int getItemAt(List* list, int index)
     Node** head = &list->head;
     Node* temp = *head;
 
-    if (index == 0) return temp->data;
-    
+    if (index == 0) return temp;
+
     for (int i = 0; temp != NULL && i < index; i++) {
         temp = temp->next;
     }
-    
+
     if (temp == NULL) {
         //TODO: Call some kind of exception handler
         printf("Position greater than the number of nodes.\n");
         return 0;
     }
-    
-    return temp->data;
+
+    return temp;
 }
 
-void insertAtBeginning(List* list, int data)
+void insertAtBeginning(List* list, Node* newNode)
 {
-    debugPrint("linked_list.c:insertAtBeginning(data: %d)\n", data);
+    debugPrint("linked_list.c:insertNodeAtBeginning\n");
     Node** head = &list->head;
-
-    Node* newNode = createNode(data);
 
     if (*head == NULL) {
         *head = newNode;
@@ -68,12 +67,10 @@ void insertAtBeginning(List* list, int data)
     list->size++;
 }
 
-void insertAtEnd(List* list, int data)
+void insertAtEnd(List* list, Node* newNode)
 {
-    debugPrint("linked_list.c:insertAtEnd(data: %d)\n", data);
+    debugPrint("linked_list.c:insertNodeAtEnd\n");
     Node** head = &list->head;
-
-    Node* newNode = createNode(data);
 
     if (*head == NULL) {
         *head = newNode;
@@ -90,38 +87,9 @@ void insertAtEnd(List* list, int data)
     list->size++;
 }
 
-void setItemAt(List* list, int data, int index)
+void insertAt(List* list, Node* newNode, int index)
 {
-    debugPrint("linked_list.c:setItemAt(data: %d, index: %d)\n", data, index);
-
-    if (index < 0) {
-        index = list->size + index;
-    }
-
-    if (index >= list->size || index < 0)
-    {
-        printf("Index is out of bounds.\n");
-        return;
-    }
-
-    Node** head = &list->head;
-
-    if (index == 0) {
-        (*head)->data = data;
-        return;
-    }
-
-    Node* temp = *head;
-    for (int i = 0; temp != NULL && i < index; i++) {
-        temp = temp->next;
-    }
-
-    temp->data = data;
-}
-
-void insertAt(List* list, int data, int index)
-{
-    debugPrint("linked_list.c:insertAt(data: %d, index: %d)\n", data, index);
+    debugPrint("linked_list.c:insertAt(index: %d)\n", index);
     Node** head = &list->head;
 
     if (index < 0) {
@@ -130,11 +98,10 @@ void insertAt(List* list, int data, int index)
     }
 
     if (index == 0) {
-        insertAtBeginning(list, data);
+        insertAtBeginning(list, newNode);
         return;
     }
 
-    Node* newNode = createNode(data);
     Node* temp = *head;
     for (int i = 0; temp != NULL && i < index - 1; i++) {
         temp = temp->next;
@@ -227,7 +194,7 @@ void printLinkedList(Node* head)
     printf("linked_list.c:printList\n");
     Node* temp = head;
     while (temp != NULL) {
-        printf("%d ", temp->data);
+        printf("(%d, %f), ", temp->intData, temp->floatData);
         temp = temp->next;
     }
     printf("\n");

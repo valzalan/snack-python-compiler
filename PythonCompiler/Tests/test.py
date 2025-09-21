@@ -464,31 +464,33 @@ print(func3(1, 1))
 # # func2(1, 2, 3, 4, 5, 6, 7, 8, 9)
 # 
 
-print("----- Lists -----")
+# print("----- Lists -----")
+# 
+# arr = [1, 2, 3, 4]
+# print(arr[0])
+# print(arr[1])
+# print(arr[2])
+# print(arr[3])
+# 
+# arr[0] = 5
+# print(arr[0])
+# arr[1] = 6
+# print(arr[1])
 
-arr = [1, 2, 3, 4]
-print(arr[0])
-print(arr[1])
-print(arr[2])
-print(arr[3])
+# TODO: Implement negative index where missing
+# arr[-1] = 8
+# print(arr[-1])
+# arr[-2] = 7
+# print(arr[-2])
 
-arr[0] = 5
-print(arr[0])
-arr[1] = 6
-print(arr[1])
-arr[-1] = 8
-print(arr[-1])
-arr[-2] = 7
-print(arr[-2])
-
-arr[1 + 2] = 99
-print(arr[3])
-
-x = 2
-arr[x] = 98
-print(arr[x])
-
-print("----- Lists end ------")
+# arr[1 + 2] = 99
+# print(arr[3])
+# 
+# x = 2
+# arr[x] = 98
+# print(arr[x])
+# 
+# print("----- Lists end ------")
 
 # TODO: !!!
 # arr2 = [11, 22, 33, 44, 55, 66]

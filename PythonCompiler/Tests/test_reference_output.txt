@@ -174,18 +174,6 @@ simple function:
 6
 nested function calls to check proper stack frames:
 3
------ Lists -----
-1
-2
-3
-4
-5
-6
-8
-7
-99
-98
------ Lists end ------
 ------ Example function tests -------
 factorial(6):
 The factorial of

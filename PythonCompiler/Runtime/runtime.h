@@ -24,10 +24,16 @@ struct PyVar
 void startRuntime();
 void stopRuntime();
 List* createList(char* name);
-void appendListItem(char* listName, int value);
-void prependListItem(char* listName, int value);
-void setListItem(char* listName, int value, int index);
-int getListItem(char* listName, int index);
+
+void appendListItem_int(char* listName, int value);
+void appendListItem_float(char* listName, float value);
+
+void prependListItem_int(char* listName, int value);
+void setListItem_int(char* listName, int value, int index);
+
+int getListItem_int(char* listName, int index);
+float getListItem_float(char* listName, int index);
+
 void printList(char* listName);
 
 #endif //RUNTIME_H

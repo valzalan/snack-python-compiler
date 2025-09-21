@@ -371,14 +371,17 @@ public static class PythonAstExtensions
         return res;
     }
     
+    //TODO: Rename to GetPyType?
     public static PyType GetNodeType(this Node node, IrContext context)
     {
         switch (node)
         {
             //TODO: add every node possible!!
             case Name name:
+            {
                 var variable = context.GetVariable(name.Id);
                 return variable.Type;
+            }
             case Constant constant:
                 if (constant.Value is IntConstant) return PyType.Int;
                 if (constant.Value is FloatConstant) return PyType.Float;
@@ -419,26 +422,24 @@ public static class PythonAstExtensions
             }
             case Compare compare:
                 return PyType.Boolean;
-            // case Subscript subscript:
-            //     // if (subscript.TryGetNameAndIndex(out var listName, out var index))
-            //     // {
-            //     //     var item = context.GetListItem(listName, index);
-            //     //     return item.Type;
-            //     // }
-            //     // else
-            //     // {
-            //         subscript.Value.TryGetNameValue(out var listName2);
-            //         var baseVar = context.GetVariable(listName2); 
-            //         return baseVar.Type;
-            //     // }
             case Call _:
                 //TODO: Other return types
                 return PyType.Int;
             case List _:
                 return PyType.List;
-            case Subscript _:
-                //TODO: !!!!
-                return PyType.Int;
+            case Subscript subscript:
+            {
+                var listName = subscript.Value.GetName();
+                if (subscript.Slice.TryGetIntValue(out var index))
+                {
+                    var variable = context.GetVariable(listName);
+                    return variable.ItemTypes[index];
+                }
+                else
+                {
+                    throw new NotImplementedException();
+                }
+            }
             default:
                 throw new NotImplementedException();
         }

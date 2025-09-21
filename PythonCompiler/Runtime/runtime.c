@@ -40,37 +40,57 @@ List* createList(char* name)
 //TODO: Think about how these would be called from asm side, ideally should not care if the operation is an insert or set? idk if this is true. not really. there is a distinction from python side too
 
 __attribute__((force_align_arg_pointer))
-void appendListItem(char* listName, int value)
+void appendListItem_int(char* listName, int value)
 {
-    debugPrint("runtime.c:appendListItem(listName: %s, value: %d)\n", listName, value);
+    debugPrint("runtime.c:appendListItem_int(listName: %s, value: %d)\n", listName, value);
     List* list = get(listMap, listName);
-    insertAtEnd(list, value);
+    Node* newNode = createNode(value, 0);
+    insertAtEnd(list, newNode);
 }
 
 __attribute__((force_align_arg_pointer))
-void prependListItem(char* listName, int value)
+void appendListItem_float(char* listName, float value)
 {
-    debugPrint("runtime.c:prependListItem(listName: %s, value: %d)\n", listName, value);
+    debugPrint("runtime.c:appendListItem_float(listName: %s, value: %f)\n", listName, value);
     List* list = get(listMap, listName);
-    insertAtBeginning(list, value);
-}
-
-//TODO: insertListItemAt ?
-
-__attribute__((force_align_arg_pointer))
-void setListItem(char* listName, int value, int index)
-{
-    debugPrint("runtime.c:setListItem(listName: %s, value: %d, index: %d)\n", listName, value, index);
-    List* list = get(listMap, listName);
-    setItemAt(list, value, index);
+    Node* newNode = createNode(0, value);
+    insertAtEnd(list, newNode);
 }
 
 __attribute__((force_align_arg_pointer))
-int getListItem(char* listName, int index)
+void prependListItem_int(char* listName, int value)
 {
-    debugPrint("runtime.c:getListItem(listName: %s, index: %d)\n", listName, index);
+    debugPrint("runtime.c:prependListItem_int(listName: %s, value: %d)\n", listName, value);
     List* list = get(listMap, listName);
-    return getItemAt(list, index);
+    Node* newNode = createNode(value, 0);
+    insertAtBeginning(list, newNode);
+}
+
+__attribute__((force_align_arg_pointer))
+void setListItem_int(char* listName, int value, int index)
+{
+    debugPrint("runtime.c:setListItem_int(listName: %s, value: %d, index: %d)\n", listName, value, index);
+    List* list = get(listMap, listName);
+    Node* node = getItemAt(list, index);
+    node->intData = value;
+}
+
+__attribute__((force_align_arg_pointer))
+int getListItem_int(char* listName, int index)
+{
+    debugPrint("runtime.c:getListItem_int(listName: %s, index: %d)\n", listName, index);
+    List* list = get(listMap, listName);
+    Node* node = getItemAt(list, index);
+    return node->intData;
+}
+
+__attribute__((force_align_arg_pointer))
+float getListItem_float(char* listName, int index)
+{
+    debugPrint("runtime.c:getListItem_float(listName: %s, index: %d)\n", listName, index);
+    List* list = get(listMap, listName);
+    Node* node = getItemAt(list, index);
+    return node->floatData;
 }
 
 void printList(char* listName)

@@ -96,6 +96,7 @@ public static class Registers
     // Return
     public static Register RAX = new("rax");
     public static Register EAX => new("eax", Instructions.Sizes.DWord);
+    public static Register AL => new("al", Instructions.Sizes.Word);
     
     // First int arg
     public static Register RDI => new("rdi");

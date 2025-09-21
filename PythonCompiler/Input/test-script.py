@@ -1,7 +1,10 @@
 # EXAMPLE SCRIPT
-arr = [5.5, 6.6, 7.7, 8.8]
+arr = [5.5, 6, 7.7, 8]
 
 print(arr[0])
+print(arr[1])
+print(arr[2])
+print(arr[3])
 
 
 # 
