@@ -11,23 +11,23 @@ public class IrContext
         return new VirtualRegister(RegisterType.General, _virtualRegisterCount++, isFloat);
     }
 
-    private Dictionary<string, IrVariable> _variableTable = [];
+    private Dictionary<string, Variable> _variableTable = [];
     
     public int CurrentOffset { get; set; }
     
     //TODO: Remove?
     public readonly Instructions.Size OffsetSize = Instructions.Sizes.QWord;
 
-    public IrVariable GetVariable(string name)
+    public Variable GetVariable(string name)
     {
         return _variableTable[name];
     }
 
-    public IrVariable AddVariable(string name, PyType type)
+    public Variable AddVariable(string name, PyType type)
     {
         if (!_variableTable.TryGetValue(name, out var existing))
         {
-            var variable = new IrVariable { Name = name, Type = type };
+            var variable = new Variable { Name = name, Type = type };
             _variableTable.Add(name, variable);
             CurrentOffset -= OffsetSize.Bytes;
             return variable;

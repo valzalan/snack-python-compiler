@@ -161,7 +161,7 @@ public class VirtualRegister
     public static VirtualRegister FloatArg4 => new(RegisterType.Argument, 3, true);
 }
 
-public class IrVariable
+public class Variable
 {
     public string Name;
     public PyType Type { get; set; }
@@ -324,6 +324,26 @@ public class IrInstruction
         return Operands[pos] is ImmediateOperand;
     }
 
+    public bool IsIntImmAt(int pos)
+    {
+        return Operands[pos] is ImmediateOperand<int>;
+    }
+
+    public bool IsFloatImmAt(int pos)
+    {
+        return Operands[pos] is ImmediateOperand<float>;
+    }
+
+    public bool IsStringImmAt(int pos)
+    {
+        return Operands[pos] is ImmediateOperand<string>;
+    }
+
+    public bool IsBoolImmAt(int pos)
+    {
+        return Operands[pos] is ImmediateOperand<bool>;
+    }
+
     public bool IsNameAt(int pos)
     {
         return Operands[pos] is NameOperand;
@@ -332,6 +352,91 @@ public class IrInstruction
     public bool IsTypeAt(int pos)
     {
         return Operands[pos] is TypeOperand;
+    }
+
+    public string GetLabel(int pos)
+    {
+        return GetOperandAt<LabelOperand>(pos).Label;
+    }
+
+    public PyType GetType(int pos)
+    {
+        return GetOperandAt<TypeOperand>(pos).Type;
+    }
+
+    public string GetName(int pos)
+    {
+        return GetOperandAt<NameOperand>(pos).Name;
+    }
+
+    public VirtualRegister GetRegister(int pos)
+    {
+        return GetOperandAt<RegisterOperand>(pos).Register;
+    }
+
+    public int GetIntImm(int pos)
+    {
+        return GetOperandAt<ImmediateOperand<int>>(pos).Value;
+    }
+
+    public bool TryGetIntImm(int pos, out int value)
+    {
+        if (IsIntImmAt(pos))
+        {
+            value = GetIntImm(pos);
+            return true;
+        }
+
+        value = 0;
+        return false;
+    }
+
+    public bool TryGetFloatImm(int pos, out float value)
+    {
+        if (IsFloatImmAt(pos))
+        {
+            value = GetOperandAt<ImmediateOperand<float>>(pos).Value;
+            return true;
+        }
+
+        value = 0;
+        return false;
+    }
+
+    public bool TryGetStringImm(int pos, out string value)
+    {
+        if (IsStringImmAt(pos))
+        {
+            value = GetOperandAt<ImmediateOperand<string>>(pos).Value;
+            return true;
+        }
+
+        value = "";
+        return false;
+    }
+    
+    public bool TryGetBoolImm(int pos, out bool value)
+    {
+        if (IsStringImmAt(pos))
+        {
+            value = GetOperandAt<ImmediateOperand<bool>>(pos).Value;
+            return true;
+        }
+
+        value = false;
+        return false;
+    }
+    
+    public bool TryGetName(int pos, out string name)
+    {
+        if (IsNameAt(pos))
+        {
+            name = GetOperandAt<NameOperand>(pos).Name;
+            return true;
+        }
+
+        name = "";
+        return false;
     }
     
     public override string ToString()
@@ -365,7 +470,7 @@ public class IrInstruction
             //     return new ImmediateOperand<string>(strVal);
             case string _:
                 throw new Exception();
-            case IrVariable irVar:
+            case Variable irVar:
                 return new NameOperand(irVar.Name, irVar.Type);
             case Label label:
                 return new LabelOperand(label.Name);

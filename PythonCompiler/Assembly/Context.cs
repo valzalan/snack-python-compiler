@@ -1,15 +1,5 @@
 namespace PythonCompiler.Assembly;
 
-public class Variable
-{
-    public string Name;
-    public MemoryLocation Address;
-    //TODO: Statically unknown types?
-    // We could store type infos dynamically in a table, do lookups everytime its needed and dispatch based on that? I mean it was coming sooner or later
-    public PyType Type;
-    public bool IsList;
-}
-
 //TODO: This enum is used for higher lvl python type logic, and lower lvl asm type logic too. Bit confusing.
 //TODO: Or is it actually just for low lvl asm logic? Def check later.
 public enum PyType
@@ -98,81 +88,12 @@ public class Context
         }
     }
     
-    public List<Variable> Variables = [];
-    
     public int CurrentOffset { get; set; }
     public readonly Instructions.Size OffsetSize = Instructions.Sizes.QWord;
 
-    public MemoryLocation GetNextStackAddress()
+    public MemoryLocation AllocateOnStack()
     {
-        var offset = CalculateNextOffset();
-        return new MemoryLocation(Registers.FramePointer_RBP, offset);
-    }
-    
-    public int CalculateNextOffset()
-    {
-        return CurrentOffset - OffsetSize.Bytes;
-    }
-
-    private int _tempVarCount;
-    public string GetTempVariableName()
-    {
-        return $"~temp{_tempVarCount++}";
-    }
-
-    public Variable SetVariable(PyType type, string? name = null, bool isList = false)
-    {
-        name ??= GetTempVariableName();
-        
-        if (NameExists(name))
-        {
-            var existingVar = GetVariable(name);
-            existingVar.Type = type;
-            return existingVar;
-        }
-        else
-        {
-            var variable = new Variable
-            {
-                Name = name, 
-                Type = type,
-                IsList = isList,
-                Address = GetNextStackAddress()
-            };
-            Variables.Add(variable);
-            CurrentOffset -= OffsetSize.Bytes;
-            return variable;
-        }
-    }
-
-    public void AddVariable(string name, PyType type, MemoryLocation address)
-    {
-        Variables.Add(new Variable
-        {
-            Name = name,
-            Type = type,
-            Address = address
-        });
-    }
-
-    public bool NameExists(string name)
-    {
-        return Variables.Any(item => item.Name == name);
-    }
-    
-    public Variable GetVariable(string name)
-    {
-        return Variables.First(item => item.Name == name);
-    }
-
-    public Variable GetVariable(int offset)
-    {
-        return Variables.First(item => item.Address.Offset == offset);
-    }
-    
-    public Variable GetListItem(string listName, int index)
-    {
-        var firstItem = GetVariable(listName);
-        return GetVariable(firstItem.Address.Offset - index * OffsetSize.Bytes);
+        CurrentOffset -= OffsetSize.Bytes;
+        return new MemoryLocation(Registers.FramePointer_RBP, CurrentOffset);
     }
 }

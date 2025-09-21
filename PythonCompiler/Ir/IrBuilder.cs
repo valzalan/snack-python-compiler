@@ -724,7 +724,7 @@ public class IrBuilder
         return register;
     }
     
-    public IrVariable Store(Node node, string name)
+    public Variable Store(Node node, string name)
     {
         var type = node.GetNodeType(Context);
         var variable = Context.AddVariable(name, type);

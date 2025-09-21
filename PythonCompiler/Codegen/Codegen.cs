@@ -23,10 +23,10 @@ public class CodeGenerator
     public Label Label;
     public Context Context;
     public List<string> Lines = [];
-
+    
     public Register GetRealRegister(IrInstruction ir, int pos)
     {
-        var vreg = ir.GetOperandAt<RegisterOperand>(pos).Register;
+        var vreg = ir.GetRegister(pos);
         return _registerMap[vreg.Name];
     }
     
@@ -48,7 +48,7 @@ public class CodeGenerator
             {
                 if (operand is NameOperand n && !_memoryMap.ContainsKey(n.Name))
                 {
-                    var address = Context.SetVariable(n.Type, n.Name).Address;
+                    var address = Context.AllocateOnStack();
                     _memoryMap.Add(n.Name, address);
                 }
             }
@@ -137,28 +137,28 @@ public class CodeGenerator
                 GenCompare(ir);
                 break;
             case Operation.Jump:
-                Emit(new Instructions.Jump(ir.GetOperandAt<LabelOperand>(0).Label));
+                Emit(new Instructions.Jump(ir.GetLabel(0)));
                 break;
             case Operation.JumpIfEqual:
-                Emit(new Instructions.JumpIfEqual(ir.GetOperandAt<LabelOperand>(0).Label));
+                Emit(new Instructions.JumpIfEqual(ir.GetLabel(0)));
                 break;
             case Operation.JumpIfNotEqual:
-                Emit(new Instructions.JumpIfNotEqual(ir.GetOperandAt<LabelOperand>(0).Label));
+                Emit(new Instructions.JumpIfNotEqual(ir.GetLabel(0)));
                 break;
             case Operation.JumpIfGreater:
-                Emit(new Instructions.JumpIfGreater(ir.GetOperandAt<LabelOperand>(0).Label));
+                Emit(new Instructions.JumpIfGreater(ir.GetLabel(0)));
                 break;
             case Operation.JumpIfGreaterOrEqual:
-                Emit(new Instructions.JumpIfGreaterOrEqual(ir.GetOperandAt<LabelOperand>(0).Label));
+                Emit(new Instructions.JumpIfGreaterOrEqual(ir.GetLabel(0)));
                 break;
             case Operation.JumpIfLess:
-                Emit(new Instructions.JumpIfLess(ir.GetOperandAt<LabelOperand>(0).Label));
+                Emit(new Instructions.JumpIfLess(ir.GetLabel(0)));
                 break;
             case Operation.JumpIfLessOrEqual:
-                Emit(new Instructions.JumpIfLessOrEqual(ir.GetOperandAt<LabelOperand>(0).Label));
+                Emit(new Instructions.JumpIfLessOrEqual(ir.GetLabel(0)));
                 break;
             case Operation.Label:
-                Emit(new Label(ir.GetOperandAt<LabelOperand>(0).Label));
+                Emit(new Label(ir.GetLabel(0)));
                 break;
             case Operation.Push:
             {
@@ -194,7 +194,7 @@ public class CodeGenerator
             Emit(new Instructions.Movss(dst, src));
         }
     }
-
+    
     private void GenCompare(IrInstruction ir)
     {
         var leftReg = GetRealRegister(ir, 0);
@@ -206,9 +206,9 @@ public class CodeGenerator
                 var rightReg = GetRealRegister(ir, 1);
                 Emit(new Instructions.Cmp(leftReg, rightReg));
             }
-            else if(ir.IsImmediateAt(1))
+            else if(ir.TryGetIntImm(1, out var imm))
             {
-                Emit(new Instructions.Cmp(leftReg, ir.GetOperandAt<ImmediateOperand<int>>(1).Value));
+                Emit(new Instructions.Cmp(leftReg, imm));
             }
             else
             {
@@ -365,8 +365,8 @@ public class CodeGenerator
         var leftReg = GetRealRegister(ir, 0);
         var rightReg = GetRealRegister(ir, 1);
 
-        var leftType = ir.GetOperandAt<TypeOperand>(2).Type;
-        var rightType = ir.GetOperandAt<TypeOperand>(3).Type;
+        var leftType = ir.GetType(2);
+        var rightType = ir.GetType(3);
         
         if (rightType == PyType.Int && leftType == PyType.Float)
         {
@@ -429,9 +429,9 @@ public class CodeGenerator
                 var destReg = GetRealRegister(ir, 2);
                 if(!leftReg.Equals(destReg)) Emit(new Instructions.Mov(destReg, leftReg));
             }
-            else if (ir.IsImmediateAt(1))
+            else
             {
-                Emit(new Instructions.Sub(leftReg, ir.GetOperandAt<ImmediateOperand<int>>(1).Value));
+                Emit(new Instructions.Sub(leftReg, ir.GetIntImm(1)));
                 var destReg = GetRealRegister(ir, 2);
                 if(!leftReg.Equals(destReg)) Emit(new Instructions.Mov(destReg, leftReg));
             }
@@ -487,91 +487,87 @@ public class CodeGenerator
     public void GenLoad(IrInstruction ir)
     {
         var reg = GetRealRegister(ir, 0);
-        var value = ir.Operands[1];
-        var type = ir.GetOperandAt<TypeOperand>(2).Type;
-        
-        if (type == PyType.Int)
-        {
-            if(value is ImmediateOperand<int> imm)
-            {
-                Emit(new Instructions.Mov(reg, Convert.ToInt32(imm.Value)));
-            }
-            else if(value is NameOperand n)
-            {
-                var address = _memoryMap[n.Name];
-                Emit(new Instructions.Mov(reg, address));
-            }
-            else
-            {
-                throw new NotImplementedException();
-            }
-        }
-        else if (type == PyType.Float)
-        {
-            if (value is ImmediateOperand<float> imm)
-            {
-                var floatName = Generator.AddFloatConstant(imm.Value);
-                Emit(new Instructions.Pxor(reg, reg));
-                Emit(new Instructions.Movss(reg, new MemoryLocation(floatName)));
-            }
-            else if(value is NameOperand n)
-            {
-                var address = _memoryMap[n.Name];
-                Emit(new Instructions.Pxor(reg, reg));
-                Emit(new Instructions.Movss(reg, address));
-            }
-            else
-            {
-                throw new NotImplementedException();
-            }
-        }
-        else if (type == PyType.String)
-        {
-            if (value is ImmediateOperand<string> imm)
-            {
-                var strName = Generator.AddStringConstant(imm.Value);
-                var strAddr = new MemoryLocation(strName);
-                Context.AddVariable(strName, PyType.String, strAddr);
-                Emit(new Instructions.Lea(reg, strAddr));
-            }
-            else
-            {
-                throw new NotImplementedException();
-            }
-        }
-        else if (type == PyType.Boolean)
-        {
-            if (value is ImmediateOperand<bool> imm)
-            {
-                var intVal = imm.Value ? 1 : 0;
-                Emit(new Instructions.Mov(reg, intVal));
-            }
-            else if(value is NameOperand n)
-            {
-                var address = _memoryMap[n.Name];
-                Emit(new Instructions.Mov(reg, address));
-            }
-        }
-        else
-        {
-            throw new NotImplementedException();
-        }
-    }
-
-    public void GenStore(IrInstruction ir)
-    {
-        var name = ir.GetOperandAt<NameOperand>(0).Name;
-        var address = _memoryMap[name];
-        var value = ir.Operands[1];
-        var type = ir.GetOperandAt<TypeOperand>(2).Type;
+        var type = ir.GetType(2);
 
         switch (type)
         {
             case PyType.Int:
             {
-                if (value is ImmediateOperand<int> imm)
+                if(ir.TryGetIntImm(1, out var imm))
                 {
-                    Emit(new Instructions.Mov(address, imm.Value));
+                    Emit(new Instructions.Mov(reg, imm));
+                }
+                else
+                {
+                    var name = ir.GetName(1);
+                    var address = _memoryMap[name];
+                    Emit(new Instructions.Mov(reg, address));
+                }
+                break;
+            }
+            case PyType.Float:
+            {
+                if (ir.TryGetFloatImm(1, out var imm))
+                {
+                    var floatName = Generator.AddFloatConstant(imm);
+                    Emit(new Instructions.Pxor(reg, reg));
+                    Emit(new Instructions.Movss(reg, new MemoryLocation(floatName)));
+                }
+                else
+                {
+                    var name = ir.GetName(1);
+                    var address = _memoryMap[name];
+                    Emit(new Instructions.Pxor(reg, reg));
+                    Emit(new Instructions.Movss(reg, address));
+                }
+                break;
+            }
+            case PyType.String:
+            {
+                if (ir.TryGetStringImm(1, out var imm))
+                {
+                    var strName = Generator.AddStringConstant(imm);
+                    var strAddr = new MemoryLocation(strName);
+                    Emit(new Instructions.Lea(reg, strAddr));
+                }
+                else
+                {
+                    throw new NotImplementedException();
+                }
+                break;
+            }
+            case PyType.Boolean:
+            {
+                if (ir.TryGetBoolImm(1, out var imm))
+                {
+                    Emit(new Instructions.Mov(reg, imm ? 1 : 0));
+                }
+                else
+                {
+                    var name = ir.GetName(1);
+                    var address = _memoryMap[name];
+                    Emit(new Instructions.Mov(reg, address));
+                }
+                break;
+            }
+            default:
+                throw new NotImplementedException();
+        }
+    }
+
+    public void GenStore(IrInstruction ir)
+    {
+        var name = ir.GetName(0);
+        var address = _memoryMap[name];
+        var type = ir.GetType(2);
+
+        switch (type)
+        {
+            case PyType.Int:
+            {
+                if (ir.TryGetIntImm(1, out var imm))
+                {
+                    Emit(new Instructions.Mov(address, imm));
                 }
                 else
                 {
@@ -582,10 +578,9 @@ public class CodeGenerator
             }
             case PyType.Boolean:
             {
-                if (value is ImmediateOperand<bool> imm)
+                if (ir.TryGetBoolImm(1, out var imm))
                 {
-                    var intVal = imm.Value ? 1 : 0;
-                    Emit(new Instructions.Mov(address, intVal));
+                    Emit(new Instructions.Mov(address, imm ? 1 : 0));
                 }
                 else
                 {
@@ -596,10 +591,10 @@ public class CodeGenerator
             }
             case PyType.Float:
             {
-                if (value is ImmediateOperand<float> imm)
+                if (ir.TryGetFloatImm(1, out var imm))
                 {
                     var reg = GetRealRegister(ir, 3);
-                    var floatName = Generator.AddFloatConstant(imm.Value);
+                    var floatName = Generator.AddFloatConstant(imm);
                     //TODO: Is pxor really necessary?
                     Emit(new Instructions.Pxor(reg, reg));
                     Emit(new Instructions.Movss(reg, new MemoryLocation(floatName)));
@@ -625,13 +620,13 @@ public class CodeGenerator
     
     public void GenCall(IrInstruction ir)
     {
-        var label = ir.GetOperandAt<LabelOperand>(0).Label;
+        var label = ir.GetLabel(0);
         
         switch (label)
         {
             case "print":
             {
-                var type = ir.GetOperandAt<TypeOperand>(2).Type;
+                var type = ir.GetType(2);
                 GenPrint(type);
                 break;
             }
