@@ -89,7 +89,7 @@ public class Context
     }
     
     public int CurrentOffset { get; set; }
-    public readonly Instructions.Size OffsetSize = Instructions.Sizes.QWord;
+    public readonly Size OffsetSize = Sizes.QWord;
 
     public MemoryLocation AllocateOnStack()
     {

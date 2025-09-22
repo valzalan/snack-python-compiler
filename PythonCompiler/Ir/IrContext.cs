@@ -16,7 +16,7 @@ public class IrContext
     public int CurrentOffset { get; set; }
     
     //TODO: Remove?
-    public readonly Instructions.Size OffsetSize = Instructions.Sizes.QWord;
+    public readonly Size OffsetSize = Sizes.QWord;
 
     public Variable GetVariable(string name)
     {

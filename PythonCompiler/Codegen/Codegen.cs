@@ -1,5 +1,6 @@
 using PythonCompiler.Assembly;
 using PythonCompiler.Ir;
+using PythonCompiler.PythonAst;
 
 namespace PythonCompiler.Codegen;
 
@@ -100,6 +101,16 @@ public class CodeGenerator
     {
         switch (ir.Op)
         {
+            case IrOp.Move:
+            case IrOp.Add:
+            case IrOp.Mult:
+            case IrOp.BitAnd:
+            case IrOp.BitOr:
+            case IrOp.BitXor:
+            case IrOp.And:
+            case IrOp.Or:
+                GenBasicRegOp(ir);
+                break;
             case IrOp.Load:
                 GenLoad(ir);
                 break;
@@ -109,35 +120,17 @@ public class CodeGenerator
             case IrOp.Convert:
                 GenConvert(ir);
                 break;
-            case IrOp.Move:
-                GenMove(ir);
-                break;
             case IrOp.Call:
                 Emit(AsmOp.Call, ir.GetLabel(0));
                 break;
-            case IrOp.Add:
-                GenAdd(ir);
-                break;
             case IrOp.Sub:
                 GenSub(ir);
-                break;
-            case IrOp.Mult:
-                GenMult(ir);
                 break;
             case IrOp.Div:
                 GenDiv(ir);
                 break;
             case IrOp.Mod:
                 GenMod(ir);
-                break;
-            case IrOp.BitAnd:
-                GenBitAnd(ir);
-                break;
-            case IrOp.BitOr:
-                GenBitOr(ir);
-                break;
-            case IrOp.BitXor:
-                GenBitXor(ir);
                 break;
             case IrOp.LShift:
                 GenLshift(ir);
@@ -153,12 +146,6 @@ public class CodeGenerator
                 break;
             case IrOp.Invert:
                 GenInvert(ir);
-                break;
-            case IrOp.And:
-                GenAnd(ir);
-                break;
-            case IrOp.Or:
-                GenOr(ir);
                 break;
             case IrOp.Compare:
                 GenCompare(ir);
@@ -214,41 +201,46 @@ public class CodeGenerator
         switch (ir.Op)
         {
             case IrOp.Jump:
-            Emit(AsmOp.Jmp, ir.GetLabel(0));
-            break;
+                Emit(AsmOp.Jmp, ir.GetLabel(0));
+                break;
             case IrOp.JmpEq:
-            Emit(AsmOp.Je, ir.GetLabel(0));
-            break;
+                Emit(AsmOp.Je, ir.GetLabel(0));
+                break;
             case IrOp.JmpNotEq:
-            Emit(AsmOp.Jne, ir.GetLabel(0));
-            break;
+                Emit(AsmOp.Jne, ir.GetLabel(0));
+                break;
             case IrOp.JmpGreater:
-            Emit(AsmOp.Jg, ir.GetLabel(0));
-            break;
+                Emit(AsmOp.Jg, ir.GetLabel(0));
+                break;
             case IrOp.JmpGreaterEq:
-            Emit(AsmOp.Jge, ir.GetLabel(0));
-            break;
+                Emit(AsmOp.Jge, ir.GetLabel(0));
+                break;
             case IrOp.JmpLess:
-            Emit(AsmOp.Jl, ir.GetLabel(0));
-            break;
+                Emit(AsmOp.Jl, ir.GetLabel(0));
+                break;
             case IrOp.JmpLessEq:
-            Emit(AsmOp.Jle, ir.GetLabel(0));
-            break;
+                Emit(AsmOp.Jle, ir.GetLabel(0));
+                break;
         }
     }
     
-    private void GenMove(IrInstruction ir)
+    private void GenBasicRegOp(IrInstruction ir)
     {
-        var dst = GetRealRegister(ir, 0);
-        var src = GetRealRegister(ir, 1);
+        var leftReg = GetRealRegister(ir, 0);
+        var rightReg = GetRealRegister(ir, 1);
         
-        if (!dst.IsXmmRegister)
-        { 
-            Emit(AsmOp.Mov, dst, src);
-        }
-        else
+        var op = ir.Op.ToAsmOp(leftReg.IsXmmRegister);
+        Emit(op, leftReg, rightReg);
+
+        if (ir.Operands.Count == 3)
         {
-            Emit(AsmOp.Movss, dst, src);
+            var destReg = GetRealRegister(ir, 2);
+            //TODO: Remove check, delete redundant ops in a later step.
+            if (!leftReg.Equals(destReg))
+            {
+                var movOp = IrOp.Move.ToAsmOp(destReg.IsXmmRegister);
+                Emit(movOp, destReg, leftReg);
+            }
         }
     }
     
@@ -279,33 +271,6 @@ public class CodeGenerator
             Emit(AsmOp.Comiss, leftReg, rightReg);
         }
     }
-    
-    private void GenOr(IrInstruction ir)
-    {
-        var leftReg = GetRealRegister(ir, 0);
-        var rightReg = GetRealRegister(ir, 1);
-        var destReg = GetRealRegister(ir, 2);
-        
-        Emit(AsmOp.Or, leftReg, rightReg);
-        // TODO: Load map pointer and variable name pointer
-        // Emit(new Instructions.Mov());
-        // if (ir.Type == typeof(UnknownType))
-        // {
-        //     // Emit(new Instructions.Call(Generator.GetSymbolTypeLabel));
-        //     // TODO: Compare and jump based on returned type value?
-        // }
-        Emit(AsmOp.Mov, destReg, leftReg);
-    }
-    
-    private void GenAnd(IrInstruction ir)
-    {
-        var leftReg = GetRealRegister(ir, 0);
-        var rightReg = GetRealRegister(ir, 1);
-        var destReg = GetRealRegister(ir, 2);
-        
-        Emit(AsmOp.And, leftReg, rightReg);
-        Emit(AsmOp.Mov, destReg, leftReg);
-    }
 
     private void GenRshift(IrInstruction ir)
     {
@@ -326,36 +291,6 @@ public class CodeGenerator
         
         Emit(AsmOp.Mov, Registers.RCX, rightReg);
         Emit(AsmOp.Sal, leftReg, Registers.CL);
-        Emit(AsmOp.Mov, destReg, leftReg);
-    }
-
-    private void GenBitXor(IrInstruction ir)
-    {
-        var leftReg = GetRealRegister(ir, 0);
-        var rightReg = GetRealRegister(ir, 1);
-        var destReg = GetRealRegister(ir, 2);
-        
-        Emit(AsmOp.Xor, leftReg, rightReg);
-        Emit(AsmOp.Mov, destReg, leftReg);
-    }
-
-    private void GenBitOr(IrInstruction ir)
-    {
-        var leftReg = GetRealRegister(ir, 0);
-        var rightReg = GetRealRegister(ir, 1);
-        var destReg = GetRealRegister(ir, 2);
-        
-        Emit(AsmOp.Or, leftReg, rightReg);
-        Emit(AsmOp.Mov, destReg, leftReg);
-    }
-
-    private void GenBitAnd(IrInstruction ir)
-    {
-        var leftReg = GetRealRegister(ir, 0);
-        var rightReg = GetRealRegister(ir, 1);
-        var destReg = GetRealRegister(ir, 2);
-        
-        Emit(AsmOp.And, leftReg, rightReg);
         Emit(AsmOp.Mov, destReg, leftReg);
     }
 
@@ -411,7 +346,6 @@ public class CodeGenerator
         else
         {
             var tempReg = GetRealRegister(ir, 1);
-
             Emit(AsmOp.Movss, tempReg, Generator.SignBitMask32);
             Emit(AsmOp.Xorps, reg, tempReg);
         }
@@ -422,57 +356,22 @@ public class CodeGenerator
         var leftReg = GetRealRegister(ir, 0);
         var rightReg = GetRealRegister(ir, 1);
 
-        var leftType = ir.GetType(2);
-        var rightType = ir.GetType(3);
-        
-        if (rightType == PyType.Int && leftType == PyType.Float)
-        {
-            Emit(AsmOp.Cvtsi2ss, leftReg, rightReg);
-        }
-        else if (rightType == PyType.Int && leftType == PyType.Double)
-        {
-            Emit(AsmOp.Cvtsi2sd, leftReg, rightReg);
-        }
-        else if (rightType == PyType.Float && leftType == PyType.Int)
-        {
-            Emit(AsmOp.Cvttss2si, leftReg, rightReg);
-        }
-        else if (rightType == PyType.Float && leftType == PyType.Double)
-        {
-            Emit(AsmOp.Cvtss2sd, leftReg, rightReg);
-        }
-        else if (rightType == PyType.Double && leftType == PyType.Int)
-        {
-            Emit(AsmOp.Cvtsd2si, leftReg, rightReg);
-        }
-        else if (rightType == PyType.Double && leftType == PyType.Float)
-        {
-            Emit(AsmOp.Cvtsd2ss, leftReg, rightReg);
-        }
-        else
-        {
-            throw new NotImplementedException();
-        }
+        var toType = ir.GetType(2);
+        var fromType = ir.GetType(3);
+
+        var op = GetConversionOp(toType, fromType);
+        Emit(op, leftReg, rightReg);
     }
 
-    public void GenAdd(IrInstruction ir)
+    private AsmOp GetConversionOp(PyType toType, PyType fromType)
     {
-        var leftReg = GetRealRegister(ir, 0);
-        var rightReg = GetRealRegister(ir, 1);
-        var destReg = GetRealRegister(ir, 2);
-        
-        if (!leftReg.IsXmmRegister)
-        {
-            Emit(AsmOp.Add, leftReg, rightReg);
-            //TODO: Remove check, remove redundant instrs in later step
-            if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
-        }
-        else
-        {
-            Emit(AsmOp.Addss, leftReg, rightReg);
-            //TODO: Remove check, remove redundant instrs in later step
-            if(!leftReg.Equals(destReg)) Emit(AsmOp.Movss, destReg, leftReg);
-        }
+        if (fromType == PyType.Int && toType == PyType.Float) return AsmOp.Cvtsi2ss;
+        if (fromType == PyType.Int && toType == PyType.Double) return AsmOp.Cvtsi2sd;
+        if (fromType == PyType.Float && toType == PyType.Int) return AsmOp.Cvttss2si;
+        if (fromType == PyType.Float && toType == PyType.Double) return AsmOp.Cvtss2sd;
+        if (fromType == PyType.Double && toType == PyType.Int) return AsmOp.Cvtsd2si;
+        if (fromType == PyType.Double && toType == PyType.Float) return AsmOp.Cvtsd2ss;
+        throw new NotImplementedException();
     }
     
     public void GenSub(IrInstruction ir)
@@ -486,15 +385,13 @@ public class CodeGenerator
                 var rightReg = GetRealRegister(ir, 1);
                 Emit(AsmOp.Sub, leftReg, rightReg);
                 var destReg = GetRealRegister(ir, 2);
-                //TODO: Remove check, remove redundant instrs in later step
-                if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
+                Emit(AsmOp.Mov, destReg, leftReg);
             }
             else
             {
                 Emit(AsmOp.Sub, leftReg, ir.GetIntImm(1));
                 var destReg = GetRealRegister(ir, 2);
-                //TODO: Remove check, remove redundant instrs in later step
-                if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
+                Emit(AsmOp.Mov, destReg, leftReg);
             }
         }
         else
@@ -503,26 +400,7 @@ public class CodeGenerator
             var destReg = GetRealRegister(ir, 2);
 
             Emit(AsmOp.Subss, leftReg, rightReg);
-            //TODO: Remove check, remove redundant instrs in later step
-            if(!leftReg.Equals(destReg)) Emit(AsmOp.Movss, destReg, leftReg);
-        }
-    }
-    
-    public void GenMult(IrInstruction ir)
-    {
-        var leftReg = GetRealRegister(ir, 0);
-        var rightReg = GetRealRegister(ir, 1);
-        var destReg = GetRealRegister(ir, 2);
-        
-        if (!leftReg.IsXmmRegister)
-        {
-            Emit(AsmOp.Imul, leftReg, rightReg);
-            if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
-        }
-        else
-        {
-            Emit(AsmOp.Mulss, leftReg, rightReg);
-            if(!leftReg.Equals(destReg)) Emit(AsmOp.Movss, destReg, leftReg);
+            Emit(AsmOp.Movss, destReg, leftReg);
         }
     }
     
@@ -542,7 +420,7 @@ public class CodeGenerator
         else
         {
             Emit(AsmOp.Divss, leftReg, rightReg);
-            if(!leftReg.Equals(destReg)) Emit(AsmOp.Movss, destReg, leftReg);
+            Emit(AsmOp.Movss, destReg, leftReg);
         }
     }
     

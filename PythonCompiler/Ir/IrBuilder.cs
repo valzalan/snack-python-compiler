@@ -127,7 +127,7 @@ public class IrBuilder
         {
             GenCompare(compare);
             //TODO: Multiple compare operators?
-            var op = compare.Operators[0].ConvertToIrOp(false);
+            var op = compare.Operators[0].ToIrOp(false);
             Emit(op, loopBodyLabel);
         }
         else
@@ -298,7 +298,7 @@ public class IrBuilder
         {
             GenCompare(compare);
             //TODO: Multiple compare operators?
-            var op = compare.Operators[0].ConvertToIrOp(true);
+            var op = compare.Operators[0].ToIrOp(true);
             Emit(op, label);
         }
         else
@@ -532,7 +532,7 @@ public class IrBuilder
             // return type
             var reg2 = Context.GetNewVirtualRegister(false);
             LoadNode(boolOp.Values[i], reg2);
-            var op = boolOp.Operator.ConvertToIrOp();
+            var op = boolOp.Operator.ToIrOp();
             Emit(op, [register, reg2, register]);
         }
     }
@@ -616,7 +616,7 @@ public class IrBuilder
         // case BinaryOperators.MatMult:
         //     throw new NotImplementedException();
         
-        Emit(binOp.ConvertToIrOp(), [leftReg, rightReg, register]);
+        Emit(binOp.ToIrOp(), [leftReg, rightReg, register]);
     }
     
     public VirtualRegister Load(string name)

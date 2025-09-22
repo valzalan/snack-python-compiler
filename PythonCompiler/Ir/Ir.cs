@@ -382,6 +382,19 @@ public class IrInstruction
         return GetOperandAt<RegisterOperand>(pos).Register;
     }
 
+    public bool TryGetRegister(int pos, out VirtualRegister reg)
+    {
+        //TODO: Add operand count check to IsXAt methods?
+        if (Operands.Count > pos && IsRegisterAt(pos))
+        {
+            reg = GetRegister(pos);
+            return true;
+        }
+
+        reg = null;
+        return false;
+    }
+
     public int GetIntImm(int pos)
     {
         return GetOperandAt<ImmediateOperand<int>>(pos).Value;

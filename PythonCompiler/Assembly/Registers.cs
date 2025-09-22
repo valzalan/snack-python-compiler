@@ -10,7 +10,7 @@ public class Register : IOperand
         IsXmmRegister = isXmmRegister;
     }
     
-    public Register(string name, Instructions.Size size, bool isXmmRegister = false)
+    public Register(string name, Size size, bool isXmmRegister = false)
     {
         Name = name;
         Size = size;
@@ -19,7 +19,7 @@ public class Register : IOperand
 
     public string Name { get; }
     //TODO: How do sizes work for xmm regs? What are we currently using this stuff for?
-    public Instructions.Size Size { get; } = Instructions.Sizes.QWord;
+    public Size Size { get; } = Sizes.QWord;
 
     public override string ToString() => Name;
     
@@ -44,7 +44,7 @@ public class MemoryLocation : IOperand
         Offset = offset;
     }
 
-    public MemoryLocation(Register baseRegister, Register indexRegister, Instructions.Size scale, int offset)
+    public MemoryLocation(Register baseRegister, Register indexRegister, Size scale, int offset)
     {
         Base = baseRegister;
         Index = indexRegister;
@@ -58,8 +58,11 @@ public class MemoryLocation : IOperand
     
     public Register? Base;
     public Register? Index;
-    public Instructions.Size? Scale;
+    public Size? Scale;
+    
     public int Offset;
+    
+    public Size Size { get; } = Sizes.QWord;
     
     public override string ToString()
     {
@@ -95,33 +98,33 @@ public static class Registers
     
     // Return
     public static Register RAX = new("rax");
-    public static Register EAX => new("eax", Instructions.Sizes.DWord);
-    public static Register AL => new("al", Instructions.Sizes.Word);
+    public static Register EAX => new("eax", Sizes.DWord);
+    public static Register AL => new("al", Sizes.Word);
     
     // First int arg
     public static Register RDI => new("rdi");
-    public static Register EDI => new("edi", Instructions.Sizes.DWord);
+    public static Register EDI => new("edi", Sizes.DWord);
     
     // Second int arg
     public static Register RSI => new("rsi");
-    public static Register ESI => new("esi", Instructions.Sizes.DWord);
+    public static Register ESI => new("esi", Sizes.DWord);
     
     // Third int arg
     public static Register RDX => new("rdx");
-    public static Register EDX => new("edx", Instructions.Sizes.DWord);
+    public static Register EDX => new("edx", Sizes.DWord);
 
     // Fourth int arg, loop counter
     public static Register RCX => new("rcx");
-    public static Register ECX = new("ecx", Instructions.Sizes.DWord);
-    public static Register CL => new("cl", Instructions.Sizes.Byte);
+    public static Register ECX = new("ecx", Sizes.DWord);
+    public static Register CL => new("cl", Sizes.Byte);
     
     // Fifth int arg
     public static Register R8 => new("r8");
-    public static Register R8d => new("r8d", Instructions.Sizes.DWord);
+    public static Register R8d => new("r8d", Sizes.DWord);
 
     // Sixth int arg
     public static Register R9 => new("r9");
-    public static Register R9d => new("r9d", Instructions.Sizes.DWord);
+    public static Register R9d => new("r9d", Sizes.DWord);
     
     #endregion
 
@@ -132,43 +135,43 @@ public static class Registers
     #region CalleeOwned
     
     public static Register R10 => new("r10");
-    public static Register R10d => new("r10d", Instructions.Sizes.DWord);
+    public static Register R10d => new("r10d", Sizes.DWord);
     public static Register R11 => new("r11");
-    public static Register R11d => new("r11d", Instructions.Sizes.DWord);
+    public static Register R11d => new("r11d", Sizes.DWord);
     
     #endregion
         
     #region CallerOwned
         
     public static Register R12 => new("r12");
-    public static Register R12d => new("r12d", Instructions.Sizes.DWord);
+    public static Register R12d => new("r12d", Sizes.DWord);
     public static Register R13 => new("r13");
-    public static Register R13d => new("r13d", Instructions.Sizes.DWord);
+    public static Register R13d => new("r13d", Sizes.DWord);
     public static Register R14 => new("r14");
-    public static Register R14d => new("r14d", Instructions.Sizes.DWord);
+    public static Register R14d => new("r14d", Sizes.DWord);
     public static Register R15 => new("r15");
-    public static Register R15d => new("r15d", Instructions.Sizes.DWord);
+    public static Register R15d => new("r15d", Sizes.DWord);
 
     #endregion
     
     #region FloatingPoint
 
-    public static Register Xmm0 => new("xmm0", Instructions.Sizes.DWord, true);
-    public static Register Xmm1 => new("xmm1", Instructions.Sizes.DWord, true);
-    public static Register Xmm2 => new("xmm2", Instructions.Sizes.DWord, true);
-    public static Register Xmm3 => new("xmm3", Instructions.Sizes.DWord, true);
-    public static Register Xmm4 => new("xmm4", Instructions.Sizes.DWord, true);
-    public static Register Xmm5 => new("xmm5", Instructions.Sizes.DWord, true);
-    public static Register Xmm6 => new("xmm6", Instructions.Sizes.DWord, true);
-    public static Register Xmm7 => new("xmm7", Instructions.Sizes.DWord, true);
-    public static Register Xmm8 => new("xmm8", Instructions.Sizes.DWord, true);
-    public static Register Xmm9 => new("xmm9", Instructions.Sizes.DWord, true);
-    public static Register Xmm10 => new("xmm10", Instructions.Sizes.DWord, true);
-    public static Register Xmm11 => new("xmm11", Instructions.Sizes.DWord, true);
-    public static Register Xmm12 => new("xmm12", Instructions.Sizes.DWord, true);
-    public static Register Xmm13 => new("xmm13", Instructions.Sizes.DWord, true);
-    public static Register Xmm14 => new("xmm14", Instructions.Sizes.DWord, true);
-    public static Register Xmm15 => new("xmm15", Instructions.Sizes.DWord, true);
+    public static Register Xmm0 => new("xmm0", Sizes.DWord, true);
+    public static Register Xmm1 => new("xmm1", Sizes.DWord, true);
+    public static Register Xmm2 => new("xmm2", Sizes.DWord, true);
+    public static Register Xmm3 => new("xmm3", Sizes.DWord, true);
+    public static Register Xmm4 => new("xmm4", Sizes.DWord, true);
+    public static Register Xmm5 => new("xmm5", Sizes.DWord, true);
+    public static Register Xmm6 => new("xmm6", Sizes.DWord, true);
+    public static Register Xmm7 => new("xmm7", Sizes.DWord, true);
+    public static Register Xmm8 => new("xmm8", Sizes.DWord, true);
+    public static Register Xmm9 => new("xmm9", Sizes.DWord, true);
+    public static Register Xmm10 => new("xmm10", Sizes.DWord, true);
+    public static Register Xmm11 => new("xmm11", Sizes.DWord, true);
+    public static Register Xmm12 => new("xmm12", Sizes.DWord, true);
+    public static Register Xmm13 => new("xmm13", Sizes.DWord, true);
+    public static Register Xmm14 => new("xmm14", Sizes.DWord, true);
+    public static Register Xmm15 => new("xmm15", Sizes.DWord, true);
 
     #endregion
     

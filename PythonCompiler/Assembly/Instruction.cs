@@ -30,8 +30,6 @@ public class ImmOperand : IOperand
     public override string ToString() => Value.ToString();
 }
 
-// JObb az a operand listás cuccli, de hogy korlátozzuk, hogy milyen operandokat kaphat? megéri?
-
 public class Instruction
 {
     public AsmOp Op;
@@ -68,24 +66,19 @@ public class Instruction
         }
         else
         {
-            //TODO: Simplify
             if (Operand1 is MemoryLocation && Operand2 is Register r1)
             {
                 result += $" {r1.Size} {Operand1}, {Operand2}";
             }
-
-            if (Operand1 is MemoryLocation && Operand2 is ImmOperand)
+            else if (Operand1 is MemoryLocation m && Operand2 is ImmOperand)
             {
-                var sizeStr = Instructions.Sizes.QWord;
-                result += $" {sizeStr} {Operand1}, {Operand2}";
+                result += $" {m.Size} {Operand1}, {Operand2}";
             }
-
-            if (Operand1 is Register r2 && Operand2 is MemoryLocation)
+            else if (Operand1 is Register r2 && Operand2 is MemoryLocation)
             {
                 result += $" {Operand1}, {r2.Size} {Operand2}";
             }
-
-            if ((Operand1 is Register && Operand2 is Register) || (Operand1 is Register && Operand2 is ImmOperand))
+            else
             {
                 result += $" {Operand1}, {Operand2}";
             }
@@ -94,4 +87,27 @@ public class Instruction
         result += "\n";
         return result;
     }
+}
+
+// Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
+public class Size
+{
+    public Size(string name, int bytes)
+    {
+        Name = name;
+        Bytes = bytes;
+    }
+
+    public string Name;
+    public int Bytes;
+
+    public override string ToString() => Name;
+}
+
+public static class Sizes
+{
+    public static Size Byte = new("BYTE", 1);
+    public static Size Word = new("WORD", 2);
+    public static Size DWord = new("DWORD", 4);
+    public static Size QWord = new("QWORD", 8);
 }

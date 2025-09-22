@@ -482,7 +482,7 @@ public static class PythonAstExtensions
         }
     }
 
-    public static IrOp ConvertToIrOp(this BooleanOperator boolOp)
+    public static IrOp ToIrOp(this BooleanOperator boolOp)
     {
         switch (boolOp)
         {
@@ -495,7 +495,7 @@ public static class PythonAstExtensions
         }
     }
 
-    public static IrOp ConvertToIrOp(this BinaryOperator binOp)
+    public static IrOp ToIrOp(this BinaryOperator binOp)
     {
         switch (binOp)
         {
@@ -543,7 +543,7 @@ public static class PythonAstExtensions
         }
     }
 
-    public static IrOp ConvertToIrOp(this ComparisonOperator comparison, bool invert)
+    public static IrOp ToIrOp(this ComparisonOperator comparison, bool invert)
     {
         switch (comparison)
         {
@@ -559,6 +559,43 @@ public static class PythonAstExtensions
                 return invert ? IrOp.JmpLessEq : IrOp.JmpGreater;
             case ComparisonOperators.GtE:
                 return invert ? IrOp.JmpLess : IrOp.JmpGreaterEq;
+            default:
+                throw new NotImplementedException();
+        }
+    }
+
+    public static AsmOp ToAsmOp(this IrOp op, bool isFloat = false)
+    {
+        switch (op)
+        {
+            case IrOp.Add:
+                return isFloat ? AsmOp.Addss : AsmOp.Add;
+            case IrOp.Sub:
+                return isFloat ? AsmOp.Subss : AsmOp.Sub;
+            case IrOp.Mult:
+                return isFloat ? AsmOp.Mulss : AsmOp.Imul;
+            case IrOp.Div:
+                return isFloat ? AsmOp.Divss : AsmOp.Idiv;
+            case IrOp.Compare:
+                return isFloat ? AsmOp.Comiss : AsmOp.Cmp;
+            case IrOp.Move:
+                return isFloat ? AsmOp.Movss : AsmOp.Mov;
+            case IrOp.BitAnd:
+                return AsmOp.And;
+            case IrOp.BitOr:
+                return AsmOp.Or;
+            case IrOp.BitXor:
+                return AsmOp.Xor;
+            case IrOp.LShift:
+                return AsmOp.Sal;
+            case IrOp.RShift:
+                return AsmOp.Sar;
+            case IrOp.And:
+                return AsmOp.And;
+            case IrOp.Or:
+                return AsmOp.Or;
+            case IrOp.Invert:
+                return AsmOp.Not;
             default:
                 throw new NotImplementedException();
         }
