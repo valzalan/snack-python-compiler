@@ -74,10 +74,10 @@ public class CodeGenerator
         {
             foreach (var operand in instr.Operands)
             {
-                if (operand is NameOperand n && !_memoryMap.ContainsKey(n.Name))
+                if (operand is Variable v && !_memoryMap.ContainsKey(v.Name))
                 {
                     var address = Context.AllocateOnStack();
-                    _memoryMap.Add(n.Name, address);
+                    _memoryMap.Add(v.Name, address);
                 }
             }
         }

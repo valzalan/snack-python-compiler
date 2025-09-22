@@ -389,7 +389,7 @@ public class IrBuilder
                         // }
                     }
 
-                    Emit(IrOp.Call, new LabelOperand(name.Id));
+                    Emit(IrOp.Call, new Label(name.Id));
                     break;
             }
         }
@@ -730,22 +730,10 @@ public class IrBuilder
     {
         IrInstructions.Add(new IrInstruction(op));
     }
-
-    public void Emit(IrOp op, List<Operand> operands)
-    {
-        var ir = new IrInstruction(op, operands);
-        IrInstructions.Add(ir);
-    }
     
-    public void Emit(IrOp op, Operand operand)
+    public void Emit(IrOp op, IIrOperand operand)
     {
         var ir = new IrInstruction(op, operand);
-        IrInstructions.Add(ir);
-    }
-
-    public void Emit(IrOp op, object operand)
-    {
-        var ir = new IrInstruction(op, [operand]);
         IrInstructions.Add(ir);
     }
     

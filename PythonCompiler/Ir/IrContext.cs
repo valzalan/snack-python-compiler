@@ -2,6 +2,34 @@ using PythonCompiler.Assembly;
 
 namespace PythonCompiler.Ir;
 
+public class Variable : IIrOperand
+{
+    public string Name;
+    public PyType Type { get; set; }
+    
+    public List<PyType> ItemTypes = [];
+
+    public override string ToString()
+    {
+        var result = $"{Name} ({Enum.GetName(Type)})";
+        
+        if (Type == PyType.List)
+        {
+            var itemTypeStr = "[";
+            for (var i = 1; i < ItemTypes.Count; i++)
+            {
+                var type = ItemTypes[i];
+                itemTypeStr += $"{type}";
+                if (i != ItemTypes.Count - 1) itemTypeStr += ", ";
+            }
+            itemTypeStr += "]";
+            result += $", {itemTypeStr}";
+        }
+
+        return result;
+    }
+}
+
 public class IrContext
 {
     private int _virtualRegisterCount;
@@ -47,17 +75,17 @@ public class IrContext
         return $".L{_generatedLocalLabelCounter++}";
     }
 
-    public LabelOperand GetNewLocalLabel()
+    public Label GetNewLocalLabel()
     {
-        return new LabelOperand(GetNewLocalLabelName());
+        return new Label(GetNewLocalLabelName());
     }
     
     // private int _tempVarCount;
     // public string GetNewTempVarName() => $"temp{_tempVarCount++}";
     
     
-    public LabelOperand CurrentLoopEndLabel;
-    public LabelOperand CurrentNextLoopLabel;
+    public Label CurrentLoopEndLabel;
+    public Label CurrentNextLoopLabel;
 
     public void PrintStatus()
     {

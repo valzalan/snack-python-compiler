@@ -1,35 +1,6 @@
 namespace PythonCompiler.Assembly;
 
-
-// TODO: FOR WHOLE PROJECT, avoid ToString overloads and create methods for each use case returning strings. ToLineString, ToOperandString?
 // TODO: Check tests for sal and sar ops!
-
-public class Label : IOperand
-{
-    public Label(string name)
-    {
-        Name = name;
-    }
-
-    public string Name;
-    
-    public override string ToString() => Name;
-}
-
-public interface IOperand;
-
-public class ImmOperand : IOperand
-{
-    public ImmOperand(int value)
-    {
-        Value = value;
-    }
-
-    public int Value;
-
-    public override string ToString() => Value.ToString();
-}
-
 public class Instruction
 {
     public AsmOp Op;
