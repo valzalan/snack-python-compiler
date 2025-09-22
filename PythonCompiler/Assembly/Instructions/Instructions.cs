@@ -1,7 +1,179 @@
 namespace PythonCompiler.Assembly;
 
-//NOTE: NASM, 64bit 
-public static partial class Instructions
+//NOTE: NASM, 64bit
+
+//TODO:?
+// For strings:
+// MOVSB, MOVSW, MOVSD 
+
+public enum AsmOp
+{
+    Call,
+    Push,
+    Pop,
+    Leave,
+    Ret,
+    Lea,
+    Syscall,
+    Neg,
+    Cdq,
+    
+    // Moves
+    // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
+    
+    // Memory - Register
+    // Memory - Immediate
+    // Register - Memory
+    // Register - Immediate
+    // Register - Register
+    Mov,
+    
+    // NOTE: Move if not sign (SF=0).
+    // Register - Register
+    // Register - Memory
+    Cmovns,
+    
+    // XmmRegister - XmmRegister
+    // XmmRegister - Memory
+    // Memory - XmmRegister
+    Movss,
+    
+    // Push a value onto the FPU register stack
+    Fld,
+    
+    // https://www.felixcloutier.com/x86/fst:fstp
+    // Store single precision floating point value in memory, and pop FPU register stack
+    Fstp,
+    
+    // Conversions
+    
+    // Convert float to double
+    // XmmRegister - Memory
+    // XmmRegister - XmmRegister
+    Cvtss2sd,
+    
+    // Convert double to float
+    // XmmRegister - Memory
+    // XmmRegister - XmmRegister
+    Cvtsd2ss,
+    
+    // Convert int to float
+    // XmmRegister - Memory
+    // XmmRegister - Register
+    Cvtsi2ss,
+    
+    // Convert int to double
+    // XmmRegister - Memory
+    // XmmRegister - Register
+    Cvtsi2sd,
+    
+    // Convert double to int
+    // Register - Memory
+    // Register - XmmRegister
+    Cvtsd2si,
+    
+    // Convert float to int with truncation
+    // Register - Memory
+    // Register - XmmRegister
+    Cvttss2si,
+    
+    // Arithmetic
+    // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
+    
+    // Register - Register
+    // Register - Memory
+    // Register - Immediate
+    // Memory - Register
+    // Memory - Immediate
+    Add,
+    
+    // XmmRegister - XmmRegister
+    // XmmRegister - Memory
+    Addss,
+    
+    // Register - Register
+    // Register - Memory
+    // Register - Immediate
+    // Memory - Register
+    // Memory - Immediate
+    // ...
+    Sub,
+    
+    // XmmRegister - XmmRegister
+    // XmmRegister - Memory
+    Subss,
+    
+    // Register - Register
+    // Register - Memory
+    // Register - Immediate
+    // ...
+    Imul,
+    
+    // XmmRegister - XmmRegister
+    // XmmRegister - Memory
+    Mulss,
+    
+    // NOTE:
+    // Divides the (signed) value in the AX, DX:AX, or EDX:EAX (dividend) by the source operand (divisor)
+    // and stores the result in the AX (AH:AL), DX:AX, or EDX:EAX registers.
+    Idiv,
+    
+    // XmmRegister - XmmRegister
+    // XmmRegister - Memory
+    Divss,
+    
+    // https://www.felixcloutier.com/x86/fprem
+    // Computes the remainder obtained from dividing the value in the ST(0) register (the dividend) by the value in
+    // the ST(1) register (the divisor or modulus), and stores the result in ST(0).
+    Fprem,
+    
+    // Compare
+    // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
+    
+    // Register - Register
+    // Register - Memory
+    // Register - Immediate
+    // Memory - Register
+    // Memory - Immediate
+    Cmp,
+    
+    // XmmRegister - XmmRegister
+    // XmmRegister - Memory
+    Comiss,
+    
+    // Jumps
+    // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
+    // NOTE: There are some very similarly-named instructions like JB (Jump if Below) and JL (Jump if Less),
+    // and the difference is that JB is used for unsigned AND FLOATING POINT? comparisons, and JL is used for signed comparisons.
+
+    Jmp,
+    Je,
+    Jne,
+    Jg,
+    Jge,
+    Jl,
+    Jle,
+    Jbe,
+    Jb,
+    Ja,
+    Jnb,
+    Jp,
+    Jnp,
+    
+    // Logic
+    // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
+    And,
+    Or,
+    Xor,
+    Pxor,
+    Xorps,
+    Not,
+    Sal,
+    Sar,
+}
+
+//TODO: Rename
+public static class Instructions
 {
     // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
     
@@ -25,195 +197,5 @@ public static partial class Instructions
         public int Bytes;
 
         public override string ToString() => Name;
-    }
-
-    public class Call : SingleOperandInstruction
-    {
-        public Call(Label label) : base(label)
-        {
-        }
-
-        public Call(string label) : base(new Label(label))
-        {
-        }
-        
-        public override string OpCode => "call";
-    }
-    
-    public class Push : SingleOperandInstruction
-    {
-        public Push(int immediateValue) : base(immediateValue)
-        {
-        }
-        
-        public Push(Register register) : base(register)
-        {
-        }
-
-        public Push(MemoryLocation memoryLocation) : base(memoryLocation)
-        {
-        }
-        
-        public override string OpCode => "push";
-    }
-    
-    public class Pop : SingleOperandInstruction
-    {
-        public Pop(Register register) : base(register)
-        {
-        }
-        
-        public Pop(MemoryLocation memoryLocation) : base(memoryLocation)
-        {
-        }
-
-        public override string OpCode => "pop";
-    }
-    
-    public class Leave : Instruction
-    {
-        public override string OpCode => "leave";
-    }
-    
-    public class Ret : Instruction
-    {
-        public override string OpCode => "ret";
-    }
-    
-    public class Lea : DoubleOperandInstruction
-    {
-        public Lea(Register destination, MemoryLocation source) : base(destination, source)
-        {
-        }
-
-        public override string OpCode => "lea";
-    }
-
-    public class SysCall : Instruction
-    {
-        public override string OpCode => "syscall";
-    }
-    
-    public class Neg : SingleOperandInstruction
-    {
-        public Neg(Register register) : base(register)
-        {
-        }
-
-        public override string OpCode => "neg";
-    }
-    
-    public class Cdq : Instruction
-    {
-        public override string OpCode => "cdq";
-    }
-
-    // Convert float to double
-    public class Cvtss2sd : DoubleOperandInstruction
-    {
-        // Combinations:
-        // XmmRegister - Memory
-        // XmmRegister - XmmRegister
-        
-        public Cvtss2sd(Register destination, MemoryLocation source) : base(destination, source)
-        {
-        }
-
-        public Cvtss2sd(Register destination, Register source) : base(destination, source)
-        {
-        }
-
-        public override string OpCode => "cvtss2sd";
-    }
-    
-    // Convert double to float
-    public class Cvtsd2ss : DoubleOperandInstruction
-    {
-        // Combinations:
-        // XmmRegister - Memory
-        // XmmRegister - XmmRegister
-        
-        public Cvtsd2ss(Register destination, MemoryLocation source) : base(destination, source)
-        {
-        }
-
-        public Cvtsd2ss(Register destination, Register source) : base(destination, source)
-        {
-        }
-
-        public override string OpCode => "cvtsd2ss";
-    }
-    
-    // Convert int to float
-    public class Cvtsi2ss : DoubleOperandInstruction
-    {
-        // Combinations:
-        // XmmRegister - Memory
-        // XmmRegister - Register
-        
-        public Cvtsi2ss(Register destination, MemoryLocation source) : base(destination, source)
-        {
-        }
-
-        public Cvtsi2ss(Register destination, Register source) : base(destination, source)
-        {
-        }
-
-        public override string OpCode => "cvtsi2ss";
-    }
-    
-    // Convert int to double
-    public class Cvtsi2sd : DoubleOperandInstruction
-    {
-        // Combinations:
-        // XmmRegister - Memory
-        // XmmRegister - Register
-        
-        public Cvtsi2sd(Register destination, MemoryLocation source) : base(destination, source)
-        {
-        }
-    
-        public Cvtsi2sd(Register destination, Register source) : base(destination, source)
-        {
-        }
-    
-        public override string OpCode => "cvtsi2sd";
-    }
-    
-    // Convert double to int
-    public class Cvtsd2si : DoubleOperandInstruction
-    {
-        // Combinations:
-        // Register - Memory
-        // Register - XmmRegister
-        
-        public Cvtsd2si(Register destination, MemoryLocation source) : base(destination, source)
-        {
-        }
-    
-        public Cvtsd2si(Register destination, Register source) : base(destination, source)
-        {
-        }
-    
-        public override string OpCode => "cvtsd2si";
-    }
-    
-    
-    // Convert float to int with truncation
-    public class Cvttss2si : DoubleOperandInstruction
-    {
-        // Combinations:
-        // Register - Memory
-        // Register - XmmRegister
-        
-        public Cvttss2si(Register destination, MemoryLocation source) : base(destination, source)
-        {
-        }
-
-        public Cvttss2si(Register destination, Register source) : base(destination, source)
-        {
-        }
-
-        public override string OpCode => "cvttss2si";
     }
 }

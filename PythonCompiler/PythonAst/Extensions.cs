@@ -482,33 +482,33 @@ public static class PythonAstExtensions
         }
     }
 
-    public static Operation ConvertToOp(this BooleanOperator boolOp)
+    public static IrOp ConvertToIrOp(this BooleanOperator boolOp)
     {
         switch (boolOp)
         {
             case BooleanOperators.And:
-                return Operation.And;
+                return IrOp.And;
             case BooleanOperators.Or:
-                return Operation.Or;
+                return IrOp.Or;
             default:
                 throw new NotImplementedException();
         }
     }
 
-    public static Operation ConvertToOp(this BinaryOperator binOp)
+    public static IrOp ConvertToIrOp(this BinaryOperator binOp)
     {
         switch (binOp)
         {
             case BinaryOperators.Add:
-                return Operation.Add;
+                return IrOp.Add;
             case BinaryOperators.Sub:
-                return Operation.Sub;
+                return IrOp.Sub;
             case BinaryOperators.Mult:
-                return Operation.Mult;
+                return IrOp.Mult;
             case BinaryOperators.Div:
-                return Operation.Div;
+                return IrOp.Div;
             case BinaryOperators.Mod:
-                return Operation.Mod;
+                return IrOp.Mod;
             // case BinaryOperators.Pow:
             //     Emit(Operation.Convert, [VirtualRegister.FloatArg1, leftReg, PyType.Double, leftType]);
             //     Emit(Operation.Convert, [VirtualRegister.FloatArg2, rightReg, PyType.Double, rightType]);
@@ -525,40 +525,40 @@ public static class PythonAstExtensions
             //     throw new NotImplementedException();
             // &
             case BinaryOperators.BitAnd:
-                return Operation.BitAnd;
+                return IrOp.BitAnd;
             // |
             case BinaryOperators.BitOr:
-                return Operation.BitOr;
+                return IrOp.BitOr;
             // ^
             case BinaryOperators.BitXor:
-                return Operation.BitXor;
+                return IrOp.BitXor;
             // <<
             case BinaryOperators.LShift:
-                return Operation.LShift;
+                return IrOp.LShift;
             // >>
             case BinaryOperators.RShift:
-                return Operation.RShift;
+                return IrOp.RShift;
             default:
                 throw new NotImplementedException();
         }
     }
 
-    public static Operation ConvertToOp(this ComparisonOperator comparison, bool invert)
+    public static IrOp ConvertToIrOp(this ComparisonOperator comparison, bool invert)
     {
         switch (comparison)
         {
             case ComparisonOperators.Eq:
-                return invert ? Operation.JmpNotEq : Operation.JmpEq;
+                return invert ? IrOp.JmpNotEq : IrOp.JmpEq;
             case ComparisonOperators.NotEq:
-                return invert ? Operation.JmpEq : Operation.JmpNotEq;
+                return invert ? IrOp.JmpEq : IrOp.JmpNotEq;
             case ComparisonOperators.Lt:
-                return invert ? Operation.JmpGreaterEq : Operation.JmpLess;
+                return invert ? IrOp.JmpGreaterEq : IrOp.JmpLess;
             case ComparisonOperators.LtE:
-                return invert ? Operation.JmpGreater : Operation.JmpLessEq;
+                return invert ? IrOp.JmpGreater : IrOp.JmpLessEq;
             case ComparisonOperators.Gt:
-                return invert ? Operation.JmpLessEq : Operation.JmpGreater;
+                return invert ? IrOp.JmpLessEq : IrOp.JmpGreater;
             case ComparisonOperators.GtE:
-                return invert ? Operation.JmpLess : Operation.JmpGreaterEq;
+                return invert ? IrOp.JmpLess : IrOp.JmpGreaterEq;
             default:
                 throw new NotImplementedException();
         }

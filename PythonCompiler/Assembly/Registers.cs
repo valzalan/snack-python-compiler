@@ -2,7 +2,7 @@ namespace PythonCompiler.Assembly;
 
 //TODO: Add XmmRegister as a separate class!
 
-public class Register
+public class Register : IOperand
 {
     public Register(string name, bool isXmmRegister = false)
     {
@@ -31,7 +31,7 @@ public class Register
     }
 }
 
-public class MemoryLocation
+public class MemoryLocation : IOperand
 {
     public MemoryLocation(string dataLabel)
     {

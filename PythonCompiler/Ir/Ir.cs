@@ -2,7 +2,7 @@ using PythonCompiler.Assembly;
 
 namespace PythonCompiler.Ir;
 
-public enum Operation
+public enum IrOp
 {
     // [reg, reg / value / name, type]
     Load,
@@ -189,6 +189,7 @@ public class Variable
     }
 }
 
+// TODO: Use empty interface instead? 
 public abstract class Operand
 {
 }
@@ -273,20 +274,20 @@ public class TypeOperand : Operand
 
 public class IrInstruction
 {
-    public IrInstruction(Operation operation)
+    public IrInstruction(IrOp op)
     {
-        Operation = operation;
+        Op = op;
     }
     
-    public IrInstruction(Operation operation, object operand)
+    public IrInstruction(IrOp op, object operand)
     {
-        Operation = operation;
+        Op = op;
         Operands = [ConvertObjToOperand(operand)];
     }
     
-    public IrInstruction(Operation operation, List<object> operands)
+    public IrInstruction(IrOp op, List<object> operands)
     {
-        Operation = operation;
+        Op = op;
         var operandList = new List<Operand>();
         foreach (var obj in operands)
         {
@@ -295,7 +296,7 @@ public class IrInstruction
         Operands = operandList;
     }
 
-    public Operation Operation;
+    public IrOp Op;
     
     public List<Operand> Operands = [];
     
@@ -354,11 +355,18 @@ public class IrInstruction
         return Operands[pos] is TypeOperand;
     }
 
-    public string GetLabel(int pos)
+    //TODO:?
+    public Label GetLabel(int pos)
+    {
+        return new Label(GetLabelStr(pos));
+    }
+
+    //TODO:?
+    public string GetLabelStr(int pos)
     {
         return GetOperandAt<LabelOperand>(pos).Label;
     }
-
+    
     public PyType GetType(int pos)
     {
         return GetOperandAt<TypeOperand>(pos).Type;
@@ -441,12 +449,12 @@ public class IrInstruction
     
     public override string ToString()
     {
-        if (Operation == Operation.Label)
+        if (Op == IrOp.Label)
         {
-            return GetLabel(0);
+            return GetLabelStr(0);
         }
         
-        var result = Enum.GetName(Operation);
+        var result = Enum.GetName(Op);
         for(var i = 0; i < Operands.Count; i++)
         {
             if (i != 0) result += ",";
