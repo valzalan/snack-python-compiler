@@ -139,22 +139,22 @@ public class CodeGenerator
             case Operation.Jump:
                 Emit(new Instructions.Jmp(ir.GetLabel(0)));
                 break;
-            case Operation.JumpIfEqual:
+            case Operation.JmpEq:
                 Emit(new Instructions.Je(ir.GetLabel(0)));
                 break;
-            case Operation.JumpIfNotEqual:
+            case Operation.JmpNotEq:
                 Emit(new Instructions.Jne(ir.GetLabel(0)));
                 break;
-            case Operation.JumpIfGreater:
+            case Operation.JmpGreater:
                 Emit(new Instructions.Jg(ir.GetLabel(0)));
                 break;
-            case Operation.JumpIfGreaterOrEqual:
+            case Operation.JmpGreaterEq:
                 Emit(new Instructions.Jge(ir.GetLabel(0)));
                 break;
-            case Operation.JumpIfLess:
+            case Operation.JmpLess:
                 Emit(new Instructions.Jl(ir.GetLabel(0)));
                 break;
-            case Operation.JumpIfLessOrEqual:
+            case Operation.JmpLessEq:
                 Emit(new Instructions.Jle(ir.GetLabel(0)));
                 break;
             case Operation.Label:

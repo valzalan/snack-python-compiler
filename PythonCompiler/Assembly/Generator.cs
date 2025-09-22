@@ -150,6 +150,29 @@ public class Generator
     public static string GetDataDeclaration(string value, string name) => $"    {name}: db \"{value}\", 0\n";
     public static string GetDataDeclaration(float value, string name) =>  $"    {name}: dd {value}\n";
     public static string GetDataDeclaration(int value, string name) =>    $"    {name}: dd {value}\n";
+
+    public static Label GetPrintLabelForType(PyType type)
+    {
+        switch (type)
+        {
+            case PyType.Int:
+                return PrintIntLabel;
+            case PyType.Float:
+                return PrintFloatLabel;
+            case PyType.Boolean:
+                return PrintBoolLabel;
+            case PyType.String:
+                return PrintLabel;
+            // case PyType.Double:
+            //     break;
+            // case PyType.List:
+            //     break;
+            // case PyType.Unknown:
+            //     break;
+            default:
+                throw new NotImplementedException();
+        }
+    }
 }
 
 public class Subroutine

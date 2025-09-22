@@ -51,17 +51,17 @@ public enum Operation
     //TODO: Should we introduce Jbe, Jb, Jp and family OR keep these somewhat abstract and switch in codegen?
     // If the ir's purpose is to abstract away the switching logic for floating point then we should keep these abstract as well.
     // CHECK if there's any difference between the pairs (or if they're even pairs?)
-    JumpIfNotEqual,
+    JmpNotEq,
     // [label]
-    JumpIfEqual,
+    JmpEq,
     // [label]
-    JumpIfGreaterOrEqual,
+    JmpGreaterEq,
     // [label]
-    JumpIfGreater,
+    JmpGreater,
     // [label]
-    JumpIfLessOrEqual,
+    JmpLessEq,
     // [label]
-    JumpIfLess,
+    JmpLess,
     // []
     Return,
     // [reg, (...) reg]

@@ -126,30 +126,9 @@ public class IrBuilder
         if (whileNode.Test is Compare compare)
         {
             GenCompare(compare);
-        
-            switch (compare.Operators[0])
-            {
-                case ComparisonOperators.Eq:
-                    Emit(Operation.JumpIfEqual, loopBodyLabel);
-                    break;
-                case ComparisonOperators.NotEq:
-                    Emit(Operation.JumpIfNotEqual, loopBodyLabel);
-                    break;
-                case ComparisonOperators.Lt:
-                    Emit(Operation.JumpIfLess, loopBodyLabel);
-                    break;
-                case ComparisonOperators.LtE:
-                    Emit(Operation.JumpIfLessOrEqual, loopBodyLabel);
-                    break;
-                case ComparisonOperators.Gt:
-                    Emit(Operation.JumpIfGreater, loopBodyLabel);
-                    break;
-                case ComparisonOperators.GtE:
-                    Emit(Operation.JumpIfGreaterOrEqual, loopBodyLabel);
-                    break;
-                default:
-                    throw new NotImplementedException();
-            }
+            //TODO: Multiple compare operators?
+            var op = compare.Operators[0].ConvertToOp(false);
+            Emit(op, loopBodyLabel);
         }
         else
         {
@@ -158,7 +137,7 @@ public class IrBuilder
             LoadNode(whileNode.Test, reg);
             //TODO: Compare to 0 and invert switch cases?
             Emit(Operation.Compare, [reg, 1]);
-            Emit(Operation.JumpIfEqual, loopBodyLabel);
+            Emit(Operation.JmpEq, loopBodyLabel);
         }
         
         Emit(Operation.Label, loopEndLabel);
@@ -265,16 +244,16 @@ public class IrBuilder
         var decreasingLabel = Context.GetNewLocalLabel();
 
         Emit(Operation.Compare, [incReg, 0]);
-        Emit(Operation.JumpIfLess, decreasingLabel);
+        Emit(Operation.JmpLess, decreasingLabel);
         
         Emit(Operation.Compare, [loopReg, endReg]);
-        Emit(Operation.JumpIfLess, loopBodyLabel);
+        Emit(Operation.JmpLess, loopBodyLabel);
         
         Emit(Operation.Jump, loopEndLabel);
         
         Emit(Operation.Label, decreasingLabel);
         Emit(Operation.Compare, [loopReg, endReg]);
-        Emit(Operation.JumpIfGreater, loopBodyLabel);
+        Emit(Operation.JmpGreater, loopBodyLabel);
         
         Emit(Operation.Label, loopEndLabel);
     }
@@ -309,48 +288,18 @@ public class IrBuilder
     
     public void GenIf(If node)
     {
-        var hasOrElse = node.OrElse.Any();
+        var hasOrElse = node.OrElse.Count != 0;
 
-        LabelOperand label, endLabel, elseLabel = null;
-            
-        if (hasOrElse)
-        {
-            elseLabel = Context.GetNewLocalLabel();
-            endLabel = Context.GetNewLocalLabel();
-            label = elseLabel;
-        }
-        else
-        {
-            endLabel = Context.GetNewLocalLabel();
-            label = endLabel;
-        }
+        var endLabel = Context.GetNewLocalLabel();
+        var elseLabel = Context.GetNewLocalLabel();
+        var label = hasOrElse ? elseLabel : endLabel;
         
         if (node.Test is Compare compare)
         {
             GenCompare(compare);
-            switch (compare.Operators[0])
-            {
-                case ComparisonOperators.Eq:
-                    Emit(Operation.JumpIfNotEqual, label);
-                    break;
-                case ComparisonOperators.NotEq:
-                    Emit(Operation.JumpIfEqual, label);
-                    break;
-                case ComparisonOperators.Lt:
-                    Emit(Operation.JumpIfGreaterOrEqual, label);
-                    break;
-                case ComparisonOperators.LtE:
-                    Emit(Operation.JumpIfGreater, label);
-                    break;
-                case ComparisonOperators.Gt:
-                    Emit(Operation.JumpIfLessOrEqual, label);
-                    break;
-                case ComparisonOperators.GtE:
-                    Emit(Operation.JumpIfLess, label);
-                    break;
-                default:
-                    throw new NotImplementedException();
-            }
+            //TODO: Multiple compare operators?
+            var op = compare.Operators[0].ConvertToOp(true);
+            Emit(op, label);
         }
         else
         {
@@ -358,22 +307,19 @@ public class IrBuilder
             var reg = Context.GetNewVirtualRegister(type == PyType.Float);
             LoadNode(node.Test, reg);
             Emit(Operation.Compare, [reg, 0]);
-            Emit(Operation.JumpIfEqual, label);
+            Emit(Operation.JmpEq, label);
         }
+        
+        Build(node.Body);
         
         if (hasOrElse)
         {
-            Build(node.Body);
             Emit(Operation.Jump, endLabel);
             Emit(Operation.Label, elseLabel);
             Build(node.OrElse);
-            Emit(Operation.Label, endLabel);
         }
-        else
-        {
-            Build(node.Body);
-            Emit(Operation.Label, endLabel);
-        }
+        
+        Emit(Operation.Label, endLabel);
     }
 
     //TODO: Handle multiple comparisons
@@ -385,6 +331,8 @@ public class IrBuilder
             
         var rightType = compare.Comparators[0].GetNodeType(Context);
         var rightReg = Context.GetNewVirtualRegister(rightType == PyType.Float);
+        
+        //TODO: Multiple compare operators?
         LoadNode(compare.Comparators[0], rightReg);
             
         if (rightType == PyType.Float && leftType == PyType.Int)
@@ -456,30 +404,7 @@ public class IrBuilder
         var type = node.GetNodeType(Context);
         var vreg = new VirtualRegister(RegisterType.Argument, 0, type == PyType.Float);
         LoadNode(node, vreg);
-        
-        switch (type)
-        {
-            case PyType.Int:
-                Emit(Operation.Call, Generator.PrintIntLabel);
-                break;
-            case PyType.Float:
-                Emit(Operation.Call, Generator.PrintFloatLabel);
-                break;
-            case PyType.Boolean:
-                Emit(Operation.Call, Generator.PrintBoolLabel);
-                break;
-            case PyType.String:
-                Emit(Operation.Call, Generator.PrintLabel);
-                break;
-            // case PyType.Double:
-            //     break;
-            // case PyType.List:
-            //     break;
-            // case PyType.Unknown:
-            //     break;
-            default:
-                throw new NotImplementedException();
-        }
+        Emit(Operation.Call, Generator.GetPrintLabelForType(type));
         
         // NOTE: Print newline
         Emit(Operation.Load, [VirtualRegister.Arg1, 10, PyType.Int]);
@@ -539,13 +464,12 @@ public class IrBuilder
                     break;
                 case Call call:
                     GenCall(call);
+                    //TODO: Remove this check, redundant instructions should be removed at a later step (peephole?)
                     if (destination.Type != RegisterType.Return)
                     {
                         var retReg = new VirtualRegister(RegisterType.Return, type == PyType.Float);
                         Emit(Operation.Move, [destination, retReg]);
                     }
-                    // if(!register.Equals(Registers.RAX)) Emit(new Instructions.Mov(register, Registers.RAX));
-                    // type = ValueType.Int;
                     break;
                 case List list:
                     throw new NotImplementedException();
@@ -608,15 +532,8 @@ public class IrBuilder
             // return type
             var reg2 = Context.GetNewVirtualRegister(false);
             LoadNode(boolOp.Values[i], reg2);
-            switch (boolOp.Operator)
-            {
-                case BooleanOperators.And:
-                    Emit(Operation.And, [register, reg2, register]);
-                    break;
-                case BooleanOperators.Or:
-                    Emit(Operation.Or, [register, reg2, register]);
-                    break;
-            }
+            var op = boolOp.Operator.ConvertToOp();
+            Emit(op, [register, reg2, register]);
         }
     }
 
@@ -655,11 +572,11 @@ public class IrBuilder
         }
     }
 
-    public void LoadBinOp(BinaryOperator op, Node leftNode, Node rightNode, PyType resultType, VirtualRegister register)
+    public void LoadBinOp(BinaryOperator binOp, Node leftNode, Node rightNode, PyType resultType, VirtualRegister register)
     {
         var leftType = leftNode.GetNodeType(Context);
         var rightType = rightNode.GetNodeType(Context);
-        var isDiv = op is BinaryOperators.Div;
+        var isDiv = binOp is BinaryOperators.Div;
         
         var leftReg = Context.GetNewVirtualRegister(leftType == PyType.Float);
         LoadNode(leftNode, leftReg);
@@ -680,63 +597,26 @@ public class IrBuilder
             rightReg = freg;
             rightType = PyType.Float;
         }
-
-        // var resultType = binOp.GetNodeType(Context);
-
-        switch (op)
+        
+        if (binOp is BinaryOperators.Pow)
         {
-            case BinaryOperators.Add:
-                Emit(Operation.Add, [leftReg, rightReg, register]);
-                break;
-            case BinaryOperators.Sub:
-                Emit(Operation.Sub, [leftReg, rightReg, register]);
-                break;
-            case BinaryOperators.Mult:
-                Emit(Operation.Mult, [leftReg, rightReg, register]);
-                break;
-            case BinaryOperators.Div:
-                Emit(Operation.Div, [leftReg, rightReg, register]);
-                break;
-            case BinaryOperators.Mod:
-                Emit(Operation.Mod, [leftReg, rightReg, register]);
-                break;
-            case BinaryOperators.Pow:
-                Emit(Operation.Convert, [VirtualRegister.FloatArg1, leftReg, PyType.Double, leftType]);
-                Emit(Operation.Convert, [VirtualRegister.FloatArg2, rightReg, PyType.Double, rightType]);
-                Emit(Operation.Call, [Generator.PowLabel]);
-                Emit(Operation.Convert, [register, VirtualRegister.FloatReturn, resultType, PyType.Double]);
-                break;
-            // //TODO: Check
-            // case BinaryOperators.FloorDiv:
-            //     Emit(new Instructions.Mov(Registers.RAX, leftReg));
-            //     Emit(new Instructions.Cdq());
-            //     Emit(new Instructions.Idiv(rightReg));
-            //     return Registers.RAX;
-            // case BinaryOperators.MatMult:
-            //     throw new NotImplementedException();
-            // &
-            case BinaryOperators.BitAnd:
-                Emit(Operation.BitAnd, [leftReg, rightReg, register]);
-                break;
-            // |
-            case BinaryOperators.BitOr:
-                Emit(Operation.BitOr, [leftReg, rightReg, register]);
-                break;
-            // ^
-            case BinaryOperators.BitXor:
-                Emit(Operation.BitXor, [leftReg, rightReg, register]);
-                break;
-            // <<
-            case BinaryOperators.LShift:
-                Emit(Operation.LShift, [leftReg, rightReg, register]);
-                break;
-            // >>
-            case BinaryOperators.RShift:
-                Emit(Operation.RShift, [leftReg, rightReg, register]);
-                break;
-            default:
-                throw new NotImplementedException();
+            Emit(Operation.Convert, [VirtualRegister.FloatArg1, leftReg, PyType.Double, leftType]);
+            Emit(Operation.Convert, [VirtualRegister.FloatArg2, rightReg, PyType.Double, rightType]);
+            Emit(Operation.Call, [Generator.PowLabel]);
+            Emit(Operation.Convert, [register, VirtualRegister.FloatReturn, resultType, PyType.Double]);
+            return;
         }
+        
+        // //TODO: Check
+        // case BinaryOperators.FloorDiv:
+        //     Emit(new Instructions.Mov(Registers.RAX, leftReg));
+        //     Emit(new Instructions.Cdq());
+        //     Emit(new Instructions.Idiv(rightReg));
+        //     return Registers.RAX;
+        // case BinaryOperators.MatMult:
+        //     throw new NotImplementedException();
+        
+        Emit(binOp.ConvertToOp(), [leftReg, rightReg, register]);
     }
     
     public VirtualRegister Load(string name)

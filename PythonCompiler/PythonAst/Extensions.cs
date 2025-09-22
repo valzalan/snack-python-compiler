@@ -241,10 +241,10 @@ public static class PythonAstExtensions
 
         if (node is BinOp binOp)
         {
-            var leftStr = binOp.Left.TryGetStringValue(out string leftStrVal);
-            var leftInt = binOp.Left.TryGetIntValue(out int leftIntVal);
-            var rightStr = binOp.Right.TryGetStringValue(out string rightStrVal);
-            var rightInt = binOp.Right.TryGetIntValue(out int rightIntVal);
+            var leftStr = binOp.Left.TryGetStringValue(out var leftStrVal);
+            var leftInt = binOp.Left.TryGetIntValue(out var leftIntVal);
+            var rightStr = binOp.Right.TryGetStringValue(out var rightStrVal);
+            var rightInt = binOp.Right.TryGetIntValue(out var rightIntVal);
 
             if (leftStr && rightStr && binOp.Operator is BinaryOperators.Add)
             {
@@ -420,7 +420,7 @@ public static class PythonAstExtensions
                 if (types.All(v => v == PyType.Boolean)) return PyType.Boolean;
                 return PyType.Unknown;
             }
-            case Compare compare:
+            case Compare:
                 return PyType.Boolean;
             case Call:
                 //TODO: Other return types
@@ -479,6 +479,88 @@ public static class PythonAstExtensions
         else
         {
             throw new ArgumentException();
+        }
+    }
+
+    public static Operation ConvertToOp(this BooleanOperator boolOp)
+    {
+        switch (boolOp)
+        {
+            case BooleanOperators.And:
+                return Operation.And;
+            case BooleanOperators.Or:
+                return Operation.Or;
+            default:
+                throw new NotImplementedException();
+        }
+    }
+
+    public static Operation ConvertToOp(this BinaryOperator binOp)
+    {
+        switch (binOp)
+        {
+            case BinaryOperators.Add:
+                return Operation.Add;
+            case BinaryOperators.Sub:
+                return Operation.Sub;
+            case BinaryOperators.Mult:
+                return Operation.Mult;
+            case BinaryOperators.Div:
+                return Operation.Div;
+            case BinaryOperators.Mod:
+                return Operation.Mod;
+            // case BinaryOperators.Pow:
+            //     Emit(Operation.Convert, [VirtualRegister.FloatArg1, leftReg, PyType.Double, leftType]);
+            //     Emit(Operation.Convert, [VirtualRegister.FloatArg2, rightReg, PyType.Double, rightType]);
+            //     Emit(Operation.Call, [Generator.PowLabel]);
+            //     Emit(Operation.Convert, [register, VirtualRegister.FloatReturn, resultType, PyType.Double]);
+            //     break;
+            // //TODO: Check
+            // case BinaryOperators.FloorDiv:
+            //     Emit(new Instructions.Mov(Registers.RAX, leftReg));
+            //     Emit(new Instructions.Cdq());
+            //     Emit(new Instructions.Idiv(rightReg));
+            //     return Registers.RAX;
+            // case BinaryOperators.MatMult:
+            //     throw new NotImplementedException();
+            // &
+            case BinaryOperators.BitAnd:
+                return Operation.BitAnd;
+            // |
+            case BinaryOperators.BitOr:
+                return Operation.BitOr;
+            // ^
+            case BinaryOperators.BitXor:
+                return Operation.BitXor;
+            // <<
+            case BinaryOperators.LShift:
+                return Operation.LShift;
+            // >>
+            case BinaryOperators.RShift:
+                return Operation.RShift;
+            default:
+                throw new NotImplementedException();
+        }
+    }
+
+    public static Operation ConvertToOp(this ComparisonOperator comparison, bool invert)
+    {
+        switch (comparison)
+        {
+            case ComparisonOperators.Eq:
+                return invert ? Operation.JmpNotEq : Operation.JmpEq;
+            case ComparisonOperators.NotEq:
+                return invert ? Operation.JmpEq : Operation.JmpNotEq;
+            case ComparisonOperators.Lt:
+                return invert ? Operation.JmpGreaterEq : Operation.JmpLess;
+            case ComparisonOperators.LtE:
+                return invert ? Operation.JmpGreater : Operation.JmpLessEq;
+            case ComparisonOperators.Gt:
+                return invert ? Operation.JmpLessEq : Operation.JmpGreater;
+            case ComparisonOperators.GtE:
+                return invert ? Operation.JmpLess : Operation.JmpGreaterEq;
+            default:
+                throw new NotImplementedException();
         }
     }
 }

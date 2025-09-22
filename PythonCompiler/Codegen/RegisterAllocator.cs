@@ -58,6 +58,7 @@ public static class RegisterAllocator
         return result;
     }
 
+    //TODO: Optimize
     public static bool CheckLiveness(string vregName, List<IrInstruction> ir)
     {
         foreach (var instr in ir)
