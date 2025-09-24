@@ -27,6 +27,9 @@ public class Instruction
         Operand2 = operand2;
     }
 
+    //TODO: In case of too much foot shooting, use this template and make constructors private, Enum based emit would still be possible with a switch in emit method
+    // public static Instruction Mov(Register reg1, Register reg2) => new(AsmOp.Mov, reg1, reg2);
+
     //TODO: dont use tostring?
     public override string ToString()
     {

@@ -371,7 +371,7 @@ public static class PythonAstExtensions
         return res;
     }
     
-    //TODO: Rename to GetPyType?
+    //TODO: Rename to GetPyType? Or get result type? This is for getting the type that will represent the result?
     public static PyType GetNodeType(this Node node, IrContext context)
     {
         switch (node)
@@ -543,7 +543,7 @@ public static class PythonAstExtensions
         }
     }
 
-    public static IrOp ToIrOp(this ComparisonOperator comparison, bool invert)
+    public static IrOp ToIrOp(this ComparisonOperator comparison, bool invert, bool isFloat)
     {
         switch (comparison)
         {
@@ -552,12 +552,28 @@ public static class PythonAstExtensions
             case ComparisonOperators.NotEq:
                 return invert ? IrOp.JmpEq : IrOp.JmpNotEq;
             case ComparisonOperators.Lt:
+                if (isFloat)
+                {
+                    return invert ? IrOp.JmpAboveEq : IrOp.JmpBelow;
+                }
                 return invert ? IrOp.JmpGreaterEq : IrOp.JmpLess;
             case ComparisonOperators.LtE:
+                if (isFloat)
+                {
+                    return invert ? IrOp.JmpAbove : IrOp.JmpBelowEq;
+                }
                 return invert ? IrOp.JmpGreater : IrOp.JmpLessEq;
             case ComparisonOperators.Gt:
+                if (isFloat)
+                {
+                    return invert ? IrOp.JmpBelowEq : IrOp.JmpAbove;
+                }
                 return invert ? IrOp.JmpLessEq : IrOp.JmpGreater;
             case ComparisonOperators.GtE:
+                if (isFloat)
+                {
+                    return invert ? IrOp.JmpBelow : IrOp.JmpAboveEq;
+                }
                 return invert ? IrOp.JmpLess : IrOp.JmpGreaterEq;
             default:
                 throw new NotImplementedException();
@@ -580,6 +596,28 @@ public static class PythonAstExtensions
                 return isFloat ? AsmOp.Comiss : AsmOp.Cmp;
             case IrOp.Move:
                 return isFloat ? AsmOp.Movss : AsmOp.Mov;
+            case IrOp.Jump:
+                return AsmOp.Jmp;
+            case IrOp.JmpEq:
+                return AsmOp.Je;
+            case IrOp.JmpNotEq:
+                return AsmOp.Jne;
+            case IrOp.JmpGreater:
+                return AsmOp.Jg;
+            case IrOp.JmpAbove:
+                return AsmOp.Ja;
+            case IrOp.JmpGreaterEq:
+                return AsmOp.Jge;
+            case IrOp.JmpAboveEq:
+                return AsmOp.Jae;
+            case IrOp.JmpLess:
+                return AsmOp.Jl;
+            case IrOp.JmpBelow:
+                return AsmOp.Jb;
+            case IrOp.JmpLessEq:
+                return AsmOp.Jle;
+            case IrOp.JmpBelowEq:
+                return AsmOp.Jbe;
             case IrOp.BitAnd:
                 return AsmOp.And;
             case IrOp.BitOr:

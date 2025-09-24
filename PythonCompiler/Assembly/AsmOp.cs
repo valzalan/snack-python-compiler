@@ -156,7 +156,7 @@ public enum AsmOp
     Jbe,
     Jb,
     Ja,
-    Jnb,
+    Jae,
     Jp,
     Jnp,
     

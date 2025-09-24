@@ -126,8 +126,11 @@ public class IrBuilder
         if (whileNode.Test is Compare compare)
         {
             GenCompare(compare);
+            var lefType = compare.Left.GetNodeType(Context);
+            var rightType = compare.Comparators[0].GetNodeType(Context);
+            var isFloat = lefType == PyType.Float || rightType == PyType.Float;
             //TODO: Multiple compare operators?
-            var op = compare.Operators[0].ToIrOp(false);
+            var op = compare.Operators[0].ToIrOp(false, isFloat);
             Emit(op, loopBodyLabel);
         }
         else
@@ -297,8 +300,11 @@ public class IrBuilder
         if (node.Test is Compare compare)
         {
             GenCompare(compare);
+            var lefType = compare.Left.GetNodeType(Context);
+            var rightType = compare.Comparators[0].GetNodeType(Context);
+            var isFloat = lefType == PyType.Float || rightType == PyType.Float;
             //TODO: Multiple compare operators?
-            var op = compare.Operators[0].ToIrOp(true);
+            var op = compare.Operators[0].ToIrOp(true, isFloat);
             Emit(op, label);
         }
         else

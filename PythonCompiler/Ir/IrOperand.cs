@@ -5,6 +5,9 @@ namespace PythonCompiler.Ir;
 public interface IIrOperand;
 
 //TODO: Might be useless but keep for now
+//TODO: Could use the same Immediate operands for asm and ir operands maybe, but asm imm can only be int.
+// One benefit is we can simplify codegen code in a lot of places
+// No more refactors for now.
 public abstract class ImmediateOperand : IIrOperand;
 
 public class ImmediateOperand<T> : ImmediateOperand

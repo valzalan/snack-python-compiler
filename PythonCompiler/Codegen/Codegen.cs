@@ -151,25 +151,17 @@ public class CodeGenerator
                 GenCompare(ir);
                 break;
             case IrOp.Jump:
-                Emit(AsmOp.Jmp, ir.GetLabel(0));
-                break;
             case IrOp.JmpEq:
-                Emit(AsmOp.Je, ir.GetLabel(0));
-                break;
             case IrOp.JmpNotEq:
-                Emit(AsmOp.Jne, ir.GetLabel(0));
-                break;
             case IrOp.JmpGreater:
-                Emit(AsmOp.Jg, ir.GetLabel(0));
-                break;
+            case IrOp.JmpAbove:
             case IrOp.JmpGreaterEq:
-                Emit(AsmOp.Jge, ir.GetLabel(0));
-                break;
+            case IrOp.JmpAboveEq:
             case IrOp.JmpLess:
-                Emit(AsmOp.Jl, ir.GetLabel(0));
-                break;
+            case IrOp.JmpBelow:
             case IrOp.JmpLessEq:
-                Emit(AsmOp.Jle, ir.GetLabel(0));
+            case IrOp.JmpBelowEq:
+                Emit(ir.Op.ToAsmOp(), ir.GetLabel(0));
                 break;
             case IrOp.Label:
                 Emit(ir.GetLabel(0));
@@ -194,48 +186,60 @@ public class CodeGenerator
         }
     }
 
-    private void GenJump(IrInstruction ir)
-    {
-        var label = ir.GetLabel(0);
-
-        switch (ir.Op)
-        {
-            case IrOp.Jump:
-                Emit(AsmOp.Jmp, ir.GetLabel(0));
-                break;
-            case IrOp.JmpEq:
-                Emit(AsmOp.Je, ir.GetLabel(0));
-                break;
-            case IrOp.JmpNotEq:
-                Emit(AsmOp.Jne, ir.GetLabel(0));
-                break;
-            case IrOp.JmpGreater:
-                Emit(AsmOp.Jg, ir.GetLabel(0));
-                break;
-            case IrOp.JmpGreaterEq:
-                Emit(AsmOp.Jge, ir.GetLabel(0));
-                break;
-            case IrOp.JmpLess:
-                Emit(AsmOp.Jl, ir.GetLabel(0));
-                break;
-            case IrOp.JmpLessEq:
-                Emit(AsmOp.Jle, ir.GetLabel(0));
-                break;
-        }
-    }
+    // private void GenJump(IrInstruction ir)
+    // {
+    //     var label = ir.GetLabel(0);
+    //
+    //     switch (ir.Op)
+    //     {
+    //         case IrOp.Jump:
+    //             Emit(AsmOp.Jmp, ir.GetLabel(0));
+    //             break;
+    //         case IrOp.JmpEq:
+    //             Emit(AsmOp.Je, ir.GetLabel(0));
+    //             break;
+    //         case IrOp.JmpNotEq:
+    //             Emit(AsmOp.Jne, ir.GetLabel(0));
+    //             break;
+    //         case IrOp.JmpGreater:
+    //             Emit(AsmOp.Jg, ir.GetLabel(0));
+    //             break;
+    //         case IrOp.JmpGreaterEq:
+    //             Emit(AsmOp.Jge, ir.GetLabel(0));
+    //             break;
+    //         case IrOp.JmpLess:
+    //             Emit(AsmOp.Jl, ir.GetLabel(0));
+    //             break;
+    //         case IrOp.JmpLessEq:
+    //             Emit(AsmOp.Jle, ir.GetLabel(0));
+    //             break;
+    //     }
+    // }
     
+    //TODO: Keep our eyes on this one
     private void GenBasicRegOp(IrInstruction ir)
     {
         var leftReg = GetRealRegister(ir, 0);
-        var rightReg = GetRealRegister(ir, 1);
-        
         var op = ir.Op.ToAsmOp(leftReg.IsXmmRegister);
-        Emit(op, leftReg, rightReg);
+        
+        if (ir.IsRegisterAt(1))
+        {
+            var rightReg = GetRealRegister(ir, 1);
+            Emit(op, leftReg, rightReg);
+        }
+        else if(ir.TryGetIntImm(1, out var imm))
+        {
+            Emit(op, leftReg, imm);
+        }
+        else
+        {
+            throw new NotImplementedException();
+        }
 
         if (ir.Operands.Count == 3)
         {
             var destReg = GetRealRegister(ir, 2);
-            //TODO: Remove check, delete redundant ops in a later step.
+            //TODO: At some point, remove check, delete redundant ops in a later step.
             if (!leftReg.Equals(destReg))
             {
                 var movOp = IrOp.Move.ToAsmOp(destReg.IsXmmRegister);
@@ -244,6 +248,14 @@ public class CodeGenerator
         }
     }
     
+    //TODO: Floating point == and != is done in 2 steps in gcc, with ucomiss and parity jumps.
+    // Investigate why. It is currently working fine (simple examples) with comiss and je, jne
+    // movss   xmm0, DWORD PTR [rbp-16]
+    // ucomiss xmm0, DWORD PTR [rbp-12]
+    // jp      .L8
+    // movss   xmm0, DWORD PTR [rbp-16]
+    // ucomiss xmm0, DWORD PTR [rbp-12]
+    // je      .L4
     private void GenCompare(IrInstruction ir)
     {
         var leftReg = GetRealRegister(ir, 0);
@@ -377,31 +389,22 @@ public class CodeGenerator
     public void GenSub(IrInstruction ir)
     {
         var leftReg = GetRealRegister(ir, 0);
+
+        var op = IrOp.Sub.ToAsmOp(leftReg.IsXmmRegister);
         
-        if (!leftReg.IsXmmRegister)
+        if (ir.IsRegisterAt(1))
         {
-            if (ir.IsRegisterAt(1))
-            {
-                var rightReg = GetRealRegister(ir, 1);
-                Emit(AsmOp.Sub, leftReg, rightReg);
-                var destReg = GetRealRegister(ir, 2);
-                Emit(AsmOp.Mov, destReg, leftReg);
-            }
-            else
-            {
-                Emit(AsmOp.Sub, leftReg, ir.GetIntImm(1));
-                var destReg = GetRealRegister(ir, 2);
-                Emit(AsmOp.Mov, destReg, leftReg);
-            }
+            var rightReg = GetRealRegister(ir, 1);
+            Emit(op, leftReg, rightReg);
         }
         else
         {
-            var rightReg = GetRealRegister(ir, 1);
-            var destReg = GetRealRegister(ir, 2);
-
-            Emit(AsmOp.Subss, leftReg, rightReg);
-            Emit(AsmOp.Movss, destReg, leftReg);
+            Emit(op, leftReg, ir.GetIntImm(1));
         }
+        
+        var destReg = GetRealRegister(ir, 2);
+        var movOp = IrOp.Move.ToAsmOp(destReg.IsXmmRegister);
+        if(!leftReg.Equals(destReg)) Emit(movOp, destReg, leftReg);
     }
     
     public void GenDiv(IrInstruction ir)

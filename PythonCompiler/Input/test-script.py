@@ -6,6 +6,24 @@
 # print(arr[2])
 # print(arr[3])
 
+# a = 1.1
+# b = 1.1
+# 
+# if a <= b:
+#     print("first")
+# else:
+#     print("second")
+
+x = 3.300000
+if x != 3.3:
+    print("ajaj")
+    
+# TODO: !!!
+x = 1.1
+while x <= 5.5:
+    if x != 3.3:
+        print(x)
+    x = x + 1.1
 
 # 
 # x = 2
@@ -411,7 +429,7 @@
 #     if i == 3:
 #         break
 
-x = +1
+# x = +1
 
 # if 1.1 > 5.1:
 #     print("sad")
@@ -427,7 +445,7 @@ x = +1
 # 2.2
 # 3.3000000000000003
 # 4.4
-# TODO: !!!
+
 # x = 1.1
 # while x < 5.1:
 #     print(x)
