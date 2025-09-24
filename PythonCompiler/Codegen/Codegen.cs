@@ -185,36 +185,6 @@ public class CodeGenerator
                 throw new NotImplementedException();
         }
     }
-
-    // private void GenJump(IrInstruction ir)
-    // {
-    //     var label = ir.GetLabel(0);
-    //
-    //     switch (ir.Op)
-    //     {
-    //         case IrOp.Jump:
-    //             Emit(AsmOp.Jmp, ir.GetLabel(0));
-    //             break;
-    //         case IrOp.JmpEq:
-    //             Emit(AsmOp.Je, ir.GetLabel(0));
-    //             break;
-    //         case IrOp.JmpNotEq:
-    //             Emit(AsmOp.Jne, ir.GetLabel(0));
-    //             break;
-    //         case IrOp.JmpGreater:
-    //             Emit(AsmOp.Jg, ir.GetLabel(0));
-    //             break;
-    //         case IrOp.JmpGreaterEq:
-    //             Emit(AsmOp.Jge, ir.GetLabel(0));
-    //             break;
-    //         case IrOp.JmpLess:
-    //             Emit(AsmOp.Jl, ir.GetLabel(0));
-    //             break;
-    //         case IrOp.JmpLessEq:
-    //             Emit(AsmOp.Jle, ir.GetLabel(0));
-    //             break;
-    //     }
-    // }
     
     //TODO: Keep our eyes on this one
     private void GenBasicRegOp(IrInstruction ir)
@@ -292,7 +262,7 @@ public class CodeGenerator
         
         Emit(AsmOp.Mov, Registers.RCX, rightReg);
         Emit(AsmOp.Sar, leftReg, Registers.CL);
-        Emit(AsmOp.Mov, destReg, leftReg);
+        if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
     }
 
     private void GenLshift(IrInstruction ir)
@@ -303,7 +273,7 @@ public class CodeGenerator
         
         Emit(AsmOp.Mov, Registers.RCX, rightReg);
         Emit(AsmOp.Sal, leftReg, Registers.CL);
-        Emit(AsmOp.Mov, destReg, leftReg);
+        if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
     }
 
     private void GenMod(IrInstruction ir)
@@ -423,7 +393,7 @@ public class CodeGenerator
         else
         {
             Emit(AsmOp.Divss, leftReg, rightReg);
-            Emit(AsmOp.Movss, destReg, leftReg);
+            if(!leftReg.Equals(destReg)) Emit(AsmOp.Movss, destReg, leftReg);
         }
     }
     
