@@ -102,14 +102,28 @@ public class CodeGenerator
         switch (ir.Op)
         {
             case IrOp.Move:
+                GenMove(ir);
+                break;
             case IrOp.Add:
+                GenAdd(ir);
+                break;
             case IrOp.Mult:
+                GenMult(ir);
+                break;
             case IrOp.BitAnd:
+                GenBitAnd(ir);
+                break;
             case IrOp.BitOr:
+                GenBitOr(ir);
+                break;
             case IrOp.BitXor:
+                GenBitXor(ir);
+                break;
             case IrOp.And:
+                GenAnd(ir);
+                break;
             case IrOp.Or:
-                GenBasicRegOp(ir);
+                GenOr(ir);
                 break;
             case IrOp.Load:
                 GenLoad(ir);
@@ -186,36 +200,13 @@ public class CodeGenerator
         }
     }
     
-    //TODO: Keep our eyes on this one
-    private void GenBasicRegOp(IrInstruction ir)
+    private void GenMove(IrInstruction ir)
     {
-        var leftReg = GetRealRegister(ir, 0);
-        var op = ir.Op.ToAsmOp(leftReg.IsXmmRegister);
-        
-        if (ir.IsRegisterAt(1))
-        {
-            var rightReg = GetRealRegister(ir, 1);
-            Emit(op, leftReg, rightReg);
-        }
-        else if(ir.TryGetIntImm(1, out var imm))
-        {
-            Emit(op, leftReg, imm);
-        }
-        else
-        {
-            throw new NotImplementedException();
-        }
+        var dst = GetRealRegister(ir, 0);
+        var src = GetRealRegister(ir, 1);
 
-        if (ir.Operands.Count == 3)
-        {
-            var destReg = GetRealRegister(ir, 2);
-            //TODO: At some point, remove check, delete redundant ops in a later step.
-            if (!leftReg.Equals(destReg))
-            {
-                var movOp = IrOp.Move.ToAsmOp(destReg.IsXmmRegister);
-                Emit(movOp, destReg, leftReg);
-            }
-        }
+        var op = IrOp.Move.ToAsmOp(dst.IsXmmRegister);
+        Emit(op, dst, src);
     }
     
     //TODO: Floating point == and != is done in 2 steps in gcc, with ucomiss and parity jumps.
@@ -253,6 +244,27 @@ public class CodeGenerator
             Emit(AsmOp.Comiss, leftReg, rightReg);
         }
     }
+    
+    private void GenOr(IrInstruction ir)
+    {
+        var leftReg = GetRealRegister(ir, 0);
+        var rightReg = GetRealRegister(ir, 1);
+        var destReg = GetRealRegister(ir, 2);
+        
+        Emit(AsmOp.Or, leftReg, rightReg);
+       
+        if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
+    }
+    
+    private void GenAnd(IrInstruction ir)
+    {
+        var leftReg = GetRealRegister(ir, 0);
+        var rightReg = GetRealRegister(ir, 1);
+        var destReg = GetRealRegister(ir, 2);
+        
+        Emit(AsmOp.And, leftReg, rightReg);
+        if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
+    }
 
     private void GenRshift(IrInstruction ir)
     {
@@ -273,6 +285,36 @@ public class CodeGenerator
         
         Emit(AsmOp.Mov, Registers.RCX, rightReg);
         Emit(AsmOp.Sal, leftReg, Registers.CL);
+        if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
+    }
+    
+    private void GenBitXor(IrInstruction ir)
+    {
+        var leftReg = GetRealRegister(ir, 0);
+        var rightReg = GetRealRegister(ir, 1);
+        var destReg = GetRealRegister(ir, 2);
+        
+        Emit(AsmOp.Xor, leftReg, rightReg);
+        if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
+    }
+
+    private void GenBitOr(IrInstruction ir)
+    {
+        var leftReg = GetRealRegister(ir, 0);
+        var rightReg = GetRealRegister(ir, 1);
+        var destReg = GetRealRegister(ir, 2);
+        
+        Emit(AsmOp.Or, leftReg, rightReg);
+        if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
+    }
+
+    private void GenBitAnd(IrInstruction ir)
+    {
+        var leftReg = GetRealRegister(ir, 0);
+        var rightReg = GetRealRegister(ir, 1);
+        var destReg = GetRealRegister(ir, 2);
+        
+        Emit(AsmOp.And, leftReg, rightReg);
         if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
     }
 
@@ -356,6 +398,27 @@ public class CodeGenerator
         throw new NotImplementedException();
     }
     
+    public void GenAdd(IrInstruction ir)
+    {
+        var leftReg = GetRealRegister(ir, 0);
+
+        var op = IrOp.Add.ToAsmOp(leftReg.IsXmmRegister);
+        
+        if (ir.IsRegisterAt(1))
+        {
+            var rightReg = GetRealRegister(ir, 1);
+            Emit(op, leftReg, rightReg);
+        }
+        else
+        {
+            Emit(op, leftReg, ir.GetIntImm(1));
+        }
+        
+        var destReg = GetRealRegister(ir, 2);
+        var movOp = IrOp.Move.ToAsmOp(destReg.IsXmmRegister);
+        if(!leftReg.Equals(destReg)) Emit(movOp, destReg, leftReg);
+    }
+    
     public void GenSub(IrInstruction ir)
     {
         var leftReg = GetRealRegister(ir, 0);
@@ -375,6 +438,25 @@ public class CodeGenerator
         var destReg = GetRealRegister(ir, 2);
         var movOp = IrOp.Move.ToAsmOp(destReg.IsXmmRegister);
         if(!leftReg.Equals(destReg)) Emit(movOp, destReg, leftReg);
+    }
+    
+    //TODO: Immediate 2. operand?
+    public void GenMult(IrInstruction ir)
+    {
+        var leftReg = GetRealRegister(ir, 0);
+        var rightReg = GetRealRegister(ir, 1);
+        var destReg = GetRealRegister(ir, 2);
+        
+        if (!leftReg.IsXmmRegister)
+        {
+            Emit(AsmOp.Imul, leftReg, rightReg);
+            if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
+        }
+        else
+        {
+            Emit(AsmOp.Mulss, leftReg, rightReg);
+            if(!leftReg.Equals(destReg)) Emit(AsmOp.Movss, destReg, leftReg);
+        }
     }
     
     public void GenDiv(IrInstruction ir)

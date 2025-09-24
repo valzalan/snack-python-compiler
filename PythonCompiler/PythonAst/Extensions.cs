@@ -580,6 +580,8 @@ public static class PythonAstExtensions
         }
     }
 
+    //TODO: Some of these could be dangerous later too
+    // NOTE: Should only contain cases where there is an EXACT one-to-one mapping, and semantically the same too
     public static AsmOp ToAsmOp(this IrOp op, bool isFloat = false)
     {
         switch (op)
@@ -592,6 +594,7 @@ public static class PythonAstExtensions
                 return isFloat ? AsmOp.Mulss : AsmOp.Imul;
             case IrOp.Div:
                 return isFloat ? AsmOp.Divss : AsmOp.Idiv;
+            // TODO: Maybe this one should be removed later, for floats there's comiss, ucomiss for different cases.
             case IrOp.Compare:
                 return isFloat ? AsmOp.Comiss : AsmOp.Cmp;
             case IrOp.Move:
@@ -624,14 +627,11 @@ public static class PythonAstExtensions
                 return AsmOp.Or;
             case IrOp.BitXor:
                 return AsmOp.Xor;
-            case IrOp.LShift:
-                return AsmOp.Sal;
-            case IrOp.RShift:
-                return AsmOp.Sar;
             case IrOp.And:
                 return AsmOp.And;
             case IrOp.Or:
                 return AsmOp.Or;
+            //TODO:??
             case IrOp.Invert:
                 return AsmOp.Not;
             default:
