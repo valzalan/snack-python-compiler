@@ -42,7 +42,7 @@ void appendListItem_int(char* listName, int value)
 {
     debugPrint("runtime.c:appendListItem_int(listName: %s, value: %d)\n", listName, value);
     List* list = get(listMap, listName);
-    Node* newNode = createNode(value, 0);
+    Node* newNode = createNode(value, 0, 0);
     insertAtEnd(list, newNode);
 }
 
@@ -51,17 +51,17 @@ void appendListItem_float(char* listName, float value)
 {
     debugPrint("runtime.c:appendListItem_float(listName: %s, value: %f)\n", listName, value);
     List* list = get(listMap, listName);
-    Node* newNode = createNode(0, value);
+    Node* newNode = createNode(0, value, 0);
     insertAtEnd(list, newNode);
 }
 
 __attribute__((force_align_arg_pointer))
-void prependListItem_int(char* listName, int value)
+void appendListItem_bool(char* listName, int value)
 {
-    debugPrint("runtime.c:prependListItem_int(listName: %s, value: %d)\n", listName, value);
+    debugPrint("runtime.c:appendListItem_bool(listName: %s, value: %d)\n", listName, value);
     List* list = get(listMap, listName);
-    Node* newNode = createNode(value, 0);
-    insertAtBeginning(list, newNode);
+    Node* newNode = createNode(0, 0, value);
+    insertAtEnd(list, newNode);
 }
 
 __attribute__((force_align_arg_pointer))
@@ -71,6 +71,24 @@ void setListItem_int(char* listName, int value, int index)
     List* list = get(listMap, listName);
     Node* node = getItemAt(list, index);
     node->intData = value;
+}
+
+__attribute__((force_align_arg_pointer))
+void setListItem_float(char* listName, float value, int index)
+{
+    debugPrint("runtime.c:setListItem_float(listName: %s, value: %f, index: %d)\n", listName, value, index);
+    List* list = get(listMap, listName);
+    Node* node = getItemAt(list, index);
+    node->floatData = value;
+}
+
+__attribute__((force_align_arg_pointer))
+void setListItem_bool(char* listName, int value, int index)
+{
+    debugPrint("runtime.c:setListItem_bool(listName: %s, value: %d, index: %d)\n", listName, value, index);
+    List* list = get(listMap, listName);
+    Node* node = getItemAt(list, index);
+    node->boolData = value;
 }
 
 __attribute__((force_align_arg_pointer))
@@ -89,6 +107,15 @@ float getListItem_float(char* listName, int index)
     List* list = get(listMap, listName);
     Node* node = getItemAt(list, index);
     return node->floatData;
+}
+
+__attribute__((force_align_arg_pointer))
+int getListItem_bool(char* listName, int index)
+{
+    debugPrint("runtime.c:getListItem_bool(listName: %s, index: %d)\n", listName, index);
+    List* list = get(listMap, listName);
+    Node* node = getItemAt(list, index);
+    return node->boolData;
 }
 
 void printList(char* listName)

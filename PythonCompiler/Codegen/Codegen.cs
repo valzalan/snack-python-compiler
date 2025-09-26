@@ -211,6 +211,7 @@ public class CodeGenerator
     
     //TODO: Floating point == and != is done in 2 steps in gcc, with ucomiss and parity jumps.
     // Investigate why. It is currently working fine (simple examples) with comiss and je, jne
+    // Example:
     // movss   xmm0, DWORD PTR [rbp-16]
     // ucomiss xmm0, DWORD PTR [rbp-12]
     // jp      .L8
@@ -239,7 +240,7 @@ public class CodeGenerator
         }
         else
         {
-            //TODO: Can immediate float value could in IrCompare?
+            //TODO: Can immediate float value be in IrCompare?
             var rightReg = GetRealRegister(ir, 1);
             Emit(AsmOp.Comiss, leftReg, rightReg);
         }

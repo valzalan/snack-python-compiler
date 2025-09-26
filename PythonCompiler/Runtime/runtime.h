@@ -27,12 +27,15 @@ List* createList(char* name);
 
 void appendListItem_int(char* listName, int value);
 void appendListItem_float(char* listName, float value);
+void appendListItem_bool(char* listName, int value);
 
-void prependListItem_int(char* listName, int value);
 void setListItem_int(char* listName, int value, int index);
+void setListItem_float(char* listName, float value, int index);
+void setListItem_bool(char* listName, int value, int index);
 
 int getListItem_int(char* listName, int index);
 float getListItem_float(char* listName, int index);
+int getListItem_bool(char* listName, int index);
 
 void printList(char* listName);
 

@@ -173,13 +173,35 @@ public class IrBuilder
                 break;
             case Subscript subscript:
                 var listName = subscript.Value.GetName();
-                Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(listName), PyType.String]);
-                LoadNode(node.Value, VirtualRegister.Arg2);
-                LoadNode(subscript.Slice, VirtualRegister.Arg3);
-                //TODO: SetListItem_float where?
-                Emit(IrOp.Call, [Generator.SetListItem_int_Label]);
-
-                //TODO: KNOWN NEGATIVE INDEX!!! Goddam
+                var type = node.GetNodeType(Context);
+                
+                if (type == PyType.Int)
+                {
+                    LoadNode(node.Value, VirtualRegister.Arg2);
+                    LoadNode(subscript.Slice, VirtualRegister.Arg3);
+                    Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(listName), PyType.String]);
+                    Emit(IrOp.Call, [Generator.SetListItem_int_Label]);
+                }
+                else if (type == PyType.Float)
+                {
+                    LoadNode(node.Value, VirtualRegister.FloatArg1);
+                    LoadNode(subscript.Slice, VirtualRegister.Arg2);
+                    Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(listName), PyType.String]);
+                    Emit(IrOp.Call, [Generator.SetListItem_float_Label]);
+                }
+                else if(type == PyType.Boolean)
+                {
+                    LoadNode(node.Value, VirtualRegister.Arg2);
+                    LoadNode(subscript.Slice, VirtualRegister.Arg3);
+                    Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(listName), PyType.String]);
+                    Emit(IrOp.Call, [Generator.SetListItem_bool_Label]);
+                }
+                else
+                {
+                    throw new NotImplementedException();
+                }
+                
+                //TODO: KNOWN NEGATIVE INDEX!!!
                 if (subscript.Slice.TryGetIntValue(out var index))
                 {
                     var variable = Context.GetVariable(listName);
@@ -190,6 +212,7 @@ public class IrBuilder
                 {
                     //TODO: Store type list in runtime too, if index is statically unknown, then set through c call? idk
                     // DUDE, we could also store the actual value of a variable in context when known, update it while we can, could be useful. (eg.: to statically get index value for cases like this)
+                    throw new NotImplementedException();
                 }
                 
                 break;
@@ -509,6 +532,11 @@ public class IrBuilder
                 Emit(IrOp.Call, [Generator.GetListItem_float_Label]);
                 Emit(IrOp.Move, [register, VirtualRegister.FloatReturn]);
             }
+            else if(itemType == PyType.Boolean)
+            {
+                Emit(IrOp.Call, [Generator.GetListItem_bool_Label]);
+                Emit(IrOp.Move, [register, VirtualRegister.Return]);
+            }
             else
             {
                 throw new NotImplementedException();
@@ -680,6 +708,16 @@ public class IrBuilder
                     LoadNode(itemNode, VirtualRegister.FloatArg1);
                     Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), PyType.String]);
                     Emit(IrOp.Call, [Generator.AppendListItem_float_Label]);
+                }
+                else if (itemType == PyType.Boolean)
+                {
+                    LoadNode(itemNode, VirtualRegister.Arg2);
+                    Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), PyType.String]);
+                    Emit(IrOp.Call, [Generator.AppendListItem_bool_Label]);
+                }
+                else
+                {
+                    throw new NotImplementedException();
                 }
             }
         }

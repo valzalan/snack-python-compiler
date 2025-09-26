@@ -6,6 +6,30 @@
 # print(arr[2])
 # print(arr[3])
 
+
+arr = [0, 0, 0]
+i = 1
+# arr[0] = 1
+arr[i] = 2.2
+# arr[2] = True
+
+print(arr[1])
+# print(arr[1])
+# print(arr[2])
+# 
+# arr[2] = arr[1]
+# 
+# print(arr[2])
+
+# arr[0] = 9
+# arr[1] = 7.7
+# arr[2] = False
+# 
+# print(arr[0])
+# print(arr[1])
+# print(arr[2])
+
+
 # a = 1.1
 # b = 1.1
 # 
@@ -14,16 +38,17 @@
 # else:
 #     print("second")
 
-x = 3.300000
-if x != 3.3:
-    print("ajaj")
-    
 # TODO: !!!
-x = 1.1
-while x <= 5.5:
-    if x != 3.3:
-        print(x)
-    x = x + 1.1
+# x = 3.300000
+# if x != 3.3:
+#     print("ajaj")
+#     
+# # TODO: !!!
+# x = 1.1
+# while x <= 5.5:
+#     if x != 3.3:
+#         print(x)
+#     x = x + 1.1
 
 # 
 # x = 2
