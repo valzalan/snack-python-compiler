@@ -38,6 +38,7 @@ public class Generator
         PrintIntLabel,
         PrintFloatLabel,
         PrintCharLabel,
+        PrintUnknownLabel,
         
         PowLabel,
         
@@ -55,7 +56,11 @@ public class Generator
         
         GetListItem_int_Label,
         GetListItem_float_Label,
-        GetListItem_bool_Label
+        GetListItem_bool_Label,
+        GetListItem_unknown_Label,
+        
+        SetListItemTypeLabel,
+        GetListItemTypeLabel,
     ];
     
     public static Label PrintLabel = new("print");
@@ -63,6 +68,7 @@ public class Generator
     public static Label PrintBoolLabel = new("printBool");
     public static Label PrintFloatLabel = new("printFloat");
     public static Label PrintCharLabel = new("printChar");
+    public static Label PrintUnknownLabel = new("printUnknown");
     
     public static Label PowLabel = new("_pow");
     
@@ -81,7 +87,11 @@ public class Generator
     public static Label GetListItem_int_Label = new("_getListItem_int");
     public static Label GetListItem_float_Label = new("_getListItem_float");
     public static Label GetListItem_bool_Label = new("_getListItem_bool");
+    public static Label GetListItem_unknown_Label = new("_getListItem_unknown");
     
+    public static Label SetListItemTypeLabel = new("_setListItemType");
+    public static Label GetListItemTypeLabel = new("_getListItemType");
+
     public string GenerateAssemblyFileContent()
     {
         var result = $"global {MainLabel.Name}\n\n";
@@ -175,8 +185,6 @@ public class Generator
             // case PyType.Double:
             //     break;
             // case PyType.List:
-            //     break;
-            // case PyType.Unknown:
             //     break;
             default:
                 throw new NotImplementedException();

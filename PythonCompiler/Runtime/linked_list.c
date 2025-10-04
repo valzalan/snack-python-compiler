@@ -7,10 +7,11 @@
 // TODO: use type enum and void pointers for data? Use struct with type enum AND void pointer?
 // Would void pointers work? why wouldnt it
 
-Node* createNode(int intData, float floatData, int boolData)
+Node* createNode(int pyType, int intData, float floatData, int boolData)
 {
-    debugPrint("linked_list.c:createNode(intData: %d, floatData: %f, boolData: %d)\n", intData, floatData, boolData);
+    debugPrint("linked_list.c:createNode(pyType: %d, intData: %d, floatData: %f, boolData: %d)\n", pyType, intData, floatData, boolData);
     Node* newNode = malloc(sizeof(Node));
+    newNode->pyType = pyType;
     newNode->intData = intData;
     newNode->floatData = floatData;
     newNode->boolData = boolData;

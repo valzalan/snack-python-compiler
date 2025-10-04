@@ -430,14 +430,18 @@ public static class PythonAstExtensions
             case Subscript subscript:
             {
                 var listName = subscript.Value.GetName();
+                // Statically known index
                 if (subscript.Slice.TryGetIntValue(out var index))
                 {
                     var variable = context.GetVariable(listName);
                     return variable.ItemTypes[index];
                 }
+                // Unknown index
                 else
                 {
-                    throw new NotImplementedException();
+                    //TODO: Later, if we know that this list contains only one type, we can return that.
+                    return PyType.Unknown;
+                    // throw new NotImplementedException();
                 }
             }
             default:

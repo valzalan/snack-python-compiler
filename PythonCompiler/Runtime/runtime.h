@@ -4,14 +4,14 @@
 
 #include "linked_list.h"
 
-#define DEBUG false
+#define DEBUG true
 #define debugPrint(...) if(DEBUG) printf(__VA_ARGS__);
 
 enum PyType {
-    INT,
-    FLOAT,
-    BOOL,
-    STRING
+    INT,    // 0
+    FLOAT,  // 1
+    BOOL,   // 2
+    STRING  // 3
 };
 
 //TODO:?
@@ -36,6 +36,10 @@ void setListItem_bool(char* listName, int value, int index);
 int getListItem_int(char* listName, int index);
 float getListItem_float(char* listName, int index);
 int getListItem_bool(char* listName, int index);
+void* getListItem_unknown(char* listName, int index);
+
+void setListItemType(char* listName, int index, int pyType);
+int getListItemType(char* listName, int index);
 
 void printList(char* listName);
 

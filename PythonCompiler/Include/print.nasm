@@ -3,6 +3,7 @@ global printInt
 global printBool
 global printFloat
 global printChar
+global printUnknown
 
 extern _printf
 
@@ -52,6 +53,26 @@ printBool:
     call print
 .done:
     ret
+    
+printUnknown:
+    cmp rsi, 0
+    je .printInt
+    cmp rsi, 1
+    je .printFloat
+    cmp rsi, 2
+    je .printBool
+;    Fallback to general print?
+    call print
+.printInt:
+    call printInt
+    ret
+.printFloat:
+    call printFloat
+    ret
+.printBool:
+    call printBool
+    ret
+
     
 section .data
 default rel

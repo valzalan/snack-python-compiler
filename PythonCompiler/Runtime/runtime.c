@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+//TODO: Watch out, do NOT rebuild CPython here. I mean its not really a danger, we are not emitting our own bytecode or smth
 Map* listMap;
 
 // NOTE: It seems like this attribute is needed for functions that are called directly from asm.
@@ -21,7 +22,7 @@ void stopRuntime()
 {
     debugPrint("runtime.c:stopRuntime\n");
 
-    //TODO: Free individual lists and their nodes
+    //TODO: Free individual lists and their nodes. Do we have to? If program exits, everything is released no?
     free(listMap);
 }
 
@@ -42,7 +43,7 @@ void appendListItem_int(char* listName, int value)
 {
     debugPrint("runtime.c:appendListItem_int(listName: %s, value: %d)\n", listName, value);
     List* list = get(listMap, listName);
-    Node* newNode = createNode(value, 0, 0);
+    Node* newNode = createNode(INT, value, 0, 0);
     insertAtEnd(list, newNode);
 }
 
@@ -51,7 +52,7 @@ void appendListItem_float(char* listName, float value)
 {
     debugPrint("runtime.c:appendListItem_float(listName: %s, value: %f)\n", listName, value);
     List* list = get(listMap, listName);
-    Node* newNode = createNode(0, value, 0);
+    Node* newNode = createNode(FLOAT, 0, value, 0);
     insertAtEnd(list, newNode);
 }
 
@@ -60,7 +61,7 @@ void appendListItem_bool(char* listName, int value)
 {
     debugPrint("runtime.c:appendListItem_bool(listName: %s, value: %d)\n", listName, value);
     List* list = get(listMap, listName);
-    Node* newNode = createNode(0, 0, value);
+    Node* newNode = createNode(BOOL, 0, 0, value);
     insertAtEnd(list, newNode);
 }
 
@@ -116,6 +117,48 @@ int getListItem_bool(char* listName, int index)
     List* list = get(listMap, listName);
     Node* node = getItemAt(list, index);
     return node->boolData;
+}
+
+//TODO: Use int return for floats too and add conversions? How much precision would be lost?
+//TODO: Use void pointer instead as return?
+__attribute__((force_align_arg_pointer))
+void* getListItem_unknown(char* listName, int index)
+{
+    debugPrint("runtime.c:getListItem_unknown(listName: %s, index: %d)\n", listName, index);
+    List* list = get(listMap, listName);
+    Node* node = getItemAt(list, index);
+    switch (node->pyType)
+    {
+        case INT:
+            return &node->intData;
+        case FLOAT:
+            return &node->floatData;
+        case BOOL:
+            return &node->boolData;
+        default:
+        {
+            printf("Type: %d not supported!\n", node->pyType);
+            return NULL;
+        }
+    }
+}
+
+__attribute__((force_align_arg_pointer))
+void setListItemType(char* listName, int index, int pyType)
+{
+    debugPrint("runtime.c:setListItemType(listName: %s, index: %d, pyType: %d)\n", listName, index, pyType);
+    List* list = get(listMap, listName);
+    Node* node = getItemAt(list, index);
+    node->pyType = pyType;
+}
+
+__attribute__((force_align_arg_pointer))
+int getListItemType(char* listName, int index)
+{
+    debugPrint("runtime.c:getListItemType(listName: %s, index: %d)\n", listName, index);
+    List* list = get(listMap, listName);
+    Node* node = getItemAt(list, index);
+    return node->pyType;
 }
 
 void printList(char* listName)

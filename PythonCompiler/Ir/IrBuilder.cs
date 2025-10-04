@@ -146,6 +146,8 @@ public class IrBuilder
         Emit(IrOp.Label, loopEndLabel);
     }
 
+    //TODO: We could also store the actual value of a variable in context when known, update it while we can,
+    // could be useful. (eg.: to statically get index value for simple cases)
     public void GenAssignment(Assign node)
     {
         switch (node.Targets[0])
@@ -196,6 +198,10 @@ public class IrBuilder
                     Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(listName), PyType.String]);
                     Emit(IrOp.Call, [Generator.SetListItem_bool_Label]);
                 }
+                else if (type == PyType.Unknown)
+                {
+                    throw new NotImplementedException();
+                }
                 else
                 {
                     throw new NotImplementedException();
@@ -209,10 +215,18 @@ public class IrBuilder
                     variable.ItemTypes[index] = itemType;
                 }
                 else
-                {
-                    //TODO: Store type list in runtime too, if index is statically unknown, then set through c call? idk
-                    // DUDE, we could also store the actual value of a variable in context when known, update it while we can, could be useful. (eg.: to statically get index value for cases like this)
-                    throw new NotImplementedException();
+                { 
+                    var variable = Context.GetVariable(listName);
+                    // So sad :( one unknown index and the whole thing collapses, bye bye types.
+                    for (var i = 0; i < variable.ItemTypes.Count; i++)
+                    {
+                        variable.ItemTypes[i] = PyType.Unknown;
+                    }
+                    
+                    LoadNode(subscript.Slice, VirtualRegister.Arg2);
+                    Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(listName), PyType.String]);
+                    Emit(IrOp.Load, [VirtualRegister.Arg3, new ImmediateOperand<int>((int) type), PyType.Int]);
+                    Emit(IrOp.Call, [Generator.SetListItemTypeLabel]);
                 }
                 
                 break;
@@ -431,9 +445,35 @@ public class IrBuilder
     public void GenPrint(Node node)
     {
         var type = node.GetNodeType(Context);
+        //TODO: This wont work either when type is unknown. Well unless we convert the float into a regular register. We do it right now.
         var vreg = new VirtualRegister(RegisterType.Argument, 0, type == PyType.Float);
-        LoadNode(node, vreg);
-        Emit(IrOp.Call, Generator.GetPrintLabelForType(type));
+        
+        if (type != PyType.Unknown)
+        {
+            LoadNode(node, vreg);
+            Emit(IrOp.Call, Generator.GetPrintLabelForType(type));
+        }
+        else if(node is Subscript subscript)
+        {
+            //TODO: Should store whole context in runtime too. Then have a print call, add variable name as argument, get type and print in runtime?
+            
+            var name = subscript.Value.GetName();
+            
+            //TODO: Valszeg kell majd egy LoadNodeType, ami ezt csinálja minden node-ra
+            LoadNode(subscript.Slice, VirtualRegister.Arg2);
+            Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), PyType.String]);
+            Emit(IrOp.Call, Generator.GetListItemTypeLabel);
+            Emit(IrOp.Push, VirtualRegister.Return);
+            
+            LoadNode(node, vreg);
+            
+            Emit(IrOp.Pop, VirtualRegister.Arg2);
+            Emit(IrOp.Call, Generator.PrintUnknownLabel);
+        }
+        else
+        {
+            throw new NotImplementedException();
+        }
         
         // NOTE: Print newline
         Emit(IrOp.Load, [VirtualRegister.Arg1, 10, PyType.Int]);
@@ -535,6 +575,16 @@ public class IrBuilder
             else if(itemType == PyType.Boolean)
             {
                 Emit(IrOp.Call, [Generator.GetListItem_bool_Label]);
+                Emit(IrOp.Move, [register, VirtualRegister.Return]);
+            }
+            else if (itemType == PyType.Unknown)
+            {
+                //TODO: GetListItemType?
+                // Void pointerezni kéne?
+                // A void pointer legalább fix regular registerbe fér, nem kell aggódni itt
+                // Ez a register itt nagyon nem az igazi. DE MER ABBA VAN A CÍM. UNKNOWN TYPE == POINTER.
+                // CSAK VISSZAADJUK A POINTERT ÍGY SZÉPEN, DEREF RUNTIMEON BELÜL 
+                Emit(IrOp.Call, [Generator.GetListItem_unknown_Label]);
                 Emit(IrOp.Move, [register, VirtualRegister.Return]);
             }
             else

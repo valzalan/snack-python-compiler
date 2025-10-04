@@ -3,7 +3,7 @@
 #include <stdbool.h>
 
 typedef struct Node {
-    int PyType;
+    int pyType;
     int intData;
     float floatData;
     int boolData;
@@ -18,7 +18,7 @@ typedef struct List
     Node* head;
 } List;
 
-Node* createNode(int intData, float floatData, int boolData);
+Node* createNode(int pyType, int intData, float floatData, int boolData);
 Node* getItemAt(List* list, int index);
 
 void insertAtBeginning(List* list, Node* newNode);
