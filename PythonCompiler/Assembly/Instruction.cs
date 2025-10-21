@@ -1,5 +1,9 @@
 namespace PythonCompiler.Assembly;
 
+/// <summary>
+/// Call representing an x86 instruction.
+/// </summary>
+
 // TODO: Check tests for sal and sar ops!
 public class Instruction
 {
@@ -61,27 +65,4 @@ public class Instruction
         result += "\n";
         return result;
     }
-}
-
-// Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
-public class Size
-{
-    public Size(string name, int bytes)
-    {
-        Name = name;
-        Bytes = bytes;
-    }
-
-    public string Name;
-    public int Bytes;
-
-    public override string ToString() => Name;
-}
-
-public static class Sizes
-{
-    public static Size Byte = new("BYTE", 1);
-    public static Size Word = new("WORD", 2);
-    public static Size DWord = new("DWORD", 4);
-    public static Size QWord = new("QWORD", 8);
 }

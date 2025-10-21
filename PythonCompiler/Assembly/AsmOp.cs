@@ -2,6 +2,10 @@ namespace PythonCompiler.Assembly;
 
 //NOTE: NASM, 64bit
 
+/// <summary>
+/// x86 Assembly operations
+/// </summary>
+
 //TODO:?
 // For strings:
 // MOVSB, MOVSW, MOVSD 

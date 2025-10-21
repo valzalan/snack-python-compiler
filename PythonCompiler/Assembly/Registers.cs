@@ -2,90 +2,6 @@ namespace PythonCompiler.Assembly;
 
 //TODO: Add XmmRegister as a separate class!
 
-public class Register : IOperand
-{
-    public Register(string name, bool isXmmRegister = false)
-    {
-        Name = name;
-        IsXmmRegister = isXmmRegister;
-    }
-    
-    public Register(string name, Size size, bool isXmmRegister = false)
-    {
-        Name = name;
-        Size = size;
-        IsXmmRegister = isXmmRegister;
-    }
-
-    public string Name { get; }
-    //TODO: How do sizes work for xmm regs? What are we currently using this stuff for?
-    public Size Size { get; } = Sizes.QWord;
-
-    public override string ToString() => Name;
-    
-    public bool IsXmmRegister { get; }
-
-    public override bool Equals(object? obj)
-    {
-        return obj is Register otherReg && otherReg.Name == Name;
-    }
-}
-
-public class MemoryLocation : IOperand
-{
-    public MemoryLocation(string dataLabel)
-    {
-        DataLabel = dataLabel;
-    }
-    
-    public MemoryLocation(Register baseRegister, int offset)
-    {
-        Base = baseRegister;
-        Offset = offset;
-    }
-
-    public MemoryLocation(Register baseRegister, Register indexRegister, Size scale, int offset)
-    {
-        Base = baseRegister;
-        Index = indexRegister;
-        Scale = scale;
-        Offset = offset;
-    }
-
-    public string? DataLabel;
-    
-    // [base + index * scale + displacement]
-    
-    public Register? Base;
-    public Register? Index;
-    public Size? Scale;
-    
-    public int Offset;
-    
-    public Size Size { get; } = Sizes.QWord;
-    
-    public override string ToString()
-    {
-        if (Base != null)
-        {
-            var result = $"[{Base}";
-            if (Index != null)
-            {
-                result += $"+{Index}*{Scale.Bytes}";
-            }
-            if (Offset != 0)
-            {
-                result += Offset > 0 ? "+" + Offset : $"{Offset}";
-            }
-
-            result += "]";
-            return result;
-        }
-        
-        return $"[{DataLabel}]";
-    }
-}
-
 public static class Registers
 {
     #region SpecialPurpose
@@ -202,12 +118,4 @@ public static class Registers
         
         throw new ArgumentException();
     }
-}
-
-public static class Flags
-{
-    public static string Zero => "ZF";
-    public static string Sign => "SF";
-    public static string Carry => "CF";
-    public static string Overflow => "OF";
 }

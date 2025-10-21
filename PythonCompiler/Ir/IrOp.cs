@@ -1,5 +1,9 @@
 namespace PythonCompiler.Ir;
 
+/// <summary>
+/// All possible IR operations
+/// </summary>
+
 public enum IrOp
 {
     // [reg, reg / value / name, type]

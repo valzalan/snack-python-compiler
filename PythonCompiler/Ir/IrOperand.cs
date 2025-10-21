@@ -1,6 +1,11 @@
 using PythonCompiler.Assembly;
+using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
+
+/// <summary>
+/// Classes representing the immediate and type operands of an IR instruction.
+/// </summary>
 
 public interface IIrOperand;
 

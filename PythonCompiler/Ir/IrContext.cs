@@ -1,34 +1,13 @@
 using PythonCompiler.Assembly;
+using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
 
-public class Variable : IIrOperand
-{
-    public string Name;
-    public PyType Type { get; set; }
-    
-    public List<PyType> ItemTypes = [];
-
-    public override string ToString()
-    {
-        var result = $"{Name} ({Enum.GetName(Type)})";
-        
-        if (Type == PyType.List)
-        {
-            var itemTypeStr = "[";
-            for (var i = 1; i < ItemTypes.Count; i++)
-            {
-                var type = ItemTypes[i];
-                itemTypeStr += $"{type}";
-                if (i != ItemTypes.Count - 1) itemTypeStr += ", ";
-            }
-            itemTypeStr += "]";
-            result += $", {itemTypeStr}";
-        }
-
-        return result;
-    }
-}
+/// <summary>
+/// Context used when generating IR instructions.
+/// Holds a dictionary of variables, tracks stack offsets, labels used for break and continue statements,
+/// virtual register and local label counts. (Although tracking offsets shouldn't be a responsibility here?)
+/// </summary>
 
 public class IrContext
 {

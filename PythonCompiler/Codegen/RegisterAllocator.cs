@@ -3,6 +3,10 @@ using PythonCompiler.Ir;
 
 namespace PythonCompiler.Codegen;
 
+/// <summary>
+/// Register allocator used to assign real registers to virtual registers
+/// </summary>
+
 public static class RegisterAllocator
 {
     //TODO: SPILL SPILL!

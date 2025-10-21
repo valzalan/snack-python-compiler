@@ -2,6 +2,10 @@ using PythonCompiler.Ir;
 
 namespace PythonCompiler.Assembly;
 
+/// <summary>
+/// Classes representing label and immediate operands for asm instructions.
+/// </summary>
+
 // TODO: FOR WHOLE PROJECT, avoid ToString overloads and create methods for each use case returning strings. ToLineString, ToOperandString?
 public interface IOperand;
 

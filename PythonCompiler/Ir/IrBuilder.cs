@@ -1,8 +1,13 @@
 using PythonCompiler.Assembly;
+using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
 
 using PythonCompiler.PythonAst;
+
+/// <summary>
+/// Generates a list of IR instructions from a list of AST nodes.
+/// </summary>
 
 //TODO: Make word usages clear between Build, Gen, Emit
 // Build and gen are kinda the same, emit is misleading i think, it just sounded cool

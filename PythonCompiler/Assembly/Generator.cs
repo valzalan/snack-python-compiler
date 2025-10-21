@@ -1,7 +1,12 @@
 using PythonCompiler.Codegen;
 using PythonCompiler.Ir;
+using PyType = PythonCompiler.Codegen.PyType;
 
 namespace PythonCompiler.Assembly;
+
+/// <summary>
+/// Constructs an x86 asm source file. External C functions and static data allocations are declared here.
+/// </summary>
 
 // NOTE: x86-64 Intel CoreI7 MacOs
 // TODO: Avoid name collisions later
@@ -189,27 +194,5 @@ public class Generator
             default:
                 throw new NotImplementedException();
         }
-    }
-}
-
-public class Subroutine
-{ 
-    public Subroutine(Label label, List<string> lines)
-    {
-        Label = label;
-        Lines = lines;
-    }
-
-    public Label Label;
-    public List<string> Lines;
-
-    public override string ToString()
-    {
-        var result = $"{Label}:\n";
-        foreach (var line in Lines)
-        {
-            result += line;
-        }
-        return result;
     }
 }

@@ -1,6 +1,11 @@
 using PythonCompiler.Assembly;
+using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
+
+/// <summary>
+/// Class representing an IR instruction.
+/// </summary>
 
 public class IrInstruction
 {

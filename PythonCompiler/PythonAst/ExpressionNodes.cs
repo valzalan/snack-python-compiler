@@ -59,6 +59,8 @@ public class BinOp : Node
 
 #region BinaryOperators
 
+// https://docs.python.org/3/library/ast.html#ast.BinOp
+
 public class BinaryOperator : Node;
 
 public static class BinaryOperators

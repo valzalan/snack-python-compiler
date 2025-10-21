@@ -4,6 +4,10 @@ using PythonCompiler.PythonAst;
 
 namespace PythonCompiler.Codegen;
 
+/// <summary>
+/// Generates x86-64 instructions from a list of IR instructions.
+/// </summary>
+
 public class CodeGenerator
 {
     public CodeGenerator(Label label, Context? context = null)
