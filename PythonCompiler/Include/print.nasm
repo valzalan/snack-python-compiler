@@ -7,6 +7,8 @@ global printUnknown
 
 extern _printf
 
+default rel
+
 ; TODO: registers shouldn't be used here?
 print:
     ; Save rsp
@@ -75,7 +77,6 @@ printUnknown:
 
     
 section .data
-default rel
     printfIntFormat: db "%d", 0
     printfCharFormat: db "%c", 0
     printfFloatFormat: db "%f", 0

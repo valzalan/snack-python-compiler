@@ -107,6 +107,8 @@ public class Generator
         }
 
         result += "\n";
+
+        result += "default rel\n\n";
         
         result += TextSectionStr;
         foreach (var subroutine in Subroutines)
@@ -134,7 +136,7 @@ public class Generator
     }
 
     public static string TextSectionStr = "section .text\n\n";
-    public static string DataSectionStr = "section .data\ndefault rel\n";
+    public static string DataSectionStr = "section .data\n";
     
     public static Dictionary<string, string> DeclaredStrings = [];
     public static Dictionary<float, string> DeclaredFloats = [];
