@@ -7,29 +7,32 @@
 # print(arr[3])
 # arr1 = [2]
 
-arr = [0, 0, 0]
-# i = 1
-# arr[0] = 1
-# x = arr1[0]
-x = 0
-arr[x] = 1
-x = 1
-arr[x] = 2
-x = 2
-arr[x] = 3
+print("helloo again")
 
-# TODO: !!!
-x = 0
-arr[x] = True
-x = 1
-arr[x] = False
-x = 2
-arr[x] = True
-# arr[2] = True
 
-print(arr[0])
-print(arr[1])
-print(arr[2])
+# arr = [0, 0, 0]
+# # i = 1
+# # arr[0] = 1
+# # x = arr1[0]
+# x = 0
+# arr[x] = 1
+# x = 1
+# arr[x] = 2
+# x = 2
+# arr[x] = 3
+#
+# # TODO: !!!
+# x = 0
+# arr[x] = True
+# x = 1
+# arr[x] = False
+# x = 2
+# arr[x] = True
+# # arr[2] = True
+#
+# print(arr[0])
+# print(arr[1])
+# print(arr[2])
 
 # print(arr[1])
 # print(arr[2])

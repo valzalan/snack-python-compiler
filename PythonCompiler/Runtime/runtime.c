@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-//TODO: Watch out, do NOT rebuild CPython here. I mean its not really a danger, we are not emitting our own bytecode or smth
 Map* listMap;
 
 // NOTE: It seems like this attribute is needed for functions that are called directly from asm.

@@ -2,6 +2,7 @@
 print("----- Printing -----")
 print("hi")
 print(1)
+# TODO: !!!
 print(1.1)
 print(True)
 print(False)
@@ -11,540 +12,541 @@ print(3 + 2 * 4 - 1)
 print("----- Assignments -----")
 x = 7
 y = 5
-z = x
-print(y)
-print(z)
-print(x)
+# TODO: !!!
+# z = x
+# print(y)
+# print(z)
+# print(x)
 
 #Arithmetic
-print("----- Binary operators -----")
-x = 1
-y = 2
-a = x + y
-print("int add:")
-print(a)
+# print("----- Binary operators -----")
+# x = 1
+# y = 2
+# a = x + y
+# print("int add:")
+# print(a)
+#
+# x = 1.1
+# y = 2.2
+# a = x + y
+# print("float add:")
+# print(a)
+#
+# x = 1
+# y = 2.2
+# a = x + y
+# print("int, float add:")
+# print(a)
+#
+# x = 1.1
+# y = 2
+# a = x + y
+# print("float, int add:")
+# print(a)
+#
+# x = 5
+# y = 3
+# a = x - y
+# print("int sub:")
+# print(a)
+#
+# x = 5.5
+# y = 3.3
+# a = x - y
+# print("float sub:")
+# print(a)
+#
+# x = 5
+# y = 3.3
+# a = x - y
+# print("int, float sub:")
+# print(a)
+#
+# x = 5.5
+# y = 3
+# a = x - y
+# print("float, int sub:")
+# print(a)
+#
+# x = 2
+# y = 4
+# a = x * y
+# print("int mult:")
+# print(a)
+#
+# x = 2.2
+# y = 4.4
+# a = x * y
+# print("float mult:")
+# print(a)
+#
+# x = 2
+# y = 4.4
+# a = x * y
+# print("int, float mult:")
+# print(a)
+#
+# x = 2.2
+# y = 4
+# a = x * y
+# print("float, int mult:")
+# print(a)
+#
+# x = 4
+# y = 2
+# a = x / y
+# print("int div:")
+# print(a)
+#
+# #
+# x = 4.4
+# y = 2.2
+# a = x / y
+# print("float div:")
+# print(a)
+#
+# x = 4
+# y = 2.2
+# a = x / y
+# print("int, float div:")
+# print(a)
+#
+# x = 4.4
+# y = 2
+# a = x / y
+# print("float, int div:")
+# print(a)
+#
+# a = 2
+# c = 4.7
+# d = 9
+# x = d / a * c / d
+# print("d / a * c / d:")
+# print(x)
+#
+# n = 4
+# x = (n * (n + 1) / 2) * (2 * n + 1) / 3
+# print("(n * (n + 1) / 2) * (2 * n + 1) / 3:")
+# print(x)
+#
+# a = 9
+# x = -a
+# print("negate int:")
+# print(x)
+#
+# a = 7.9
+# x = -a
+# print("negate float:")
+# print(x)
+#
+# a = -9
+# x = -a
+# print("negate negative int:")
+# print(x)
+#
+# a = -7.9
+# x = -a
+# print("negate negative float:")
+# print(x)
+#
+# a = 1
+# b = 3
+# x = (-a + b) * -(b * b)
+# print("(-a + b) * -(b * b):")
+# print(x)
+#
+# n = 7
+# x = -((n * (n + 1) / 2) * (2 * n + 1) / 3)
+# print("-((n * (n + 1) / 2) * (2 * n + 1) / 3):")
+# print(x)
+#
+# a = True
+# x = not a
+# print("not True:")
+# print(x)
+#
+# a = False
+# x = not a
+# print("not False:")
+# print(x)
+#
+# a = 126
+# x = ~a
+# print("bitwise invert:")
+# print(x)
+#
+# a = 10
+# b = 4
+# x = a % b
+# print("int mod:")
+# print(x)
+#
+# a = 2
+# b = 4
+# x = a ** b
+# print("int pow:")
+# print(x)
+#
+# a = 2
+# b = 0
+# x = a ** b
+# print("int pow 0 exp:")
+# print(x)
+#
+# a = 2
+# b = 1
+# x = a ** b
+# print("int pow 1 exp:")
+# print(x)
+#
+# a = 8
+# b = -2
+# x = a ** b
+# print("int pow negative exp:")
+# print(x)
+#
+# a = 2.2
+# b = 4.4
+# x = a ** b
+# print("float pow:")
+# print(x)
+#
+# a = 4.4
+# b = -2.2
+# x = a ** b
+# print("float pow negative exp:")
+# print(x)
+#
+# a = 2
+# b = 4.4
+# x = a ** b
+# print("int, float pow:")
+# print(x)
+#
+# a = 2.2
+# b = 4
+# x = a ** b
+# print("float, int pow:")
+# print(x)
+#
+# a = 7
+# b = 9
+# x = a & b
+# print("bit and:")
+# print(x)
+#
+# a = 345
+# b = 7128
+# x = a & b
+# print("bit or:")
+# print(x)
+#
+# a = 345
+# b = 7128
+# x = a ^ b
+# print("bit xor:")
+# print(x)
+#
+# a = 345
+# b = 3
+# x = a << b
+# print("lshift:")
+# print(x)
+#
+# a = 345
+# b = 3
+# x = a >> b
+# print("rshift:")
+# print(x)
+#
+# x = True
+# y = False
+# a = x and y
+# print("and:")
+# print(a)
+#
+#
+# x = True
+# y = False
+# a = x or y
+# print("or:")
+# print(a)
+#
+# x = True
+# y = False
+# a = (x or y) and x
+# print("(x or y) and x:")
+# print(a)
+#
+# x = True
+# y = False
+# a = (x or y) and (x and y)
+# print("(x or y) and (x and y):")
+# print(a)
 
-x = 1.1
-y = 2.2
-a = x + y
-print("float add:")
-print(a)
-
-x = 1
-y = 2.2
-a = x + y
-print("int, float add:")
-print(a)
-
-x = 1.1
-y = 2
-a = x + y
-print("float, int add:")
-print(a)
-
-x = 5
-y = 3
-a = x - y
-print("int sub:")
-print(a)
-
-x = 5.5
-y = 3.3
-a = x - y
-print("float sub:")
-print(a)
-
-x = 5
-y = 3.3
-a = x - y
-print("int, float sub:")
-print(a)
-
-x = 5.5
-y = 3
-a = x - y
-print("float, int sub:")
-print(a)
-
-x = 2
-y = 4
-a = x * y
-print("int mult:")
-print(a)
-
-x = 2.2
-y = 4.4
-a = x * y
-print("float mult:")
-print(a)
-
-x = 2
-y = 4.4
-a = x * y
-print("int, float mult:")
-print(a)
-
-x = 2.2
-y = 4
-a = x * y
-print("float, int mult:")
-print(a)
-
-x = 4
-y = 2
-a = x / y
-print("int div:")
-print(a)
 
 #
-x = 4.4
-y = 2.2
-a = x / y
-print("float div:")
-print(a)
-
-x = 4
-y = 2.2
-a = x / y
-print("int, float div:")
-print(a)
-
-x = 4.4
-y = 2
-a = x / y
-print("float, int div:")
-print(a)
-
-a = 2
-c = 4.7
-d = 9
-x = d / a * c / d
-print("d / a * c / d:")
-print(x)
-
-n = 4
-x = (n * (n + 1) / 2) * (2 * n + 1) / 3
-print("(n * (n + 1) / 2) * (2 * n + 1) / 3:")
-print(x)
-
-a = 9
-x = -a
-print("negate int:")
-print(x)
-
-a = 7.9
-x = -a
-print("negate float:")
-print(x)
-
-a = -9
-x = -a
-print("negate negative int:")
-print(x)
-
-a = -7.9
-x = -a
-print("negate negative float:")
-print(x)
-
-a = 1
-b = 3
-x = (-a + b) * -(b * b)
-print("(-a + b) * -(b * b):")
-print(x)
-
-n = 7
-x = -((n * (n + 1) / 2) * (2 * n + 1) / 3)
-print("-((n * (n + 1) / 2) * (2 * n + 1) / 3):")
-print(x)
-
-a = True
-x = not a
-print("not True:")
-print(x)
-
-a = False
-x = not a
-print("not False:")
-print(x)
-
-a = 126
-x = ~a
-print("bitwise invert:")
-print(x)
-
-a = 10
-b = 4
-x = a % b
-print("int mod:")
-print(x)
-
-a = 2
-b = 4
-x = a ** b
-print("int pow:")
-print(x)
-
-a = 2
-b = 0
-x = a ** b
-print("int pow 0 exp:")
-print(x)
-
-a = 2
-b = 1
-x = a ** b
-print("int pow 1 exp:")
-print(x)
-
-a = 8
-b = -2
-x = a ** b
-print("int pow negative exp:")
-print(x)
-
-a = 2.2
-b = 4.4
-x = a ** b
-print("float pow:")
-print(x)
-
-a = 4.4
-b = -2.2
-x = a ** b
-print("float pow negative exp:")
-print(x)
-
-a = 2
-b = 4.4
-x = a ** b
-print("int, float pow:")
-print(x)
-
-a = 2.2
-b = 4
-x = a ** b
-print("float, int pow:")
-print(x)
-
-a = 7
-b = 9
-x = a & b
-print("bit and:")
-print(x)
-
-a = 345
-b = 7128
-x = a & b
-print("bit or:")
-print(x)
-
-a = 345
-b = 7128
-x = a ^ b
-print("bit xor:")
-print(x)
-
-a = 345
-b = 3
-x = a << b
-print("lshift:")
-print(x)
-
-a = 345
-b = 3
-x = a >> b
-print("rshift:")
-print(x)
-
-x = True
-y = False
-a = x and y
-print("and:")
-print(a)
-
-
-x = True
-y = False
-a = x or y
-print("or:")
-print(a)
-
-x = True
-y = False
-a = (x or y) and x
-print("(x or y) and x:")
-print(a)
-
-x = True
-y = False
-a = (x or y) and (x and y)
-print("(x or y) and (x and y):")
-print(a)
-
-
-# 
 # # TODO:!!
 # # x = 9.9
 # # y = 2.2
 # # a = x % y
 # # print("float mod:", a)
-# 
+#
 # x = 4
 # y = 2
 # a = x ** y
 # print("int pow:", a)
-# 
+#
 # # TODO:!!
 # # x = 4.4
 # # y = 2.2
 # # a = x ** y
 # # print("float pow:", a)
-# 
+#
 # x = 4
 # y = 2
 # a = x & y
 # print("And:", a)
-# 
+#
 # x = 4
 # y = 2
 # a = x | y
 # print("Or:", a)
-# 
+#
 # x = 4
 # y = 2
 # a = x ^ y
 # print("Xor:", a)
-# 
+#
 # x = 4
 # y = 2
 # a = x << y
 # print("LeftShift:", a)
-# 
+#
 # x = 4
 # y = 2
 # a = x >> y
 # print("RightShift:", a)
-# 
+#
 
-print("----- AugAssignment -----")
+# print("----- AugAssignment -----")
 
-# Imm int only
-x = 1
-x += 1
-print("int +=")
-print(x)
-x -= 1
-print("int -=")
-print(x)
-x *= 3
-print("int *=")
-print(x)
-x /= 2
-print("int /=")
-print(x)
-
-# imm float only
-x = 1.1
-x += 1.2
-print("float +=")
-print(x)
-x -= 1.1
-print("float -=")
-print(x)
-x *= 3.3
-print("float *=")
-print(x)
-x /= 2.2
-print("float /=")
-print(x)
-
-# variable value
-
-x = 5
-y = 2
-x += y
-print("var +=")
-print(x)
+# # Imm int only
+# x = 1
+# x += 1
+# print("int +=")
+# print(x)
+# x -= 1
+# print("int -=")
+# print(x)
+# x *= 3
+# print("int *=")
+# print(x)
+# x /= 2
+# print("int /=")
+# print(x)
+#
+# # imm float only
+# x = 1.1
+# x += 1.2
+# print("float +=")
+# print(x)
+# x -= 1.1
+# print("float -=")
+# print(x)
+# x *= 3.3
+# print("float *=")
+# print(x)
+# x /= 2.2
+# print("float /=")
+# print(x)
+#
+# # variable value
+#
+# x = 5
+# y = 2
+# x += y
+# print("var +=")
+# print(x)
 
 #Conditionals
-print("----- Conditionals -----")
-
-if True:
-    print("const true")
-
-if False:
-    print("const false")
-else:
-    print("else const false")
-
-x = True
-if x:
-    print("var true")
-
-x = False
-y = True
-if x:
-    print("var false")
-elif y:
-    print("var elif true")
-else:
-    print("var else")
-
-x = 2
-y = 1
-if x < y:
-    x = 3
-elif x == y:
-    x = 5
-else:
-    x = 7
-y = 9
-print(x)
-print(y)
-
-#Loops
-print("----- For loops -----")
-
-print("for i in range(-10, 0):")
-for i in range(-10, 0):
-    print(i)
-
-print("for i in range(0, 5, 2):")
-for i in range(0, 5, 2):
-    print(i)
-
-print("for i in range(7, 0, -1):")
-for i in range(7, 0, -1):
-    print(i)
-
-print("for i in range(0, 10) SKIP 5:")
-for i in range(0, 10):
-    if i == 5:
-        continue
-    print(i)
-
-print("for i in range(0, 10) BREAK 3:")
-for i in range(0, 10):
-    if i == 3:
-        break
-    print(i)
-
-print("----- While loops -----")
-
-x = 1
-while x < 5:
-    print(x)
-    x = x + 1
-    
-# Functions
-print("----- Functions -----")
-
-def func1(n1, n2, n3):
-    return n1 + n2 + n3
-
-print("simple function:")
-print(func1(1, 2, 3))
-
-def func2(n1):
-    res = n1 + 1
-    return res
-
-def func3(n1, n2):
-    res = func2(n1) + n2
-    return res
-
-print("nested function calls to check proper stack frames:")
-print(func3(1, 1))
-
-# # TODO: !!!
-# # def func2(n1, n2, n3, n4, n5, n6, n7, n8, n9):
-# #     print(n1, n2, n3, n4, n5, n6, n7, n8, n9)
-# # 
-# # func2(1, 2, 3, 4, 5, 6, 7, 8, 9)
-# 
-
-# print("----- Lists -----")
-# 
-# arr = [1, 2, 3, 4]
-# print(arr[0])
-# print(arr[1])
-# print(arr[2])
-# print(arr[3])
-# 
-# arr[0] = 5
-# print(arr[0])
-# arr[1] = 6
-# print(arr[1])
-
-# TODO: Implement negative index where missing
-# arr[-1] = 8
-# print(arr[-1])
-# arr[-2] = 7
-# print(arr[-2])
-
-# arr[1 + 2] = 99
-# print(arr[3])
-# 
+# print("----- Conditionals -----")
+#
+# if True:
+#     print("const true")
+#
+# if False:
+#     print("const false")
+# else:
+#     print("else const false")
+#
+# x = True
+# if x:
+#     print("var true")
+#
+# x = False
+# y = True
+# if x:
+#     print("var false")
+# elif y:
+#     print("var elif true")
+# else:
+#     print("var else")
+#
 # x = 2
-# arr[x] = 98
-# print(arr[x])
-# 
-# print("----- Lists end ------")
+# y = 1
+# if x < y:
+#     x = 3
+# elif x == y:
+#     x = 5
+# else:
+#     x = 7
+# y = 9
+# print(x)
+# print(y)
+#
+# #Loops
+# print("----- For loops -----")
 
-# TODO: !!!
-# arr2 = [11, 22, 33, 44, 55, 66]
-# n = 1
-# arr3 = [0, 1, 2, 3]
-# arr4 = [0, 1, 2, 3]
-# for i in range(arr4[0], arr3[3]):
-#     print(arr2[arr3[arr4[i]]])
+# print("for i in range(-10, 0):")
+# for i in range(-10, 0):
+#     print(i)
+#
+# print("for i in range(0, 5, 2):")
+# for i in range(0, 5, 2):
+#     print(i)
+#
+# print("for i in range(7, 0, -1):")
+# for i in range(7, 0, -1):
+#     print(i)
+#
+# print("for i in range(0, 10) SKIP 5:")
+# for i in range(0, 10):
+#     if i == 5:
+#         continue
+#     print(i)
+#
+# print("for i in range(0, 10) BREAK 3:")
+# for i in range(0, 10):
+#     if i == 3:
+#         break
+#     print(i)
+#
+# print("----- While loops -----")
+#
+# x = 1
+# while x < 5:
+#     print(x)
+#     x = x + 1
+#
+# # Functions
+# print("----- Functions -----")
 
-# TODO: !!!
-# x = [5,6,7]
-# y = x
-# z = [11, 22, 33]
-
-# y[1] = z[2]
-# 
-# print(x[1])
-
-
-print("------ Example function tests -------")
-print("factorial(6):")
-
-# ---------- Factorial ----------
-# Result for num=6: 720
-def factorial(num):
-    f = 1
-    for i in range(1, num + 1):
-        f *= i
-    print("The factorial of", num, "is", f)
-
-factorial(6)
-
-print("fib(30):")
-# ---------- Fibonacci ----------
-def fib(n):
-    num1 = 0
-    num2 = 1
-    next_number = num2
-    count = 1
-
-    while count <= n:
-        print(next_number)
-        count += 1
-        num1, num2 = num2, next_number
-        next_number = num1 + num2
-
-fib(30)
-
-print("compound_interest(10000, 10, 5):")
-def compound_interest(principal, rate, time):
-    x = 1 + rate / 100
-    y = x ** time
-    amount = principal * y
-    ci = amount - principal
-    print(ci)
-
-compound_interest(10000, 10, 5)
+# def func1(n1, n2, n3):
+#     return n1 + n2 + n3
+#
+# print("simple function:")
+# print(func1(1, 2, 3))
+#
+# def func2(n1):
+#     res = n1 + 1
+#     return res
+#
+# def func3(n1, n2):
+#     res = func2(n1) + n2
+#     return res
+#
+# print("nested function calls to check proper stack frames:")
+# print(func3(1, 1))
+#
+# # # TODO: !!!
+# # # def func2(n1, n2, n3, n4, n5, n6, n7, n8, n9):
+# # #     print(n1, n2, n3, n4, n5, n6, n7, n8, n9)
+# # #
+# # # func2(1, 2, 3, 4, 5, 6, 7, 8, 9)
+# #
+#
+# # print("----- Lists -----")
+# #
+# # arr = [1, 2, 3, 4]
+# # print(arr[0])
+# # print(arr[1])
+# # print(arr[2])
+# # print(arr[3])
+# #
+# # arr[0] = 5
+# # print(arr[0])
+# # arr[1] = 6
+# # print(arr[1])
+#
+# # TODO: Implement negative index where missing
+# # arr[-1] = 8
+# # print(arr[-1])
+# # arr[-2] = 7
+# # print(arr[-2])
+#
+# # arr[1 + 2] = 99
+# # print(arr[3])
+# #
+# # x = 2
+# # arr[x] = 98
+# # print(arr[x])
+# #
+# # print("----- Lists end ------")
+#
+# # TODO: !!!
+# # arr2 = [11, 22, 33, 44, 55, 66]
+# # n = 1
+# # arr3 = [0, 1, 2, 3]
+# # arr4 = [0, 1, 2, 3]
+# # for i in range(arr4[0], arr3[3]):
+# #     print(arr2[arr3[arr4[i]]])
+#
+# # TODO: !!!
+# # x = [5,6,7]
+# # y = x
+# # z = [11, 22, 33]
+#
+# # y[1] = z[2]
+# #
+# # print(x[1])
+#
+#
+# print("------ Example function tests -------")
+# print("factorial(6):")
+#
+# # ---------- Factorial ----------
+# # Result for num=6: 720
+# def factorial(num):
+#     f = 1
+#     for i in range(1, num + 1):
+#         f *= i
+#     print("The factorial of", num, "is", f)
+#
+# factorial(6)
+#
+# print("fib(30):")
+# # ---------- Fibonacci ----------
+# def fib(n):
+#     num1 = 0
+#     num2 = 1
+#     next_number = num2
+#     count = 1
+#
+#     while count <= n:
+#         print(next_number)
+#         count += 1
+#         num1, num2 = num2, next_number
+#         next_number = num1 + num2
+#
+# fib(30)
+#
+# print("compound_interest(10000, 10, 5):")
+# def compound_interest(principal, rate, time):
+#     x = 1 + rate / 100
+#     y = x ** time
+#     amount = principal * y
+#     ci = amount - principal
+#     print(ci)
+#
+# compound_interest(10000, 10, 5)

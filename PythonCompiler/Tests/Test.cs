@@ -4,21 +4,26 @@ namespace PythonCompiler.Tests;
 
 public class Test
 {
+    public static string ProjectDir = "/Users/macintosh/Projects/python-compiler/PythonCompiler/";
+
     public static void Run()
     {
         Console.WriteLine("Running test");
-        Program.Main(["Tests/read-ast.py", "Tests/test.nasm"]);
+
+        Program.Main([Path.Combine(ProjectDir, "Tests/test.py"),
+            Path.Combine(ProjectDir, "Tests/test.nasm"),
+            Path.Combine(ProjectDir, "Include/Python39")]);
         
         AssembleTest();
 
-        var referenceFilePath = Path.Combine(Program.ProjectDir, "Tests/test_reference_output.txt");
+        var referenceFilePath = Path.Combine(ProjectDir, "Tests/test_reference_output.txt");
         var referenceFileContent = File.ReadAllText(referenceFilePath);
         var referenceList = referenceFileContent.Split("\n");
         
         var startInfo = new ProcessStartInfo
         {
-            FileName = Path.Combine(Program.ProjectDir, "Tests/test"),
-            WorkingDirectory = Program.ProjectDir,
+            FileName = Path.Combine(ProjectDir, "Tests/test"),
+            WorkingDirectory = ProjectDir,
             UseShellExecute = false,
             RedirectStandardOutput = true,
             CreateNoWindow = true
@@ -73,8 +78,8 @@ public class Test
         Console.WriteLine("Start assemble");
         var startInfo = new ProcessStartInfo
         {
-            FileName = Path.Combine(Program.ProjectDir, "Tests/assemble_test.sh"),
-            WorkingDirectory = Program.ProjectDir
+            FileName = Path.Combine(ProjectDir, "Tests/assemble_test.sh"),
+            WorkingDirectory = ProjectDir
         };
         var proc = new Process
         {

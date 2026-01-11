@@ -7,17 +7,21 @@ namespace PythonCompiler;
 
 public static class Program
 {
-    //TODO: Proper way of getting project dir????
-    public static string ProjectDir = "/Users/zalan/Projects/python-compiler/PythonCompiler/";
-    
     public static void Main(string[] args)
     {
-        var readAstScriptPath = args[0];
-        var assemblyFilePath = args[1];
-        
-        var path = Path.Combine(ProjectDir, readAstScriptPath);
-        var content = File.ReadAllText(path);
-        var pyAst = GetPythonAst(content);
+        var scriptPath = args[0];
+        var outputNasmFilePath = args[1];
+        Runtime.PythonDLL = args[2];
+
+        var readAstPyCode = @$"
+import ast
+
+path = ""{scriptPath}""
+file = open(path, ""r"")
+content = file.read()
+astResult = ast.parse(content)";
+
+        var pyAst = GetPythonAst(readAstPyCode);
         
         var irBuilder = new IrBuilder("Main");
         irBuilder.Build(pyAst.Body);
@@ -28,9 +32,8 @@ public static class Program
         
         var assemblyStr = generator.GenerateAssemblyFileContent();
         Console.Write(assemblyStr);
-        
-        var nasmFilePath = Path.Combine(ProjectDir, assemblyFilePath);
-        File.WriteAllText(nasmFilePath, assemblyStr);
+
+        File.WriteAllText(outputNasmFilePath, assemblyStr);
         
         PythonEngine.Shutdown();
     }
