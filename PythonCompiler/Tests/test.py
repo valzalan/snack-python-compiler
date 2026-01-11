@@ -2,7 +2,6 @@
 print("----- Printing -----")
 print("hi")
 print(1)
-# TODO: !!!
 print(1.1)
 print(True)
 print(False)
@@ -12,11 +11,11 @@ print(3 + 2 * 4 - 1)
 print("----- Assignments -----")
 x = 7
 y = 5
-# TODO: !!!
+# TODO:!!!
 # z = x
-# print(y)
+print(y)
 # print(z)
-# print(x)
+print(x)
 
 #Arithmetic
 # print("----- Binary operators -----")

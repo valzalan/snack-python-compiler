@@ -1,3 +1,4 @@
+using System.Globalization;
 using PythonCompiler.Codegen;
 using PythonCompiler.Ir;
 using PyType = PythonCompiler.Codegen.PyType;
@@ -174,7 +175,17 @@ public class Generator
 
     // NOTE: '0': closing zero
     public static string GetDataDeclaration(string value, string name) => $"    {name}: db \"{value}\", 0\n";
-    public static string GetDataDeclaration(float value, string name) =>  $"    {name}: dd {value}\n";
+
+    public static string GetDataDeclaration(float value, string name)
+    {
+        var formatInfo = new NumberFormatInfo
+        {
+            NumberDecimalSeparator = "."
+        };
+        var floatStr = value.ToString(formatInfo);
+        return $"    {name}: dd {floatStr}\n";
+    }
+
     public static string GetDataDeclaration(int value, string name) =>    $"    {name}: dd {value}\n";
 
     public static Label GetPrintLabelForType(PyType type)
