@@ -10,26 +10,11 @@ namespace PythonCompiler.Codegen;
 
 public class CodeGenerator
 {
-    public CodeGenerator(Label label, Context? context = null)
-    {
-        Label = label;
-        Context = context ?? new Context();
-    }
-
-    public CodeGenerator(string name, Context? context = null)
-    {
-        Label = new Label(name);
-        Context = context ?? new Context();
-    }
-    
     private Dictionary<string, Register> _registerMap = new();
     private Dictionary<string, MemoryLocation> _memoryMap = new();
 
-    public Label Label;
-    public Context Context;
-    public List<string> Lines = [];
-    // TODO: Might be better later for peepholing and other stuff
-    // public List<Instruction> Instructions = [];
+    public Context Context = new();
+    public List<Instruction> Instructions = [];
     
     public Register GetRealRegister(IrInstruction ir, int pos)
     {
@@ -39,13 +24,15 @@ public class CodeGenerator
     
     public void Emit(Instruction instruction)
     {
-        // Instructions.Add(instruction);
-        Lines.Add(instruction.ToString());
+        Instructions.Add(instruction);
     }
 
+    //TODO: Codegenerator should only be concerned with local labels?
+    // global labels are the names of subroutines, which are processed in AssemblyEmitter?
     public void Emit(Label label)
     {
-        Lines.Add($"{label.Name}:\n");
+        var instr = new Instruction(AsmOp.Label, label);
+        Emit(instr);
     }
     
     public void Emit(AsmOp op)
@@ -87,9 +74,43 @@ public class CodeGenerator
         }
     }
 
+    public void SetupStackFrame()
+    {
+        var result = new List<Instruction>();
+        // On x86-64 system V the stack is aligned to 8 bytes on every function entry.
+        var alignment = 8;
+
+        // Prologue
+        result.Add(new Instruction(AsmOp.Push, Registers.RBP));
+        alignment += 8;
+        result.Add(new Instruction(AsmOp.Mov, Registers.RBP, Registers.RSP));
+        var imm = new ImmOperand(Math.Abs(Context.CurrentOffset));
+        result.Add(new Instruction(AsmOp.Sub, Registers.RSP, imm));
+        alignment += imm.Value;
+
+        for (var i = 0; i < Instructions.Count; i++)
+        {
+            var instr = Instructions[i];
+            if (instr.Op == AsmOp.Push) alignment += 8;
+            if (instr.Op == AsmOp.Call && alignment % 16 == 8)
+            {
+                result.Add(new Instruction(AsmOp.Sub, Registers.RSP, new ImmOperand(8)));
+                alignment += 8;
+            }
+            result.Add(instr);
+        }
+
+        // Epilogue
+        result.Add(new Instruction(AsmOp.Mov, Registers.RSP, Registers.RBP));
+        result.Add(new Instruction(AsmOp.Pop, Registers.RBP));
+        result.Add(new Instruction(AsmOp.Ret));
+
+        Instructions = result;
+    }
+
     private List<IrInstruction> _irInstructions = [];
 
-    public void ProcessIr(List<IrInstruction> irInstructions)
+    public void LowerIr(List<IrInstruction> irInstructions)
     {
         _irInstructions = irInstructions;
         _registerMap = RegisterAllocator.Allocate(Context, irInstructions);
@@ -97,11 +118,11 @@ public class CodeGenerator
         
         foreach (var instr in _irInstructions)
         {
-            Generate(instr);
+            Lower(instr);
         }
     }
 
-    public void Generate(IrInstruction ir)
+    public void Lower(IrInstruction ir)
     {
         switch (ir.Op)
         {
@@ -139,6 +160,8 @@ public class CodeGenerator
                 GenConvert(ir);
                 break;
             case IrOp.Call:
+                //TODO: Add volatile register saving here? What about basic blocks. Im so confused.
+                // Have to check which registers are LIVE here & save the volatile ones.
                 Emit(AsmOp.Call, ir.GetLabel(0));
                 break;
             case IrOp.Sub:
@@ -207,7 +230,19 @@ public class CodeGenerator
     private void GenMove(IrInstruction ir)
     {
         var dst = GetRealRegister(ir, 0);
-        var src = GetRealRegister(ir, 1);
+        IOperand src;
+        if(ir.IsRegisterAt(1))
+        {
+            src = GetRealRegister(ir, 1);
+        }
+        else if(ir.TryGetIntImm(1, out var imm))
+        {
+            src = new ImmOperand(imm);
+        }
+        else
+        {
+            throw new NotImplementedException();
+        }
 
         var op = IrOp.Move.ToAsmOp(dst.IsXmmRegister);
         Emit(op, dst, src);
@@ -375,7 +410,7 @@ public class CodeGenerator
         else
         {
             var tempReg = GetRealRegister(ir, 1);
-            Emit(AsmOp.Movss, tempReg, Generator.SignBitMask32);
+            Emit(AsmOp.Movss, tempReg, AssemblyEmitter.SignBitMask32);
             Emit(AsmOp.Xorps, reg, tempReg);
         }
     }
@@ -509,7 +544,7 @@ public class CodeGenerator
             {
                 if (ir.TryGetFloatImm(1, out var imm))
                 {
-                    var floatName = Generator.AddFloatConstant(imm);
+                    var floatName = AssemblyEmitter.AddFloatConstant(imm);
                     Emit(AsmOp.Pxor, reg, reg);
                     Emit(AsmOp.Movss, reg, new MemoryLocation(floatName));
                 }
@@ -526,7 +561,7 @@ public class CodeGenerator
             {
                 if (ir.TryGetStringImm(1, out var imm))
                 {
-                    var strName = Generator.AddStringConstant(imm);
+                    var strName = AssemblyEmitter.AddStringConstant(imm);
                     var strAddr = new MemoryLocation(strName);
                     Emit(AsmOp.Lea, reg, strAddr);
                 }
@@ -594,7 +629,7 @@ public class CodeGenerator
                 if (ir.TryGetFloatImm(1, out var imm))
                 {
                     var reg = GetRealRegister(ir, 3);
-                    var floatName = Generator.AddFloatConstant(imm);
+                    var floatName = AssemblyEmitter.AddFloatConstant(imm);
                     //TODO: Is pxor really necessary?
                     Emit(AsmOp.Pxor, reg, reg);
                     Emit(AsmOp.Movss, reg, new MemoryLocation(floatName));
@@ -616,22 +651,5 @@ public class CodeGenerator
             default:
                 throw new NotImplementedException();
         }
-    }
-    
-    public void GenExit()
-    {
-        Emit(AsmOp.Call, Generator.StopRuntimeLabel);
-        
-        //TODO: This approach seems safer, though check later
-        Emit(AsmOp.Mov, Registers.RAX, 0);
-        // Emit(new Instructions.Leave());
-        Emit(AsmOp.Ret);
-        
-        // // System call for exit
-        // Emit(new Instructions.Mov(Registers.RAX,0x2000001));
-        // // Exit code 0
-        // Emit(new Instructions.Xor(Registers.RDI, Registers.RDI));
-        // // Invoke operating system to exit
-        // Emit(new Instructions.SysCall());
     }
 }

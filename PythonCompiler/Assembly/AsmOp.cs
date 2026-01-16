@@ -12,6 +12,9 @@ namespace PythonCompiler.Assembly;
 
 public enum AsmOp
 {
+    //TODO:?
+    Label,
+
     Call,
     Push,
     Pop,

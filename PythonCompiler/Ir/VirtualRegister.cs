@@ -9,7 +9,9 @@ public enum RegisterType
     General,
     Argument,
     Return,
+    // RBP
     FramePointer,
+    // RSP
     StackPointer
 }
 

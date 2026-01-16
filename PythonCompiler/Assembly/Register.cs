@@ -2,17 +2,19 @@ namespace PythonCompiler.Assembly;
 
 public class Register : IOperand
 {
-    public Register(string name, bool isXmmRegister = false)
+    public Register(string name, bool isXmmRegister = false, bool isVolatile = false)
     {
         Name = name;
         IsXmmRegister = isXmmRegister;
+        IsVolatile = isVolatile;
     }
     
-    public Register(string name, Size size, bool isXmmRegister = false)
+    public Register(string name, Size size, bool isXmmRegister = false, bool isVolatile = false)
     {
         Name = name;
         Size = size;
         IsXmmRegister = isXmmRegister;
+        IsVolatile = isVolatile;
     }
 
     public string Name { get; }
@@ -22,6 +24,8 @@ public class Register : IOperand
     public override string ToString() => Name;
     
     public bool IsXmmRegister { get; }
+
+    public bool IsVolatile { get; }
 
     public override bool Equals(object? obj)
     {

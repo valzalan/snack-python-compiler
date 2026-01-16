@@ -34,10 +34,15 @@ public class Instruction
     //TODO: In case of too much foot shooting, use this template and make constructors private, Enum based emit would still be possible with a switch in emit method
     // public static Instruction Mov(Register reg1, Register reg2) => new(AsmOp.Mov, reg1, reg2);
 
-    //TODO: dont use tostring?
-    public override string ToString()
+    public string ToLineString()
     {
-        var result = $"    {Enum.GetName(Op).ToLower()}";
+        if (Op is AsmOp.Label)
+        {
+            var label = Operand1 as Label;
+            return $"{label.Name}:";
+        }
+
+        var result = $"{Enum.GetName(Op).ToLower()}";
         if (Operand2 == null)
         {
             result += $" {Operand1}";
@@ -61,8 +66,7 @@ public class Instruction
                 result += $" {Operand1}, {Operand2}";
             }
         }
-        
-        result += "\n";
+
         return result;
     }
 }

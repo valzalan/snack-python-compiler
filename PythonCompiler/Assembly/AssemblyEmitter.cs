@@ -1,6 +1,4 @@
 using System.Globalization;
-using PythonCompiler.Codegen;
-using PythonCompiler.Ir;
 using PyType = PythonCompiler.Codegen.PyType;
 
 namespace PythonCompiler.Assembly;
@@ -11,64 +9,9 @@ namespace PythonCompiler.Assembly;
 
 // NOTE: x86-64 Intel CoreI7 MacOs
 // TODO: Avoid name collisions later
-// TODO: Rename?
-// EBBŐL CSAK EGY LEHET MÉG
-public class Generator
+// Is this class the same as the Codegen class?? not really, but still
+public static class AssemblyEmitter
 {
-    public List<Subroutine> Subroutines = [];
-    
-    public static Label MainLabel = new("_main");
-
-    //TODO: RENAME
-    public void ProcessIr(IrBuilder irBuilder)
-    {
-        var main = new CodeGenerator(MainLabel);
-        main.Emit(AsmOp.Call, StartRuntimeLabel);
-        main.ProcessIr(irBuilder.IrInstructions);
-        main.GenExit();
-        Subroutines.Add(new Subroutine(main.Label, main.Lines));
-
-        foreach (var builder in irBuilder.FunctionBuilders)
-        {
-            var function = new CodeGenerator(builder.Name);
-            function.ProcessIr(builder.IrInstructions);
-            //TODO: Prologue and epilogue
-            Subroutines.Add(new Subroutine(function.Label, function.Lines));
-        }
-    }
-
-    public List<Label> ExternLabels =
-    [
-        PrintLabel,
-        PrintBoolLabel,
-        PrintIntLabel,
-        PrintFloatLabel,
-        PrintCharLabel,
-        PrintUnknownLabel,
-        
-        PowLabel,
-        
-        StartRuntimeLabel,
-        StopRuntimeLabel,
-        CreateListLabel,
-        
-        AppendListItem_int_Label,
-        AppendListItem_float_Label,
-        AppendListItem_bool_Label,
-        
-        SetListItem_int_Label,
-        SetListItem_float_Label,
-        SetListItem_bool_Label,
-        
-        GetListItem_int_Label,
-        GetListItem_float_Label,
-        GetListItem_bool_Label,
-        GetListItem_unknown_Label,
-        
-        SetListItemTypeLabel,
-        GetListItemTypeLabel,
-    ];
-    
     public static Label PrintLabel = new("print");
     public static Label PrintIntLabel = new("printInt");
     public static Label PrintBoolLabel = new("printBool");
@@ -98,23 +41,58 @@ public class Generator
     public static Label SetListItemTypeLabel = new("_setListItemType");
     public static Label GetListItemTypeLabel = new("_getListItemType");
 
-    public string GenerateAssemblyFileContent()
+    public static List<Label> ExternLabels =
+    [
+        PrintLabel,
+        PrintBoolLabel,
+        PrintIntLabel,
+        PrintFloatLabel,
+        PrintCharLabel,
+        PrintUnknownLabel,
+
+        PowLabel,
+
+        StartRuntimeLabel,
+        StopRuntimeLabel,
+        CreateListLabel,
+
+        AppendListItem_int_Label,
+        AppendListItem_float_Label,
+        AppendListItem_bool_Label,
+
+        SetListItem_int_Label,
+        SetListItem_float_Label,
+        SetListItem_bool_Label,
+
+        GetListItem_int_Label,
+        GetListItem_float_Label,
+        GetListItem_bool_Label,
+        GetListItem_unknown_Label,
+
+        SetListItemTypeLabel,
+        GetListItemTypeLabel,
+    ];
+
+    public static string GenerateAssemblyFileContent(Subroutine mainSubroutine, List<Subroutine> otherSubroutines)
     {
-        var result = $"global {MainLabel.Name}\n\n";
+        var result = $"global {mainSubroutine.Label.Name}\n\n";
         
         foreach (var label in ExternLabels)
         {
             result += $"extern {label.Name}\n";
         }
-
         result += "\n";
 
         result += "default rel\n\n";
         
         result += TextSectionStr;
-        foreach (var subroutine in Subroutines)
+
+        result += mainSubroutine.ToAsmString();
+        result += "\n";
+
+        foreach (var subroutine in otherSubroutines)
         {
-            result += subroutine;
+            result += subroutine.ToAsmString();
             result += "\n";
         }
 
@@ -148,7 +126,7 @@ public class Generator
     {
         {-2147483648, SignBitMask32.DataLabel!}
     };
-    
+
     public static string AddStringConstant(string value)
     {
         if (DeclaredStrings.TryGetValue(value, out var name))

@@ -7,6 +7,7 @@
 Map* listMap;
 
 // NOTE: It seems like this attribute is needed for functions that are called directly from asm.
+// Only needed when using GCC AND System V ABI?
 __attribute__((force_align_arg_pointer))
 void startRuntime()
 {

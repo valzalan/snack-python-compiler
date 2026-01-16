@@ -106,8 +106,7 @@ public class IrBuilder
         // }
         
         functionBuilder.Build(functionDef.Body);
-        functionBuilder.PrependPrologue();
-        functionBuilder.EndStackFrame();
+        // functionBuilder.Emit(IrOp.Return);
         
         FunctionBuilders.Add(functionBuilder);
     }
@@ -187,21 +186,21 @@ public class IrBuilder
                     LoadNode(node.Value, VirtualRegister.Arg2);
                     LoadNode(subscript.Slice, VirtualRegister.Arg3);
                     Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(listName), PyType.String]);
-                    Emit(IrOp.Call, [Generator.SetListItem_int_Label]);
+                    Emit(IrOp.Call, [AssemblyEmitter.SetListItem_int_Label]);
                 }
                 else if (type == PyType.Float)
                 {
                     LoadNode(node.Value, VirtualRegister.FloatArg1);
                     LoadNode(subscript.Slice, VirtualRegister.Arg2);
                     Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(listName), PyType.String]);
-                    Emit(IrOp.Call, [Generator.SetListItem_float_Label]);
+                    Emit(IrOp.Call, [AssemblyEmitter.SetListItem_float_Label]);
                 }
                 else if(type == PyType.Boolean)
                 {
                     LoadNode(node.Value, VirtualRegister.Arg2);
                     LoadNode(subscript.Slice, VirtualRegister.Arg3);
                     Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(listName), PyType.String]);
-                    Emit(IrOp.Call, [Generator.SetListItem_bool_Label]);
+                    Emit(IrOp.Call, [AssemblyEmitter.SetListItem_bool_Label]);
                 }
                 else if (type == PyType.Unknown)
                 {
@@ -231,7 +230,7 @@ public class IrBuilder
                     LoadNode(subscript.Slice, VirtualRegister.Arg2);
                     Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(listName), PyType.String]);
                     Emit(IrOp.Load, [VirtualRegister.Arg3, new ImmediateOperand<int>((int) type), PyType.Int]);
-                    Emit(IrOp.Call, [Generator.SetListItemTypeLabel]);
+                    Emit(IrOp.Call, [AssemblyEmitter.SetListItemTypeLabel]);
                 }
                 
                 break;
@@ -456,7 +455,7 @@ public class IrBuilder
         if (type != PyType.Unknown)
         {
             LoadNode(node, vreg);
-            Emit(IrOp.Call, Generator.GetPrintLabelForType(type));
+            Emit(IrOp.Call, AssemblyEmitter.GetPrintLabelForType(type));
         }
         else if(node is Subscript subscript)
         {
@@ -467,13 +466,13 @@ public class IrBuilder
             //TODO: Valszeg kell majd egy LoadNodeType, ami ezt csinálja minden node-ra
             LoadNode(subscript.Slice, VirtualRegister.Arg2);
             Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), PyType.String]);
-            Emit(IrOp.Call, Generator.GetListItemTypeLabel);
+            Emit(IrOp.Call, AssemblyEmitter.GetListItemTypeLabel);
             Emit(IrOp.Push, VirtualRegister.Return);
             
             LoadNode(node, vreg);
             
             Emit(IrOp.Pop, VirtualRegister.Arg2);
-            Emit(IrOp.Call, Generator.PrintUnknownLabel);
+            Emit(IrOp.Call, AssemblyEmitter.PrintUnknownLabel);
         }
         else
         {
@@ -482,7 +481,7 @@ public class IrBuilder
         
         // NOTE: Print newline
         Emit(IrOp.Load, [VirtualRegister.Arg1, 10, PyType.Int]);
-        Emit(IrOp.Call, Generator.PrintCharLabel);
+        Emit(IrOp.Call, AssemblyEmitter.PrintCharLabel);
     }
     
     //TODO: Will have to think about if determining the destination ahead of time is a good idea. It for sure is needed sometimes.
@@ -569,17 +568,17 @@ public class IrBuilder
             var itemType = list.ItemTypes[index];
             if (itemType == PyType.Int)
             {
-                Emit(IrOp.Call, [Generator.GetListItem_int_Label]);
+                Emit(IrOp.Call, [AssemblyEmitter.GetListItem_int_Label]);
                 Emit(IrOp.Move, [register, VirtualRegister.Return]);
             }
             else if (itemType == PyType.Float)
             {
-                Emit(IrOp.Call, [Generator.GetListItem_float_Label]);
+                Emit(IrOp.Call, [AssemblyEmitter.GetListItem_float_Label]);
                 Emit(IrOp.Move, [register, VirtualRegister.FloatReturn]);
             }
             else if(itemType == PyType.Boolean)
             {
-                Emit(IrOp.Call, [Generator.GetListItem_bool_Label]);
+                Emit(IrOp.Call, [AssemblyEmitter.GetListItem_bool_Label]);
                 Emit(IrOp.Move, [register, VirtualRegister.Return]);
             }
             else if (itemType == PyType.Unknown)
@@ -589,7 +588,7 @@ public class IrBuilder
                 // A void pointer legalább fix regular registerbe fér, nem kell aggódni itt
                 // Ez a register itt nagyon nem az igazi. DE MER ABBA VAN A CÍM. UNKNOWN TYPE == POINTER.
                 // CSAK VISSZAADJUK A POINTERT ÍGY SZÉPEN, DEREF RUNTIMEON BELÜL 
-                Emit(IrOp.Call, [Generator.GetListItem_unknown_Label]);
+                Emit(IrOp.Call, [AssemblyEmitter.GetListItem_unknown_Label]);
                 Emit(IrOp.Move, [register, VirtualRegister.Return]);
             }
             else
@@ -691,7 +690,7 @@ public class IrBuilder
         {
             Emit(IrOp.Convert, [VirtualRegister.FloatArg1, leftReg, PyType.Double, leftType]);
             Emit(IrOp.Convert, [VirtualRegister.FloatArg2, rightReg, PyType.Double, rightType]);
-            Emit(IrOp.Call, [Generator.PowLabel]);
+            Emit(IrOp.Call, [AssemblyEmitter.PowLabel]);
             Emit(IrOp.Convert, [register, VirtualRegister.FloatReturn, resultType, PyType.Double]);
             return;
         }
@@ -745,7 +744,7 @@ public class IrBuilder
         else if (node is List listNode)
         {
             Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), PyType.String]);
-            Emit(IrOp.Call, [Generator.CreateListLabel]);
+            Emit(IrOp.Call, [AssemblyEmitter.CreateListLabel]);
 
             foreach (var itemNode in listNode.Elements)
             {
@@ -756,19 +755,19 @@ public class IrBuilder
                 {
                     LoadNode(itemNode, VirtualRegister.Arg2);
                     Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), PyType.String]);
-                    Emit(IrOp.Call, [Generator.AppendListItem_int_Label]);
+                    Emit(IrOp.Call, [AssemblyEmitter.AppendListItem_int_Label]);
                 }
                 else if (itemType == PyType.Float)
                 {
                     LoadNode(itemNode, VirtualRegister.FloatArg1);
                     Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), PyType.String]);
-                    Emit(IrOp.Call, [Generator.AppendListItem_float_Label]);
+                    Emit(IrOp.Call, [AssemblyEmitter.AppendListItem_float_Label]);
                 }
                 else if (itemType == PyType.Boolean)
                 {
                     LoadNode(itemNode, VirtualRegister.Arg2);
                     Emit(IrOp.Load, [VirtualRegister.Arg1, new ImmediateOperand<string>(name), PyType.String]);
-                    Emit(IrOp.Call, [Generator.AppendListItem_bool_Label]);
+                    Emit(IrOp.Call, [AssemblyEmitter.AppendListItem_bool_Label]);
                 }
                 else
                 {
@@ -785,40 +784,6 @@ public class IrBuilder
 
         return variable;
     }
-    
-    public void PrependPrologue()
-    {
-        // Save the old base pointer
-        IrInstructions.Insert(0, new IrInstruction(IrOp.Push, [VirtualRegister.FramePtr]));
-        // Set the new base pointer
-        IrInstructions.Insert(1, new IrInstruction(IrOp.Move, [VirtualRegister.FramePtr, VirtualRegister.StackPtr]));
-        var offset = Math.Abs(Context.CurrentOffset);
-        // Allocate space on the stack
-        IrInstructions.Insert(2, new IrInstruction(IrOp.Sub, [VirtualRegister.StackPtr, offset, VirtualRegister.StackPtr]));
-        
-        // // Save the old base pointer
-        // Lines.Insert(0, new Instructions.Push(Registers.FramePointer_RBP).ToString());
-        // // Set the new base pointer
-        // Lines.Insert(1, new Instructions.Mov(Registers.FramePointer_RBP, Registers.StackPointer_RSP).ToString());
-        // Lines.Insert(2, new Instructions.Sub(Registers.StackPointer_RSP, Math.Abs(Context.CurrentOffset)).ToString());
-    }
-    
-    public void EndStackFrame()
-    {
-        // Clean up local variables
-        Emit(IrOp.Move, [VirtualRegister.StackPtr, VirtualRegister.FramePtr]);
-        // Restore the old base pointer
-        Emit(IrOp.Pop, [VirtualRegister.FramePtr]);
-        // Return
-        Emit(IrOp.Return);
-        
-        // // Clean up local variables
-        // Emit(new Instructions.Mov(Registers.StackPointer_RSP, Registers.FramePointer_RBP));
-        // // Restore the old base pointer
-        // Emit(new Instructions.Pop(Registers.FramePointer_RBP));
-        // // Return
-        // Emit(new Instructions.Ret());
-    }
 
     public void Emit(IrInstruction instruction)
     {
@@ -827,22 +792,23 @@ public class IrBuilder
 
     public void Emit(IrOp op)
     {
-        IrInstructions.Add(new IrInstruction(op));
+        var instr = new IrInstruction(op);
+        Emit(instr);
     }
     
     public void Emit(IrOp op, IIrOperand operand)
     {
-        var ir = new IrInstruction(op, operand);
-        IrInstructions.Add(ir);
+        var instr = new IrInstruction(op, operand);
+        Emit(instr);
     }
     
     public void Emit(IrOp op, List<object> operands)
     {
-        var ir = new IrInstruction(op, operands);
-        IrInstructions.Add(ir);
+        var instr = new IrInstruction(op, operands);
+        Emit(instr);
     }
     
-    public void Print()
+    public void PrintIr()
     {
         PrintInstructions(Name, IrInstructions);
         foreach (var function in FunctionBuilders)

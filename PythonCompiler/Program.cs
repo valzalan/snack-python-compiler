@@ -1,9 +1,28 @@
 ﻿using Python.Runtime;
 using PythonCompiler.Assembly;
+using PythonCompiler.Codegen;
 using PythonCompiler.Ir;
 using PythonCompiler.PythonAst;
 
 namespace PythonCompiler;
+
+// AST → IR (front-end)
+//      Functions are abstract entities
+//      No concrete stack or registers
+//      IR-level lowering / legalization
+//      Calls, returns, and allocas become explicit
+//      Still target-independent (or semi-dependent)
+//
+// Backend / Code Generation
+//     Instruction selection
+//     Register allocation
+//     Stack frame layout
+//
+// Prologue/Epilogue Insertion
+//     After register allocation
+//     After stack frame size is known
+//     Often implemented as a dedicated pass
+
 
 public static class Program
 {
@@ -22,18 +41,34 @@ content = file.read()
 astResult = ast.parse(content)";
 
         var pyAst = GetPythonAst(readAstPyCode);
-        
+
+        //TODO: Should add a pass before IR generation to gather info, such as find function definitions?
+
         var irBuilder = new IrBuilder("Main");
         irBuilder.Build(pyAst.Body);
-        irBuilder.Print();
-        
-        var generator = new Generator();
-        generator.ProcessIr(irBuilder);
-        
-        var assemblyStr = generator.GenerateAssemblyFileContent();
-        Console.Write(assemblyStr);
+        irBuilder.PrintIr();
 
-        File.WriteAllText(outputNasmFilePath, assemblyStr);
+        var codeGen = new CodeGenerator();
+        codeGen.LowerIr(irBuilder.IrInstructions);
+        codeGen.Instructions.Insert(0, new Instruction(AsmOp.Call, AssemblyEmitter.StartRuntimeLabel));
+        codeGen.Emit(new Instruction(AsmOp.Call, AssemblyEmitter.StopRuntimeLabel));
+        // Set return code to 0
+        codeGen.Emit(new Instruction(AsmOp.Mov, Registers.RAX, new ImmOperand(0)));
+        codeGen.SetupStackFrame();
+        var mainSubroutine = new Subroutine("_main", codeGen.Instructions);
+
+        var funcSubroutines = new List<Subroutine>();
+        foreach (var builder in irBuilder.FunctionBuilders)
+        {
+            var funcCodegen = new CodeGenerator();
+            funcCodegen.LowerIr(builder.IrInstructions);
+            funcCodegen.SetupStackFrame();
+            funcSubroutines.Add(new Subroutine(builder.Name, funcCodegen.Instructions));
+        }
+
+        var assemblyFileContent = AssemblyEmitter.GenerateAssemblyFileContent(mainSubroutine, funcSubroutines);
+        Console.Write(assemblyFileContent);
+        File.WriteAllText(outputNasmFilePath, assemblyFileContent);
         
         PythonEngine.Shutdown();
     }

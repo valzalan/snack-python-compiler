@@ -1,23 +1,22 @@
-#Printing
+# Printing
 print("----- Printing -----")
-print("hi")
-print(1)
-print(1.1)
-print(True)
-print(False)
-print(3 + 2 * 4 - 1)
+# print("hi")
+# print(1)
+# print(1.1)
+# print(True)
+# print(False)
+# print(3 + 2 * 4 - 1)
 
-#Assignments
-print("----- Assignments -----")
-x = 7
-y = 5
-# TODO:!!!
+# Assignments
+# print("----- Assignments -----")
+# x = 7
+# y = 5
 # z = x
-print(y)
+# print(y)
 # print(z)
-print(x)
+# print(x)
 
-#Arithmetic
+# Arithmetic
 # print("----- Binary operators -----")
 # x = 1
 # y = 2
@@ -97,7 +96,6 @@ print(x)
 # print("int div:")
 # print(a)
 #
-# #
 # x = 4.4
 # y = 2.2
 # a = x / y
@@ -282,26 +280,31 @@ print(x)
 # a = (x or y) and (x and y)
 # print("(x or y) and (x and y):")
 # print(a)
-
-
-#
-# # TODO:!!
-# # x = 9.9
-# # y = 2.2
-# # a = x % y
-# # print("float mod:", a)
 #
 # x = 4
 # y = 2
 # a = x ** y
 # print("int pow:", a)
-#
-# # TODO:!!
-# # x = 4.4
-# # y = 2.2
-# # a = x ** y
-# # print("float pow:", a)
-#
+
+
+
+##############################################################
+##############################################################
+# TODO:!!
+# x = 9.9
+# y = 2.2
+# a = x % y
+# print("float mod:", a)
+
+# TODO:!!
+# x = 4.4
+# y = 2.2
+# a = x ** y
+# print("float pow:", a)
+##############################################################
+##############################################################
+
+
 # x = 4
 # y = 2
 # a = x & y
@@ -326,10 +329,10 @@ print(x)
 # y = 2
 # a = x >> y
 # print("RightShift:", a)
-#
+
 
 # print("----- AugAssignment -----")
-
+#
 # # Imm int only
 # x = 1
 # x += 1
@@ -368,7 +371,7 @@ print(x)
 # print("var +=")
 # print(x)
 
-#Conditionals
+# Conditionals
 # print("----- Conditionals -----")
 #
 # if True:
@@ -403,10 +406,10 @@ print(x)
 # y = 9
 # print(x)
 # print(y)
-#
-# #Loops
-# print("----- For loops -----")
 
+# Loops
+# print("----- For loops -----")
+#
 # print("for i in range(-10, 0):")
 # for i in range(-10, 0):
 #     print(i)
@@ -437,8 +440,8 @@ print(x)
 # while x < 5:
 #     print(x)
 #     x = x + 1
-#
-# # Functions
+
+# Functions
 # print("----- Functions -----")
 
 # def func1(n1, n2, n3):
@@ -457,65 +460,70 @@ print(x)
 #
 # print("nested function calls to check proper stack frames:")
 # print(func3(1, 1))
-#
-# # # TODO: !!!
-# # # def func2(n1, n2, n3, n4, n5, n6, n7, n8, n9):
-# # #     print(n1, n2, n3, n4, n5, n6, n7, n8, n9)
-# # #
-# # # func2(1, 2, 3, 4, 5, 6, 7, 8, 9)
-# #
-#
-# # print("----- Lists -----")
-# #
-# # arr = [1, 2, 3, 4]
-# # print(arr[0])
-# # print(arr[1])
-# # print(arr[2])
-# # print(arr[3])
-# #
-# # arr[0] = 5
-# # print(arr[0])
-# # arr[1] = 6
-# # print(arr[1])
-#
-# # TODO: Implement negative index where missing
-# # arr[-1] = 8
-# # print(arr[-1])
-# # arr[-2] = 7
-# # print(arr[-2])
-#
-# # arr[1 + 2] = 99
-# # print(arr[3])
-# #
-# # x = 2
-# # arr[x] = 98
-# # print(arr[x])
-# #
-# # print("----- Lists end ------")
-#
+
+
+##############################################################
+##############################################################
 # # TODO: !!!
-# # arr2 = [11, 22, 33, 44, 55, 66]
-# # n = 1
-# # arr3 = [0, 1, 2, 3]
-# # arr4 = [0, 1, 2, 3]
-# # for i in range(arr4[0], arr3[3]):
-# #     print(arr2[arr3[arr4[i]]])
-#
-# # TODO: !!!
-# # x = [5,6,7]
-# # y = x
-# # z = [11, 22, 33]
-#
-# # y[1] = z[2]
+# # def func2(n1, n2, n3, n4, n5, n6, n7, n8, n9):
+# #     print(n1, n2, n3, n4, n5, n6, n7, n8, n9)
 # #
-# # print(x[1])
+# # func2(1, 2, 3, 4, 5, 6, 7, 8, 9)
 #
+
+# print("----- Lists -----")
 #
+# arr = [1, 2, 3, 4]
+# print(arr[0])
+# print(arr[1])
+# print(arr[2])
+# print(arr[3])
+#
+# arr[0] = 5
+# print(arr[0])
+# arr[1] = 6
+# print(arr[1])
+
+# TODO: Implement negative index where missing
+# arr[-1] = 8
+# print(arr[-1])
+# arr[-2] = 7
+# print(arr[-2])
+
+# arr[1 + 2] = 99
+# print(arr[3])
+#
+# x = 2
+# arr[x] = 98
+# print(arr[x])
+#
+# print("----- Lists end ------")
+
+# TODO: !!!
+# arr2 = [11, 22, 33, 44, 55, 66]
+# n = 1
+# arr3 = [0, 1, 2, 3]
+# arr4 = [0, 1, 2, 3]
+# for i in range(arr4[0], arr3[3]):
+#     print(arr2[arr3[arr4[i]]])
+
+# TODO: !!!
+# x = [5,6,7]
+# y = x
+# z = [11, 22, 33]
+
+# y[1] = z[2]
+#
+# print(x[1])
+##############################################################
+##############################################################
+
+
 # print("------ Example function tests -------")
 # print("factorial(6):")
-#
-# # ---------- Factorial ----------
-# # Result for num=6: 720
+
+# ---------- Factorial ----------
+# Result for num=6: 720
 # def factorial(num):
 #     f = 1
 #     for i in range(1, num + 1):
@@ -525,7 +533,7 @@ print(x)
 # factorial(6)
 #
 # print("fib(30):")
-# # ---------- Fibonacci ----------
+# ---------- Fibonacci ----------
 # def fib(n):
 #     num1 = 0
 #     num2 = 1

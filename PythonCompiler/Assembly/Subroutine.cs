@@ -1,22 +1,36 @@
 namespace PythonCompiler.Assembly;
 
 public class Subroutine
-{ 
-    public Subroutine(Label label, List<string> lines)
+{
+    public Subroutine(Label label, List<Instruction> instructions)
     {
         Label = label;
-        Lines = lines;
+        Instructions = instructions;
+    }
+
+    public Subroutine(string name, List<Instruction> instructions)
+    {
+        Label = new Label(name);
+        Instructions = instructions;
     }
 
     public Label Label;
-    public List<string> Lines;
+    public List<Instruction> Instructions;
 
-    public override string ToString()
+    //TODO: Rename ToOutputString, Serialize?
+    public string ToAsmString()
     {
         var result = $"{Label}:\n";
-        foreach (var line in Lines)
+        foreach (var instr in Instructions)
         {
-            result += line;
+            if (instr.Op is AsmOp.Label)
+            {
+                result += $"{instr.ToLineString()}\n";
+            }
+            else
+            {
+                result += $"    {instr.ToLineString()}\n";
+            }
         }
         return result;
     }

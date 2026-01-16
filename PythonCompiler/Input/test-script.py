@@ -7,7 +7,16 @@
 # print(arr[3])
 # arr1 = [2]
 
-print(1.1)
+# print("test")
+x = 8
+y = 9
+# z = x
+# print(y)
+print(x)
+print(y)
+
+for i in range(0, 10):
+    print("test loop")
 
 # arr = [0, 0, 0]
 # # i = 1
