@@ -11,6 +11,16 @@ public class Context
     // true == free
     private readonly Dictionary<Register, bool> _registerDict = new()
     {
+        // Volatile registers
+        { Registers.R11, true },
+        { Registers.R10, true },
+        //------TODO: These are argument registers as well!
+        { Registers.R9, true },
+        { Registers.R8, true },
+        { Registers.RCX, true },
+        { Registers.RDX, true },
+        //--------
+
         // Add register saving mechanism to allocator.
         // Non-volatile registers
         { Registers.RBX, true },
@@ -18,14 +28,6 @@ public class Context
         { Registers.R13, true },
         { Registers.R14, true },
         { Registers.R15, true },
-
-        // Volatile registers
-        { Registers.R11, true },
-        { Registers.R10, true },
-        { Registers.R9, true },
-        { Registers.R8, true },
-        { Registers.RCX, true },
-        { Registers.RDX, true },
 
         //TODO: Add even more registers?
     };

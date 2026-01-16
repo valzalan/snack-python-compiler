@@ -49,7 +49,14 @@ public static class Registers
 
     #region GeneralPurpose
 
-    // NOTE: Volatile == Caller saved == call can clobber it up
+    // NOTE: Volatile == Caller saved == call can clobber it up (which means that WE can clobber it up as well.)
+    // We can use these everywhere freely, except if we want one of them to survive a call
+
+    // eg. this would not work:
+    // mov r10, 1
+    // call func
+    // add r10, 2
+
     public static Register R10 => new("r10", isVolatile: true);
     public static Register R10d => new("r10d", Sizes.DWord, isVolatile: true);
     public static Register R11 => new("r11", isVolatile: true);
