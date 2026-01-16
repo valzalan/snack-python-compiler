@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Assemble &amp; Run" type="CompoundRunConfigurationType">
+    <toRun name="Assemble" type="ShConfigurationType" />
+    <toRun name="Run" type="ShConfigurationType" />
+    <method v="2" />
+  </configuration>
+</component>
