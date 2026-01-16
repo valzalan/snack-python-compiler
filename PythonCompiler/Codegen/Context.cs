@@ -1,4 +1,6 @@
-namespace PythonCompiler.Assembly;
+using PythonCompiler.Assembly;
+
+namespace PythonCompiler.Codegen;
 
 /// <summary>
 /// Context used when generating assembly instructions from IR instructions. Tracks specific register usage and stack allocations.
@@ -7,25 +9,31 @@ namespace PythonCompiler.Assembly;
 public class Context
 {
     // true == free
-    private Dictionary<Register, bool> _registerDict = new()
+    private readonly Dictionary<Register, bool> _registerDict = new()
     {
+        // Add register saving mechanism to allocator.
+        // Non-volatile registers
         { Registers.RBX, true },
         { Registers.R12, true },
         { Registers.R13, true },
         { Registers.R14, true },
         { Registers.R15, true },
-        
+
+        // Volatile registers
         { Registers.R11, true },
         { Registers.R10, true },
         { Registers.R9, true },
         { Registers.R8, true },
         { Registers.RCX, true },
         { Registers.RDX, true },
+
+        //TODO: Add even more registers?
     };
 
     private Dictionary<Register, bool> _xmmRegisterDict = new()
     {
         //TODO: Improve reg allocator so these could also be used
+        // ------ -Argument registers
         // { Registers.Xmm0, true },
         // { Registers.Xmm1, true },
         // { Registers.Xmm2, true },
@@ -34,6 +42,7 @@ public class Context
         // { Registers.Xmm5, true },
         // { Registers.Xmm6, true },
         // { Registers.Xmm7, true },
+        // --------------------------
         { Registers.Xmm8, true },
         { Registers.Xmm9, true },
         { Registers.Xmm10, true },
@@ -43,6 +52,20 @@ public class Context
         { Registers.Xmm14, true },
         { Registers.Xmm15, true },
     };
+
+    public List<Register> GetReservedRegisters()
+    {
+        var result = new List<Register>();
+        foreach (var pair in _registerDict)
+        {
+            if(!pair.Value) result.Add(pair.Key);
+        }
+        foreach (var pair in _xmmRegisterDict)
+        {
+            if(!pair.Value) result.Add(pair.Key);
+        }
+        return result;
+    }
 
     public Register ReserveNextRegister(bool xmmreg = false)
     {
@@ -83,6 +106,6 @@ public class Context
     public MemoryLocation AllocateOnStack()
     {
         CurrentOffset -= OffsetSize.Bytes;
-        return new MemoryLocation(Registers.FramePointer_RBP, CurrentOffset);
+        return new MemoryLocation(Registers.RBP, CurrentOffset);
     }
 }
