@@ -76,36 +76,23 @@ public class CodeGenerator
 
     public void SetupStackFrame()
     {
-        var result = new List<Instruction>();
         // On x86-64 system V the stack is aligned to 8 bytes on every function entry.
         var alignment = 8;
 
         // Prologue
-        result.Add(new Instruction(AsmOp.Push, Registers.RBP));
+        Instructions.Insert(0, new Instruction(AsmOp.Push, Registers.RBP));
         alignment += 8;
-        result.Add(new Instruction(AsmOp.Mov, Registers.RBP, Registers.RSP));
-        var imm = new ImmOperand(Math.Abs(Context.CurrentOffset));
-        result.Add(new Instruction(AsmOp.Sub, Registers.RSP, imm));
-        alignment += imm.Value;
-
-        for (var i = 0; i < Instructions.Count; i++)
-        {
-            var instr = Instructions[i];
-            if (instr.Op == AsmOp.Push) alignment += 8;
-            if (instr.Op == AsmOp.Call && alignment % 16 == 8)
-            {
-                result.Add(new Instruction(AsmOp.Sub, Registers.RSP, new ImmOperand(8)));
-                alignment += 8;
-            }
-            result.Add(instr);
-        }
+        Instructions.Insert(1, new Instruction(AsmOp.Mov, Registers.RBP, Registers.RSP));
+        var offset = Math.Abs(Context.CurrentOffset);
+        alignment += offset;
+        // Align to 16 byte boundary
+        if (alignment % 16 == 8) offset += 8;
+        Instructions.Insert(2, new Instruction(AsmOp.Sub, Registers.RSP, new ImmOperand(offset)));
 
         // Epilogue
-        result.Add(new Instruction(AsmOp.Mov, Registers.RSP, Registers.RBP));
-        result.Add(new Instruction(AsmOp.Pop, Registers.RBP));
-        result.Add(new Instruction(AsmOp.Ret));
-
-        Instructions = result;
+        Instructions.Add(new Instruction(AsmOp.Mov, Registers.RSP, Registers.RBP));
+        Instructions.Add(new Instruction(AsmOp.Pop, Registers.RBP));
+        Instructions.Add(new Instruction(AsmOp.Ret));
     }
 
     private List<IrInstruction> _irInstructions = [];
