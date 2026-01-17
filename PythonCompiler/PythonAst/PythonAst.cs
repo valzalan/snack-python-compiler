@@ -8,12 +8,12 @@ namespace PythonCompiler.PythonAst;
 
 public class Node
 {
-    public static List<T> ConvertPyObjectList<T>(PyObject pyListObject, string attrName = null) where T : Node
+    public static List<T> ConvertPyObjectList<T>(PyObject pyListObject, string? attrName = null) where T : Node
     {
         return ConvertPyObjectList(pyListObject, attrName).Cast<T>().ToList();
     }
     
-    public static List<Node> ConvertPyObjectList(PyObject pyListObject, string attrName = null)
+    public static List<Node> ConvertPyObjectList(PyObject pyListObject, string? attrName = null)
     {
         var targetObj = pyListObject;
         if (attrName != null)
@@ -31,12 +31,12 @@ public class Node
         return result;
     }
 
-    public static T ConvertPyObject<T>(PyObject pyObject, string attrName = null) where T : Node
+    public static T ConvertPyObject<T>(PyObject pyObject, string? attrName = null) where T : Node
     {
         return (T) ConvertPyObject(pyObject, attrName);
     }
     
-    public static Node ConvertPyObject(PyObject pyObject, string attrName = null)
+    public static Node ConvertPyObject(PyObject pyObject, string? attrName = null)
     {
         var targetObj = pyObject;
         if (attrName != null)
