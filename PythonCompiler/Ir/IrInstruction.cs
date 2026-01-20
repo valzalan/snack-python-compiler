@@ -23,7 +23,7 @@ public class IrInstruction
     public IrInstruction(IrOp op, List<object> operands)
     {
         Op = op;
-        var operandList = new List<IIrOperand>();
+        var operandList = new List<IOperand>();
         foreach (var obj in operands)
         {
             operandList.Add(ConvertObjToOperand(obj));
@@ -33,7 +33,7 @@ public class IrInstruction
 
     public IrOp Op;
     
-    public List<IIrOperand> Operands = [];
+    public List<IOperand> Operands = [];
     
     public List<VirtualRegister> GetVirtualRegisters()
     {
@@ -45,39 +45,39 @@ public class IrInstruction
         return result;
     }
 
-    public T GetOperandAt<T>(int pos) where T : IIrOperand
+    public T GetOperandAt<T>(int pos) where T : IOperand
     {
         return (T)Operands[pos];
     }
 
     public bool IsRegisterAt(int pos)
     {
-        return Operands[pos] is VirtualRegister;
+        return Operands[pos] is VirtualRegister || Operands[pos] is Register;
     }
 
     public bool IsImmediateAt(int pos)
     {
-        return Operands[pos] is ImmediateOperand;
+        return Operands[pos] is ImmOperand;
     }
 
     public bool IsIntImmAt(int pos)
     {
-        return Operands[pos] is ImmediateOperand<int>;
+        return Operands[pos] is ImmOperand<int>;
     }
 
     public bool IsFloatImmAt(int pos)
     {
-        return Operands[pos] is ImmediateOperand<float>;
+        return Operands[pos] is ImmOperand<float>;
     }
 
     public bool IsStringImmAt(int pos)
     {
-        return Operands[pos] is ImmediateOperand<string>;
+        return Operands[pos] is ImmOperand<string>;
     }
 
     public bool IsBoolImmAt(int pos)
     {
-        return Operands[pos] is ImmediateOperand<bool>;
+        return Operands[pos] is ImmOperand<bool>;
     }
 
     public bool IsNameAt(int pos)
@@ -132,7 +132,7 @@ public class IrInstruction
 
     public int GetIntImm(int pos)
     {
-        return GetOperandAt<ImmediateOperand<int>>(pos).Value;
+        return GetOperandAt<ImmOperand<int>>(pos).Value;
     }
 
     public bool TryGetIntImm(int pos, out int value)
@@ -151,7 +151,7 @@ public class IrInstruction
     {
         if (IsFloatImmAt(pos))
         {
-            value = GetOperandAt<ImmediateOperand<float>>(pos).Value;
+            value = GetOperandAt<ImmOperand<float>>(pos).Value;
             return true;
         }
 
@@ -163,7 +163,7 @@ public class IrInstruction
     {
         if (IsStringImmAt(pos))
         {
-            value = GetOperandAt<ImmediateOperand<string>>(pos).Value;
+            value = GetOperandAt<ImmOperand<string>>(pos).Value;
             return true;
         }
 
@@ -175,7 +175,7 @@ public class IrInstruction
     {
         if (IsBoolImmAt(pos))
         {
-            value = GetOperandAt<ImmediateOperand<bool>>(pos).Value;
+            value = GetOperandAt<ImmOperand<bool>>(pos).Value;
             return true;
         }
 
@@ -211,19 +211,19 @@ public class IrInstruction
 
         return result;
     }
-    
-    public static IIrOperand ConvertObjToOperand(object obj)
+
+    public static IOperand ConvertObjToOperand(object obj)
     {
         switch(obj)
         {
-            case IIrOperand operand:
+            case IOperand operand:
                 return operand;
             case int intVal:
-                return new ImmediateOperand<int>(intVal);
+                return new ImmOperand<int>(intVal);
             case float floatVal:
-                return new ImmediateOperand<float>(floatVal);
+                return new ImmOperand<float>(floatVal);
             case bool boolVal:
-                return new ImmediateOperand<bool>(boolVal);
+                return new ImmOperand<bool>(boolVal);
             // case string strVal:
             //     return new ImmediateOperand<string>(strVal);
             case PyType type:

@@ -51,9 +51,9 @@ astResult = ast.parse(content)";
         var codeGen = new CodeGenerator();
         codeGen.LowerIr(irBuilder.IrInstructions);
         codeGen.Instructions.Insert(0, new Instruction(AsmOp.Call, AssemblyEmitter.StartRuntimeLabel));
-        codeGen.Emit(new Instruction(AsmOp.Call, AssemblyEmitter.StopRuntimeLabel));
+        codeGen.Emit(AsmOp.Call, AssemblyEmitter.StopRuntimeLabel);
         // Set return code to 0
-        codeGen.Emit(new Instruction(AsmOp.Mov, Registers.RAX, new ImmOperand(0)));
+        codeGen.Emit(AsmOp.Mov, Registers.RAX, 0);
         codeGen.SetupStackFrame();
         var mainSubroutine = new Subroutine("_main", codeGen.Instructions);
 

@@ -1,4 +1,4 @@
-using PythonCompiler.Ir;
+using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Assembly;
 
@@ -9,7 +9,7 @@ namespace PythonCompiler.Assembly;
 // TODO: FOR WHOLE PROJECT, avoid ToString overloads and create methods for each use case returning strings. ToLineString, ToOperandString?
 public interface IOperand;
 
-public class Label : IOperand, IIrOperand
+public class Label : IOperand
 {
     public Label(string name)
     {
@@ -21,14 +21,32 @@ public class Label : IOperand, IIrOperand
     public override string ToString() => Name;
 }
 
-public class ImmOperand : IOperand
+public abstract class ImmOperand : IOperand;
+
+public class ImmOperand<T> : ImmOperand
 {
-    public ImmOperand(int value)
+    public ImmOperand(T value)
     {
         Value = value;
     }
 
-    public int Value;
+    public T Value;
 
-    public override string ToString() => Value.ToString();
+    public override string ToString()
+    {
+        if (Value is string) return $"\"{Value}\"";
+        return Value.ToString();
+    }
+}
+
+public class TypeOperand : IOperand
+{
+    public TypeOperand(PyType type)
+    {
+        Type = type;
+    }
+
+    public PyType Type;
+
+    public override string ToString() => Enum.GetName(Type);
 }

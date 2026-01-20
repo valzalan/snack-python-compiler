@@ -10,30 +10,68 @@ namespace PythonCompiler.Codegen;
 public static class RegisterAllocator
 {
     //TODO: SPILL SPILL!
-    
-    public static Dictionary<string, Register> Allocate(Context context, List<IrInstruction> irBlock)
+    public static List<IrInstruction> Allocate(Context context, List<IrInstruction> irBlock)
     {
-        var result = new Dictionary<string, Register>();
+        var result = new List<IrInstruction>();
+        var mapping = new Dictionary<string, Register>();
         var currentPairs = new Dictionary<Register, string>();
+        var savedPairs = new Dictionary<string, MemoryLocation>();
 
         for (var i = 0; i < irBlock.Count; i++)
         {
-            // DebugLog(i, result, currentPairs);
-            foreach (var vreg in irBlock[i].GetVirtualRegisters())
+            var instr = irBlock[i];
+
+            //TODO: Save in-use volatile regs
+            if (instr.Op == IrOp.Call)
             {
-                // If not already mapped
-                if (!result.ContainsKey(vreg.Name))
+                var regsToSave = currentPairs.Keys.Where(r => r.IsVolatile).ToList();
+                for (var j = 0; j < regsToSave.Count; j++)
                 {
-                    var realReg = MapToRealRegister(context, vreg);
-
-                    result.Add(vreg.Name, realReg);
-
-                    if (!currentPairs.TryAdd(realReg, vreg.Name))
+                    var reg = regsToSave[j];
+                    var vregName = currentPairs[reg];
+                    if (!savedPairs.ContainsKey(vregName))
                     {
-                        currentPairs[realReg] = vreg.Name;
+                        var mem = context.AllocateOnStack();
+                        mapping.Remove(vregName);
+                        savedPairs.Add(vregName, mem);
+                        result.Add(new IrInstruction(IrOp.Move, [mem, reg]));
                     }
                 }
+                //TODO: Spills should happen here?
             }
+
+            // DebugLog(i, result, currentPairs);
+
+            for (var j = 0; j < instr.Operands.Count; j++)
+            {
+                var operand = instr.Operands[j];
+                if (operand is VirtualRegister vreg)
+                {
+                    if (!mapping.ContainsKey(vreg.Name) && savedPairs.ContainsKey(vreg.Name))
+                    {
+                        var realReg = context.ReserveNextRegister(vreg.IsFloat);
+                        mapping.Add(vreg.Name, realReg);
+
+                        if (!currentPairs.TryAdd(realReg, vreg.Name))
+                        {
+                            currentPairs[realReg] = vreg.Name;
+                        }
+                    }
+
+                    // Restore saved register
+                    if (savedPairs.ContainsKey(vreg.Name))
+                    {
+                        var reg = context.ReserveNextRegister(vreg.IsFloat);
+                        mapping.Add(vreg.Name, reg);
+                        result.Add(new IrInstruction(IrOp.Move, [reg, savedPairs[vreg.Name]]));
+                        savedPairs.Remove(vreg.Name);
+                    }
+
+                    instr.Operands[j] = mapping[vreg.Name];
+                }
+            }
+
+            result.Add(instr);
 
             foreach (var reg in context.GetReservedRegisters())
             {
@@ -41,52 +79,12 @@ public static class RegisterAllocator
                 if (!IsLiveAt(vregName, irBlock, i + 1))
                 {
                     context.FreeRegister(reg);
+                    currentPairs.Remove(reg);
                 }
             }
-
-            /////////
-            // var remainingIr = irBlock.GetRange(i + 1, irBlock.Count - i - 1);
-            // foreach (var group in result.GroupBy(p => p.Value))
-            // {
-            //     var isAnyLive = false;
-            //     foreach (var pair in group)
-            //     {
-            //         if (CheckLiveness(pair.Key, remainingIr)) isAnyLive = true;
-            //     }
-            //     if(!isAnyLive) context.FreeRegister(group.Key);
-            // }
-            /////////
         }
         return result;
     }
-
-    private static Register MapToRealRegister(Context context, VirtualRegister vreg)
-    {
-        switch (vreg.Type)
-        {
-            case RegisterType.General:
-                return context.ReserveNextRegister(vreg.IsFloat);
-            case RegisterType.Argument:
-                return Registers.GetArgRegister(vreg.Id, vreg.IsFloat);
-            case RegisterType.Return:
-                return vreg.IsFloat ? Registers.Xmm0 : Registers.RAX;
-            case RegisterType.FramePointer:
-                return Registers.RBP;
-            case RegisterType.StackPointer:
-                return Registers.RSP;
-            default:
-                throw new ArgumentOutOfRangeException();
-        }
-    }
-
-    // public static bool CheckLiveness(string vregName, List<IrInstruction> ir)
-    // {
-    //     foreach (var instr in ir)
-    //     {
-    //         if (instr.GetVirtualRegisters().Any(r => r.Name == vregName)) return true;
-    //     }
-    //     return false;
-    // }
 
     public static bool IsLiveAt(string vregName, /* this should be a BB?? */ List<IrInstruction> irBlock, int atIndex)
     {

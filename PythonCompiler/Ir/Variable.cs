@@ -1,3 +1,4 @@
+using PythonCompiler.Assembly;
 using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
@@ -6,7 +7,7 @@ namespace PythonCompiler.Ir;
 /// Class representing a variable.
 /// </summary>
 
-public class Variable : IIrOperand
+public class Variable : IOperand
 {
     public Variable(string name, PyType type)
     {

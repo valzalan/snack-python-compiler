@@ -31,6 +31,13 @@ public class Instruction
         Operand2 = operand2;
     }
 
+    public Instruction(AsmOp op, IOperand operand1, int imm)
+    {
+        Op = op;
+        Operand1 = operand1;
+        Operand2 = new ImmOperand<int>(imm);
+    }
+
     //TODO: In case of too much foot shooting, use this template and make constructors private, Enum based emit would still be possible with a switch in emit method
     // public static Instruction Mov(Register reg1, Register reg2) => new(AsmOp.Mov, reg1, reg2);
 

@@ -74,7 +74,7 @@ public enum IrOp
     Push,
     // [reg, (...) reg]
     Pop,
-    // [reg, reg / value]
+    // [reg, reg / value / mem]
     Move,
     
     // Weird ones:

@@ -94,9 +94,9 @@ public static class Registers
 
     #endregion
 
-    public static Register GetArgRegister(int pos, bool isFloatingPoint)
+    public static Register GetArgRegister(int pos, bool isFloat = false)
     {
-        if (isFloatingPoint)
+        if (isFloat)
         {
             if (pos == 0) return Xmm0;
             if (pos == 1) return Xmm1;
@@ -118,5 +118,10 @@ public static class Registers
         }
         
         throw new ArgumentException();
+    }
+
+    public static Register GetRetRegister(bool isFloat)
+    {
+        return isFloat ? Xmm0 : RAX;
     }
 }

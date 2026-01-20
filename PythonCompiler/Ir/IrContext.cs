@@ -15,7 +15,7 @@ public class IrContext
     
     public VirtualRegister GetNewVirtualRegister(bool isFloat)
     {
-        return new VirtualRegister(RegisterType.General, _virtualRegisterCount++, isFloat);
+        return new VirtualRegister(_virtualRegisterCount++, isFloat);
     }
 
     private Dictionary<string, Variable> _variableTable = [];

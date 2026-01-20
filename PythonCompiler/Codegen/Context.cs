@@ -55,6 +55,18 @@ public class Context
         { Registers.Xmm15, true },
     };
 
+    public bool FreeRegisterAvailable(bool isFloat)
+    {
+        if (isFloat)
+        {
+            return _xmmRegisterDict.Any(pair => pair.Value);
+        }
+        else
+        {
+            return _registerDict.Any(pair => pair.Value);
+        }
+    }
+
     public List<Register> GetReservedRegisters()
     {
         var result = new List<Register>();
