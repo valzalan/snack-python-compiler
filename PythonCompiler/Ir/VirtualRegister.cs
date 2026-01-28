@@ -32,5 +32,6 @@ public class VirtualRegister : IOperand
     public bool IsFloat;
     public readonly string Name;
 
+    //TODO: Remove the toStrings!
     public override string ToString() => Name;
 }

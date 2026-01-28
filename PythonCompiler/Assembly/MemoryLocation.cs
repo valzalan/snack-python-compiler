@@ -31,7 +31,7 @@ public class MemoryLocation : IOperand
     
     public int Offset;
     
-    public Size Size { get; } = Sizes.QWord;
+    public Size Size { get; } = Size.Qword;
     
     public override string ToString()
     {
@@ -40,7 +40,7 @@ public class MemoryLocation : IOperand
             var result = $"[{Base}";
             if (Index != null)
             {
-                result += $"+{Index}*{Scale.Bytes}";
+                result += $"+{Index}*{(int) Scale}";
             }
             if (Offset != 0)
             {

@@ -23,7 +23,7 @@ public class IrContext
     public int CurrentOffset { get; set; }
     
     //TODO: Remove?
-    public readonly Size OffsetSize = Sizes.QWord;
+    public readonly int OffsetSize = (int) Size.Qword;
 
     public Variable GetVariable(string name)
     {
@@ -36,7 +36,7 @@ public class IrContext
         {
             var variable = new Variable { Name = name, Type = type };
             _variableTable.Add(name, variable);
-            CurrentOffset -= OffsetSize.Bytes;
+            CurrentOffset -= OffsetSize;
             return variable;
         }
         else
