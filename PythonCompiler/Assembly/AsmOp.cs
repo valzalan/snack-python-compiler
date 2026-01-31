@@ -178,6 +178,7 @@ public enum AsmOp
     Sal,
     Sar,
 
+    // Conditional sets
     // Set byte if above (CF=0 and ZF=0).
     Seta,
     // Set byte if above or equal (CF=0).
@@ -194,9 +195,9 @@ public enum AsmOp
     Setg,
     // Set byte if greater or equal (SF=OF).
     Setge,
-    // Set byte if less (SF≠ OF).
+    // Set byte if less (SF≠OF).
     Setl,
-    // Set byte if less or equal (ZF=1 or SF≠ OF).
+    // Set byte if less or equal (ZF=1 or SF≠OF).
     Setle,
     // Set byte if not above (CF=1 or ZF=1).
     Setna,
@@ -210,9 +211,9 @@ public enum AsmOp
     Setnc,
     // Set byte if not equal (ZF=0).
     Setne,
-    // Set byte if not greater (ZF=1 or SF≠ OF)
+    // Set byte if not greater (ZF=1 or SF≠OF)
     Setng,
-    // Set byte if not greater or equal (SF≠ OF).
+    // Set byte if not greater or equal (SF≠OF).
     Setnge,
     // Set byte if not less (SF=OF).
     Setnl,
