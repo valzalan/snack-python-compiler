@@ -7,6 +7,9 @@ namespace PythonCompiler.Ir;
 /// Class representing an IR instruction.
 /// </summary>
 
+//TODO: This form might be more readable
+// v3 = add v1 v2
+
 public class IrInstruction
 {
     public IrInstruction(IrOp op)
@@ -34,6 +37,14 @@ public class IrInstruction
     public IrOp Op;
     
     public List<IOperand> Operands = [];
+
+    public virtual bool IsTerminator { get; } = false;
+
+    //TODO: This might be better after all.
+    // public IOperand Destination;
+    // public IOperand Operand1;
+    // public IOperand Operand2;
+    // public IOperand Operand3;
     
     public List<VirtualRegister> GetVirtualRegisters()
     {
@@ -201,12 +212,12 @@ public class IrInstruction
         {
             return GetLabelStr(0);
         }
-        
-        var result = Enum.GetName(Op);
+
+        var result = Op.ToString().ToLower();
         for(var i = 0; i < Operands.Count; i++)
         {
             if (i != 0) result += ",";
-            result += $" {Operands[i]}";
+            result += $" {Operands[i]}".ToLower();
         }
 
         return result;

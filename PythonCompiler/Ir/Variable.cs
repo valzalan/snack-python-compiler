@@ -26,7 +26,7 @@ public class Variable : IOperand
 
     public override string ToString()
     {
-        var result = $"{Name} ({Enum.GetName(Type)})";
+        var result = Name;
         
         if (Type == PyType.List)
         {

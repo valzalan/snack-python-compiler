@@ -19,18 +19,21 @@ namespace PythonCompiler.Ir;
 
 //TODO: Maybe virtual registers should not have a distinction between float and int?
 // I mean they kinda must have in some way, unless type info is in ir, then we can use that
-public class VirtualRegister : IOperand
+public class VirtualRegister : IRegister
 {
-    public VirtualRegister(int id, bool isFloat)
+    //TODO: Okay for the time being, but maybe shouldn't be global, but function local?
+    private static int _virtualRegisterCount;
+
+    public VirtualRegister(bool isFloat = false)
     {
+        Id = _virtualRegisterCount++;
         IsFloat = isFloat;
-        Id = id;
-        Name = isFloat ? $"fv{id}" : $"v{id}";
+        Name = isFloat ? $"fv{Id}" : $"v{Id}";
     }
 
     public readonly int Id;
     public bool IsFloat;
-    public readonly string Name;
+    public string Name { get; }
 
     //TODO: Remove the toStrings!
     public override string ToString() => Name;

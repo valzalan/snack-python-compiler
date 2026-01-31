@@ -4,11 +4,16 @@ namespace PythonCompiler.Ir;
 /// All possible IR operations
 /// </summary>
 
+//TODO: Remove ccjumps, add "br" instructions with BBs as operands!
+// https://llvm.org/docs/LangRef.html#terminator-instructions
+// Label won't be needed as well?
+
 public enum IrOp
 {
+    //TODO: Add named constructors.
     // [reg, reg / value / name, type]
     Load,
-    // [name, reg / value, type, reg (opt)]
+    // [name, reg / value, type]
     Store,
     // [label]
     Call,
@@ -44,11 +49,19 @@ public enum IrOp
     Not,
     // [reg]
     Invert,
-    // [reg, reg / value]
-    Compare,
+
     // [label]
     Jump,
+
+    Br,
     // [label]
+    Brif,
+    // [reg, reg / value]
+    Compare,
+    //TODO?
+    Fcmp,
+
+
     JmpNotEq,
     // [label]
     JmpEq,
@@ -68,6 +81,9 @@ public enum IrOp
     JmpBelow,
     // [label]
     JmpBelowEq,
+
+
+
     // []
     Return,
     // [reg, (...) reg]

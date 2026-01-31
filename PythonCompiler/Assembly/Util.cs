@@ -1,0 +1,219 @@
+namespace PythonCompiler.Assembly;
+
+public static class Util
+{
+    public static AsmOp GetAsmOpForSetcc(Condition condition)
+    {
+        switch (condition)
+        {
+            case Condition.Above: return AsmOp.Seta;
+            case Condition.AboveOrEqual: return AsmOp.Setae;
+            case Condition.Below: return AsmOp.Setb;
+            case Condition.BelowOrEqual: return AsmOp.Setbe;
+            case Condition.Carry: return AsmOp.Setc;
+            case Condition.Equal: return AsmOp.Sete;
+            case Condition.Greater: return AsmOp.Setg;
+            case Condition.GreaterOrEqual: return AsmOp.Setge;
+            case Condition.Less: return AsmOp.Setl;
+            case Condition.LessOrEqual: return AsmOp.Setle;
+            case Condition.NotAbove: return AsmOp.Setna;
+            case Condition.NotAboveOrEqual: return AsmOp.Setnae;
+            case Condition.NotBelow: return AsmOp.Setnb;
+            case Condition.NotBelowOrEqual: return AsmOp.Setnbe;
+            case Condition.NotCarry: return AsmOp.Setnc;
+            case Condition.NotEqual: return AsmOp.Setne;
+            case Condition.NotGreater: return AsmOp.Setng;
+            case Condition.NotGreaterOrEqual: return AsmOp.Setnge;
+            case Condition.NotLess: return AsmOp.Setnl;
+            case Condition.NotLessOrEqual: return AsmOp.Setnle;
+            case Condition.NotOverflow: return AsmOp.Setno;
+            case Condition.NotParity: return AsmOp.Setnp;
+            case Condition.NotSign: return AsmOp.Setns;
+            case Condition.NotZero: return AsmOp.Setnz;
+            case Condition.Overflow: return AsmOp.Seto;
+            case Condition.Parity: return AsmOp.Setp;
+            case Condition.ParityEven: return AsmOp.Setpe;
+            case Condition.ParityOdd: return AsmOp.Setpo;
+            case Condition.Sign: return AsmOp.Sets;
+            case Condition.Zero: return AsmOp.Setz;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(condition), condition, null);
+        }
+    }
+
+    /*
+     * %rax %eax %ax %al
+       %rcx %ecx %cx %cl
+       %rdx %edx %dx %dl
+       %rbx %ebx %bx %bl
+       %rsi %esi %si %sil
+       %rdi %edi %di %dil
+       %rsp %esp %sp %spl
+       %rbp %ebp %bp %bpl
+       %r8 %r8d %r8w %r8b
+       %r9 %r9d %r9w %r9b
+       %r10 %r10d %r10w %r10b
+       %r11 %r11d %r11w %r11b
+       %r12 %r12d %r12w %r12b
+       %r13 %r13d %r13w %r13b
+       %r14 %r14d %r14w %r14b
+       %r15 %r15d %r15w %r15b
+     */
+
+    public static string GetName(this Register register)
+    {
+        return GetRegisterName(register.BaseReg, register.Size);
+    }
+
+    public static string GetRegisterName(Registers64 baseReg, Size size)
+    {
+        switch (baseReg)
+        {
+            case Registers64.Rax:
+                switch (size)
+                {
+                    case Size.Byte: return "al";
+                    case Size.Word: return "ax";
+                    case Size.Dword: return "eax";
+                    case Size.Qword: return "rax";
+                }
+                break;
+            case Registers64.Rcx:
+                switch (size)
+                {
+                    case Size.Byte: return "cl";
+                    case Size.Word: return "cx";
+                    case Size.Dword: return "ecx";
+                    case Size.Qword: return "rcx";
+                }
+                break;
+            case Registers64.Rdx:
+                switch (size)
+                {
+                    case Size.Byte: return "dl";
+                    case Size.Word: return "dx";
+                    case Size.Dword: return "edx";
+                    case Size.Qword: return "rdx";
+                }
+                break;
+            case Registers64.Rbx:
+                switch (size)
+                {
+                    case Size.Byte: return "bl";
+                    case Size.Word: return "bx";
+                    case Size.Dword: return "ebx";
+                    case Size.Qword: return "rbx";
+                }
+                break;
+            case Registers64.Rsi:
+                switch (size)
+                {
+                    case Size.Byte: return "sil";
+                    case Size.Word: return "si";
+                    case Size.Dword: return "esi";
+                    case Size.Qword: return "rsi";
+                }
+                break;
+            case Registers64.Rdi:
+                switch (size)
+                {
+                    case Size.Byte: return "dil";
+                    case Size.Word: return "di";
+                    case Size.Dword: return "edi";
+                    case Size.Qword: return "rdi";
+                }
+                break;
+            case Registers64.Rsp:
+                switch (size)
+                {
+                    case Size.Byte: return "spl";
+                    case Size.Word: return "sp";
+                    case Size.Dword: return "esp";
+                    case Size.Qword: return "rsp";
+                }
+                break;
+            case Registers64.Rbp:
+                switch (size)
+                {
+                    case Size.Byte: return "bpl";
+                    case Size.Word: return "bp";
+                    case Size.Dword: return "ebp";
+                    case Size.Qword: return "rbp";
+                }
+                break;
+            case Registers64.R8:
+                switch (size)
+                {
+                    case Size.Byte: return "r8b";
+                    case Size.Word: return "r8w";
+                    case Size.Dword: return "r8d";
+                    case Size.Qword: return "r8";
+                }
+                break;
+            case Registers64.R9:
+                switch (size)
+                {
+                    case Size.Byte: return "r9b";
+                    case Size.Word: return "r9w";
+                    case Size.Dword: return "r9d";
+                    case Size.Qword: return "r9";
+                }
+                break;
+            case Registers64.R10:
+                switch (size)
+                {
+                    case Size.Byte: return "r10b";
+                    case Size.Word: return "r10w";
+                    case Size.Dword: return "r10d";
+                    case Size.Qword: return "r10";
+                }
+                break;
+            case Registers64.R11:
+                switch (size)
+                {
+                    case Size.Byte: return "r11b";
+                    case Size.Word: return "r11w";
+                    case Size.Dword: return "r11d";
+                    case Size.Qword: return "r11";
+                }
+                break;
+            case Registers64.R12:
+                switch (size)
+                {
+                    case Size.Byte: return "r12b";
+                    case Size.Word: return "r12w";
+                    case Size.Dword: return "r12d";
+                    case Size.Qword: return "r12";
+                }
+                break;
+            case Registers64.R13:
+                switch (size)
+                {
+                    case Size.Byte: return "r13b";
+                    case Size.Word: return "r13w";
+                    case Size.Dword: return "r13d";
+                    case Size.Qword: return "r13";
+                }
+                break;
+            case Registers64.R14:
+                switch (size)
+                {
+                    case Size.Byte: return "r14b";
+                    case Size.Word: return "r14w";
+                    case Size.Dword: return "r14d";
+                    case Size.Qword: return "r14";
+                }
+                break;
+            case Registers64.R15:
+                switch (size)
+                {
+                    case Size.Byte: return "r15b";
+                    case Size.Word: return "r15w";
+                    case Size.Dword: return "r15d";
+                    case Size.Qword: return "r15";
+                }
+                break;
+        }
+        throw new ArgumentException();
+    }
+}

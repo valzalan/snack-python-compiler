@@ -13,10 +13,15 @@ using PythonCompiler.PythonAst;
 // Build and gen are kinda the same, emit is misleading i think, it just sounded cool
 public class IrBuilder
 {
+    private BasicBlock _currentBasicBlock;
+
+    public HashSet<BasicBlock> _blocks = [];
+
     public List<IrInstruction> IrInstructions = [];
 
     public IrContext Context = new();
 
+    //TODO: Remove!
     public List<IrBuilder> FunctionBuilders = [];
 
     public string Name;
@@ -24,6 +29,7 @@ public class IrBuilder
     public IrBuilder(string name)
     {
         Name = name;
+        SetCurrentBlock(new BasicBlock());
     }
 
     public void Build(List<Node> nodes)
@@ -48,7 +54,7 @@ public class IrBuilder
                 GenAugAssignment(augAssign);
                 break;
             case If ifNode:
-                GenIf(ifNode);
+                GenIf2(ifNode);
                 break;
             case For forNode:
                 GenForLoop(forNode);
@@ -134,14 +140,12 @@ public class IrBuilder
             var rightType = compare.Comparators[0].GetNodeType(Context);
             var isFloat = lefType == PyType.Float || rightType == PyType.Float;
             //TODO: Multiple compare operators?
-            var op = compare.Operators[0].ToIrOp(false, isFloat);
+            var op = compare.Operators[0].ToJumpIrOp(false, isFloat);
             Emit(op, loopBodyLabel);
         }
         else
         {
-            var type = whileNode.Test.GetNodeType(Context);
-            var reg = Context.GetNewVirtualRegister(type == PyType.Float);
-            LoadNode(whileNode.Test, reg);
+            var reg = LoadNode(whileNode.Test);
             //TODO: Compare to 0 and invert switch cases?
             Emit(IrOp.Compare, [reg, 1]);
             Emit(IrOp.JmpEq, loopBodyLabel);
@@ -243,7 +247,7 @@ public class IrBuilder
     {
         var type = node.GetNodeType(Context);
         var name = node.Target.GetName();
-        var reg = Context.GetNewVirtualRegister(type == PyType.Float);
+        var reg = new VirtualRegister(type == PyType.Float);
         
         LoadBinOp(node.Operation, node.Target, node.Value, type, reg);
         
@@ -327,7 +331,90 @@ public class IrBuilder
             throw new NotImplementedException();
         }
     }
-    
+
+    public void SetCurrentBlock(BasicBlock block)
+    {
+        _currentBasicBlock = block;
+        _blocks.Add(block);
+    }
+
+    public void GenIf2(If node)
+    {
+        var hasOrElse = node.OrElse.Count != 0;
+        var prevBlock = _currentBasicBlock;
+        var bodyBlock = new BasicBlock("body")
+        {
+            Label = Context.GetNewLocalLabel(),
+        };
+        var endBlock = new BasicBlock("end")
+        {
+            Label = Context.GetNewLocalLabel()
+        };
+
+        var result = new VirtualRegister();
+
+        if (node.Test is Compare compare)
+        {
+            GenCompare2(compare, result);
+        }
+        else
+        {
+            var test = LoadNode(node.Test);
+            Emit(new Cmp(Condition.Equal, result, test, new ImmOperand<int>(1)));
+        }
+
+        SetCurrentBlock(bodyBlock);
+        Build(node.Body);
+        bodyBlock.Emit(new Br(endBlock));
+        bodyBlock.Close();
+
+        if (hasOrElse)
+        {
+            var elseBlock = new BasicBlock("else")
+            {
+                Label = Context.GetNewLocalLabel()
+            };
+            SetCurrentBlock(elseBlock);
+            Build(node.OrElse);
+            if (!elseBlock.IsClosed)
+            {
+                elseBlock.Emit(new Br(endBlock));
+                elseBlock.Close();
+            }
+            prevBlock.Emit(new Brif(result, bodyBlock, elseBlock));
+        }
+        else
+        {
+            prevBlock.Emit(new Brif(result, bodyBlock, endBlock));
+        }
+        prevBlock.Close();
+
+        SetCurrentBlock(endBlock);
+    }
+
+    public VirtualRegister GenCompare2(Compare compare, VirtualRegister? result)
+    {
+        result ??= new VirtualRegister();
+
+        var leftReg = LoadNode(compare.Left);
+        var rightReg = LoadNode(compare.Comparators[0]);
+
+        var cond = compare.Operators[0].ToConditionCode();
+        Emit(new Cmp(cond, result, leftReg, rightReg));
+
+        return result;
+    }
+
+    public void PrintBlocks()
+    {
+        foreach (var block in _blocks)
+        {
+            block.Print();
+            Console.WriteLine();
+        }
+    }
+
+    //TODO: Multiple compare operators?
     public void GenIf(If node)
     {
         var hasOrElse = node.OrElse.Count != 0;
@@ -343,14 +430,12 @@ public class IrBuilder
             var rightType = compare.Comparators[0].GetNodeType(Context);
             var isFloat = lefType == PyType.Float || rightType == PyType.Float;
             //TODO: Multiple compare operators?
-            var op = compare.Operators[0].ToIrOp(true, isFloat);
+            var op = compare.Operators[0].ToJumpIrOp(true, isFloat);
             Emit(op, label);
         }
         else
         {
-            var type = node.Test.GetNodeType(Context);
-            var reg = Context.GetNewVirtualRegister(type == PyType.Float);
-            LoadNode(node.Test, reg);
+            var reg = LoadNode(node.Test);
             Emit(IrOp.Compare, [reg, 0]);
             Emit(IrOp.JmpEq, label);
         }
@@ -371,18 +456,15 @@ public class IrBuilder
     public void GenCompare(Compare compare)
     {
         var leftType = compare.Left.GetNodeType(Context);
-        var leftReg = Context.GetNewVirtualRegister(leftType == PyType.Float);
-        LoadNode(compare.Left, leftReg);
+        var leftReg = LoadNode(compare.Left);
             
         var rightType = compare.Comparators[0].GetNodeType(Context);
-        var rightReg = Context.GetNewVirtualRegister(rightType == PyType.Float);
-        
         //TODO: Multiple compare operators?
-        LoadNode(compare.Comparators[0], rightReg);
+        var rightReg = LoadNode(compare.Comparators[0]);
             
         if (rightType == PyType.Float && leftType == PyType.Int)
         {
-            var freg = Context.GetNewVirtualRegister(true);
+            var freg = new VirtualRegister(true);
             Emit(IrOp.Convert, [freg, leftReg, PyType.Float, PyType.Int]);
             leftReg = freg;
             leftType = PyType.Float;
@@ -390,7 +472,7 @@ public class IrBuilder
             
         if (leftType == PyType.Float && rightType == PyType.Int)
         {
-            var freg = Context.GetNewVirtualRegister(true);
+            var freg = new VirtualRegister(true);
             Emit(IrOp.Convert, [freg, rightReg, PyType.Float, PyType.Int]);
             rightReg = freg;
             rightType = PyType.Float;
@@ -482,14 +564,14 @@ public class IrBuilder
         Emit(IrOp.Call, AssemblyEmitter.PrintCharLabel);
     }
     
-    //TODO: Will have to think about if determining the destination ahead of time is a good idea. It for sure is needed sometimes.
-    // Maybe a bool flag to set a desired destination, else get random one and return that?
-    // WHAT HAPPENS WHEN THE NODE WE HAVE TO LOAD IS A FLOAT BUT DESTINATION IS AN INT REGISTER. LIKE NOW. DESTINATION MUST NOT BE STATIC INPUT HERE.
+    // WHAT HAPPENS WHEN THE NODE WE HAVE TO LOAD IS A FLOAT BUT DESTINATION IS AN INT REGISTER?
     // RegisterType could be an input. But is there a case where we WANT to specify an EXACT register? Could be optional.
-    public void LoadNode(Node node, IOperand destination)
+    public IRegister LoadNode(Node node, IRegister? destination = null)
     {
         var type = node.GetNodeType(Context);
-        
+
+        if (destination == null) destination = new VirtualRegister(type == PyType.Float);
+
         //TODO: Itt kéne csereberélni VAGY eldönteni hogy na akkor milyen destination. a type alapján
         
         //TODO NOW: Add exception to throw when this happens maybe not here but check current asm output. this shouldnt run
@@ -503,7 +585,7 @@ public class IrBuilder
         else if (node.TryGetFloatValue(out var floatVal))
         {
             // Temp register needed for float imm
-            Emit(IrOp.Load, [destination, floatVal, PyType.Float, Context.GetNewVirtualRegister(true)]);
+            Emit(IrOp.Load, [destination, floatVal, PyType.Float]);
         }
         else if (node.TryGetBoolValue(out var boolVal))
         {
@@ -553,6 +635,8 @@ public class IrBuilder
                     throw new NotImplementedException();
             }
         }
+
+        return destination;
     }
 
     private void LoadSubscript(Subscript subscript, IOperand register)
@@ -601,8 +685,9 @@ public class IrBuilder
         // Emit(Operation.Call, [Generator.GetListItemLabel]);
         
     }
-    
-    private void LoadBoolOp(BoolOp boolOp, IOperand register)
+
+    //TODO: Implement short-circuiting!!!!
+    private void LoadBoolOp(BoolOp boolOp, IRegister register)
     {
         // In the context of Boolean operations, and also when expressions are used by control flow statements,
         // the following values are interpreted as false: False, None, numeric zero of all types, and empty strings
@@ -616,14 +701,14 @@ public class IrBuilder
             //TODO: Note that neither and nor or restrict the value and type they return to False and True, but rather return the last evaluated argument.
             // https://docs.python.org/3.13/reference/expressions.html#boolean-operations
             // return type
-            var reg2 = Context.GetNewVirtualRegister(false);
+            var reg2 = new VirtualRegister();
             LoadNode(boolOp.Values[i], reg2);
             var op = boolOp.Operator.ToIrOp();
             Emit(op, [register, reg2, register]);
         }
     }
 
-    private void LoadUnaryOp(UnaryOp unaryOp, IOperand destination)
+    private void LoadUnaryOp(UnaryOp unaryOp, IRegister destination)
     {
         LoadNode(unaryOp.Operand, destination);
         
@@ -633,7 +718,7 @@ public class IrBuilder
             case UnaryOperators.USub:
             {
                 //TODO: Temp only required for floats
-                var tempReg = Context.GetNewVirtualRegister(true);
+                var tempReg = new VirtualRegister(true);
                 Emit(IrOp.Neg, [destination, tempReg]);
                 break;
             }
@@ -645,7 +730,7 @@ public class IrBuilder
             // not
             case UnaryOperators.Not:
             {
-                var tempReg = Context.GetNewVirtualRegister(false);
+                var tempReg = new VirtualRegister();
                 Emit(IrOp.Not, [destination, tempReg]);
                 break;
             }
@@ -663,22 +748,21 @@ public class IrBuilder
         var leftType = leftNode.GetNodeType(Context);
         var rightType = rightNode.GetNodeType(Context);
         var isDiv = binOp is BinaryOperators.Div;
-        
-        var leftReg = Context.GetNewVirtualRegister(leftType == PyType.Float);
-        LoadNode(leftNode, leftReg);
+
+        var leftReg = LoadNode(leftNode);
         // For division, we convert any int values to floats
         if ((isDiv && leftType == PyType.Int) || (rightType == PyType.Float && leftType == PyType.Int))
         {
-            var freg = Context.GetNewVirtualRegister(true);
+            var freg = new VirtualRegister(true);
             Emit(IrOp.Convert, [freg, leftReg, PyType.Float, PyType.Int]);
             leftReg = freg;
             leftType = PyType.Float;
         }
-        var rightReg = Context.GetNewVirtualRegister(rightType == PyType.Float);
-        LoadNode(rightNode, rightReg);
+
+        var rightReg = LoadNode(rightNode);
         if ((isDiv && rightType == PyType.Int) || (leftType == PyType.Float && rightType == PyType.Int))
         {
-            var freg = Context.GetNewVirtualRegister(true);
+            var freg = new VirtualRegister(true);
             Emit(IrOp.Convert, [freg, rightReg, PyType.Float, PyType.Int]);
             rightReg = freg;
             rightType = PyType.Float;
@@ -708,7 +792,7 @@ public class IrBuilder
     public VirtualRegister Load(string name)
     {
         var variable = Context.GetVariable(name);
-        var register = Context.GetNewVirtualRegister(variable.Type == PyType.Float);
+        var register = new VirtualRegister(variable.Type == PyType.Float);
         Emit(IrOp.Load, [register, variable, variable.Type]);
         return register;
     }
@@ -720,21 +804,12 @@ public class IrBuilder
         
         if (node.TryComputeValue(out var value, out _))
         {
-            if (type == PyType.Float)
-            {
-                // Storing immediate float value requires a temp register.
-                var tempReg = Context.GetNewVirtualRegister(true);
-                Emit(IrOp.Store, [variable, value, type, tempReg]);
-            }
-            else
-            {
-                Emit(IrOp.Store, [variable, value, type]);
-            }
+            Emit(IrOp.Store, [variable, value, type]);
         }
         else if(node.TryGetNameValue(out var sourceName))
         {
             var sourceVar = Context.GetVariable(sourceName);
-            var destination = Context.GetNewVirtualRegister(type == PyType.Float);
+            var destination = new VirtualRegister(type == PyType.Float);
             Emit(IrOp.Load, [destination, sourceVar, sourceVar.Type]);
             Emit(IrOp.Store, [variable, destination, sourceVar.Type]);
             //TODO: Handle if type changes
@@ -775,9 +850,8 @@ public class IrBuilder
         }
         else
         {
-            var destination = Context.GetNewVirtualRegister(type == PyType.Float);
-            LoadNode(node, destination);
-            Emit(IrOp.Store, [variable, destination, type]);
+            var dest = LoadNode(node);
+            Emit(IrOp.Store, [variable, dest, type]);
         }
 
         return variable;
@@ -785,7 +859,8 @@ public class IrBuilder
 
     public void Emit(IrInstruction instruction)
     {
-        IrInstructions.Add(instruction);
+        _currentBasicBlock.Emit(instruction);
+        // IrInstructions.Add(instruction);
     }
 
     public void Emit(IrOp op)

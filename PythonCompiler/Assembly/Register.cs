@@ -1,18 +1,20 @@
 namespace PythonCompiler.Assembly;
 
-//TODO:!!!!!!
-// public class XmmRegister : Register
-// {
-    // public XmmRegister(string name) : base(name, isXmmRegister, isVolatile)
-    // {
-    // }
-    //
-    // public XmmRegister(string name, Size size, bool isXmmRegister = false, bool isVolatile = false) : base(name, size, isXmmRegister, isVolatile)
-    // {
-    // }
-// }
+public class XmmRegister : IRegister
+{
+    public XmmRegister(XmmRegisters xmmReg)
+    {
+        Enum = xmmReg;
+    }
 
-public class Register : IOperand
+    public XmmRegisters Enum;
+
+    public string Name => Enum.ToString().ToLower();
+
+    public override string ToString() => Name;
+}
+
+public class Register : IRegister
 {
     // public Register(string name, bool isXmmRegister = false, bool isVolatile = false)
     // {
@@ -21,34 +23,54 @@ public class Register : IOperand
     //     IsVolatile = isVolatile;
     // }
     
-    public Register(string name, Size size, bool isXmmRegister = false, bool isVolatile = false)
-    {
-        Name = name;
-        Size = size;
-        IsXmmRegister = isXmmRegister;
-        IsVolatile = isVolatile;
-    }
+    // public Register(string name, Size size, bool isXmmRegister = false, bool isVolatile = false)
+    // {
+    //     Name = name;
+    //     Size = size;
+    //     // IsXmmRegister = isXmmRegister;
+    //     IsVolatile = isVolatile;
+    // }
 
-    public Register(string name, int bytes, bool isXmmRegister = false, bool isVolatile = false)
+    public Register(string name, int bytes, bool isVolatile = false)
     {
         Name = name;
         Size = (Size) bytes;
-        IsXmmRegister = isXmmRegister;
+        // IsXmmRegister = isXmmRegister;
         IsVolatile = isVolatile;
     }
 
-    public string Name { get; }
+    public Register(Registers64 baseReg, Size size, bool isVolatile = false)
+    {
+        BaseReg = baseReg;
+        Size = size;
+        Name = Util.GetRegisterName(baseReg, size);
+    }
+
+    public Registers64 BaseReg { get; }
+    public string Name { get; private set; }
     //TODO: How do sizes work for xmm regs? What are we currently using this stuff for?
-    public Size Size { get; }
+    // XMM registers are AT LEAST 16 bytes wide? Get source! We dont care for now.
+    public Size Size { get; private set; }
+
+    public void SetAlias(Size size)
+    {
+        Size = size;
+        Name = Util.GetRegisterName(BaseReg, size);
+    }
 
     public override string ToString() => Name;
     
-    public bool IsXmmRegister { get; }
+    // public bool IsXmmRegister { get; }
 
     public bool IsVolatile { get; }
 
-    public override bool Equals(object? obj)
-    {
-        return obj is Register otherReg && otherReg.Name == Name;
-    }
+    // public override bool Equals(object? obj)
+    // {
+    //     return obj is Register otherReg && otherReg.BaseReg == BaseReg;
+    // }
+    //
+    // public override int GetHashCode()
+    // {
+    //     return BaseReg.GetHashCode();
+    // }
 }

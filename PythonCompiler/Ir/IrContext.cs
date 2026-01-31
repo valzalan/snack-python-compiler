@@ -11,13 +11,6 @@ namespace PythonCompiler.Ir;
 
 public class IrContext
 {
-    private int _virtualRegisterCount;
-    
-    public VirtualRegister GetNewVirtualRegister(bool isFloat)
-    {
-        return new VirtualRegister(_virtualRegisterCount++, isFloat);
-    }
-
     private Dictionary<string, Variable> _variableTable = [];
     
     public int CurrentOffset { get; set; }

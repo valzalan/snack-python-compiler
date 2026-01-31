@@ -548,7 +548,7 @@ public static class PythonAstExtensions
         }
     }
 
-    public static IrOp ToIrOp(this ComparisonOperator comparison, bool invert, bool isFloat)
+    public static IrOp ToJumpIrOp(this ComparisonOperator comparison, bool invert, bool isFloat)
     {
         switch (comparison)
         {

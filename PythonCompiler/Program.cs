@@ -46,25 +46,41 @@ astResult = ast.parse(content)";
 
         var irBuilder = new IrBuilder("Main");
         irBuilder.Build(pyAst.Body);
-        irBuilder.PrintIr();
+        irBuilder.Emit(IrOp.Return);
+        irBuilder.PrintBlocks();
+        // irBuilder.PrintIr();
+
+        // var cfgBuilder = new CfgBuilder(irBuilder.IrInstructions);
+        // var cfg = cfgBuilder.Build();
+        // cfg.Print();
+
 
         var codeGen = new CodeGenerator();
-        codeGen.LowerIr(irBuilder.IrInstructions);
-        codeGen.Instructions.Insert(0, new Instruction(AsmOp.Call, AssemblyEmitter.StartRuntimeLabel));
-        codeGen.Emit(AsmOp.Call, AssemblyEmitter.StopRuntimeLabel);
+        foreach (var bb in irBuilder._blocks)
+        {
+            codeGen.Lower(bb);
+        }
+        codeGen.PrintBlocks();
+
+        var allocatedInstructions = RegisterAllocator.Allocate(codeGen.Context, codeGen.GetLinearInstructionList());
+        var mainSubroutine = new Subroutine("_main", allocatedInstructions);
+
+        mainSubroutine.Instructions.Insert(0, new Instruction(AsmOp.Call, AssemblyEmitter.StartRuntimeLabel));
+        var index = mainSubroutine.Instructions.Count - 1;
+        mainSubroutine.Instructions.Insert(index, new Instruction(AsmOp.Call, AssemblyEmitter.StopRuntimeLabel));
+        mainSubroutine.Instructions.Insert(index + 1, new Instruction(AsmOp.Mov, Registers.RAX, 0));
+        var stackSize = Math.Abs(codeGen.Context.CurrentOffset);
         // Set return code to 0
-        codeGen.Emit(AsmOp.Mov, Registers.RAX, 0);
-        codeGen.SetupStackFrame();
-        var mainSubroutine = new Subroutine("_main", codeGen.Instructions);
+        mainSubroutine.SetupStackFrame(stackSize);
 
         var funcSubroutines = new List<Subroutine>();
-        foreach (var builder in irBuilder.FunctionBuilders)
-        {
-            var funcCodegen = new CodeGenerator();
-            funcCodegen.LowerIr(builder.IrInstructions);
-            funcCodegen.SetupStackFrame();
-            funcSubroutines.Add(new Subroutine(builder.Name, funcCodegen.Instructions));
-        }
+        // foreach (var builder in irBuilder.FunctionBuilders)
+        // {
+        //     var funcCodegen = new CodeGenerator();
+        //     funcCodegen.LowerIr(builder.IrInstructions);
+        //     funcCodegen.SetupStackFrame();
+        //     funcSubroutines.Add(new Subroutine(builder.Name, funcCodegen.Instructions));
+        // }
 
         var assemblyFileContent = AssemblyEmitter.GenerateAssemblyFileContent(mainSubroutine, funcSubroutines);
         Console.Write(assemblyFileContent);

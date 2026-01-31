@@ -1,15 +1,31 @@
+using System.Reflection;
+using PythonCompiler.Ir;
+using PythonCompiler.PythonAst;
+using Attribute = System.Attribute;
+
 namespace PythonCompiler.Assembly;
 
 /// <summary>
 /// Call representing an x86 instruction.
 /// </summary>
 
+public class OperandConstraintAttribute : Attribute
+{
+    public OperandConstraintAttribute(Size size)
+    {
+        SizeConstraint = size;
+    }
+
+    public Size SizeConstraint { get; }
+}
+
 // TODO: Check tests for sal and sar ops!
 public class Instruction
 {
     public AsmOp Op;
-    public IOperand? Operand1;
-    public IOperand? Operand2;
+    public virtual IOperand? Operand1 { get; set; }
+    public virtual IOperand? Operand2 { get; set; }
+
     // Some instr. can have 3?
     // public IOperand Operand3;
     
@@ -38,6 +54,11 @@ public class Instruction
         Operand2 = new ImmOperand<int>(imm);
     }
 
+    //TODO: Add back named constructors, but keep the enums as well
+    // OR
+    // Allow every type of operand for every op, and add instr fixup pass?
+
+
     //TODO: In case of too much foot shooting, use this template and make constructors private, Enum based emit would still be possible with a switch in emit method
     // public static Instruction Mov(Register reg1, Register reg2) => new(AsmOp.Mov, reg1, reg2);
 
@@ -49,7 +70,7 @@ public class Instruction
             return $"{label.Name}:";
         }
 
-        var result = $"{Enum.GetName(Op).ToLower()}";
+        var result = $"{Op.ToString().ToLower()}";
         if (Operand2 == null)
         {
             result += $" {Operand1}";
@@ -58,15 +79,18 @@ public class Instruction
         {
             if (Operand1 is MemoryLocation && Operand2 is Register r1)
             {
-                result += $" {r1.Size} {Operand1}, {Operand2}";
+                var size = r1.Size.ToString().ToUpper();
+                result += $" {size} {Operand1}, {Operand2}";
             }
             else if (Operand1 is MemoryLocation m && Operand2 is ImmOperand)
             {
-                result += $" {m.Size} {Operand1}, {Operand2}";
+                var size = m.Size.ToString().ToUpper();
+                result += $" {size} {Operand1}, {Operand2}";
             }
             else if (Operand1 is Register r2 && Operand2 is MemoryLocation)
             {
-                result += $" {Operand1}, {r2.Size} {Operand2}";
+                var size = r2.Size.ToString().ToUpper();
+                result += $" {Operand1}, {size} {Operand2}";
             }
             else
             {
@@ -76,4 +100,103 @@ public class Instruction
 
         return result;
     }
+
+    //TODO: Temporary helper method, remove later
+    public List<VirtualRegister> GetVirtualRegisters()
+    {
+        var result = new List<VirtualRegister>();
+        if(Operand1 is VirtualRegister v1) result.Add(v1);
+        if(Operand2 is VirtualRegister v2) result.Add(v2);
+        return result;
+    }
+
+    public Size? GetOperand1Constraint()
+    {
+        var attr = GetType().GetProperty(nameof(Operand1)).GetCustomAttribute<OperandConstraintAttribute>();
+        return attr?.SizeConstraint;
+    }
+
+    public Size? GetOperand2Constraint()
+    {
+        var attr = GetType().GetProperty(nameof(Operand2)).GetCustomAttribute<OperandConstraintAttribute>();
+        return attr?.SizeConstraint;
+    }
 }
+
+public class Setcc : Instruction
+{
+    public Setcc(Condition condition, IOperand operand) : base(Util.GetAsmOpForSetcc(condition), operand)
+    {
+    }
+
+    // r/m8
+    [OperandConstraint(Size.Byte)]
+    public override IOperand Operand1 { get; set; }
+}
+
+// NOTE: Conditions are the same for every "cc" instruction (eg.: jmpcc, setcc, movcc, etc.)
+// Always tied to the status flags
+public enum Condition
+{
+    // (CF=0 and ZF=0)
+    Above,
+    // (CF=0)
+    AboveOrEqual,
+    // (CF=1)
+    Below,
+    // (CF=1 or ZF=1)
+    BelowOrEqual,
+    // (CF=1)
+    Carry,
+    // (ZF=1)
+    Equal,
+    // (ZF=0 and SF=OF)
+    Greater,
+    // (SF=OF)
+    GreaterOrEqual,
+    // (SF≠OF)
+    Less,
+    // (ZF=1 or SF≠OF)
+    LessOrEqual,
+    // (CF=1 or ZF=1)
+    NotAbove,
+    // (CF=1)
+    NotAboveOrEqual,
+    // (CF=0)
+    NotBelow,
+    // (CF=0 and ZF=0)
+    NotBelowOrEqual,
+    // (CF=0)
+    NotCarry,
+    // (ZF=0)
+    NotEqual,
+    // (ZF=1 or SF≠OF)
+    NotGreater,
+    // (SF≠OF)
+    NotGreaterOrEqual,
+    // (SF=OF)
+    NotLess,
+    // (ZF=0 and SF=OF)
+    NotLessOrEqual,
+    // (OF=0)
+    NotOverflow,
+    // (PF=0)
+    NotParity,
+    // (SF=0)
+    NotSign,
+    // (ZF=0)
+    NotZero,
+    // (OF=1)
+    Overflow,
+    // (PF=1)
+    Parity,
+    // (PF=1)
+    ParityEven,
+    // (PF=0)
+    ParityOdd,
+    // (SF=1)
+    Sign,
+    // (ZF=1)
+    Zero
+}
+

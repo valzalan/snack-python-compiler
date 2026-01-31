@@ -7,8 +7,68 @@
 # print(arr[3])
 # arr1 = [2]
 
-for i in range(0, 6):
-    print(i)
+x = 1.1
+if x < 2.2:
+    x = 5.5
+else:
+    x = 9.9
+print(x)
+
+# x = False
+# y = True
+# if x:
+#     print("var false")
+# elif y:
+#     print("var elif true")
+# else:
+#     print("var else")
+
+# const true
+# else const false
+# var true
+# var elif true
+# 7
+# 9
+
+# if True:
+#     print("const true")
+#
+# if False:
+#     print("const false")
+# else:
+#     print("else const false")
+
+# x = True
+# if x:
+#     print("var true")
+#
+# x = False
+# y = True
+# if x:
+#     print("var false")
+# elif y:
+#     print("var elif true")
+# else:
+#     print("var else")
+#
+# x = 2
+# y = 1
+# if x < y:
+#     x = 3
+# elif x == y:
+#     x = 5
+# else:
+#     x = 7
+# y = 9
+# print(x)
+# print(y)
+
+
+# print(x)
+# print(y)
+
+# for i in range(0, 6):
+#     print(i)
 
 # print("----- For loops -----")
 #
