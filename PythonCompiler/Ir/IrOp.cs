@@ -4,9 +4,7 @@ namespace PythonCompiler.Ir;
 /// All possible IR operations
 /// </summary>
 
-//TODO: Remove ccjumps, add "br" instructions with BBs as operands!
-// https://llvm.org/docs/LangRef.html#terminator-instructions
-// Label won't be needed as well?
+// https://llvm.org/docs/LangRef.html
 
 public enum IrOp
 {
@@ -58,10 +56,9 @@ public enum IrOp
     Brif,
     // [reg, reg / value]
     Compare,
-    //TODO?
-    Fcmp,
 
 
+    //TODO: Remove
     JmpNotEq,
     // [label]
     JmpEq,
@@ -92,13 +89,11 @@ public enum IrOp
     Pop,
     // [reg, reg / value / mem]
     Move,
-    
-    // Weird ones:
-    //TODO: What if we delete this, and add type info to each operand? Insert conversion instrs based on them?
-    
+
     // [reg, reg, type, type]
     Convert,
-    
+
+    //TODO: Remove? Labels are now assigned to bbs
     // Label is not an operation
     // [label]
     Label,

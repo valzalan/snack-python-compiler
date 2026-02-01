@@ -7,9 +7,14 @@
 # print(arr[3])
 # arr1 = [2]
 
+# x = 1.1
+# x = 5
+# print(x)
+
+
 x = 1.1
-if x < 2.2:
-    x = 5.5
+if x > 1:
+    x = 4
 else:
     x = 9.9
 print(x)

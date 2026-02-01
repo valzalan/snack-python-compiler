@@ -5,7 +5,7 @@ namespace PythonCompiler.Ir;
 
 public static class Util
 {
-    public static Condition ToConditionCode(this ComparisonOperator op)
+    public static Condition ToConditionCode(this ComparisonOperator op, bool isFloat)
     {
         switch (op)
         {
@@ -14,13 +14,13 @@ public static class Util
             case ComparisonOperators.NotEq:
                 return Condition.NotEqual;
             case ComparisonOperators.Gt:
-                return Condition.Greater;
+                return isFloat ? Condition.Above : Condition.Greater;
             case ComparisonOperators.GtE:
-                return Condition.GreaterOrEqual;
+                return isFloat ? Condition.AboveOrEqual : Condition.GreaterOrEqual;
             case ComparisonOperators.Lt:
-                return Condition.Less;
+                return isFloat ? Condition.Below : Condition.Less;
             case ComparisonOperators.LtE:
-                return Condition.LessOrEqual;
+                return isFloat ? Condition.BelowOrEqual : Condition.LessOrEqual;
             default:
                 throw new NotImplementedException();
         }

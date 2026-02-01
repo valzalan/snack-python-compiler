@@ -161,7 +161,7 @@ public class CodeGenerator
 
     public void Lower(IrInstruction ir)
     {
-        //TODO: Switch on type later? why the enum then? idk but keep
+        //TODO: Switch on type later?
         switch (ir.Op)
         {
             case IrOp.Brif:
@@ -233,8 +233,7 @@ public class CodeGenerator
                 GenInvert(ir);
                 break;
             case IrOp.Compare:
-                GenCompare2((Cmp) ir);
-                // GenCompare(ir);
+                GenCompare((Cmp) ir);
                 break;
             case IrOp.Jump:
             case IrOp.JmpEq:
@@ -283,31 +282,22 @@ public class CodeGenerator
         Emit(AsmOp.Jne, label);
     }
 
-    private void GenCompare2(Cmp irCmp)
+    //TODO: Floating point == and != is done in 2 steps in gcc, with ucomiss and parity jumps.
+    // Investigate why. It is currently working fine (simple examples) with comiss and je, jne
+    // Example:
+    // movss   xmm0, DWORD PTR [rbp-16]
+    // ucomiss xmm0, DWORD PTR [rbp-12]
+    // jp      .L8
+    // movss   xmm0, DWORD PTR [rbp-16]
+    // ucomiss xmm0, DWORD PTR [rbp-12]
+    // je      .L4
+    private void GenCompare(Cmp irCmp)
     {
+        var op = irCmp.IsFloat ? AsmOp.Comiss : AsmOp.Cmp;
         // Emit a comparison that sets flags
-        Emit(AsmOp.Cmp, irCmp.Operand1, irCmp.Operand2);
-
+        Emit(op, irCmp.Operand1, irCmp.Operand2);
         // Materialize a boolean value from those flags
         Emit(new Setcc(irCmp.Condition, irCmp.Result));
-
-
-        // var leftReg = GetRealRegister(ir, 0);
-        // var leftReg = ir.Operands[0] as Register;
-        // if(ir.IsRegisterAt(1))
-        // {
-        //     // var rightReg = GetRealRegister(ir, 1);
-        //     var rightReg = ir.Operands[1];
-        //     Emit(AsmOp.Cmp, leftReg, rightReg);
-        // }
-        // else if(ir.TryGetIntImm(1, out var imm))
-        // {
-        //     Emit(AsmOp.Cmp, leftReg, imm);
-        // }
-        // else
-        // {
-        //     throw new NotImplementedException();
-        // }
     }
 
     private void GenMove(IrInstruction ir)
@@ -332,46 +322,6 @@ public class CodeGenerator
 
         var op = IrOp.Move.ToAsmOp(dst is XmmRegister);
         Emit(op, dst, src);
-    }
-
-
-    //TODO: Floating point == and != is done in 2 steps in gcc, with ucomiss and parity jumps.
-    // Investigate why. It is currently working fine (simple examples) with comiss and je, jne
-    // Example:
-    // movss   xmm0, DWORD PTR [rbp-16]
-    // ucomiss xmm0, DWORD PTR [rbp-12]
-    // jp      .L8
-    // movss   xmm0, DWORD PTR [rbp-16]
-    // ucomiss xmm0, DWORD PTR [rbp-12]
-    // je      .L4
-    private void GenCompare(IrInstruction ir)
-    {
-        // var leftReg = GetRealRegister(ir, 0);
-        var leftReg = ir.Operands[0] as IRegister;
-        if (leftReg is Register)
-        {
-            if(ir.IsRegisterAt(1))
-            {
-                // var rightReg = GetRealRegister(ir, 1);
-                var rightReg = ir.Operands[1];
-                Emit(AsmOp.Cmp, leftReg, rightReg);
-            }
-            else if(ir.TryGetIntImm(1, out var imm))
-            {
-                Emit(AsmOp.Cmp, leftReg, imm);
-            }
-            else
-            {
-                throw new NotImplementedException();
-            }
-        }
-        else
-        {
-            //TODO: Can immediate float value be in IrCompare?
-            // var rightReg = GetRealRegister(ir, 1);
-            var rightReg = ir.Operands[1] as Register;
-            Emit(AsmOp.Comiss, leftReg, rightReg);
-        }
     }
     
     private void GenOr(IrInstruction ir)

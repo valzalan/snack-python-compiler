@@ -54,7 +54,7 @@ public class IrBuilder
                 GenAugAssignment(augAssign);
                 break;
             case If ifNode:
-                GenIf2(ifNode);
+                GenIf(ifNode);
                 break;
             case For forNode:
                 GenForLoop(forNode);
@@ -338,7 +338,7 @@ public class IrBuilder
         _blocks.Add(block);
     }
 
-    public void GenIf2(If node)
+    public void GenIf(If node)
     {
         var hasOrElse = node.OrElse.Count != 0;
         var prevBlock = _currentBasicBlock;
@@ -360,7 +360,7 @@ public class IrBuilder
         else
         {
             var test = LoadNode(node.Test);
-            Emit(new Cmp(Condition.Equal, result, test, new ImmOperand<int>(1)));
+            Emit(new Cmp(Condition.Equal, false, result, test, new ImmOperand<int>(1)));
         }
 
         SetCurrentBlock(bodyBlock);
@@ -392,6 +392,7 @@ public class IrBuilder
         SetCurrentBlock(endBlock);
     }
 
+    //TODO: Handle multiple comparisons
     public VirtualRegister GenCompare2(Compare compare, VirtualRegister? result)
     {
         result ??= new VirtualRegister();
@@ -399,8 +400,30 @@ public class IrBuilder
         var leftReg = LoadNode(compare.Left);
         var rightReg = LoadNode(compare.Comparators[0]);
 
-        var cond = compare.Operators[0].ToConditionCode();
-        Emit(new Cmp(cond, result, leftReg, rightReg));
+        var leftType = compare.Left.GetNodeType(Context);
+        //TODO: Multiple compare operators?
+        var rightType = compare.Comparators[0].GetNodeType(Context);
+
+        if (rightType == PyType.Float && leftType == PyType.Int)
+        {
+            var freg = new VirtualRegister(true);
+            Emit(IrOp.Convert, [freg, leftReg, PyType.Float, PyType.Int]);
+            leftReg = freg;
+            leftType = PyType.Float;
+        }
+
+        if (leftType == PyType.Float && rightType == PyType.Int)
+        {
+            var freg = new VirtualRegister(true);
+            Emit(IrOp.Convert, [freg, rightReg, PyType.Float, PyType.Int]);
+            rightReg = freg;
+            rightType = PyType.Float;
+        }
+
+        var isFloat = leftType == PyType.Float || rightType == PyType.Float;
+        var cond = compare.Operators[0].ToConditionCode(isFloat);
+
+        Emit(new Cmp(cond, isFloat, result, leftReg, rightReg));
 
         return result;
     }
@@ -412,44 +435,6 @@ public class IrBuilder
             block.Print();
             Console.WriteLine();
         }
-    }
-
-    //TODO: Multiple compare operators?
-    public void GenIf(If node)
-    {
-        var hasOrElse = node.OrElse.Count != 0;
-
-        var endLabel = Context.GetNewLocalLabel();
-        var elseLabel = Context.GetNewLocalLabel();
-        var label = hasOrElse ? elseLabel : endLabel;
-        
-        if (node.Test is Compare compare)
-        {
-            GenCompare(compare);
-            var lefType = compare.Left.GetNodeType(Context);
-            var rightType = compare.Comparators[0].GetNodeType(Context);
-            var isFloat = lefType == PyType.Float || rightType == PyType.Float;
-            //TODO: Multiple compare operators?
-            var op = compare.Operators[0].ToJumpIrOp(true, isFloat);
-            Emit(op, label);
-        }
-        else
-        {
-            var reg = LoadNode(node.Test);
-            Emit(IrOp.Compare, [reg, 0]);
-            Emit(IrOp.JmpEq, label);
-        }
-        
-        Build(node.Body);
-        
-        if (hasOrElse)
-        {
-            Emit(IrOp.Jump, endLabel);
-            Emit(IrOp.Label, elseLabel);
-            Build(node.OrElse);
-        }
-        
-        Emit(IrOp.Label, endLabel);
     }
 
     //TODO: Handle multiple comparisons

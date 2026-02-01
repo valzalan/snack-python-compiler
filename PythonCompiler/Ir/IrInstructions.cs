@@ -33,9 +33,10 @@ public class Br : IrInstruction
 
 public class Cmp : IrInstruction
 {
-    public Cmp(Condition condition, IOperand result, IOperand operand1, IOperand operand2) : base(IrOp.Compare, [result, operand1, operand2])
+    public Cmp(Condition condition, bool isFloat, IOperand result, IOperand operand1, IOperand operand2) : base(IrOp.Compare, [result, operand1, operand2])
     {
         Condition = condition;
+        IsFloat = isFloat;
         Result = result;
         Operand1 = operand1;
         Operand2 = operand2;
@@ -43,6 +44,7 @@ public class Cmp : IrInstruction
 
     //TODO: Maybe shouldn't use asm condition code here, not every cc is applicable for this ir.
     public Condition Condition;
+    public bool IsFloat;
     public IOperand Result;
     public IOperand Operand1;
     public IOperand Operand2;
