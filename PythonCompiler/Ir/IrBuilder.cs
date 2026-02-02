@@ -65,7 +65,7 @@ public class IrBuilder
                 GenForLoop(forNode);
                 break;
             case While whileNode:
-                GenWhileLoop2(whileNode);
+                GenWhileLoop(whileNode);
                 break;
             case Break:
                 Emit(new Br(Context.CurrentLoopEndBlock));
@@ -124,10 +124,8 @@ public class IrBuilder
         FunctionBuilders.Add(functionBuilder);
     }
 
-    public void GenWhileLoop2(While whileNode)
+    public void GenWhileLoop(While whileNode)
     {
-        var prevBlock = _currentBasicBlock;
-
         var testBlock = new BasicBlock("test")
         {
             Label = Context.GetNewLocalLabel()
@@ -158,43 +156,6 @@ public class IrBuilder
         _currentBasicBlock.Close();
 
         SetCurrentBlock(endBLock);
-    }
-
-    public void GenWhileLoop(While whileNode)
-    {
-        var loopTestLabel = Context.GetNewLocalLabel();
-        var loopBodyLabel = Context.GetNewLocalLabel();
-        var loopEndLabel = Context.GetNewLocalLabel();
-        
-        Context.CurrentLoopEndLabel = loopEndLabel;
-        Context.CurrentNextLoopLabel = loopTestLabel;
-        
-        Emit(IrOp.Jump, loopTestLabel);
-        
-        Emit(IrOp.Label, loopBodyLabel);
-        Build(whileNode.Body);
-        
-        Emit(IrOp.Label, loopTestLabel);
-
-        if (whileNode.Test is Compare compare)
-        {
-            GenCompare(compare);
-            var lefType = compare.Left.GetNodeType(Context);
-            var rightType = compare.Comparators[0].GetNodeType(Context);
-            var isFloat = lefType == PyType.Float || rightType == PyType.Float;
-            //TODO: Multiple compare operators?
-            var op = compare.Operators[0].ToJumpIrOp(false, isFloat);
-            Emit(op, loopBodyLabel);
-        }
-        else
-        {
-            var reg = LoadNode(whileNode.Test);
-            //TODO: Compare to 0 and invert switch cases?
-            Emit(IrOp.Compare, [reg, 1]);
-            Emit(IrOp.JmpEq, loopBodyLabel);
-        }
-        
-        Emit(IrOp.Label, loopEndLabel);
     }
 
     //TODO: We could also store the actual value of a variable in context when known, update it while we can,
