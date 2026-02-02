@@ -1,18 +1,17 @@
 using PythonCompiler.Assembly;
-using PythonCompiler.PythonAst;
 
 namespace PythonCompiler.Ir;
 
 public class Brif : IrInstruction
 {
-    public Brif(VirtualRegister value, BasicBlock thenb, BasicBlock elseb) : base(IrOp.Brif, [value, thenb, elseb])
+    public Brif(IRegister value, BasicBlock thenb, BasicBlock elseb) : base(IrOp.Brif, [value, thenb, elseb])
     {
         Value = value;
         ThenBlock = thenb;
         ElseBlock = elseb;
     }
 
-    public VirtualRegister Value;
+    public IRegister Value;
     public BasicBlock ThenBlock;
     public BasicBlock ElseBlock;
 

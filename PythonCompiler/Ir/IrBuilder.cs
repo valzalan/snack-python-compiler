@@ -151,17 +151,8 @@ public class IrBuilder
         _currentBasicBlock.Close();
 
         SetCurrentBlock(testBlock);
-        var result = new VirtualRegister();
-        if (whileNode.Test is Compare compare)
-        {
-            GenCompare2(compare, result);
-        }
-        else
-        {
-            LoadNode(whileNode.Test, result);
-        }
-
-        Emit(new Brif(result, bodyBlock, endBLock));
+        var testReg = LoadNode(whileNode.Test);
+        Emit(new Brif(testReg, bodyBlock, endBLock));
         _currentBasicBlock.Close();
 
         SetCurrentBlock(endBLock);
@@ -401,24 +392,12 @@ public class IrBuilder
             Label = Context.GetNewLocalLabel()
         };
 
-        var result = new VirtualRegister();
-
-        if (node.Test is Compare compare)
-        {
-            GenCompare2(compare, result);
-        }
-        else
-        {
-            var test = LoadNode(node.Test);
-            Emit(new Cmp(Condition.Equal, false, result, test, new ImmOperand<int>(1)));
-        }
+        var testReg = LoadNode(node.Test);
 
         SetCurrentBlock(bodyBlock);
         Build(node.Body);
         Emit(new Br(endBlock));
         _currentBasicBlock.Close();
-        // bodyBlock.Emit(new Br(endBlock));
-        // bodyBlock.Close();
 
         if (hasOrElse)
         {
@@ -433,11 +412,11 @@ public class IrBuilder
                 elseBlock.Emit(new Br(endBlock));
                 elseBlock.Close();
             }
-            prevBlock.Emit(new Brif(result, bodyBlock, elseBlock));
+            prevBlock.Emit(new Brif(testReg, bodyBlock, elseBlock));
         }
         else
         {
-            prevBlock.Emit(new Brif(result, bodyBlock, endBlock));
+            prevBlock.Emit(new Brif(testReg, bodyBlock, endBlock));
         }
         prevBlock.Close();
 
@@ -445,7 +424,7 @@ public class IrBuilder
     }
 
     //TODO: Handle multiple comparisons
-    public VirtualRegister GenCompare2(Compare compare, VirtualRegister? result = null)
+    public IRegister GenCompare2(Compare compare, IRegister? result = null)
     {
         result ??= new VirtualRegister();
 
@@ -642,6 +621,9 @@ public class IrBuilder
                     break;
                 case BoolOp boolOp:
                     LoadBoolOp(boolOp, destination);
+                    break;
+                case Compare compare:
+                    GenCompare2(compare, destination);
                     break;
                 case Call call:
                     GenCall(call);
