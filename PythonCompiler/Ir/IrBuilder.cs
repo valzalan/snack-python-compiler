@@ -565,10 +565,6 @@ public class IrBuilder
         {
             throw new NotImplementedException();
         }
-        
-        // NOTE: Print newline
-        Emit(IrOp.Load, [Registers.GetArgRegister(0), 10, PyType.Int]);
-        Emit(IrOp.Call, AssemblyEmitter.PrintCharLabel);
     }
     
     // WHAT HAPPENS WHEN THE NODE WE HAVE TO LOAD IS A FLOAT BUT DESTINATION IS AN INT REGISTER?

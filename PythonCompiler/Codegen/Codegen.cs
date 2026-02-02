@@ -116,7 +116,9 @@ public class CodeGenerator
     public void Lower(List<BasicBlock> bbs)
     {
         _blocks = bbs;
-        //TODO: Do the block layout here?
+
+        //TODO: Block layout?
+        //TODO: Simplify bbs (eliminate bbs with only 1 direct jump, etc)?
 
         for (var i = 0; i < bbs.Count; i++)
         {

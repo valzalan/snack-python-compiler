@@ -26,6 +26,14 @@ print:
     push rbp
     mov rbp, rsp
     call _printf
+
+    ; Print newline
+    mov rsi, 10
+    lea rdi, [printfCharFormat]
+    ; Tell printf to NOT pick up any float args in xmm0
+    mov al, 0
+    call _printf
+
     mov rsp, rbp
     pop rbp
     ret
