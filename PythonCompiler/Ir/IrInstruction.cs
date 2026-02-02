@@ -1,5 +1,6 @@
 using PythonCompiler.Assembly;
 using PythonCompiler.Codegen;
+using PythonCompiler.PythonAst;
 
 namespace PythonCompiler.Ir;
 
@@ -192,6 +193,16 @@ public class IrInstruction
 
         value = false;
         return false;
+    }
+
+    public List<BasicBlock> GetBasicBlockOperands()
+    {
+        var result = new List<BasicBlock>();
+        foreach (var operand in Operands)
+        {
+            if(operand is BasicBlock block) result.Add(block);
+        }
+        return result;
     }
     
     public bool TryGetName(int pos, out string name)

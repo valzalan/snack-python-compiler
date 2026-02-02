@@ -5,22 +5,50 @@ namespace PythonCompiler.Ir;
 
 public static class Util
 {
-    public static Condition ToConditionCode(this ComparisonOperator op, bool isFloat)
+    public static Condition ToConditionCode(this ComparisonOperator op, bool isFloat, bool invert)
     {
         switch (op)
         {
             case ComparisonOperators.Eq:
-                return Condition.Equal;
+                return invert ? Condition.NotEqual : Condition.Equal;
             case ComparisonOperators.NotEq:
-                return Condition.NotEqual;
+                return invert ? Condition.Equal : Condition.NotEqual;
             case ComparisonOperators.Gt:
-                return isFloat ? Condition.Above : Condition.Greater;
+                if (invert)
+                {
+                    return isFloat ? Condition.BelowOrEqual : Condition.LessOrEqual;
+                }
+                else
+                {
+                    return isFloat ? Condition.Above : Condition.Greater;
+                }
             case ComparisonOperators.GtE:
-                return isFloat ? Condition.AboveOrEqual : Condition.GreaterOrEqual;
+                if (invert)
+                {
+                    return isFloat ? Condition.Below : Condition.Less;
+                }
+                else
+                {
+                    return isFloat ? Condition.AboveOrEqual : Condition.GreaterOrEqual;
+                }
             case ComparisonOperators.Lt:
-                return isFloat ? Condition.Below : Condition.Less;
+                if (invert)
+                {
+                    return isFloat ? Condition.AboveOrEqual : Condition.GreaterOrEqual;
+                }
+                else
+                {
+                    return isFloat ? Condition.Below : Condition.Less;
+                }
             case ComparisonOperators.LtE:
-                return isFloat ? Condition.BelowOrEqual : Condition.LessOrEqual;
+                if (invert)
+                {
+                    return isFloat ? Condition.Above : Condition.Greater;
+                }
+                else
+                {
+                    return isFloat ? Condition.BelowOrEqual : Condition.LessOrEqual;
+                }
             default:
                 throw new NotImplementedException();
         }

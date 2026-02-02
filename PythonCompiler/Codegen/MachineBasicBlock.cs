@@ -6,6 +6,7 @@ namespace PythonCompiler.Codegen;
 //TODO: jmp, jmpCC targets should be mbbs!
 //TODO: mbbs should have a label!
 
+//TODO: Maybe not necessary after all.
 public class MachineBasicBlock
 {
     private static int _count;

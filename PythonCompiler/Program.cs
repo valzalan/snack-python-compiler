@@ -48,6 +48,9 @@ astResult = ast.parse(content)";
         irBuilder.Build(pyAst.Body);
         irBuilder.Emit(IrOp.Return);
         irBuilder.PrintBlocks();
+        // irBuilder.PrintCfg();
+
+
         // irBuilder.PrintIr();
 
         // var cfgBuilder = new CfgBuilder(irBuilder.IrInstructions);
@@ -56,13 +59,10 @@ astResult = ast.parse(content)";
 
 
         var codeGen = new CodeGenerator();
-        foreach (var bb in irBuilder._blocks)
-        {
-            codeGen.Lower(bb);
-        }
-        codeGen.PrintBlocks();
+        codeGen.Lower(irBuilder.GetBlocks());
+        // codeGen.PrintBlocks();
 
-        var allocatedInstructions = RegisterAllocator.Allocate(codeGen.Context, codeGen.GetLinearInstructionList());
+        var allocatedInstructions = RegisterAllocator.Allocate(codeGen.Context, codeGen.Instructions);
         var mainSubroutine = new Subroutine("_main", allocatedInstructions);
 
         mainSubroutine.Instructions.Insert(0, new Instruction(AsmOp.Call, AssemblyEmitter.StartRuntimeLabel));

@@ -50,6 +50,14 @@ public class BasicBlock : IOperand
         {
             throw new Exception();
         }
+
+        var terminator = Instructions.Last();
+        foreach (var bb in terminator.GetBasicBlockOperands())
+        {
+            AddSuccessor(bb);
+            bb.AddPredecessor(this);
+        }
+
         IsClosed = true;
     }
 
@@ -85,6 +93,7 @@ public class BasicBlock : IOperand
         // }
     }
 
+    //TODO: DON'T use toString, its misleading here aswell?
     public override string ToString()
     {
         // return GetShortInfo();

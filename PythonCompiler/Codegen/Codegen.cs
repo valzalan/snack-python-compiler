@@ -18,21 +18,18 @@ public class CodeGenerator
 
     public Context Context = new();
 
-    private MachineBasicBlock _currentBasicBlock;
-    public List<MachineBasicBlock> Blocks = [];
+    // private MachineBasicBlock _currentBasicBlock;
+    // public List<MachineBasicBlock> Blocks = [];
+    private List<BasicBlock> _blocks;
+    private BasicBlock _currentBlock;
+    private int _currentBlockIndex;
 
-    public void PrintBlocks()
-    {
-        foreach (var block in Blocks)
-        {
-            block.Print();
-            Console.WriteLine();
-        }
-    }
+    public List<Instruction> Instructions = [];
     
     public void Emit(Instruction instruction)
     {
-        _currentBasicBlock.AddInstruction(instruction);
+        Instructions.Add(instruction);
+        // _currentBasicBlock.AddInstruction(instruction);
     }
 
     //TODO: Codegenerator should only be concerned with local labels?
@@ -116,34 +113,54 @@ public class CodeGenerator
     //     }
     // }
 
+    public void Lower(List<BasicBlock> bbs)
+    {
+        _blocks = bbs;
+        //TODO: Do the block layout here?
+
+        for (var i = 0; i < bbs.Count; i++)
+        {
+            var bb = bbs[i];
+            _currentBlockIndex = i;
+            Lower(bb);
+        }
+    }
+
     public void Lower(BasicBlock bb)
     {
+        _currentBlock = bb;
+
         MapNamesToAddresses(bb.Instructions);
 
-        _currentBasicBlock = new MachineBasicBlock(bb.Name)
+        // _currentBasicBlock = new MachineBasicBlock(bb.Name)
+        // {
+        //     Label = bb.Label
+        // };
+        // Blocks.Add(_currentBasicBlock);
+
+        if (bb.Label != null)
         {
-            Label = bb.Label
-        };
-        Blocks.Add(_currentBasicBlock);
+            Emit(AsmOp.Label, bb.Label);
+        }
         foreach (var instr in bb.Instructions)
         {
             Lower(instr);
         }
     }
 
-    public List<Instruction> GetLinearInstructionList()
-    {
-        var result = new List<Instruction>();
-        foreach (var bb in Blocks)
-        {
-            if (bb.Label != null)
-            {
-                result.Add(new Instruction(AsmOp.Label, bb.Label));
-            }
-            result.AddRange(bb.Instructions);
-        }
-        return result;
-    }
+    // public List<Instruction> GetLinearInstructionList()
+    // {
+    //     var result = new List<Instruction>();
+    //     foreach (var bb in Blocks)
+    //     {
+    //         if (bb.Label != null)
+    //         {
+    //             result.Add(new Instruction(AsmOp.Label, bb.Label));
+    //         }
+    //         result.AddRange(bb.Instructions);
+    //     }
+    //     return result;
+    // }
 
     // public void LowerIr(List<IrInstruction> irInstructions)
     // {
@@ -277,9 +294,12 @@ public class CodeGenerator
 
     private void GenBrif(Brif brif)
     {
-        var label = brif.ElseBlock.Label;
+        var fallThroughBlock = _blocks[_currentBlockIndex + 1];
+        var invert = brif.ElseBlock == fallThroughBlock;
+        var targetBlock = invert ? brif.ThenBlock : brif.ElseBlock;
+        var op = invert ? AsmOp.Je : AsmOp.Jne;
         Emit(AsmOp.Cmp, brif.Value, 1);
-        Emit(AsmOp.Jne, label);
+        Emit(op, targetBlock.Label);
     }
 
     //TODO: Floating point == and != is done in 2 steps in gcc, with ucomiss and parity jumps.
@@ -691,4 +711,13 @@ public class CodeGenerator
                 throw new NotImplementedException();
         }
     }
+
+    // public void PrintBlocks()
+    // {
+    //     foreach (var block in Blocks)
+    //     {
+    //         block.Print();
+    //         Console.WriteLine();
+    //     }
+    // }
 }

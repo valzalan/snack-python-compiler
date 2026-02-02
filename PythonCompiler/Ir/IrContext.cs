@@ -59,6 +59,9 @@ public class IrContext
     public Label CurrentLoopEndLabel;
     public Label CurrentNextLoopLabel;
 
+    public BasicBlock CurrentLoopEndBlock;
+    public BasicBlock CurrentNextLoopBlock;
+
     public void PrintStatus()
     {
         Console.WriteLine("IRContext status:");

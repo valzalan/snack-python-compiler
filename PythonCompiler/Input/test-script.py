@@ -11,13 +11,20 @@
 # x = 5
 # print(x)
 
+x = 10
+y = True
+while y:
+    print(x)
+    x = x - 1
+    if x == 3:
+        y = False
 
-x = 1.1
-if x > 1:
-    x = 4
-else:
-    x = 9.9
-print(x)
+# x = 1.1
+# if x < 1:
+#     x = 4.4
+# else:
+#     x = 9.9
+# print(x)
 
 # x = False
 # y = True

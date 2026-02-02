@@ -15,7 +15,12 @@ public class IrBuilder
 {
     private BasicBlock _currentBasicBlock;
 
-    public HashSet<BasicBlock> _blocks = [];
+    private HashSet<BasicBlock> _blocks = [];
+
+    public List<BasicBlock> GetBlocks()
+    {
+        return _blocks.ToList();
+    }
 
     public List<IrInstruction> IrInstructions = [];
 
@@ -60,7 +65,7 @@ public class IrBuilder
                 GenForLoop(forNode);
                 break;
             case While whileNode:
-                GenWhileLoop(whileNode);
+                GenWhileLoop2(whileNode);
                 break;
             case Break:
                 Emit(IrOp.Jump, Context.CurrentLoopEndLabel);
@@ -115,6 +120,51 @@ public class IrBuilder
         // functionBuilder.Emit(IrOp.Return);
         
         FunctionBuilders.Add(functionBuilder);
+    }
+
+    public void GenWhileLoop2(While whileNode)
+    {
+        var prevBlock = _currentBasicBlock;
+
+        var testBlock = new BasicBlock("test")
+        {
+            Label = Context.GetNewLocalLabel()
+        };
+        var bodyBlock = new BasicBlock("body")
+        {
+            Label = Context.GetNewLocalLabel()
+        };
+        var endBLock = new BasicBlock("end")
+        {
+            Label = Context.GetNewLocalLabel()
+        };
+
+        Context.CurrentLoopEndBlock = endBLock;
+        Context.CurrentNextLoopBlock = testBlock;
+
+        Emit(new Br(testBlock));
+        _currentBasicBlock.Close();
+
+        SetCurrentBlock(bodyBlock);
+        Build(whileNode.Body);
+        Emit(new Br(testBlock));
+        _currentBasicBlock.Close();
+
+        SetCurrentBlock(testBlock);
+        var result = new VirtualRegister();
+        if (whileNode.Test is Compare compare)
+        {
+            GenCompare2(compare, result);
+        }
+        else
+        {
+            LoadNode(whileNode.Test, result);
+        }
+
+        Emit(new Brif(result, bodyBlock, endBLock));
+        _currentBasicBlock.Close();
+
+        SetCurrentBlock(endBLock);
     }
 
     public void GenWhileLoop(While whileNode)
@@ -365,8 +415,10 @@ public class IrBuilder
 
         SetCurrentBlock(bodyBlock);
         Build(node.Body);
-        bodyBlock.Emit(new Br(endBlock));
-        bodyBlock.Close();
+        Emit(new Br(endBlock));
+        _currentBasicBlock.Close();
+        // bodyBlock.Emit(new Br(endBlock));
+        // bodyBlock.Close();
 
         if (hasOrElse)
         {
@@ -393,7 +445,7 @@ public class IrBuilder
     }
 
     //TODO: Handle multiple comparisons
-    public VirtualRegister GenCompare2(Compare compare, VirtualRegister? result)
+    public VirtualRegister GenCompare2(Compare compare, VirtualRegister? result = null)
     {
         result ??= new VirtualRegister();
 
@@ -421,20 +473,11 @@ public class IrBuilder
         }
 
         var isFloat = leftType == PyType.Float || rightType == PyType.Float;
-        var cond = compare.Operators[0].ToConditionCode(isFloat);
+        var cond = compare.Operators[0].ToConditionCode(isFloat, false);
 
         Emit(new Cmp(cond, isFloat, result, leftReg, rightReg));
 
         return result;
-    }
-
-    public void PrintBlocks()
-    {
-        foreach (var block in _blocks)
-        {
-            block.Print();
-            Console.WriteLine();
-        }
     }
 
     //TODO: Handle multiple comparisons
@@ -883,6 +926,45 @@ public class IrBuilder
             Console.WriteLine(ir.Op == IrOp.Label ? $"{ir}" : $"    {ir}");
         }
         Console.WriteLine();
+    }
+
+    public void PrintBlocks()
+    {
+        foreach (var block in _blocks)
+        {
+            block.Print();
+            Console.WriteLine("Predecessors:");
+            foreach (var pbb in block.Predecessors)
+            {
+                Console.WriteLine($"    {pbb}");
+            }
+            Console.WriteLine("Successors:");
+            foreach (var sbb in block.Successors)
+            {
+                Console.WriteLine($"    {sbb}");
+            }
+            Console.WriteLine();
+        }
+    }
+
+    public void PrintCfg()
+    {
+        foreach (var block in _blocks)
+        {
+            block.PrintShortInfo();
+            Console.WriteLine();
+            Console.WriteLine("Predecessors:");
+            foreach (var pbb in block.Predecessors)
+            {
+                Console.WriteLine($"    {pbb}");
+            }
+            Console.WriteLine("Successors:");
+            foreach (var sbb in block.Successors)
+            {
+                Console.WriteLine($"    {sbb}");
+            }
+            Console.WriteLine();
+        }
     }
 }
 
