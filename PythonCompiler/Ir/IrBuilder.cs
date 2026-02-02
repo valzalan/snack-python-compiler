@@ -68,10 +68,12 @@ public class IrBuilder
                 GenWhileLoop2(whileNode);
                 break;
             case Break:
-                Emit(IrOp.Jump, Context.CurrentLoopEndLabel);
+                Emit(new Br(Context.CurrentLoopEndBlock));
+                _currentBasicBlock.Close();
                 break;
             case Continue:
-                Emit(IrOp.Jump, Context.CurrentNextLoopLabel);
+                Emit(new Br(Context.CurrentNextLoopBlock));
+                _currentBasicBlock.Close();
                 break;
             case Call call:
                 GenCall(call);
@@ -396,8 +398,11 @@ public class IrBuilder
 
         SetCurrentBlock(bodyBlock);
         Build(node.Body);
-        Emit(new Br(endBlock));
-        _currentBasicBlock.Close();
+        if (!_currentBasicBlock.IsClosed)
+        {
+            Emit(new Br(endBlock));
+            _currentBasicBlock.Close();
+        }
 
         if (hasOrElse)
         {

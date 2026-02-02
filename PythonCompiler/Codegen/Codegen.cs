@@ -118,7 +118,7 @@ public class CodeGenerator
         _blocks = bbs;
 
         //TODO: Block layout?
-        //TODO: Simplify bbs (eliminate bbs with only 1 direct jump, etc)?
+        //TODO: Simplify bbs?
 
         for (var i = 0; i < bbs.Count; i++)
         {

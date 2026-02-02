@@ -11,26 +11,30 @@
 # x = 5
 # print(x)
 
-print("----- Printing -----")
-print("hi")
-print(1)
-print(1.1)
-print(True)
-print(False)
-print(3 + 2 * 4 - 1)
+# print("----- Printing -----")
+# print("hi")
+# print(1)
+# print(1.1)
+# print(True)
+# print(False)
+# print(3 + 2 * 4 - 1)
 
-x = 10
-y = True
-while y:
-    print(x)
-    x = x - 1
-    if x == 3:
-        y = False
-
-# x = 1
-# while x < 10:
+# x = 10
+# y = True
+# while y:
 #     print(x)
-#     x = x + 1
+#     x = x - 1
+#     if x == 3:
+#         y = False
+
+x = 0
+while x < 10:
+    x = x + 1
+    if x == 5:
+        break
+    print(x)
+
+
 
 # x = 1.1
 # if x > 1:
