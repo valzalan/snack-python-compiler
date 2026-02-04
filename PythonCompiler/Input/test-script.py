@@ -27,14 +27,12 @@
 #     if x == 3:
 #         y = False
 
-x = 0
-while x < 10:
-    x = x + 1
-    if x == 5:
-        break
-    print(x)
-
-
+# x = 0
+# while x < 10:
+#     x = x + 1
+#     if x == 5:
+#         break
+#     print(x)
 
 # x = 1.1
 # if x > 1:
@@ -96,8 +94,8 @@ while x < 10:
 # print(x)
 # print(y)
 
-# for i in range(0, 6):
-#     print(i)
+for i in range(0, 6):
+    print(i)
 
 # print("----- For loops -----")
 #

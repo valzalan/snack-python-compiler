@@ -13,7 +13,7 @@ using PythonCompiler.PythonAst;
 // Build and gen are kinda the same, emit is misleading i think, it just sounded cool
 public class IrBuilder
 {
-    private BasicBlock _currentBasicBlock;
+    private BasicBlock _currentBlock;
 
     private HashSet<BasicBlock> _blocks = [];
 
@@ -69,11 +69,11 @@ public class IrBuilder
                 break;
             case Break:
                 Emit(new Br(Context.CurrentLoopEndBlock));
-                _currentBasicBlock.Close();
+                CloseCurrentBlock();
                 break;
             case Continue:
                 Emit(new Br(Context.CurrentNextLoopBlock));
-                _currentBasicBlock.Close();
+                CloseCurrentBlock();
                 break;
             case Call call:
                 GenCall(call);
@@ -84,6 +84,7 @@ public class IrBuilder
             case Return ret:
                 var type = ret.Value.GetNodeType(Context);
                 LoadNode(ret.Value, Registers.GetRetRegister(type == PyType.Float));
+                CloseCurrentBlock();
                 break;
             default:
                 throw new NotImplementedException();
@@ -143,17 +144,17 @@ public class IrBuilder
         Context.CurrentNextLoopBlock = testBlock;
 
         Emit(new Br(testBlock));
-        _currentBasicBlock.Close();
+        CloseCurrentBlock();
 
         SetCurrentBlock(bodyBlock);
         Build(whileNode.Body);
         Emit(new Br(testBlock));
-        _currentBasicBlock.Close();
+        CloseCurrentBlock();
 
         SetCurrentBlock(testBlock);
         var testReg = LoadNode(whileNode.Test);
         Emit(new Brif(testReg, bodyBlock, endBLock));
-        _currentBasicBlock.Close();
+        CloseCurrentBlock();
 
         SetCurrentBlock(endBLock);
     }
@@ -258,54 +259,86 @@ public class IrBuilder
         var variable = Context.AddVariable(name, type);
         Emit(IrOp.Store, [variable, reg, type]);
     }
-    
-    //TODO: Float types
+
+    //TODO: Float types?
     public void GenLoop(List<Node> body, string loopVarName, RangeValues range)
     {
-        var loopTestLabel = Context.GetNewLocalLabel();
-        var loopBodyLabel = Context.GetNewLocalLabel();
-        var loopEndLabel = Context.GetNewLocalLabel();
-        var nextLoopLabel = Context.GetNewLocalLabel();
-        var decreasingLabel = Context.GetNewLocalLabel();
+        // var testBlock = new BasicBlock("test")
+        // {
+        //     Label = Context.GetNewLocalLabel()
+        // };
+        var bodyBlock = new BasicBlock("body")
+        {
+            Label = Context.GetNewLocalLabel()
+        };
+        var endBlock = new BasicBlock("end")
+        {
+            Label = Context.GetNewLocalLabel()
+        };
+        var nextLoopBlock = new BasicBlock("nextLoop")
+        {
+            Label = Context.GetNewLocalLabel()
+        };
+        // var decBlock = new BasicBlock("dec")
+        // {
+        //     Label = Context.GetNewLocalLabel()
+        // };
+        var incBlock = new BasicBlock("inc")
+        {
+            Label = Context.GetNewLocalLabel()
+        };
 
-        Context.CurrentLoopEndLabel = loopEndLabel;
-        Context.CurrentNextLoopLabel = nextLoopLabel;
-        
+        Context.CurrentLoopEndBlock = endBlock;
+        Context.CurrentNextLoopBlock = nextLoopBlock;
+
         var loopVar = Store(range.Start, loopVarName);
-        var loopReg = Load(loopVarName);
-        
         var endVar = Store(range.End, "~loopEndVar");
-        var endReg = Load(endVar.Name);
-       
         var incVar = Store(range.Increment, "~loopIncVar");
-        var incReg = Load(incVar.Name);
 
-        Emit(IrOp.Jump, loopTestLabel);
-        
-        Emit(IrOp.Label, loopBodyLabel);
-        
+        Emit(new Br(incBlock));
+        CloseCurrentBlock();
+
+        SetCurrentBlock(bodyBlock);
         Build(body);
-        
-        Emit(IrOp.Label, nextLoopLabel);
+        if (!_currentBlock.IsClosed)
+        {
+            Emit(new Br(nextLoopBlock));
+            CloseCurrentBlock();
+        }
 
-        // update loop counter
-        Emit(IrOp.Add, [loopReg, incReg, loopReg]);
-        Emit(IrOp.Store, [loopVar, loopReg, loopVar.Type]);
-        
-        Emit(IrOp.Label, loopTestLabel);
-        Emit(IrOp.Compare, [incReg, 0]);
-        Emit(IrOp.JmpLess, decreasingLabel);
+        SetCurrentBlock(nextLoopBlock);
+        var loopReg1 = Load(loopVarName);
+        var incReg1 = Load(incVar.Name);
+        Emit(IrOp.Add, [loopReg1, incReg1, loopReg1]);
+        Emit(IrOp.Store, [loopVar, loopReg1, loopVar.Type]);
+        Emit(new Br(incBlock));
+        CloseCurrentBlock();
 
-        Emit(IrOp.Compare, [loopReg, endReg]);
-        Emit(IrOp.JmpLess, loopBodyLabel);
-        
-        Emit(IrOp.Jump, loopEndLabel);
-        
-        Emit(IrOp.Label, decreasingLabel);
-        Emit(IrOp.Compare, [loopReg, endReg]);
-        Emit(IrOp.JmpGreater, loopBodyLabel);
-        
-        Emit(IrOp.Label, loopEndLabel);
+        // SetCurrentBlock(testBlock);
+        // var res = new VirtualRegister();
+        // var incReg2 = Load(incVar.Name);
+        // Emit(new Cmp(Condition.Less, false, res, incReg2, new ImmOperand<int>(0)));
+        // Emit(new Brif(res, decBlock, incBlock));
+        // CloseCurrentBlock();
+
+        //TODO: Get next item addr, check if its 0? if not, nextloop?
+        SetCurrentBlock(incBlock);
+        var res2 = new VirtualRegister();
+        var loopReg2 = Load(loopVarName);
+        var endReg1 = Load(endVar.Name);
+        Emit(new Cmp(Condition.Less, false, res2, loopReg2, endReg1));
+        Emit(new Brif(res2, bodyBlock, endBlock));
+        CloseCurrentBlock();
+
+        // SetCurrentBlock(decBlock);
+        // var res3 = new VirtualRegister();
+        // var loopReg3 = Load(loopVarName);
+        // var endReg2 = Load(endVar.Name);
+        // Emit(new Cmp(Condition.Greater, false, res3, loopReg3, endReg2));
+        // Emit(new Brif(res3, bodyBlock, endBlock));
+        // CloseCurrentBlock();
+
+        SetCurrentBlock(endBlock);
     }
     
     //TODO: List arguments
@@ -338,14 +371,19 @@ public class IrBuilder
 
     public void SetCurrentBlock(BasicBlock block)
     {
-        _currentBasicBlock = block;
+        _currentBlock = block;
         _blocks.Add(block);
+    }
+
+    public void CloseCurrentBlock()
+    {
+        _currentBlock.Close();
     }
 
     public void GenIf(If node)
     {
         var hasOrElse = node.OrElse.Count != 0;
-        var prevBlock = _currentBasicBlock;
+        var prevBlock = _currentBlock;
         var bodyBlock = new BasicBlock("body")
         {
             Label = Context.GetNewLocalLabel(),
@@ -359,10 +397,10 @@ public class IrBuilder
 
         SetCurrentBlock(bodyBlock);
         Build(node.Body);
-        if (!_currentBasicBlock.IsClosed)
+        if (!_currentBlock.IsClosed)
         {
             Emit(new Br(endBlock));
-            _currentBasicBlock.Close();
+            CloseCurrentBlock();
         }
 
         if (hasOrElse)
@@ -831,7 +869,7 @@ public class IrBuilder
 
     public void Emit(IrInstruction instruction)
     {
-        _currentBasicBlock.Emit(instruction);
+        _currentBlock.Emit(instruction);
         // IrInstructions.Add(instruction);
     }
 

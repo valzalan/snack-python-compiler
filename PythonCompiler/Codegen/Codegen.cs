@@ -130,6 +130,11 @@ public class CodeGenerator
 
     public void Lower(BasicBlock bb)
     {
+        if (!bb.IsClosed)
+        {
+            throw new Exception();
+        }
+
         _currentBlock = bb;
 
         MapNamesToAddresses(bb.Instructions);

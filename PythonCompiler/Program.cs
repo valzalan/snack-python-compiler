@@ -46,7 +46,8 @@ astResult = ast.parse(content)";
 
         var irBuilder = new IrBuilder("Main");
         irBuilder.Build(pyAst.Body);
-        irBuilder.Emit(IrOp.Return);
+        irBuilder.Emit(new Ret());
+        irBuilder.CloseCurrentBlock();
         irBuilder.PrintBlocks();
         // irBuilder.PrintCfg();
 

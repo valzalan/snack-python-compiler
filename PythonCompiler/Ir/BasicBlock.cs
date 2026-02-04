@@ -14,6 +14,8 @@ public class BasicBlock : IOperand
 
     public readonly int Id;
     public Label? Label;
+
+    //TODO: Remove, not really helpful?
     public string? Name;
     public bool IsClosed { get; private set; }
 
