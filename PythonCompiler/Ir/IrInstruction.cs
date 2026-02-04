@@ -40,6 +40,8 @@ public class IrInstruction
     public List<IOperand> Operands = [];
 
     public virtual bool IsTerminator { get; } = false;
+    //TODO: Might be useful for printing v1 = op v2 forms?
+    public virtual bool ProducesValue { get; } = false;
 
     //TODO: This might be better after all.
     // public IOperand Destination;

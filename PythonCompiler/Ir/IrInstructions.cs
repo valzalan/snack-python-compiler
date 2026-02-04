@@ -1,4 +1,5 @@
 using PythonCompiler.Assembly;
+using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
 
@@ -61,4 +62,46 @@ public class Ret : IrInstruction
     }
 
     public override bool IsTerminator => true;
+}
+
+public class Load : IrInstruction
+{
+    public Load(IRegister dst, IOperand operand, PyType type) : base(IrOp.Load, [dst, operand, type])
+    {
+        Destination = dst;
+        Operand = operand;
+        Type = type;
+    }
+
+    public Load(IRegister dst, int imm, PyType type) : base(IrOp.Load, [dst, new ImmOperand<int>(imm), type])
+    {
+        Destination = dst;
+        Operand = new ImmOperand<int>(imm);
+        Type = type;
+    }
+
+    public Load(IRegister dst, float imm, PyType type) : base(IrOp.Load, [dst, new ImmOperand<float>(imm), type])
+    {
+        Destination = dst;
+        Operand = new ImmOperand<float>(imm);
+        Type = type;
+    }
+
+    public Load(IRegister dst, bool imm, PyType type) : base(IrOp.Load, [dst, new ImmOperand<bool>(imm), type])
+    {
+        Destination = dst;
+        Operand = new ImmOperand<bool>(imm);
+        Type = type;
+    }
+
+    public IRegister Destination;
+    public IOperand Operand;
+    public PyType Type;
+
+    public override string ToString()
+    {
+        return $"{Destination} = load {Operand}, {Type.ToString().ToLower()}";
+    }
+
+    public override bool ProducesValue => true;
 }

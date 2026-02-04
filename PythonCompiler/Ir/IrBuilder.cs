@@ -9,8 +9,6 @@ using PythonCompiler.PythonAst;
 /// Generates a list of IR instructions from a list of AST nodes.
 /// </summary>
 
-//TODO: Make word usages clear between Build, Gen, Emit
-// Build and gen are kinda the same, emit is misleading i think, it just sounded cool
 public class IrBuilder
 {
     private BasicBlock _currentBlock;
@@ -194,21 +192,21 @@ public class IrBuilder
                 {
                     LoadNode(node.Value, Registers.GetArgRegister(1));
                     LoadNode(subscript.Slice, Registers.GetArgRegister(2));
-                    Emit(IrOp.Load, [Registers.GetArgRegister(0), new ImmOperand<string>(listName), PyType.String]);
+                    Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(listName), PyType.String));
                     Emit(IrOp.Call, [AssemblyEmitter.SetListItem_int_Label]);
                 }
                 else if (type == PyType.Float)
                 {
                     LoadNode(node.Value, Registers.GetArgRegister(0, true));
                     LoadNode(subscript.Slice, Registers.GetArgRegister(1));
-                    Emit(IrOp.Load, [Registers.GetArgRegister(0), new ImmOperand<string>(listName), PyType.String]);
+                    Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(listName), PyType.String));
                     Emit(IrOp.Call, [AssemblyEmitter.SetListItem_float_Label]);
                 }
                 else if(type == PyType.Boolean)
                 {
                     LoadNode(node.Value, Registers.GetArgRegister(1));
                     LoadNode(subscript.Slice, Registers.GetArgRegister(2));
-                    Emit(IrOp.Load, [Registers.GetArgRegister(0), new ImmOperand<string>(listName), PyType.String]);
+                    Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(listName), PyType.String));
                     Emit(IrOp.Call, [AssemblyEmitter.SetListItem_bool_Label]);
                 }
                 else if (type == PyType.Unknown)
@@ -237,8 +235,8 @@ public class IrBuilder
                     }
 
                     LoadNode(subscript.Slice, Registers.GetArgRegister(1));
-                    Emit(IrOp.Load, [Registers.GetArgRegister(0), new ImmOperand<string>(listName), PyType.String]);
-                    Emit(IrOp.Load, [Registers.GetArgRegister(2), new ImmOperand<int>((int) type), PyType.Int]);
+                    Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(listName), PyType.String));
+                    Emit(new Load(Registers.GetArgRegister(2), new ImmOperand<int>((int) type), PyType.Int));
                     Emit(IrOp.Call, [AssemblyEmitter.SetListItemTypeLabel]);
                 }
                 
@@ -462,35 +460,6 @@ public class IrBuilder
 
         return result;
     }
-
-    //TODO: Handle multiple comparisons
-    public void GenCompare(Compare compare)
-    {
-        var leftType = compare.Left.GetNodeType(Context);
-        var leftReg = LoadNode(compare.Left);
-            
-        var rightType = compare.Comparators[0].GetNodeType(Context);
-        //TODO: Multiple compare operators?
-        var rightReg = LoadNode(compare.Comparators[0]);
-            
-        if (rightType == PyType.Float && leftType == PyType.Int)
-        {
-            var freg = new VirtualRegister(true);
-            Emit(IrOp.Convert, [freg, leftReg, PyType.Float, PyType.Int]);
-            leftReg = freg;
-            leftType = PyType.Float;
-        }
-            
-        if (leftType == PyType.Float && rightType == PyType.Int)
-        {
-            var freg = new VirtualRegister(true);
-            Emit(IrOp.Convert, [freg, rightReg, PyType.Float, PyType.Int]);
-            rightReg = freg;
-            rightType = PyType.Float;
-        }
-        
-        Emit(IrOp.Compare, [leftReg, rightReg]);
-    }
     
     public void GenCall(Call callNode)
     {
@@ -556,7 +525,7 @@ public class IrBuilder
             
             //TODO: Valszeg kell majd egy LoadNodeType, ami ezt csinálja minden node-ra
             LoadNode(subscript.Slice, Registers.GetArgRegister(1));
-            Emit(IrOp.Load, [Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String]);
+            Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
             Emit(IrOp.Call, AssemblyEmitter.GetListItemTypeLabel);
             Emit(IrOp.Push, Registers.RAX);
             
@@ -587,20 +556,20 @@ public class IrBuilder
         
         if (node.TryGetIntValue(out var intVal))
         {
-            Emit(IrOp.Load, [destination, intVal, PyType.Int]);
+            Emit(new Load(destination, intVal, PyType.Int));
         }
         else if (node.TryGetFloatValue(out var floatVal))
         {
             // Temp register needed for float imm
-            Emit(IrOp.Load, [destination, floatVal, PyType.Float]);
+            Emit(new Load(destination, floatVal, PyType.Float));
         }
         else if (node.TryGetBoolValue(out var boolVal))
         {
-            Emit(IrOp.Load, [destination, boolVal, PyType.Boolean]);
+            Emit(new Load(destination, boolVal, PyType.Boolean));
         }
         else if(node.TryGetStringValue(out var str))
         {
-            Emit(IrOp.Load, [destination, new ImmOperand<string>(str), PyType.String]);
+            Emit(new Load(destination, new ImmOperand<string>(str), PyType.String));
         }
         else
         {
@@ -608,7 +577,7 @@ public class IrBuilder
             {
                 case Name name:
                     var variable = Context.GetVariable(name.Id);
-                    Emit(IrOp.Load, [destination, variable, variable.Type]);
+                    Emit(new Load(destination, variable, variable.Type));
                     break;
                 case AugAssign augAssign:
                     LoadBinOp(augAssign.Operation, augAssign.Target, augAssign.Value, type, destination);
@@ -653,7 +622,7 @@ public class IrBuilder
     {
         var name = subscript.Value.GetName();
         var list = Context.GetVariable(name);
-        Emit(IrOp.Load, [Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String]);
+        Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
         LoadNode(subscript.Slice, Registers.GetArgRegister(1));
         if (subscript.Slice.TryGetIntValue(out var index))
         {
@@ -803,7 +772,7 @@ public class IrBuilder
     {
         var variable = Context.GetVariable(name);
         var register = new VirtualRegister(variable.Type == PyType.Float);
-        Emit(IrOp.Load, [register, variable, variable.Type]);
+        Emit(new Load(register, variable, variable.Type));
         return register;
     }
     
@@ -820,13 +789,13 @@ public class IrBuilder
         {
             var sourceVar = Context.GetVariable(sourceName);
             var destination = new VirtualRegister(type == PyType.Float);
-            Emit(IrOp.Load, [destination, sourceVar, sourceVar.Type]);
+            Emit(new Load(destination, sourceVar, sourceVar.Type));
             Emit(IrOp.Store, [variable, destination, sourceVar.Type]);
             //TODO: Handle if type changes
         }
         else if (node is List listNode)
         {
-            Emit(IrOp.Load, [Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String]);
+            Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
             Emit(IrOp.Call, [AssemblyEmitter.CreateListLabel]);
 
             foreach (var itemNode in listNode.Elements)
@@ -837,19 +806,19 @@ public class IrBuilder
                 if (itemType == PyType.Int)
                 {
                     LoadNode(itemNode, Registers.GetArgRegister(1));
-                    Emit(IrOp.Load, [Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String]);
+                    Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
                     Emit(IrOp.Call, [AssemblyEmitter.AppendListItem_int_Label]);
                 }
                 else if (itemType == PyType.Float)
                 {
                     LoadNode(itemNode, Registers.GetArgRegister(0, true));
-                    Emit(IrOp.Load, [Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String]);
+                    Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
                     Emit(IrOp.Call, [AssemblyEmitter.AppendListItem_float_Label]);
                 }
                 else if (itemType == PyType.Boolean)
                 {
                     LoadNode(itemNode, Registers.GetArgRegister(1));
-                    Emit(IrOp.Load, [Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String]);
+                    Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
                     Emit(IrOp.Call, [AssemblyEmitter.AppendListItem_bool_Label]);
                 }
                 else
