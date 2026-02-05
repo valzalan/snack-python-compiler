@@ -9,6 +9,7 @@ using PythonCompiler.PythonAst;
 /// Generates a list of IR instructions from a list of AST nodes.
 /// </summary>
 
+//TODO: Rename methods to "Build..."
 public class IrBuilder
 {
     private BasicBlock _currentBlock;
@@ -73,22 +74,28 @@ public class IrBuilder
                 Emit(new Br(Context.CurrentNextLoopBlock));
                 CloseCurrentBlock();
                 break;
-            case Call call:
+            case PythonAst.Call call:
                 GenCall(call);
                 break;
             case FunctionDef functionDef:
                 GenFunctionDef(functionDef);
                 break;
             case Return ret:
-                var type = ret.Value.GetNodeType(Context);
-                LoadNode(ret.Value, Registers.GetRetRegister(type == PyType.Float));
-                CloseCurrentBlock();
+                BuildReturn(ret);
                 break;
             default:
                 throw new NotImplementedException();
         }
         
         // Context.PrintStatus();
+    }
+
+    private void BuildReturn(Return ret)
+    {
+        var type = ret.Value.GetNodeType(Context);
+        var value = LoadNode(ret.Value);
+        Emit(new Ret(value, type));
+        CloseCurrentBlock();
     }
 
     //TODO: Arg types!
@@ -103,7 +110,7 @@ public class IrBuilder
             var arg = functionDef.Args.Args[i];
             var variable = functionBuilder.Context.AddVariable(arg.Name, PyType.Int);
             var reg = Registers.GetArgRegister(i);
-            functionBuilder.Emit(IrOp.Store, [variable, reg, variable.Type]);
+            functionBuilder.Emit(new Store(variable, reg, variable.Type));
         }
         
         // Spilled arguments
@@ -255,7 +262,7 @@ public class IrBuilder
         LoadBinOp(node.Operation, node.Target, node.Value, type, reg);
         
         var variable = Context.AddVariable(name, type);
-        Emit(IrOp.Store, [variable, reg, type]);
+        Emit(new Store(variable, reg, type));
     }
 
     //TODO: Float types?
@@ -290,8 +297,9 @@ public class IrBuilder
         Context.CurrentNextLoopBlock = nextLoopBlock;
 
         var loopVar = Store(range.Start, loopVarName);
-        var endVar = Store(range.End, "~loopEndVar");
-        var incVar = Store(range.Increment, "~loopIncVar");
+        //TODO: Avoid collisions
+        var endVar = Store(range.End, "end");
+        var incVar = Store(range.Increment, "inc");
 
         Emit(new Br(incBlock));
         CloseCurrentBlock();
@@ -307,8 +315,9 @@ public class IrBuilder
         SetCurrentBlock(nextLoopBlock);
         var loopReg1 = Load(loopVarName);
         var incReg1 = Load(incVar.Name);
-        Emit(IrOp.Add, [loopReg1, incReg1, loopReg1]);
-        Emit(IrOp.Store, [loopVar, loopReg1, loopVar.Type]);
+        var loopRegRes = new VirtualRegister();
+        Emit(new Add(loopRegRes, incReg1, loopReg1));
+        Emit(new Store(loopVar, loopRegRes, loopVar.Type));
         Emit(new Br(incBlock));
         CloseCurrentBlock();
 
@@ -324,7 +333,7 @@ public class IrBuilder
         var res2 = new VirtualRegister();
         var loopReg2 = Load(loopVarName);
         var endReg1 = Load(endVar.Name);
-        Emit(new Cmp(Condition.Less, false, res2, loopReg2, endReg1));
+        Emit(new Cmp(Condition.Less, res2, loopReg2, endReg1));
         Emit(new Brif(res2, bodyBlock, endBlock));
         CloseCurrentBlock();
 
@@ -343,7 +352,7 @@ public class IrBuilder
     public void GenForLoop(For forNode)
     {
         //TODO: Load iter node instead?
-        if (forNode.Iter is Call call)
+        if (forNode.Iter is PythonAst.Call call)
         {
             if (call.Func is Name funcName)
             {
@@ -426,7 +435,7 @@ public class IrBuilder
     }
 
     //TODO: Handle multiple comparisons
-    public IRegister GenCompare2(Compare compare, IRegister? result = null)
+    public IRegister GenCompare(Compare compare, IRegister? result = null)
     {
         result ??= new VirtualRegister();
 
@@ -456,12 +465,19 @@ public class IrBuilder
         var isFloat = leftType == PyType.Float || rightType == PyType.Float;
         var cond = compare.Operators[0].ToConditionCode(isFloat, false);
 
-        Emit(new Cmp(cond, isFloat, result, leftReg, rightReg));
+        if (isFloat)
+        {
+            Emit(new Fcmp(cond, result, leftReg, rightReg));
+        }
+        else
+        {
+            Emit(new Cmp(cond, result, leftReg, rightReg));
+        }
 
         return result;
     }
     
-    public void GenCall(Call callNode)
+    public void GenCall(PythonAst.Call callNode)
     {
         if (callNode.Func is Name name)
         {
@@ -477,26 +493,19 @@ public class IrBuilder
                     break;
                 }
                 default:
+                    var args = new List<IRegister>();
+                    var argTypes = new List<PyType>();
                     for (var i = 0; i < callNode.Args.Count; i++)
                     {
-                        //TODO: Pass type info to func def
-                        if (i < 6)
-                        {
-                            var reg = Registers.GetArgRegister(i);
-                            LoadNode(callNode.Args[i], reg);
-                        }
-                        //TODO: SPILL ARGS ki kéne találni hogy hogy kezelem a címeket az ir-ban. nevekkel most, itt az mán nem lesz elég asszem
-                        // else
-                        // {
-                        //     // var reg = Context.ReserveNextRegister();
-                        //     var reg = Context.GetNewVirtualRegister(false);
-                        //     LoadNode(callNode.Args[i], reg);
-                        //     Emit(Operation.Push, reg);//new Instructions.Push(reg));
-                        //     // Context.FreeRegister(reg);
-                        // }
+                        var argNode = callNode.Args[i];
+                        var reg = LoadNode(argNode);
+                        args.Add(reg);
+                        var type = argNode.GetNodeType(Context);
+                        argTypes.Add(type);
                     }
 
-                    Emit(IrOp.Call, new Label(name.Id));
+                    var result = new VirtualRegister();
+                    Emit(new Call(new Label(name.Id), result, PyType.Int, args, argTypes));
                     break;
             }
         }
@@ -514,8 +523,9 @@ public class IrBuilder
         
         if (type != PyType.Unknown)
         {
-            LoadNode(node, vreg);
-            Emit(IrOp.Call, AssemblyEmitter.GetPrintLabelForType(type));
+            var argReg = LoadNode(node);
+            var label = AssemblyEmitter.GetPrintLabelForType(type);
+            Emit(new Call(label, [argReg], [type]));
         }
         else if(node is Subscript subscript)
         {
@@ -592,9 +602,9 @@ public class IrBuilder
                     LoadBoolOp(boolOp, destination);
                     break;
                 case Compare compare:
-                    GenCompare2(compare, destination);
+                    GenCompare(compare, destination);
                     break;
-                case Call call:
+                case PythonAst.Call call:
                     GenCall(call);
                     //TODO: Remove this check, redundant instructions should be removed at a later step (peephole?)
                     // if (destination.Type != RegisterType.Return)
@@ -783,14 +793,14 @@ public class IrBuilder
         
         if (node.TryComputeValue(out var value, out _))
         {
-            Emit(IrOp.Store, [variable, value, type]);
+            Emit(new Store(variable, value, type));
         }
         else if(node.TryGetNameValue(out var sourceName))
         {
             var sourceVar = Context.GetVariable(sourceName);
             var destination = new VirtualRegister(type == PyType.Float);
             Emit(new Load(destination, sourceVar, sourceVar.Type));
-            Emit(IrOp.Store, [variable, destination, sourceVar.Type]);
+            Emit(new Store(variable, destination, sourceVar.Type));
             //TODO: Handle if type changes
         }
         else if (node is List listNode)
@@ -830,7 +840,7 @@ public class IrBuilder
         else
         {
             var dest = LoadNode(node);
-            Emit(IrOp.Store, [variable, dest, type]);
+            Emit(new Store(variable, dest, type));
         }
 
         return variable;
@@ -860,24 +870,24 @@ public class IrBuilder
         Emit(instr);
     }
     
-    public void PrintIr()
-    {
-        PrintInstructions(Name, IrInstructions);
-        foreach (var function in FunctionBuilders)
-        {
-            PrintInstructions(function.Name, function.IrInstructions);
-        }
-    }
-
-    public void PrintInstructions(string label, List<IrInstruction> irList)
-    {
-        Console.WriteLine($"{label}:");
-        foreach (var ir in irList)
-        {
-            Console.WriteLine(ir.Op == IrOp.Label ? $"{ir}" : $"    {ir}");
-        }
-        Console.WriteLine();
-    }
+    // public void PrintIr()
+    // {
+    //     PrintInstructions(Name, IrInstructions);
+    //     foreach (var function in FunctionBuilders)
+    //     {
+    //         PrintInstructions(function.Name, function.IrInstructions);
+    //     }
+    // }
+    //
+    // public void PrintInstructions(string label, List<IrInstruction> irList)
+    // {
+    //     Console.WriteLine($"{label}:");
+    //     foreach (var ir in irList)
+    //     {
+    //         Console.WriteLine(ir.Op == IrOp.Label ? $"{ir}" : $"    {ir}");
+    //     }
+    //     Console.WriteLine();
+    // }
 
     public void PrintBlocks()
     {

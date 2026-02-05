@@ -1,6 +1,7 @@
 using PythonCompiler.Assembly;
 using PythonCompiler.Ir;
 using PythonCompiler.PythonAst;
+using Call = PythonCompiler.Ir.Call;
 
 namespace PythonCompiler.Codegen;
 
@@ -195,28 +196,34 @@ public class CodeGenerator
                 GenBr((Br) ir);
                 break;
             case IrOp.Move:
-                GenMove(ir);
+                // GenMove(ir);
                 break;
             case IrOp.Add:
-                GenAdd(ir);
+                GenAdd((Add) ir);
+                break;
+            case IrOp.Fadd:
+                GenFAdd((FAdd) ir);
                 break;
             case IrOp.Mult:
-                GenMult(ir);
+                GenMult((Mult) ir);
+                break;
+            case IrOp.Fmult:
+                GenFMult((FMult) ir);
                 break;
             case IrOp.BitAnd:
-                GenBitAnd(ir);
+                GenBitAnd((BitAnd) ir);
                 break;
             case IrOp.BitOr:
-                GenBitOr(ir);
+                GenBitOr((BitOr) ir);
                 break;
             case IrOp.BitXor:
-                GenBitXor(ir);
+                GenBitXor((BitXor) ir);
                 break;
             case IrOp.And:
-                GenAnd(ir);
+                GenAnd((And) ir);
                 break;
             case IrOp.Or:
-                GenOr(ir);
+                GenOr((Or) ir);
                 break;
             case IrOp.Load:
                 GenLoad(ir);
@@ -228,52 +235,49 @@ public class CodeGenerator
                 GenConvert(ir);
                 break;
             case IrOp.Call:
-                //TODO: Add volatile register saving here? What about basic blocks. Im so confused.
-                // Have to check which registers are LIVE here & save the volatile ones.
-                Emit(AsmOp.Call, ir.GetLabel(0));
+                GenCall((Call) ir);
                 break;
             case IrOp.Sub:
-                GenSub(ir);
+                GenSub((Sub) ir);
+                break;
+            case IrOp.Fsub:
+                GenFSub((FSub) ir);
                 break;
             case IrOp.Div:
-                GenDiv(ir);
+                GenDiv((Div) ir);
+                break;
+            case IrOp.Fdiv:
+                GenFDiv((FDiv) ir);
                 break;
             case IrOp.Mod:
-                GenMod(ir);
+                GenMod((Mod) ir);
                 break;
-            case IrOp.LShift:
-                GenLshift(ir);
+            case IrOp.Fmod:
+                GenFMod((FMod) ir);
                 break;
-            case IrOp.RShift:
-                GenRshift(ir);
+            case IrOp.Lshift:
+                GenLshift((LShift) ir);
+                break;
+            case IrOp.Rshift:
+                GenRshift((RShift) ir);
                 break;
             case IrOp.Neg:
-                GenNeg(ir);
+                GenNeg((Neg) ir);
+                break;
+            case IrOp.Fneg:
+                GenFneg((FNeg) ir);
                 break;
             case IrOp.Not:
-                GenNot(ir);
+                GenNot((Not) ir);
                 break;
             case IrOp.Invert:
-                GenInvert(ir);
+                GenInvert((Invert) ir);
                 break;
-            case IrOp.Compare:
-                GenCompare((Cmp) ir);
+            case IrOp.Cmp:
+                GenCmp((Cmp) ir);
                 break;
-            case IrOp.Jump:
-            case IrOp.JmpEq:
-            case IrOp.JmpNotEq:
-            case IrOp.JmpGreater:
-            case IrOp.JmpAbove:
-            case IrOp.JmpGreaterEq:
-            case IrOp.JmpAboveEq:
-            case IrOp.JmpLess:
-            case IrOp.JmpBelow:
-            case IrOp.JmpLessEq:
-            case IrOp.JmpBelowEq:
-                Emit(ir.Op.ToAsmOp(), ir.GetLabel(0));
-                break;
-            case IrOp.Label:
-                Emit(ir.GetLabel(0));
+            case IrOp.Fcmp:
+                GenFcmp((Fcmp) ir);
                 break;
             case IrOp.Push:
             {
@@ -286,10 +290,36 @@ public class CodeGenerator
                 break;
             }
             case IrOp.Return:
-                Emit(AsmOp.Ret);
+                GenReturn((Ret) ir);
                 break;
             default:
                 throw new NotImplementedException();
+        }
+    }
+
+    private void GenReturn(Ret ret)
+    {
+        if (!ret.IsVoid)
+        {
+            var op = ret.Type == PyType.Float ? AsmOp.Movss : AsmOp.Mov;
+            Emit(op, ret.Value);
+        }
+
+        Emit(AsmOp.Ret);
+    }
+
+    private void GenCall(Call call)
+    {
+        for (var i = 0; i < call.Arguments.Count; i++)
+        {
+            var arg = call.Arguments[i];
+            var argReg = Registers.GetArgRegister(i);
+            Emit(AsmOp.Mov, argReg, arg);
+        }
+        Emit(AsmOp.Call, call.Label);
+        if (!call.IsVoid)
+        {
+            Emit(AsmOp.Mov, call.Result, Registers.RAX);
         }
     }
 
@@ -318,13 +348,20 @@ public class CodeGenerator
     // movss   xmm0, DWORD PTR [rbp-16]
     // ucomiss xmm0, DWORD PTR [rbp-12]
     // je      .L4
-    private void GenCompare(Cmp irCmp)
+    private void GenCmp(Cmp cmp)
     {
-        var op = irCmp.IsFloat ? AsmOp.Comiss : AsmOp.Cmp;
         // Emit a comparison that sets flags
-        Emit(op, irCmp.Operand1, irCmp.Operand2);
+        Emit(AsmOp.Cmp, cmp.Operand1, cmp.Operand2);
         // Materialize a boolean value from those flags
-        Emit(new Setcc(irCmp.Condition, irCmp.Result));
+        Emit(new Setcc(cmp.Condition, cmp.Result));
+    }
+
+    private void GenFcmp(Fcmp fcmp)
+    {
+        // Emit a comparison that sets flags
+        Emit(AsmOp.Comiss, fcmp.Operand1, fcmp.Operand2);
+        // Materialize a boolean value from those flags
+        Emit(new Setcc(fcmp.Condition, fcmp.Result));
     }
 
     private void GenMove(IrInstruction ir)
@@ -351,134 +388,90 @@ public class CodeGenerator
         Emit(op, dst, src);
     }
     
-    private void GenOr(IrInstruction ir)
+    private void GenOr(Or or)
     {
-        var leftReg = ir.Operands[0];
-        var rightReg = ir.Operands[1];
-        var destReg = ir.Operands[2];
-
-        Emit(AsmOp.Or, leftReg, rightReg);
-       
-        if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
+        Emit(AsmOp.Or, or.Operand1, or.Operand2);
+        Emit(AsmOp.Mov, or.Result, or.Operand1);
     }
     
-    private void GenAnd(IrInstruction ir)
+    private void GenAnd(And and)
     {
-        var leftReg = ir.Operands[0];
-        var rightReg = ir.Operands[1];
-        var destReg = ir.Operands[2];
-
-        Emit(AsmOp.And, leftReg, rightReg);
-        if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
+        Emit(AsmOp.And, and.Operand1, and.Operand2);
+        Emit(AsmOp.Mov, and.Result, and.Operand1);
     }
 
-    private void GenRshift(IrInstruction ir)
+    private void GenRshift(RShift rshift)
     {
-        var leftReg = ir.Operands[0];
-        var rightReg = ir.Operands[1];
-        var destReg = ir.Operands[2];
-
-        Emit(AsmOp.Mov, Registers.RCX, rightReg);
-        Emit(AsmOp.Sar, leftReg, Registers.CL);
-        if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
+        Emit(AsmOp.Mov, Registers.RCX, rshift.Operand2);
+        Emit(AsmOp.Sar, rshift.Operand1, Registers.CL);
+        Emit(AsmOp.Mov, rshift.Result, rshift.Operand1);
     }
 
-    private void GenLshift(IrInstruction ir)
+    private void GenLshift(LShift lshift)
     {
-        var leftReg = ir.Operands[0];
-        var rightReg = ir.Operands[1];
-        var destReg = ir.Operands[2];
-
-        Emit(AsmOp.Mov, Registers.RCX, rightReg);
-        Emit(AsmOp.Sal, leftReg, Registers.CL);
-        if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
+        Emit(AsmOp.Mov, Registers.RCX, lshift.Operand2);
+        Emit(AsmOp.Sal, lshift.Operand1, Registers.CL);
+        Emit(AsmOp.Mov, lshift.Result, lshift.Operand1);
     }
     
-    private void GenBitXor(IrInstruction ir)
+    private void GenBitXor(BitXor bitXor)
     {
-        var leftReg = ir.Operands[0];
-        var rightReg = ir.Operands[1];
-        var destReg = ir.Operands[2];
-
-        Emit(AsmOp.Xor, leftReg, rightReg);
-        if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
+        Emit(AsmOp.Xor, bitXor.Operand1, bitXor.Operand2);
+        Emit(AsmOp.Mov, bitXor.Result, bitXor.Operand1);
     }
 
-    private void GenBitOr(IrInstruction ir)
+    private void GenBitOr(BitOr bitOr)
     {
-        var leftReg = ir.Operands[0];
-        var rightReg = ir.Operands[1];
-        var destReg = ir.Operands[2];
-
-        Emit(AsmOp.Or, leftReg, rightReg);
-        if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
+        Emit(AsmOp.Or, bitOr.Operand1, bitOr.Operand2);
+        Emit(AsmOp.Mov, bitOr.Result, bitOr.Operand1);
     }
 
-    private void GenBitAnd(IrInstruction ir)
+    private void GenBitAnd(BitAnd bitAnd)
     {
-        var leftReg = ir.Operands[0];
-        var rightReg = ir.Operands[1];
-        var destReg = ir.Operands[2];
-
-        Emit(AsmOp.And, leftReg, rightReg);
-        if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
+        Emit(AsmOp.And, bitAnd.Operand1, bitAnd.Operand2);
+        Emit(AsmOp.Mov, bitAnd.Result, bitAnd.Operand1);
     }
 
-    private void GenMod(IrInstruction ir)
+    private void GenMod(Mod irMod)
     {
-        var leftReg = ir.Operands[0] as IRegister;
-        var rightReg = ir.Operands[1];
-        var destReg = ir.Operands[2];
-
-        if (leftReg is Register)
-        {
-            Emit(AsmOp.Mov, Registers.RAX, leftReg);
-            Emit(AsmOp.Cdq);
-            Emit(AsmOp.Idiv, rightReg);
-            Emit(AsmOp.Mov, destReg, Registers.RDX);
-        }
-        else
-        {
-            //TODO: Float mod
-            // var argReg1 = Registers.GetArgRegister(0, true);
-            // var argReg2 = Registers.GetArgRegister(1, true);
-            // Emit(new Instructions.Movss(argReg1, leftReg));
-            // Emit(new Instructions.Movss(argReg2, rightReg));
-            // Emit(new Instructions.Call("fmod"));
-            // Emit(new Instructions.Movss(destReg, argReg1));
-        }
+        Emit(AsmOp.Mov, Registers.RAX, irMod.Operand1);
+        Emit(AsmOp.Cdq);
+        Emit(AsmOp.Idiv, irMod.Operand2);
+        Emit(AsmOp.Mov, irMod.Result, Registers.RDX);
     }
 
-    private void GenInvert(IrInstruction ir)
+    private void GenFMod(FMod irFmod)
     {
-        var reg = ir.Operands[0];
-        Emit(AsmOp.Not, reg);
+        throw new NotImplementedException();
     }
 
-    private void GenNot(IrInstruction ir)
+    private void GenInvert(Invert invert)
     {
-        var reg = ir.Operands[0];
-        var tempReg = ir.Operands[1];
+        Emit(AsmOp.Not, invert.Operand);
+        Emit(AsmOp.Mov, invert.Result, invert.Operand);
+    }
 
+    private void GenNot(Not not)
+    {
+        var reg = new VirtualRegister();
         // Mask
-        Emit(AsmOp.Mov, tempReg, 1);
-        Emit(AsmOp.Xor, reg, tempReg);
+        Emit(AsmOp.Mov, reg, 1);
+        Emit(AsmOp.Xor, not.Operand, reg);
+        Emit(AsmOp.Mov, not.Result, not.Operand);
     }
 
-    private void GenNeg(IrInstruction ir)
+    private void GenNeg(Neg neg)
     {
-        var reg = ir.Operands[0] as IRegister;
+        Emit(AsmOp.Neg, neg.Operand);
+        Emit(AsmOp.Mov, neg.Result, neg.Operand);
+    }
 
-        if (reg is Register)
-        {
-            Emit(AsmOp.Neg, reg);
-        }
-        else
-        {
-            var tempReg = ir.Operands[1];
-            Emit(AsmOp.Movss, tempReg, AssemblyEmitter.SignBitMask32);
-            Emit(AsmOp.Xorps, reg, tempReg);
-        }
+    private void GenFneg(FNeg fneg)
+    {
+        var reg = new VirtualRegister(true);
+        Emit(AsmOp.Movss, reg, AssemblyEmitter.SignBitMask32);
+        Emit(AsmOp.Xorps, fneg.Operand, reg);
+        Emit(AsmOp.Movss, fneg.Result, fneg.Operand);
     }
 
     private void GenConvert(IrInstruction ir)
@@ -504,85 +497,54 @@ public class CodeGenerator
         throw new NotImplementedException();
     }
     
-    public void GenAdd(IrInstruction ir)
+    public void GenAdd(Add irAdd)
     {
-        var leftReg = ir.Operands[0] as IRegister;
+        Emit(AsmOp.Add, irAdd.Operand1, irAdd.Operand2);
+        Emit(AsmOp.Mov, irAdd.Result, irAdd.Operand1);
+    }
 
-        var op = IrOp.Add.ToAsmOp(leftReg is XmmRegister);
-        
-        if (ir.IsRegisterAt(1))
-        {
-            var rightReg = ir.Operands[1];
-            Emit(op, leftReg, rightReg);
-        }
-        else
-        {
-            Emit(op, leftReg, ir.GetIntImm(1));
-        }
-
-        var destReg = ir.Operands[2] as IRegister;
-        var movOp = IrOp.Move.ToAsmOp(destReg is XmmRegister);
-        if(!leftReg.Equals(destReg)) Emit(movOp, destReg, leftReg);
+    public void GenFAdd(FAdd irFadd)
+    {
+        Emit(AsmOp.Addss, irFadd.Operand1, irFadd.Operand2);
+        Emit(AsmOp.Movss, irFadd.Result, irFadd.Operand1);
     }
     
-    public void GenSub(IrInstruction ir)
+    public void GenSub(Sub irSub)
     {
-        var leftReg = ir.Operands[0] as IRegister;
+        Emit(AsmOp.Sub, irSub.Operand1, irSub.Operand2);
+        Emit(AsmOp.Mov, irSub.Result, irSub.Operand1);
+    }
 
-        var op = IrOp.Sub.ToAsmOp(leftReg is XmmRegister);
-        
-        if (ir.IsRegisterAt(1))
-        {
-            var rightReg = ir.Operands[1];
-            Emit(op, leftReg, rightReg);
-        }
-        else
-        {
-            Emit(op, leftReg, ir.GetIntImm(1));
-        }
+    public void GenFSub(FSub irFsub)
+    {
+        Emit(AsmOp.Subss, irFsub.Operand1, irFsub.Operand2);
+        Emit(AsmOp.Movss, irFsub.Result, irFsub.Operand1);
+    }
 
-        var destReg = ir.Operands[2] as IRegister;
-        var movOp = IrOp.Move.ToAsmOp(destReg is XmmRegister);
-        if(!leftReg.Equals(destReg)) Emit(movOp, destReg, leftReg);
+    public void GenMult(Mult irMult)
+    {
+        Emit(AsmOp.Imul, irMult.Operand1, irMult.Operand2);
+        Emit(AsmOp.Mov, irMult.Result, irMult.Operand1);
+    }
+
+    public void GenFMult(FMult irFmult)
+    {
+        Emit(AsmOp.Mulss, irFmult.Operand1, irFmult.Operand2);
+        Emit(AsmOp.Movss, irFmult.Result, irFmult.Operand1);
     }
     
-    //TODO: Immediate 2. operand?
-    public void GenMult(IrInstruction ir)
+    public void GenDiv(Div irDiv)
     {
-        var leftReg = ir.Operands[0] as IRegister;
-        var rightReg = ir.Operands[1];
-        var destReg = ir.Operands[2];
-
-        if (leftReg is Register)
-        {
-            Emit(AsmOp.Imul, leftReg, rightReg);
-            if(!leftReg.Equals(destReg)) Emit(AsmOp.Mov, destReg, leftReg);
-        }
-        else
-        {
-            Emit(AsmOp.Mulss, leftReg, rightReg);
-            if(!leftReg.Equals(destReg)) Emit(AsmOp.Movss, destReg, leftReg);
-        }
+        Emit(AsmOp.Mov, Registers.RAX, irDiv.Operand1);
+        Emit(AsmOp.Cdq);
+        Emit(AsmOp.Idiv, irDiv.Operand2);
+        Emit(AsmOp.Mov, irDiv.Result, Registers.RAX);
     }
-    
-    public void GenDiv(IrInstruction ir)
-    {
-        var leftReg = ir.Operands[0] as IRegister;
-        var rightReg = ir.Operands[1];
-        var destReg = ir.Operands[2];
 
-        if (leftReg is Register)
-        {
-            Emit(AsmOp.Mov, Registers.RAX, leftReg);
-            Emit(AsmOp.Cdq);
-            Emit(AsmOp.Idiv, rightReg);
-            Emit(AsmOp.Mov, destReg, Registers.RAX);
-        }
-        else
-        {
-            Emit(AsmOp.Divss, leftReg, rightReg);
-            if(!leftReg.Equals(destReg)) Emit(AsmOp.Movss, destReg, leftReg);
-        }
+    public void GenFDiv(FDiv irFdiv)
+    {
+        Emit(AsmOp.Divss, irFdiv.Operand1, irFdiv.Operand2);
+        Emit(AsmOp.Movss, irFdiv.Result, irFdiv.Operand1);
     }
     
     public void GenLoad(IrInstruction ir)

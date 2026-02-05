@@ -11,6 +11,23 @@
 # x = 5
 # print(x)
 
+# x = 1
+# y = 1
+# if x < 2:
+#     y = 3
+# else:
+#     y = 4
+#
+# print(x)
+# def func():
+#     return 7
+
+# x = func()
+x = 5
+print(x)
+
+
+
 # print("----- Printing -----")
 # print("hi")
 # print(1)
@@ -94,8 +111,8 @@
 # print(x)
 # print(y)
 
-for i in range(0, 6):
-    print(i)
+# for i in range(0, 6):
+#     print(i)
 
 # print("----- For loops -----")
 #

@@ -8,93 +8,40 @@ namespace PythonCompiler.Ir;
 
 public enum IrOp
 {
-    //TODO: Add named constructors.
-    // [reg, reg / value / name, type]
     Load,
-    // [name, reg / value, type]
     Store,
-    // [label]
     Call,
-    // [reg, reg / value, reg]
     Add,
-    // [reg, reg / value, reg]
+    Fadd,
     Sub,
-    //TODO: Can value be here at 2.?
-    // [reg, reg / value?, reg]
+    Fsub,
     Mult,
-    //TODO: Can value be here at 2.?
-    // [reg, reg / value?, reg]
+    Fmult,
     Div,
-    // [reg, reg, reg]
+    Fdiv,
     Mod,
-    // [reg, reg, reg]
+    Fmod,
     BitAnd,
-    // [reg, reg, reg]
     BitOr,
-    // [reg, reg, reg]
     BitXor,
-    // [reg, reg, reg]
-    LShift,
-    // [reg, reg, reg]
-    RShift,
-    // [reg, reg, reg]
+    Lshift,
+    Rshift,
     And,
-    // [reg, reg, reg]
     Or,
-    // [reg, reg]
     Neg,
-    // [reg, reg]
+    Fneg,
     Not,
-    // [reg]
     Invert,
-
-    // [label]
-    Jump,
-
     Br,
-    // [label]
     Brif,
-    // [reg, reg / value]
-    Compare,
-
-
-    //TODO: Remove
-    JmpNotEq,
-    // [label]
-    JmpEq,
-    // [label]
-    JmpGreaterEq,
-    // [label]
-    JmpGreater,
-    // [label]
-    JmpLessEq,
-    // [label]
-    JmpLess,
-    // [label]
-    JmpAbove,
-    // [label]
-    JmpAboveEq,
-    // [label]
-    JmpBelow,
-    // [label]
-    JmpBelowEq,
-
-
-
-    // []
+    Cmp,
+    Fcmp,
     Return,
-    // [reg, (...) reg]
+
+    //TODO: Shouldn't be an ir op
     Push,
-    // [reg, (...) reg]
     Pop,
-    // [reg, reg / value / mem]
     Move,
 
-    // [reg, reg, type, type]
     Convert,
-
-    //TODO: Remove? Labels are now assigned to bbs
-    // Label is not an operation
-    // [label]
-    Label,
 }

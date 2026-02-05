@@ -35,6 +35,15 @@ public class IrInstruction
         Operands = operandList;
     }
 
+    // public IrInstruction(IrOp op, IRegister result, IOperand operand1, IOperand operand2)
+    // {
+    //     Op = op;
+    //     Operands = [result, operand1, operand2];
+    //     Result = result;
+    //     Operand1 = operand1;
+    //     Operand2 = operand2;
+    // }
+
     public IrOp Op;
     
     public List<IOperand> Operands = [];
@@ -44,7 +53,7 @@ public class IrInstruction
     public virtual bool ProducesValue { get; } = false;
 
     //TODO: This might be better after all.
-    // public IOperand Destination;
+    // public IRegister Result;
     // public IOperand Operand1;
     // public IOperand Operand2;
     // public IOperand Operand3;
@@ -221,11 +230,6 @@ public class IrInstruction
     
     public override string ToString()
     {
-        if (Op == IrOp.Label)
-        {
-            return GetLabelStr(0);
-        }
-
         var result = Op.ToString().ToLower();
         for(var i = 0; i < Operands.Count; i++)
         {
