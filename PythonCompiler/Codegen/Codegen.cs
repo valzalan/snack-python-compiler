@@ -2,6 +2,7 @@ using PythonCompiler.Assembly;
 using PythonCompiler.Ir;
 using PythonCompiler.PythonAst;
 using Call = PythonCompiler.Ir.Call;
+using Convert = PythonCompiler.Ir.Convert;
 
 namespace PythonCompiler.Codegen;
 
@@ -202,13 +203,13 @@ public class CodeGenerator
                 GenAdd((Add) ir);
                 break;
             case IrOp.Fadd:
-                GenFAdd((FAdd) ir);
+                GenFAdd((Fadd) ir);
                 break;
             case IrOp.Mult:
                 GenMult((Mult) ir);
                 break;
             case IrOp.Fmult:
-                GenFMult((FMult) ir);
+                GenFMult((Fmult) ir);
                 break;
             case IrOp.BitAnd:
                 GenBitAnd((BitAnd) ir);
@@ -232,7 +233,7 @@ public class CodeGenerator
                 GenStore(ir);
                 break;
             case IrOp.Convert:
-                GenConvert(ir);
+                GenConvert((Convert) ir);
                 break;
             case IrOp.Call:
                 GenCall((Call) ir);
@@ -241,25 +242,25 @@ public class CodeGenerator
                 GenSub((Sub) ir);
                 break;
             case IrOp.Fsub:
-                GenFSub((FSub) ir);
+                GenFSub((Fsub) ir);
                 break;
             case IrOp.Div:
                 GenDiv((Div) ir);
                 break;
             case IrOp.Fdiv:
-                GenFDiv((FDiv) ir);
+                GenFDiv((Fdiv) ir);
                 break;
             case IrOp.Mod:
                 GenMod((Mod) ir);
                 break;
             case IrOp.Fmod:
-                GenFMod((FMod) ir);
+                GenFMod((Fmod) ir);
                 break;
             case IrOp.Lshift:
-                GenLshift((LShift) ir);
+                GenLshift((Lshift) ir);
                 break;
             case IrOp.Rshift:
-                GenRshift((RShift) ir);
+                GenRshift((Rshift) ir);
                 break;
             case IrOp.Neg:
                 GenNeg((Neg) ir);
@@ -301,8 +302,10 @@ public class CodeGenerator
     {
         if (!ret.IsVoid)
         {
-            var op = ret.Type == PyType.Float ? AsmOp.Movss : AsmOp.Mov;
-            Emit(op, ret.Value);
+            var isFloat = ret.Type == PyType.Float;
+            var op = isFloat ? AsmOp.Movss : AsmOp.Mov;
+            var retReg = Registers.GetRetRegister(isFloat);
+            Emit(op, retReg, ret.Value);
         }
 
         Emit(AsmOp.Ret);
@@ -400,14 +403,14 @@ public class CodeGenerator
         Emit(AsmOp.Mov, and.Result, and.Operand1);
     }
 
-    private void GenRshift(RShift rshift)
+    private void GenRshift(Rshift rshift)
     {
         Emit(AsmOp.Mov, Registers.RCX, rshift.Operand2);
         Emit(AsmOp.Sar, rshift.Operand1, Registers.CL);
         Emit(AsmOp.Mov, rshift.Result, rshift.Operand1);
     }
 
-    private void GenLshift(LShift lshift)
+    private void GenLshift(Lshift lshift)
     {
         Emit(AsmOp.Mov, Registers.RCX, lshift.Operand2);
         Emit(AsmOp.Sal, lshift.Operand1, Registers.CL);
@@ -440,7 +443,7 @@ public class CodeGenerator
         Emit(AsmOp.Mov, irMod.Result, Registers.RDX);
     }
 
-    private void GenFMod(FMod irFmod)
+    private void GenFMod(Fmod irFmod)
     {
         throw new NotImplementedException();
     }
@@ -474,16 +477,10 @@ public class CodeGenerator
         Emit(AsmOp.Movss, fneg.Result, fneg.Operand);
     }
 
-    private void GenConvert(IrInstruction ir)
+    private void GenConvert(Convert convert)
     {
-        var leftReg = ir.Operands[0];
-        var rightReg = ir.Operands[1];
-
-        var toType = ir.GetType(2);
-        var fromType = ir.GetType(3);
-
-        var op = GetConversionOp(toType, fromType);
-        Emit(op, leftReg, rightReg);
+        var op = GetConversionOp(convert.ResultType, convert.OperandType);
+        Emit(op, convert.Result, convert.Operand);
     }
 
     private AsmOp GetConversionOp(PyType toType, PyType fromType)
@@ -503,7 +500,7 @@ public class CodeGenerator
         Emit(AsmOp.Mov, irAdd.Result, irAdd.Operand1);
     }
 
-    public void GenFAdd(FAdd irFadd)
+    public void GenFAdd(Fadd irFadd)
     {
         Emit(AsmOp.Addss, irFadd.Operand1, irFadd.Operand2);
         Emit(AsmOp.Movss, irFadd.Result, irFadd.Operand1);
@@ -515,7 +512,7 @@ public class CodeGenerator
         Emit(AsmOp.Mov, irSub.Result, irSub.Operand1);
     }
 
-    public void GenFSub(FSub irFsub)
+    public void GenFSub(Fsub irFsub)
     {
         Emit(AsmOp.Subss, irFsub.Operand1, irFsub.Operand2);
         Emit(AsmOp.Movss, irFsub.Result, irFsub.Operand1);
@@ -527,7 +524,7 @@ public class CodeGenerator
         Emit(AsmOp.Mov, irMult.Result, irMult.Operand1);
     }
 
-    public void GenFMult(FMult irFmult)
+    public void GenFMult(Fmult irFmult)
     {
         Emit(AsmOp.Mulss, irFmult.Operand1, irFmult.Operand2);
         Emit(AsmOp.Movss, irFmult.Result, irFmult.Operand1);
@@ -541,7 +538,7 @@ public class CodeGenerator
         Emit(AsmOp.Mov, irDiv.Result, Registers.RAX);
     }
 
-    public void GenFDiv(FDiv irFdiv)
+    public void GenFDiv(Fdiv irFdiv)
     {
         Emit(AsmOp.Divss, irFdiv.Operand1, irFdiv.Operand2);
         Emit(AsmOp.Movss, irFdiv.Result, irFdiv.Operand1);

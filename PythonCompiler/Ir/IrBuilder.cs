@@ -21,6 +21,11 @@ public class IrBuilder
         return _blocks.ToList();
     }
 
+    public bool IsCurrentBlockClosed()
+    {
+        return _currentBlock.IsClosed;
+    }
+
     public List<IrInstruction> IrInstructions = [];
 
     public IrContext Context = new();
@@ -28,11 +33,8 @@ public class IrBuilder
     //TODO: Remove!
     public List<IrBuilder> FunctionBuilders = [];
 
-    public string Name;
-
-    public IrBuilder(string name)
+    public IrBuilder()
     {
-        Name = name;
         SetCurrentBlock(new BasicBlock());
     }
 
@@ -101,7 +103,7 @@ public class IrBuilder
     //TODO: Arg types!
     private void GenFunctionDef(FunctionDef functionDef)
     {
-        var functionBuilder = new IrBuilder(functionDef.Name);
+        var functionBuilder = new IrBuilder();
         var argCount = functionDef.Args.Args.Count;
         
         // Register arguments
@@ -676,39 +678,59 @@ public class IrBuilder
     }
 
     //TODO: Implement short-circuiting!!!!
-    private void LoadBoolOp(BoolOp boolOp, IRegister register)
+    private IRegister LoadBoolOp(BoolOp boolOp, IRegister? result = null)
     {
         // In the context of Boolean operations, and also when expressions are used by control flow statements,
         // the following values are interpreted as false: False, None, numeric zero of all types, and empty strings
         // and containers (including strings, tuples, lists, dictionaries, sets and frozensets).
         // All other values are interpreted as true.
         var resultType = boolOp.GetNodeType(Context);
-        
-        LoadNode(boolOp.Values[0], register);
+
+        if (result == null) result = new VirtualRegister(resultType == PyType.Float);
+
+        var reg1 = LoadNode(boolOp.Values[0]);
         for (var i = 1; i < boolOp.Values.Count; i++)
         {
             //TODO: Note that neither and nor or restrict the value and type they return to False and True, but rather return the last evaluated argument.
             // https://docs.python.org/3.13/reference/expressions.html#boolean-operations
             // return type
-            var reg2 = new VirtualRegister();
-            LoadNode(boolOp.Values[i], reg2);
-            var op = boolOp.Operator.ToIrOp();
-            Emit(op, [register, reg2, register]);
+            // var reg2 = new VirtualRegister();
+            var reg2 = LoadNode(boolOp.Values[i]);
+            switch (boolOp.Operator)
+            {
+                case BooleanOperators.And:
+                    Emit(new And(result, reg1, reg2));
+                    break;
+                case BooleanOperators.Or:
+                    Emit(new Or(result, reg1, reg2));
+                    break;
+            }
         }
+
+        return result;
     }
 
-    private void LoadUnaryOp(UnaryOp unaryOp, IRegister destination)
+    private IRegister LoadUnaryOp(UnaryOp unaryOp, IRegister? result = null)
     {
-        LoadNode(unaryOp.Operand, destination);
+        var type = unaryOp.Operand.GetNodeType(Context);
+
+        if (result == null) result = new VirtualRegister(type == PyType.Float);
+
+        var value = LoadNode(unaryOp.Operand);
         
         switch (unaryOp.Operator)
         {
             // -
             case UnaryOperators.USub:
             {
-                //TODO: Temp only required for floats
-                var tempReg = new VirtualRegister(true);
-                Emit(IrOp.Neg, [destination, tempReg]);
+                if (type == PyType.Float)
+                {
+                    Emit(new FNeg(result, value));
+                }
+                else
+                {
+                    Emit(new Neg(result, value));
+                }
                 break;
             }
             // +
@@ -719,63 +741,140 @@ public class IrBuilder
             // not
             case UnaryOperators.Not:
             {
-                var tempReg = new VirtualRegister();
-                Emit(IrOp.Not, [destination, tempReg]);
+                Emit(new Not(result, value));
                 break;
             }
             // ~
             case UnaryOperators.Invert:
-                Emit(IrOp.Invert, destination);
+                Emit(new Invert(result, value));
                 break;
             default:
                 throw new NotImplementedException();
         }
+
+        return result;
     }
 
-    public void LoadBinOp(BinaryOperator binOp, Node leftNode, Node rightNode, PyType resultType, IOperand register)
+    public IRegister Convert(IRegister value, PyType type, PyType toType, IRegister? result = null)
     {
+        if (result == null)
+        {
+            result = new VirtualRegister(toType == PyType.Float || toType == PyType.Double);
+        }
+
+        Emit(new Convert(result, toType, value, type));
+        return result;
+    }
+
+    public IRegister LoadBinOp(BinaryOperator binOp, Node leftNode, Node rightNode, PyType resultType, IRegister? result = null)
+    {
+        var isFloat = resultType == PyType.Float;
+
         var leftType = leftNode.GetNodeType(Context);
         var rightType = rightNode.GetNodeType(Context);
         var isDiv = binOp is BinaryOperators.Div;
+
+        if (result == null) result = new VirtualRegister(resultType == PyType.Float);
 
         var leftReg = LoadNode(leftNode);
         // For division, we convert any int values to floats
         if ((isDiv && leftType == PyType.Int) || (rightType == PyType.Float && leftType == PyType.Int))
         {
-            var freg = new VirtualRegister(true);
-            Emit(IrOp.Convert, [freg, leftReg, PyType.Float, PyType.Int]);
-            leftReg = freg;
+            leftReg = Convert(leftReg, PyType.Int, PyType.Float);
             leftType = PyType.Float;
         }
 
         var rightReg = LoadNode(rightNode);
         if ((isDiv && rightType == PyType.Int) || (leftType == PyType.Float && rightType == PyType.Int))
         {
-            var freg = new VirtualRegister(true);
-            Emit(IrOp.Convert, [freg, rightReg, PyType.Float, PyType.Int]);
-            rightReg = freg;
+            rightReg = Convert(rightReg, PyType.Int, PyType.Float);
             rightType = PyType.Float;
         }
-        
-        if (binOp is BinaryOperators.Pow)
+
+        switch (binOp)
         {
-            Emit(IrOp.Convert, [Registers.GetArgRegister(0, true), leftReg, PyType.Double, leftType]);
-            Emit(IrOp.Convert, [Registers.GetArgRegister(1, true), rightReg, PyType.Double, rightType]);
-            Emit(IrOp.Call, [AssemblyEmitter.PowLabel]);
-            Emit(IrOp.Convert, [register, Registers.Xmm0, resultType, PyType.Double]);
-            return;
+            case BinaryOperators.Add:
+                if (isFloat)
+                {
+                    Emit(new Fadd(result, leftReg, rightReg));
+                }
+                else
+                {
+                    Emit(new Add(result, leftReg, rightReg));
+                }
+                break;
+            case BinaryOperators.BitAnd:
+                Emit(new BitAnd(result, leftReg, rightReg));
+                break;
+            case BinaryOperators.BitOr:
+                Emit(new BitOr(result, leftReg, rightReg));
+                break;
+            case BinaryOperators.BitXor:
+                Emit(new BitXor(result, leftReg, rightReg));
+                break;
+            //TODO: Is div ALWAYS going to be an fdiv? Division of integers results in a float...
+            case BinaryOperators.Div:
+                Emit(new Fdiv(result, leftReg, rightReg));
+                break;
+            //TODO: This is going to be the normal div?
+            case BinaryOperators.FloorDiv:
+                Emit(new Div(result, leftReg, rightReg));
+                break;
+            case BinaryOperators.LShift:
+                Emit(new Lshift(result, leftReg, rightReg));
+                break;
+            case BinaryOperators.MatMult:
+                throw new NotImplementedException();
+                break;
+            case BinaryOperators.Mod:
+                if (isFloat)
+                {
+                    Emit(new Fmod(result, leftReg, rightReg));
+                }
+                else
+                {
+                    Emit(new Mod(result, leftReg, rightReg));
+                }
+                break;
+            case BinaryOperators.Mult:
+                if (isFloat)
+                {
+                    Emit(new Fmult(result, leftReg, rightReg));
+                }
+                else
+                {
+                    Emit(new Mult(result, leftReg, rightReg));
+                }
+                break;
+            case BinaryOperators.Pow:
+                leftReg = Convert(leftReg, leftType, PyType.Double);
+                // Emit(IrOp.Convert, [Registers.GetArgRegister(0, true), leftReg, PyType.Double, leftType]);
+                rightReg = Convert(rightReg, rightType, PyType.Double);
+                // Emit(IrOp.Convert, [Registers.GetArgRegister(1, true), rightReg, PyType.Double, rightType]);
+                var callRes = new VirtualRegister(true);
+                Emit(new Call(AssemblyEmitter.PowLabel, callRes, PyType.Double, [leftReg, rightReg], [PyType.Double, PyType.Double]));
+                // Emit(IrOp.Call, [AssemblyEmitter.PowLabel]);
+                Convert(callRes, PyType.Double, resultType);
+                // Emit(IrOp.Convert, [result, Registers.Xmm0, resultType, PyType.Double]);
+                break;
+            case BinaryOperators.RShift:
+                Emit(new Rshift(result, leftReg, rightReg));
+                break;
+            case BinaryOperators.Sub:
+                if (isFloat)
+                {
+                    Emit(new Fsub(result, leftReg, rightReg));
+                }
+                else
+                {
+                    Emit(new Sub(result, leftReg, rightReg));
+                }
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(binOp));
         }
-        
-        // //TODO: Check
-        // case BinaryOperators.FloorDiv:
-        //     Emit(new Instructions.Mov(Registers.RAX, leftReg));
-        //     Emit(new Instructions.Cdq());
-        //     Emit(new Instructions.Idiv(rightReg));
-        //     return Registers.RAX;
-        // case BinaryOperators.MatMult:
-        //     throw new NotImplementedException();
-        
-        Emit(binOp.ToIrOp(), [leftReg, rightReg, register]);
+
+        return result;
     }
     
     public VirtualRegister Load(string name)

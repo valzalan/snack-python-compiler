@@ -244,9 +244,9 @@ public class Add : IrInstruction
     }
 }
 
-public class FAdd : IrInstruction
+public class Fadd : IrInstruction
 {
-    public FAdd(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fadd, [result, op1, op2])
+    public Fadd(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fadd, [result, op1, op2])
     {
         Result = result;
         Operand1 = op1;
@@ -282,9 +282,9 @@ public class Sub : IrInstruction
     }
 }
 
-public class FSub : IrInstruction
+public class Fsub : IrInstruction
 {
-    public FSub(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fsub, [result, op1, op2])
+    public Fsub(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fsub, [result, op1, op2])
     {
         Result = result;
         Operand1 = op1;
@@ -320,9 +320,9 @@ public class Mult : IrInstruction
     }
 }
 
-public class FMult : IrInstruction
+public class Fmult : IrInstruction
 {
-    public FMult(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fmult, [result, op1, op2])
+    public Fmult(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fmult, [result, op1, op2])
     {
         Result = result;
         Operand1 = op1;
@@ -358,9 +358,9 @@ public class Div : IrInstruction
     }
 }
 
-public class FDiv : IrInstruction
+public class Fdiv : IrInstruction
 {
-    public FDiv(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fdiv, [result, op1, op2])
+    public Fdiv(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fdiv, [result, op1, op2])
     {
         Result = result;
         Operand1 = op1;
@@ -396,9 +396,9 @@ public class Mod : IrInstruction
     }
 }
 
-public class FMod : IrInstruction
+public class Fmod : IrInstruction
 {
-    public FMod(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fmod, [result, op1, op2])
+    public Fmod(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fmod, [result, op1, op2])
     {
         Result = result;
         Operand1 = op1;
@@ -472,9 +472,9 @@ public class BitXor : IrInstruction
     }
 }
 
-public class LShift : IrInstruction
+public class Lshift : IrInstruction
 {
-    public LShift(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Lshift, [result, op1, op2])
+    public Lshift(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Lshift, [result, op1, op2])
     {
         Result = result;
         Operand1 = op1;
@@ -491,9 +491,9 @@ public class LShift : IrInstruction
     }
 }
 
-public class RShift : IrInstruction
+public class Rshift : IrInstruction
 {
-    public RShift(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Rshift, [result, op1, op2])
+    public Rshift(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Rshift, [result, op1, op2])
     {
         Result = result;
         Operand1 = op1;
@@ -668,7 +668,7 @@ public class Call : IrInstruction
             var type = ArgumentTypes[i];
             var op = Arguments[i];
             argStr += $"{type.ToString().ToLower()} {op}";
-            if (i > 0 && i != Arguments.Count - 1)
+            if (Arguments.Count > 1 && i != Arguments.Count - 1)
             {
                 argStr += ", ";
             }
@@ -682,5 +682,28 @@ public class Call : IrInstruction
 
         var resType = ResultType.ToString()!.ToLower();
         return $"{Result} = call {resType} {Label.Name}{argStr}";
+    }
+}
+
+public class Convert : IrInstruction
+{
+    public Convert(IRegister result, PyType resultType, IOperand op, PyType opType) : base(IrOp.Convert, [result, op])
+    {
+        Result = result;
+        ResultType = resultType;
+        Operand = op;
+        OperandType = opType;
+    }
+
+    public IRegister Result;
+    public PyType ResultType;
+    public IOperand Operand;
+    public PyType OperandType;
+
+    public override string ToString()
+    {
+        var resType = ResultType.ToString().ToLower();
+        var opType = OperandType.ToString().ToLower();
+        return $"{Result} = convert {resType} {opType} {Operand}";
     }
 }

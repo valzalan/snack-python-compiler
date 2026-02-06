@@ -48,6 +48,8 @@ public class BasicBlock : IOperand
 
     public void Close()
     {
+        if (IsClosed) return;
+
         if (!IsTerminated())
         {
             throw new Exception();

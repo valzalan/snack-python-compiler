@@ -28,7 +28,7 @@ public class VirtualRegister : IRegister
     {
         Id = _virtualRegisterCount++;
         IsFloat = isFloat;
-        Name = isFloat ? $"fv{Id}" : $"v{Id}";
+        Name = $"v{Id}";
     }
 
     public readonly int Id;

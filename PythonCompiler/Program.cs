@@ -44,11 +44,27 @@ astResult = ast.parse(content)";
 
         //TODO: Should add a pass before IR generation to gather info, such as find function definitions?
 
-        var irBuilder = new IrBuilder("Main");
-        irBuilder.Build(pyAst.Body);
-        irBuilder.Emit(new Ret());
-        irBuilder.CloseCurrentBlock();
-        irBuilder.PrintBlocks();
+        //TODO: Find function defs -> create own function classes -> create IrBuilders for each?
+
+        var functions = new List<IrFunction>();
+        foreach (var node in pyAst.Body)
+        {
+            if (node is FunctionDef funcDef)
+            {
+                var func = new IrFunction(funcDef);
+                func.Build();
+                functions.Add(func);
+            }
+        }
+
+        var mainFunction = new IrFunction("_main", pyAst.Body);
+        mainFunction.Build();
+
+        // var irBuilder = new IrBuilder();
+        // irBuilder.Build(pyAst.Body);
+        // irBuilder.Emit(new Ret());
+        // irBuilder.CloseCurrentBlock();
+        // irBuilder.PrintBlocks();
         // irBuilder.PrintCfg();
 
 
@@ -60,7 +76,7 @@ astResult = ast.parse(content)";
 
 
         var codeGen = new CodeGenerator();
-        codeGen.Lower(irBuilder.GetBlocks());
+        codeGen.Lower(mainFunction.Blocks);
         // codeGen.PrintBlocks();
 
         var allocatedInstructions = RegisterAllocator.Allocate(codeGen.Context, codeGen.Instructions);
@@ -71,17 +87,19 @@ astResult = ast.parse(content)";
         mainSubroutine.Instructions.Insert(index, new Instruction(AsmOp.Call, AssemblyEmitter.StopRuntimeLabel));
         mainSubroutine.Instructions.Insert(index + 1, new Instruction(AsmOp.Mov, Registers.RAX, 0));
         var stackSize = Math.Abs(codeGen.Context.CurrentOffset);
-        // Set return code to 0
         mainSubroutine.SetupStackFrame(stackSize);
 
         var funcSubroutines = new List<Subroutine>();
-        // foreach (var builder in irBuilder.FunctionBuilders)
-        // {
-        //     var funcCodegen = new CodeGenerator();
-        //     funcCodegen.LowerIr(builder.IrInstructions);
-        //     funcCodegen.SetupStackFrame();
-        //     funcSubroutines.Add(new Subroutine(builder.Name, funcCodegen.Instructions));
-        // }
+        foreach (var func in functions)
+        {
+            var funcCodegen = new CodeGenerator();
+            funcCodegen.Lower(func.Blocks);
+            var funcAlloc = RegisterAllocator.Allocate(funcCodegen.Context, funcCodegen.Instructions);
+            var funcSubroutine = new Subroutine(func.Name, funcAlloc);
+            var funcStackSize = Math.Abs(funcCodegen.Context.CurrentOffset);
+            funcSubroutine.SetupStackFrame(funcStackSize);
+            funcSubroutines.Add(funcSubroutine);
+        }
 
         var assemblyFileContent = AssemblyEmitter.GenerateAssemblyFileContent(mainSubroutine, funcSubroutines);
         Console.Write(assemblyFileContent);

@@ -18,13 +18,13 @@
 # else:
 #     y = 4
 #
-# print(x)
-# def func():
-#     return 7
 
-# x = func()
-x = 5
-print(x)
+def func(x, y):
+    return x + y
+
+n = func(2, 3)
+print(n)
+
 
 
 
