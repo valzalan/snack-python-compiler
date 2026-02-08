@@ -32,6 +32,7 @@ public class VirtualRegister : IRegister
     }
 
     public readonly int Id;
+    //TODO: Use RegisterClass?
     public bool IsFloat;
     public string Name { get; }
 

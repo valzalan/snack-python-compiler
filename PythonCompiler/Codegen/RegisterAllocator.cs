@@ -7,7 +7,6 @@ namespace PythonCompiler.Codegen;
 /// Register allocator used to assign real registers to virtual registers
 /// </summary>
 
-//TODO: Add spilling
 // Should be regular class maybe?
 public static class RegisterAllocator
 {

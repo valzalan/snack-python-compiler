@@ -2,32 +2,48 @@ using PythonCompiler.Assembly;
 
 namespace PythonCompiler.Ir;
 
+
 public class BasicBlock : IOperand
 {
     private static int _count;
 
-    public BasicBlock(string? name = null)
+    public BasicBlock()
     {
         Id = _count++;
-        Name = name;
     }
 
     public readonly int Id;
     public Label? Label;
 
-    //TODO: Remove, not really helpful?
-    public string? Name;
     public bool IsClosed { get; private set; }
 
     public List<IrInstruction> Instructions = [];
+
     public HashSet<BasicBlock> Predecessors = [];
     public HashSet<BasicBlock> Successors = [];
-    public List<IOperand> Parameters = [];
+
+    // vreg id?
+    public HashSet<int> Parameters = [];
+    // public List<IOperand> Parameters = [];
+
+    // Dataflow sets (used by allocators/optimizers)
+    // value is vreg id?
+    public HashSet<int> LiveIn { get; set; } = [];
+    public HashSet<int> LiveOut { get; set; } = [];
+
+    public HashSet<int> Defs = [];
+    public HashSet<int> Uses = [];
 
     public void Emit(IrInstruction instr)
     {
         if (!IsClosed)
         {
+            if (instr.Def != null) Defs.Add(instr.Def.Value);
+            foreach (var use in instr.Uses)
+            {
+                if(!Defs.Contains(use)) Uses.Add(use);
+            }
+
             Instructions.Add(instr);
         }
         else
@@ -75,13 +91,28 @@ public class BasicBlock : IOperand
         return Instructions.Last().IsTerminator;
     }
 
-    public void Print()
+    public void PrintInstructions()
     {
-        PrintShortInfo();
         foreach (var instr in Instructions)
         {
             Console.WriteLine($"    {instr}");
         }
+    }
+
+    public string GetIrString()
+    {
+        var result = "";
+        foreach (var instr in Instructions)
+        {
+            result += $"    {instr}\n";
+        }
+        return result;
+    }
+
+    public void Print()
+    {
+        PrintShortInfo();
+        PrintInstructions();
 
         // Console.WriteLine("Successors:");
         // foreach (var block in Successors)
@@ -100,19 +131,29 @@ public class BasicBlock : IOperand
     //TODO: DON'T use toString, its misleading here aswell?
     public override string ToString()
     {
-        // return GetShortInfo();
         return $"<BB {Id}" + (Label != null ? $" {Label}" : "") + ">";
     }
 
     public string GetShortInfo()
     {
-        // var label = Label == null ? "null" : Label.Name;
-        return $"<BasicBlock id: {Id}, label: {Label}" + (Name != null ? $" ({Name})" : "") + ">";
+        return $"<BasicBlock id: {Id}, label: {Label}" + ">";
     }
 
     public void PrintShortInfo()
     {
         Console.WriteLine(GetShortInfo());
+    }
+
+    public string GetDebugHeader()
+    {
+        var uses = string.Join(",", Uses);
+        var defs = string.Join(",", Defs);
+        return $"<BB id: {Id}, label: {Label}, defs: [{defs}], uses: [{uses}]>";
+    }
+
+    public void PrintDebugHeader()
+    {
+        Console.WriteLine(GetDebugHeader());
     }
 
     public override int GetHashCode()

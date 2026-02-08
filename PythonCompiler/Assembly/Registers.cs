@@ -1,6 +1,10 @@
 namespace PythonCompiler.Assembly;
 
-//TODO: Add XmmRegister as a separate class?
+public enum RegisterClass
+{
+    Gpr,
+    Xmm
+}
 
 public enum Registers64
 {
