@@ -14,9 +14,7 @@ enum PyType {
     STRING  // 3
 };
 
-//TODO:?
-struct PyVar
-{
+struct PyObject {
     enum PyType Type;
     void* Value;
 };
@@ -42,5 +40,28 @@ void setListItemType(char* listName, int index, int pyType);
 int getListItemType(char* listName, int index);
 
 void printList(char* listName);
+
+//TODO:
+// struct Iterable {
+//
+// };
+//
+// void* iter_next(struct Iterable* iter) {
+//
+// }
+
+// _it = iter(obj)          # calls obj.__iter__()
+// while True:
+//     try:
+//         x = next(_it)    # calls _it.__next__()
+//     except StopIteration:
+//         break
+
+
+// The object must implement the iteration protocol:
+//
+// Either __iter__() returning an iterator
+//
+// Or __getitem__(index) starting at index 0 (legacy fallback)
 
 #endif //RUNTIME_H
