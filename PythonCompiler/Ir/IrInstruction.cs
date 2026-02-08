@@ -8,8 +8,7 @@ namespace PythonCompiler.Ir;
 /// Class representing an IR instruction.
 /// </summary>
 
-//TODO: This form might be more readable
-// v3 = add v1 v2
+// Is this always in pure SSA?
 
 public class IrInstruction
 {
@@ -18,227 +17,100 @@ public class IrInstruction
         Op = op;
     }
     
-    public IrInstruction(IrOp op, object operand)
-    {
-        Op = op;
-        Operands = [ConvertObjToOperand(operand)];
-    }
-    
-    public IrInstruction(IrOp op, List<object> operands)
-    {
-        Op = op;
-        var operandList = new List<IOperand>();
-        foreach (var obj in operands)
-        {
-            operandList.Add(ConvertObjToOperand(obj));
-        }
-        Operands = operandList;
-    }
-
-    // public IrInstruction(IrOp op, IRegister result, IOperand operand1, IOperand operand2)
+    // public IrInstruction(IrOp op, object operand)
     // {
     //     Op = op;
-    //     Operands = [result, operand1, operand2];
-    //     Result = result;
-    //     Operand1 = operand1;
-    //     Operand2 = operand2;
+    //     Operands = [ConvertObjToOperand(operand)];
+    // }
+    
+    // public IrInstruction(IrOp op, List<object> operands)
+    // {
+    //     Op = op;
+    //     var operandList = new List<IOperand>();
+    //     foreach (var obj in operands)
+    //     {
+    //         operandList.Add(ConvertObjToOperand(obj));
+    //     }
+    //     Operands = operandList;
     // }
 
+    public IrInstruction(IrOp op, IOperand operand1)
+    {
+        Op = op;
+        Operand1 = operand1;
+        if (operand1 is VirtualRegister v1) Uses.Add(v1.Id);
+    }
+
+    public IrInstruction(IrOp op, IRegister result)
+    {
+        Op = op;
+        Result = result;
+        if (result is VirtualRegister vr) Def = vr.Id;
+    }
+
+    public IrInstruction(IrOp op, IRegister result, IOperand operand1)
+    {
+        Op = op;
+        Result = result;
+        if (result is VirtualRegister vr) Def = vr.Id;
+        Operand1 = operand1;
+        if (operand1 is VirtualRegister v1) Uses.Add(v1.Id);
+    }
+
+    public IrInstruction(IrOp op, IRegister result, IOperand operand1, IOperand operand2)
+    {
+        Op = op;
+        Result = result;
+        if (result is VirtualRegister vr) Def = vr.Id;
+        Operand1 = operand1;
+        if (operand1 is VirtualRegister v1) Uses.Add(v1.Id);
+        Operand2 = operand2;
+        if (operand2 is VirtualRegister v2) Uses.Add(v2.Id);
+    }
+
     public IrOp Op;
-    
-    public List<IOperand> Operands = [];
 
     public virtual bool IsTerminator { get; } = false;
     //TODO: Might be useful for printing v1 = op v2 forms?
     public virtual bool ProducesValue { get; } = false;
 
-    //TODO: This might be better after all.
-    // public IRegister Result;
-    // public IOperand Operand1;
-    // public IOperand Operand2;
-    // public IOperand Operand3;
-    
-    public List<VirtualRegister> GetVirtualRegisters()
-    {
-        var result = new List<VirtualRegister>();
-        foreach (var operand in Operands)
-        {
-            if(operand is VirtualRegister regOp) result.Add(regOp);
-        }
-        return result;
-    }
+    public IRegister? Result;
+    public IOperand? Operand1;
+    public IOperand? Operand2;
+    public IOperand? Operand3;
 
-    public T GetOperandAt<T>(int pos) where T : IOperand
-    {
-        return (T)Operands[pos];
-    }
-
-    public bool IsRegisterAt(int pos)
-    {
-        return Operands[pos] is VirtualRegister || Operands[pos] is Register;
-    }
-
-    public bool IsImmediateAt(int pos)
-    {
-        return Operands[pos] is ImmOperand;
-    }
-
-    public bool IsIntImmAt(int pos)
-    {
-        return Operands[pos] is ImmOperand<int>;
-    }
-
-    public bool IsFloatImmAt(int pos)
-    {
-        return Operands[pos] is ImmOperand<float>;
-    }
-
-    public bool IsStringImmAt(int pos)
-    {
-        return Operands[pos] is ImmOperand<string>;
-    }
-
-    public bool IsBoolImmAt(int pos)
-    {
-        return Operands[pos] is ImmOperand<bool>;
-    }
-
-    public bool IsNameAt(int pos)
-    {
-        return Operands[pos] is Variable;
-    }
-
-    public bool IsTypeAt(int pos)
-    {
-        return Operands[pos] is TypeOperand;
-    }
-
-    //TODO:?
-    public Label GetLabel(int pos)
-    {
-        return new Label(GetLabelStr(pos));
-    }
-
-    //TODO:?
-    public string GetLabelStr(int pos)
-    {
-        return GetOperandAt<Label>(pos).Name;
-    }
-    
-    public PyType GetType(int pos)
-    {
-        return GetOperandAt<TypeOperand>(pos).Type;
-    }
-
-    public string GetName(int pos)
-    {
-        return GetOperandAt<Variable>(pos).Name;
-    }
-
-    public VirtualRegister GetRegister(int pos)
-    {
-        return GetOperandAt<VirtualRegister>(pos);
-    }
-
-    public bool TryGetRegister(int pos, out VirtualRegister reg)
-    {
-        //TODO: Add operand count check to IsXAt methods?
-        if (Operands.Count > pos && IsRegisterAt(pos))
-        {
-            reg = GetRegister(pos);
-            return true;
-        }
-
-        reg = null;
-        return false;
-    }
-
-    public int GetIntImm(int pos)
-    {
-        return GetOperandAt<ImmOperand<int>>(pos).Value;
-    }
-
-    public bool TryGetIntImm(int pos, out int value)
-    {
-        if (IsIntImmAt(pos))
-        {
-            value = GetIntImm(pos);
-            return true;
-        }
-
-        value = 0;
-        return false;
-    }
-
-    public bool TryGetFloatImm(int pos, out float value)
-    {
-        if (IsFloatImmAt(pos))
-        {
-            value = GetOperandAt<ImmOperand<float>>(pos).Value;
-            return true;
-        }
-
-        value = 0;
-        return false;
-    }
-
-    public bool TryGetStringImm(int pos, out string value)
-    {
-        if (IsStringImmAt(pos))
-        {
-            value = GetOperandAt<ImmOperand<string>>(pos).Value;
-            return true;
-        }
-
-        value = "";
-        return false;
-    }
-    
-    public bool TryGetBoolImm(int pos, out bool value)
-    {
-        if (IsBoolImmAt(pos))
-        {
-            value = GetOperandAt<ImmOperand<bool>>(pos).Value;
-            return true;
-        }
-
-        value = false;
-        return false;
-    }
+    public int? Def { get; }
+    public HashSet<int> Uses = [];
 
     public List<BasicBlock> GetBasicBlockOperands()
     {
         var result = new List<BasicBlock>();
-        foreach (var operand in Operands)
-        {
-            if(operand is BasicBlock block) result.Add(block);
-        }
+        if (Operand1 is BasicBlock bb1) result.Add(bb1);
+        if (Operand2 is BasicBlock bb2) result.Add(bb2);
+        if (Operand3 is BasicBlock bb3) result.Add(bb3);
+        return result;
+    }
+
+    public List<Variable> GetVariableOperands()
+    {
+        var result = new List<Variable>();
+        if (Operand1 is Variable var1) result.Add(var1);
+        if (Operand2 is Variable var2) result.Add(var2);
+        if (Operand3 is Variable var3) result.Add(var3);
         return result;
     }
     
-    public bool TryGetName(int pos, out string name)
-    {
-        if (IsNameAt(pos))
-        {
-            name = GetOperandAt<Variable>(pos).Name;
-            return true;
-        }
-
-        name = "";
-        return false;
-    }
-    
-    public override string ToString()
-    {
-        var result = Op.ToString().ToLower();
-        for(var i = 0; i < Operands.Count; i++)
-        {
-            if (i != 0) result += ",";
-            result += $" {Operands[i]}".ToLower();
-        }
-
-        return result;
-    }
+    // public override string ToString()
+    // {
+    //     var result = Op.ToString().ToLower();
+    //     for(var i = 0; i < Operands.Count; i++)
+    //     {
+    //         if (i != 0) result += ",";
+    //         result += $" {Operands[i]}".ToLower();
+    //     }
+    //
+    //     return result;
+    // }
 
     public static IOperand ConvertObjToOperand(object obj)
     {

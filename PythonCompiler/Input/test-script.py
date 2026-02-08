@@ -19,14 +19,11 @@
 #     y = 4
 #
 
-def func(x, y):
-    return x + y
-
-n = func(2, 3)
-print(n)
-
-
-
+# def func(x, y):
+#     return x + y
+#
+# n = func(2, 3)
+# print(n)
 
 # print("----- Printing -----")
 # print("hi")
@@ -111,8 +108,8 @@ print(n)
 # print(x)
 # print(y)
 
-# for i in range(0, 6):
-#     print(i)
+for i in range(0, 10):
+    print(i)
 
 # print("----- For loops -----")
 #
@@ -376,18 +373,19 @@ print(n)
 # ---------- Fibonacci ----------
 
 # def fib(n):
-#     # print(n)
+#     print(n)
 #     num1 = 0
 #     num2 = 1
 #     next_number = num2
 #     count = 1
-# 
+#
 #     while count <= n:
 #         print(next_number)
 #         count += 1
 #         num1, num2 = num2, next_number
 #         next_number = num1 + num2
-# 
+#
+# print("fib(30)")
 # fib(30)
 
 # RUN BENCHMARK
@@ -460,7 +458,10 @@ print(n)
 # simple_interest(8, 6, 8)
 
 # def compound_interest(principal, rate, time):
-#     print(principal, rate, time)
+#     print("function body")
+#     print(principal)
+#     print(rate)
+#     print(time)
 #     x = 1 + rate / 100
 #     print(x)
 #     y = x ** time
@@ -468,9 +469,9 @@ print(n)
 #     Amount = principal * y
 #     print(Amount)
 #     CI = Amount - principal
+#     print("Compound interest is")
 #     print(CI)
-#     print("Compound interest is", CI)
-# 
+#
 # compound_interest(10000, 10, 5)
 
 # for i in range(0, 10):

@@ -3,6 +3,8 @@ using PythonCompiler.Ir;
 using PythonCompiler.PythonAst;
 using Call = PythonCompiler.Ir.Call;
 using Convert = PythonCompiler.Ir.Convert;
+using Load = PythonCompiler.Ir.Load;
+using Store = PythonCompiler.Ir.Store;
 
 namespace PythonCompiler.Codegen;
 
@@ -22,7 +24,7 @@ public class CodeGenerator
 
     // private MachineBasicBlock _currentBasicBlock;
     // public List<MachineBasicBlock> Blocks = [];
-    private List<BasicBlock> _blocks;
+    private List<BasicBlock> _blocks = [];
     private BasicBlock _currentBlock;
     private int _currentBlockIndex;
 
@@ -70,12 +72,12 @@ public class CodeGenerator
     {
         foreach (var instr in irInstructions)
         {
-            foreach (var operand in instr.Operands)
+            foreach (var variable in instr.GetVariableOperands())
             {
-                if (operand is Variable v && !_memoryMap.ContainsKey(v.Name))
+                if (!_memoryMap.ContainsKey(variable.Name))
                 {
                     var address = Context.AllocateOnStack();
-                    _memoryMap.Add(v.Name, address);
+                    _memoryMap.Add(variable.Name, address);
                 }
             }
         }
@@ -115,20 +117,33 @@ public class CodeGenerator
     //     }
     // }
 
-    public void Lower(List<BasicBlock> bbs)
+    public void Lower(IrFunction function)
     {
-        _blocks = bbs;
+        var cfg = function.Cfg;
+        _blocks.AddRange(cfg.Blocks);
 
-        //TODO: Block layout?
-        //TODO: Simplify bbs?
-
-        for (var i = 0; i < bbs.Count; i++)
+        for (var i = 0; i < _blocks.Count; i++)
         {
-            var bb = bbs[i];
+            var bb = _blocks[i];
             _currentBlockIndex = i;
             Lower(bb);
         }
     }
+
+    // public void Lower(List<BasicBlock> bbs)
+    // {
+    //     _blocks = bbs;
+    //
+    //     //TODO: Block layout?
+    //     //TODO: Simplify bbs?
+    //
+    //     for (var i = 0; i < bbs.Count; i++)
+    //     {
+    //         var bb = bbs[i];
+    //         _currentBlockIndex = i;
+    //         Lower(bb);
+    //     }
+    // }
 
     public void Lower(BasicBlock bb)
     {
@@ -227,10 +242,10 @@ public class CodeGenerator
                 GenOr((Or) ir);
                 break;
             case IrOp.Load:
-                GenLoad(ir);
+                GenLoad((Load) ir);
                 break;
             case IrOp.Store:
-                GenStore(ir);
+                GenStore((Store) ir);
                 break;
             case IrOp.Convert:
                 GenConvert((Convert) ir);
@@ -280,16 +295,16 @@ public class CodeGenerator
             case IrOp.Fcmp:
                 GenFcmp((Fcmp) ir);
                 break;
-            case IrOp.Push:
-            {
-                Emit(AsmOp.Push, ir.Operands[0]);
-                break;
-            }
-            case IrOp.Pop:
-            {
-                Emit(AsmOp.Pop, ir.Operands[0]);
-                break;
-            }
+            // case IrOp.Push:
+            // {
+            //     Emit(AsmOp.Push, ir.Operands[0]);
+            //     break;
+            // }
+            // case IrOp.Pop:
+            // {
+            //     Emit(AsmOp.Pop, ir.Operands[0]);
+            //     break;
+            // }
             case IrOp.Return:
                 GenReturn((Ret) ir);
                 break;
@@ -305,7 +320,7 @@ public class CodeGenerator
             var isFloat = ret.Type == PyType.Float;
             var op = isFloat ? AsmOp.Movss : AsmOp.Mov;
             var retReg = Registers.GetRetRegister(isFloat);
-            Emit(op, retReg, ret.Value);
+            Emit(op, retReg, ret.Operand1);
         }
 
         Emit(AsmOp.Ret);
@@ -316,13 +331,19 @@ public class CodeGenerator
         for (var i = 0; i < call.Arguments.Count; i++)
         {
             var arg = call.Arguments[i];
-            var argReg = Registers.GetArgRegister(i);
-            Emit(AsmOp.Mov, argReg, arg);
+            var type = call.ArgumentTypes[i];
+            var isFloat = type == PyType.Float || type == PyType.Double;
+            var argReg = Registers.GetArgRegister(i, isFloat);
+            var movOp = isFloat ? AsmOp.Movss : AsmOp.Mov;
+            Emit(movOp, argReg, arg);
         }
         Emit(AsmOp.Call, call.Label);
         if (!call.IsVoid)
         {
-            Emit(AsmOp.Mov, call.Result, Registers.RAX);
+            var isFloat = call.ResultType == PyType.Float || call.ResultType == PyType.Double;
+            var retReg = Registers.GetRetRegister(isFloat);
+            var movOp = isFloat ? AsmOp.Movss : AsmOp.Mov;
+            Emit(movOp, call.Result, retReg);
         }
     }
 
@@ -335,8 +356,8 @@ public class CodeGenerator
     private void GenBrif(Brif brif)
     {
         var fallThroughBlock = _blocks[_currentBlockIndex + 1];
-        var invert = brif.ElseBlock == fallThroughBlock;
-        var targetBlock = invert ? brif.ThenBlock : brif.ElseBlock;
+        var invert = brif.FalseBlock == fallThroughBlock;
+        var targetBlock = invert ? brif.TrueBlock : brif.FalseBlock;
         var op = invert ? AsmOp.Je : AsmOp.Jne;
         Emit(AsmOp.Cmp, brif.Value, 1);
         Emit(op, targetBlock.Label);
@@ -365,30 +386,6 @@ public class CodeGenerator
         Emit(AsmOp.Comiss, fcmp.Operand1, fcmp.Operand2);
         // Materialize a boolean value from those flags
         Emit(new Setcc(fcmp.Condition, fcmp.Result));
-    }
-
-    private void GenMove(IrInstruction ir)
-    {
-        //TODO: Not needed anymore?
-        var dst = ir.Operands[0] as IRegister;
-        IOperand src;
-        if(ir.IsRegisterAt(1))
-        {
-            src = ir.Operands[1];
-        }
-        else if(ir.TryGetIntImm(1, out var imm))
-        {
-            //TODO: Redundant?
-            src = new ImmOperand<int>(imm);
-        }
-        else
-        {
-            throw new NotImplementedException();
-        }
-        //--------
-
-        var op = IrOp.Move.ToAsmOp(dst is XmmRegister);
-        Emit(op, dst, src);
     }
     
     private void GenOr(Or or)
@@ -450,8 +447,8 @@ public class CodeGenerator
 
     private void GenInvert(Invert invert)
     {
-        Emit(AsmOp.Not, invert.Operand);
-        Emit(AsmOp.Mov, invert.Result, invert.Operand);
+        Emit(AsmOp.Not, invert.Operand1);
+        Emit(AsmOp.Mov, invert.Result, invert.Operand1);
     }
 
     private void GenNot(Not not)
@@ -459,28 +456,28 @@ public class CodeGenerator
         var reg = new VirtualRegister();
         // Mask
         Emit(AsmOp.Mov, reg, 1);
-        Emit(AsmOp.Xor, not.Operand, reg);
-        Emit(AsmOp.Mov, not.Result, not.Operand);
+        Emit(AsmOp.Xor, not.Operand1, reg);
+        Emit(AsmOp.Mov, not.Result, not.Operand1);
     }
 
     private void GenNeg(Neg neg)
     {
-        Emit(AsmOp.Neg, neg.Operand);
-        Emit(AsmOp.Mov, neg.Result, neg.Operand);
+        Emit(AsmOp.Neg, neg.Operand1);
+        Emit(AsmOp.Mov, neg.Result, neg.Operand1);
     }
 
     private void GenFneg(FNeg fneg)
     {
         var reg = new VirtualRegister(true);
         Emit(AsmOp.Movss, reg, AssemblyEmitter.SignBitMask32);
-        Emit(AsmOp.Xorps, fneg.Operand, reg);
-        Emit(AsmOp.Movss, fneg.Result, fneg.Operand);
+        Emit(AsmOp.Xorps, fneg.Operand1, reg);
+        Emit(AsmOp.Movss, fneg.Result, fneg.Operand1);
     }
 
     private void GenConvert(Convert convert)
     {
         var op = GetConversionOp(convert.ResultType, convert.OperandType);
-        Emit(op, convert.Result, convert.Operand);
+        Emit(op, convert.Result, convert.Operand1);
     }
 
     private AsmOp GetConversionOp(PyType toType, PyType fromType)
@@ -544,39 +541,38 @@ public class CodeGenerator
         Emit(AsmOp.Movss, irFdiv.Result, irFdiv.Operand1);
     }
     
-    public void GenLoad(IrInstruction ir)
+    public void GenLoad(Load load)
     {
-        var reg = ir.Operands[0];
-        var type = ir.GetType(2);
+        var reg = load.Result;
 
-        switch (type)
+        switch (load.Type)
         {
             case PyType.Int:
             {
-                if(ir.TryGetIntImm(1, out var imm))
+                if(load.Operand1 is ImmOperand<int> imm)
                 {
-                    Emit(AsmOp.Mov, reg, imm);
+                    Emit(AsmOp.Mov, reg, imm.Value);
                 }
                 else
                 {
-                    var name = ir.GetName(1);
-                    var address = _memoryMap[name];
+                    var variable = load.Operand1 as Variable;
+                    var address = _memoryMap[variable.Name];
                     Emit(AsmOp.Mov, reg, address);
                 }
                 break;
             }
             case PyType.Float:
             {
-                if (ir.TryGetFloatImm(1, out var imm))
+                if(load.Operand1 is ImmOperand<float> imm)
                 {
-                    var floatName = AssemblyEmitter.AddFloatConstant(imm);
+                    var floatName = AssemblyEmitter.AddFloatConstant(imm.Value);
                     // Emit(AsmOp.Pxor, reg, reg);
                     Emit(AsmOp.Movss, reg, new MemoryLocation(floatName));
                 }
                 else
                 {
-                    var name = ir.GetName(1);
-                    var address = _memoryMap[name];
+                    var variable = load.Operand1 as Variable;
+                    var address = _memoryMap[variable.Name];
                     // Emit(AsmOp.Pxor, reg, reg);
                     Emit(AsmOp.Movss, reg, address);
                 }
@@ -584,9 +580,9 @@ public class CodeGenerator
             }
             case PyType.String:
             {
-                if (ir.TryGetStringImm(1, out var imm))
+                if(load.Operand1 is ImmOperand<string> imm)
                 {
-                    var strName = AssemblyEmitter.AddStringConstant(imm);
+                    var strName = AssemblyEmitter.AddStringConstant(imm.Value);
                     var strAddr = new MemoryLocation(strName);
                     Emit(AsmOp.Lea, reg, strAddr);
                 }
@@ -598,14 +594,14 @@ public class CodeGenerator
             }
             case PyType.Boolean:
             {
-                if (ir.TryGetBoolImm(1, out var imm))
+                if(load.Operand1 is ImmOperand<bool> imm)
                 {
-                    Emit(AsmOp.Mov, reg, imm ? 1 : 0);
+                    Emit(AsmOp.Mov, reg, imm.Value ? 1 : 0);
                 }
                 else
                 {
-                    var name = ir.GetName(1);
-                    var address = _memoryMap[name];
+                    var variable = load.Operand1 as Variable;
+                    var address = _memoryMap[variable.Name];
                     Emit(AsmOp.Mov, reg, address);
                 }
                 break;
@@ -615,46 +611,43 @@ public class CodeGenerator
         }
     }
 
-    public void GenStore(IrInstruction ir)
+    //TODO: Simplify: immOperands can be used in Instruction class now.
+    public void GenStore(Store store)
     {
-        var name = ir.GetName(0);
-        var address = _memoryMap[name];
-        var type = ir.GetType(2);
+        var address = _memoryMap[store.Variable.Name];
 
-        switch (type)
+        switch (store.Type)
         {
             case PyType.Int:
             {
-                if (ir.TryGetIntImm(1, out var imm))
+                if(store.Operand1 is ImmOperand<int> imm)
                 {
                     Emit(AsmOp.Mov, address, imm);
                 }
                 else
                 {
-                    var reg = ir.Operands[1];
-                    Emit(AsmOp.Mov, address, reg);
+                    Emit(AsmOp.Mov, address, store.Operand1);
                 }
                 break;
             }
             case PyType.Boolean:
             {
-                if (ir.TryGetBoolImm(1, out var imm))
+                if(store.Operand1 is ImmOperand<bool> imm)
                 {
-                    Emit(AsmOp.Mov, address, imm ? 1 : 0);
+                    Emit(AsmOp.Mov, address, imm.Value ? 1 : 0);
                 }
                 else
                 {
-                    var reg = ir.Operands[1];
-                    Emit(AsmOp.Mov, address, reg);
+                    Emit(AsmOp.Mov, address, store.Operand1);
                 }
                 break;
             }
             case PyType.Float:
             {
-                if (ir.TryGetFloatImm(1, out var imm))
+                if(store.Operand1 is ImmOperand<float> imm)
                 {
                     var reg = new VirtualRegister(true);
-                    var floatName = AssemblyEmitter.AddFloatConstant(imm);
+                    var floatName = AssemblyEmitter.AddFloatConstant(imm.Value);
                     //TODO: Is pxor really necessary?
                     // Emit(AsmOp.Pxor, reg, reg);
                     Emit(AsmOp.Movss, reg, new MemoryLocation(floatName));
@@ -662,8 +655,7 @@ public class CodeGenerator
                 }
                 else
                 {
-                    var reg = ir.Operands[1];
-                    Emit(AsmOp.Movss, address, reg);
+                    Emit(AsmOp.Movss, address, store.Operand1);
                 }
                 break;
             }

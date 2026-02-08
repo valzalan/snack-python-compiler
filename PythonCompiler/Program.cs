@@ -42,9 +42,6 @@ astResult = ast.parse(content)";
 
         var pyAst = GetPythonAst(readAstPyCode);
 
-        //TODO: Should add a pass before IR generation to gather info, such as find function definitions?
-
-        //TODO: Find function defs -> create own function classes -> create IrBuilders for each?
 
         var functions = new List<IrFunction>();
         foreach (var node in pyAst.Body)
@@ -60,24 +57,20 @@ astResult = ast.parse(content)";
         var mainFunction = new IrFunction("_main", pyAst.Body);
         mainFunction.Build();
 
-        // var irBuilder = new IrBuilder();
-        // irBuilder.Build(pyAst.Body);
-        // irBuilder.Emit(new Ret());
-        // irBuilder.CloseCurrentBlock();
-        // irBuilder.PrintBlocks();
-        // irBuilder.PrintCfg();
 
-
-        // irBuilder.PrintIr();
-
-        // var cfgBuilder = new CfgBuilder(irBuilder.IrInstructions);
-        // var cfg = cfgBuilder.Build();
-        // cfg.Print();
+        var irFilePath = "/Users/macintosh/Projects/python-compiler/PythonCompiler/Output/program_ir.txt";
+        var irFileContent = mainFunction.GetIrFileContent();
+        mainFunction.Print();
+        foreach (var fn in functions)
+        {
+            fn.Print();
+            irFileContent += fn.GetIrFileContent();
+        }
+        File.WriteAllText(irFilePath, irFileContent);
 
 
         var codeGen = new CodeGenerator();
-        codeGen.Lower(mainFunction.Blocks);
-        // codeGen.PrintBlocks();
+        codeGen.Lower(mainFunction);
 
         var allocatedInstructions = RegisterAllocator.Allocate(codeGen.Context, codeGen.Instructions);
         var mainSubroutine = new Subroutine("_main", allocatedInstructions);
@@ -93,7 +86,7 @@ astResult = ast.parse(content)";
         foreach (var func in functions)
         {
             var funcCodegen = new CodeGenerator();
-            funcCodegen.Lower(func.Blocks);
+            funcCodegen.Lower(func);
             var funcAlloc = RegisterAllocator.Allocate(funcCodegen.Context, funcCodegen.Instructions);
             var funcSubroutine = new Subroutine(func.Name, funcAlloc);
             var funcStackSize = Math.Abs(funcCodegen.Context.CurrentOffset);

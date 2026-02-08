@@ -5,18 +5,27 @@ namespace PythonCompiler.Ir;
 
 public class Brif : IrInstruction
 {
-    public Brif(IRegister value, BasicBlock thenb, BasicBlock elseb) : base(IrOp.Brif, [value, thenb, elseb])
+    public Brif(IRegister value, BasicBlock thenb, BasicBlock elseb) : base(IrOp.Brif)
     {
         Value = value;
-        ThenBlock = thenb;
-        ElseBlock = elseb;
+        Operand1 = value;
+        if(value is VirtualRegister vr) Uses.Add(vr.Id);
+        TrueBlock = thenb;
+        Operand2 = thenb;
+        FalseBlock = elseb;
+        Operand3 = elseb;
     }
 
     public IRegister Value;
-    public BasicBlock ThenBlock;
-    public BasicBlock ElseBlock;
+    public BasicBlock TrueBlock;
+    public BasicBlock FalseBlock;
 
     public override bool IsTerminator => true;
+
+    public override string ToString()
+    {
+        return $"brif {Value}, {TrueBlock}, {FalseBlock}";
+    }
 }
 
 public class Br : IrInstruction
@@ -29,23 +38,22 @@ public class Br : IrInstruction
     public BasicBlock Block;
 
     public override bool IsTerminator => true;
+
+    public override string ToString()
+    {
+        return $"br {Block}";
+    }
 }
 
 public class Cmp : IrInstruction
 {
-    public Cmp(Condition condition, IOperand result, IOperand operand1, IOperand operand2) : base(IrOp.Cmp, [result, operand1, operand2])
+    public Cmp(Condition condition, IRegister result, IOperand operand1, IOperand operand2) : base(IrOp.Cmp, result, operand1, operand2)
     {
         Condition = condition;
-        Result = result;
-        Operand1 = operand1;
-        Operand2 = operand2;
     }
 
     //TODO: Maybe shouldn't use asm condition code here, not every cc is applicable for this ir.
     public Condition Condition;
-    public IOperand Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -55,19 +63,13 @@ public class Cmp : IrInstruction
 
 public class Fcmp : IrInstruction
 {
-    public Fcmp(Condition condition, IOperand result, IOperand operand1, IOperand operand2) : base(IrOp.Fcmp, [result, operand1, operand2])
+    public Fcmp(Condition condition, IRegister result, IOperand operand1, IOperand operand2) : base(IrOp.Fcmp, result, operand1, operand2)
     {
         Condition = condition;
-        Result = result;
-        Operand1 = operand1;
-        Operand2 = operand2;
     }
 
     //TODO: Maybe shouldn't use asm condition code here, not every cc is applicable for this ir.
     public Condition Condition;
-    public IOperand Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -82,14 +84,12 @@ public class Ret : IrInstruction
         IsVoid = true;
     }
 
-    public Ret(IOperand value, PyType type) : base(IrOp.Return)
+    public Ret(IOperand operand, PyType type) : base(IrOp.Return, operand)
     {
-        Value = value;
         Type = type;
         IsVoid = false;
     }
 
-    public IOperand? Value;
     public PyType? Type;
 
     public bool IsVoid;
@@ -100,52 +100,46 @@ public class Ret : IrInstruction
     {
         if (IsVoid) return "ret";
 
-        return $"ret {Type.ToString()!.ToLower()} {Value}";
+        return $"ret {Type.ToString()!.ToLower()} {Operand1}";
     }
 }
 
 public class Load : IrInstruction
 {
-    public Load(IRegister dst, IOperand operand, PyType type) : base(IrOp.Load, [dst, operand, type])
+    public Load(IRegister result, IOperand operand, PyType type) : base(IrOp.Load, result, operand)
     {
-        Destination = dst;
-        Operand = operand;
         Type = type;
     }
 
-    //TODO: Remove type from these overrides
-    public Load(IRegister dst, int imm, PyType type) : base(IrOp.Load, [dst, new ImmOperand<int>(imm), type])
+    public Load(IRegister result, int imm) : base(IrOp.Load, result, new ImmOperand<int>(imm))
     {
-        Destination = dst;
-        Operand = new ImmOperand<int>(imm);
-        Type = type;
+        Type = PyType.Int;
     }
 
-    public Load(IRegister dst, float imm, PyType type) : base(IrOp.Load, [dst, new ImmOperand<float>(imm), type])
+    public Load(IRegister result, float imm) : base(IrOp.Load, result, new ImmOperand<float>(imm))
     {
-        Destination = dst;
-        Operand = new ImmOperand<float>(imm);
-        Type = type;
+        Type = PyType.Float;
     }
 
-    public Load(IRegister dst, bool imm, PyType type) : base(IrOp.Load, [dst, new ImmOperand<bool>(imm), type])
+    public Load(IRegister result, bool imm) : base(IrOp.Load, result, new ImmOperand<bool>(imm))
     {
-        Destination = dst;
-        Operand = new ImmOperand<bool>(imm);
-        Type = type;
+        Type = PyType.Boolean;
     }
 
-    public IRegister Destination;
-    public IOperand Operand;
+    public Load(IRegister result, string imm) : base(IrOp.Load, result, new ImmOperand<string>(imm))
+    {
+        Type = PyType.String;
+    }
+
     public PyType Type;
 
     public override string ToString()
     {
-        if (Operand is Variable)
+        if (Operand1 is Variable)
         {
-            return $"{Destination} = load ${Operand}, {Type.ToString().ToLower()}";
+            return $"{Result} = load ${Operand1}, {Type.ToString().ToLower()}";
         }
-        return $"{Destination} = load {Operand}, {Type.ToString().ToLower()}";
+        return $"{Result} = load {Operand1}, {Type.ToString().ToLower()}";
     }
 
     public override bool ProducesValue => true;
@@ -153,67 +147,37 @@ public class Load : IrInstruction
 
 public class Store : IrInstruction
 {
-    public Store(Variable var, IOperand operand, PyType type) : base(IrOp.Store, [var, operand, type])
+    public Store(Variable var, IOperand operand, PyType type) : base(IrOp.Store, operand)
     {
         Variable = var;
-        Operand = operand;
         Type = type;
     }
 
-    public Store(Variable var, int imm) : base(IrOp.Store, [var, imm, PyType.Int])
+    public Store(Variable var, int imm) : base(IrOp.Store, new ImmOperand<int>(imm))
     {
         Variable = var;
-        Operand = new ImmOperand<int>(imm);
         Type = PyType.Int;
     }
     
-    public Store(Variable var, float imm) : base(IrOp.Store, [var, imm, PyType.Float])
+    public Store(Variable var, float imm) : base(IrOp.Store, new ImmOperand<float>(imm))
     {
         Variable = var;
-        Operand = new ImmOperand<float>(imm);
         Type = PyType.Int;
     }
     
-    public Store(Variable var, bool imm) : base(IrOp.Store, [var, imm, PyType.Boolean])
+    public Store(Variable var, bool imm) : base(IrOp.Store, new ImmOperand<bool>(imm))
     {
         Variable = var;
-        Operand = new ImmOperand<bool>(imm);
         Type = PyType.Int;
     }
 
-    public Store(Variable var, object imm, PyType type) : base(IrOp.Store, [var, imm, type])
+    public Store(Variable var, object imm, PyType type) : base(IrOp.Store, ConvertObjToOperand(imm))
     {
         Variable = var;
-        Operand = ConvertObjToOperand(imm);
+        Type = type;
     }
-
-    // public Store(Variable var, object imm) : base(IrOp.Store, [var, imm, (imm switch
-    // {
-    //     int => PyType.Int,
-    //     float => PyType.Float,
-    //     bool => PyType.Boolean
-    // })])
-    // {
-    //     Variable = var;
-    //     switch (imm)
-    //     {
-    //         case int i:
-    //             Type = PyType.Int;
-    //             Operand = new ImmOperand<int>(i);
-    //             break;
-    //         case float f:
-    //             Type = PyType.Float;
-    //             Operand = new ImmOperand<float>(f);
-    //             break;
-    //         case bool b:
-    //             Type = PyType.Boolean;
-    //             Operand = new ImmOperand<bool>(b);
-    //             break;
-    //     };
-    // }
 
     public Variable Variable;
-    public IOperand Operand;
     public PyType Type;
 
     //TODO: ?
@@ -221,22 +185,15 @@ public class Store : IrInstruction
     
     public override string ToString()
     {
-        return $"${Variable.Name} = store {Operand}, {Type.ToString().ToLower()}";
+        return $"${Variable.Name} = store {Operand1}, {Type.ToString().ToLower()}";
     }
 }
 
 public class Add : IrInstruction
 {
-    public Add(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Add, [result, op1, op2])
+    public Add(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Add, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -246,16 +203,9 @@ public class Add : IrInstruction
 
 public class Fadd : IrInstruction
 {
-    public Fadd(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fadd, [result, op1, op2])
+    public Fadd(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fadd, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -265,16 +215,9 @@ public class Fadd : IrInstruction
 
 public class Sub : IrInstruction
 {
-    public Sub(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Sub, [result, op1, op2])
+    public Sub(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Sub, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -284,16 +227,9 @@ public class Sub : IrInstruction
 
 public class Fsub : IrInstruction
 {
-    public Fsub(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fsub, [result, op1, op2])
+    public Fsub(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fsub, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -303,16 +239,9 @@ public class Fsub : IrInstruction
 
 public class Mult : IrInstruction
 {
-    public Mult(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Mult, [result, op1, op2])
+    public Mult(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Mult, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -322,16 +251,9 @@ public class Mult : IrInstruction
 
 public class Fmult : IrInstruction
 {
-    public Fmult(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fmult, [result, op1, op2])
+    public Fmult(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fmult, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -341,16 +263,9 @@ public class Fmult : IrInstruction
 
 public class Div : IrInstruction
 {
-    public Div(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Div, [result, op1, op2])
+    public Div(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Div, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -360,16 +275,9 @@ public class Div : IrInstruction
 
 public class Fdiv : IrInstruction
 {
-    public Fdiv(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fdiv, [result, op1, op2])
+    public Fdiv(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fdiv, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -379,16 +287,9 @@ public class Fdiv : IrInstruction
 
 public class Mod : IrInstruction
 {
-    public Mod(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Mod, [result, op1, op2])
+    public Mod(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Mod, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -398,16 +299,9 @@ public class Mod : IrInstruction
 
 public class Fmod : IrInstruction
 {
-    public Fmod(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fmod, [result, op1, op2])
+    public Fmod(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fmod, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -417,16 +311,9 @@ public class Fmod : IrInstruction
 
 public class BitAnd : IrInstruction
 {
-    public BitAnd(IRegister result, IOperand op1, IOperand op2) : base(IrOp.BitAnd, [result, op1, op2])
+    public BitAnd(IRegister result, IOperand op1, IOperand op2) : base(IrOp.BitAnd, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -436,16 +323,9 @@ public class BitAnd : IrInstruction
 
 public class BitOr : IrInstruction
 {
-    public BitOr(IRegister result, IOperand op1, IOperand op2) : base(IrOp.BitOr, [result, op1, op2])
+    public BitOr(IRegister result, IOperand op1, IOperand op2) : base(IrOp.BitOr, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -455,16 +335,9 @@ public class BitOr : IrInstruction
 
 public class BitXor : IrInstruction
 {
-    public BitXor(IRegister result, IOperand op1, IOperand op2) : base(IrOp.BitXor, [result, op1, op2])
+    public BitXor(IRegister result, IOperand op1, IOperand op2) : base(IrOp.BitXor, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -474,16 +347,9 @@ public class BitXor : IrInstruction
 
 public class Lshift : IrInstruction
 {
-    public Lshift(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Lshift, [result, op1, op2])
+    public Lshift(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Lshift, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -493,16 +359,9 @@ public class Lshift : IrInstruction
 
 public class Rshift : IrInstruction
 {
-    public Rshift(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Rshift, [result, op1, op2])
+    public Rshift(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Rshift, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -512,16 +371,9 @@ public class Rshift : IrInstruction
 
 public class And : IrInstruction
 {
-    public And(IRegister result, IOperand op1, IOperand op2) : base(IrOp.And, [result, op1, op2])
+    public And(IRegister result, IOperand op1, IOperand op2) : base(IrOp.And, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -531,16 +383,9 @@ public class And : IrInstruction
 
 public class Or : IrInstruction
 {
-    public Or(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Or, [result, op1, op2])
+    public Or(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Or, result, op1, op2)
     {
-        Result = result;
-        Operand1 = op1;
-        Operand2 = op2;
     }
-
-    public IRegister Result;
-    public IOperand Operand1;
-    public IOperand Operand2;
 
     public override string ToString()
     {
@@ -550,87 +395,54 @@ public class Or : IrInstruction
 
 public class Neg : IrInstruction
 {
-    public Neg(IRegister result, IOperand op) : base(IrOp.Neg, [result, op])
+    public Neg(IRegister result, IOperand op) : base(IrOp.Neg, result, op)
     {
-        Result = result;
-        Operand = op;
     }
-
-    public IRegister Result;
-    public IOperand Operand;
 
     public override string ToString()
     {
-        return $"{Result} = neg {Operand}";
+        return $"{Result} = neg {Operand1}";
     }
 }
 
 public class FNeg : IrInstruction
 {
-    public FNeg(IRegister result, IOperand op) : base(IrOp.Fneg, [result, op])
+    public FNeg(IRegister result, IOperand op) : base(IrOp.Fneg, result, op)
     {
-        Result = result;
-        Operand = op;
     }
-
-    public IRegister Result;
-    public IOperand Operand;
 
     public override string ToString()
     {
-        return $"{Result} = fneg {Operand}";
+        return $"{Result} = fneg {Operand1}";
     }
 }
 
 public class Not : IrInstruction
 {
-    public Not(IRegister result, IOperand op) : base(IrOp.Not, [result, op])
+    public Not(IRegister result, IOperand op) : base(IrOp.Not, result, op)
     {
-        Result = result;
-        Operand = op;
     }
-
-    public IRegister Result;
-    public IOperand Operand;
 
     public override string ToString()
     {
-        return $"{Result} = not {Operand}";
+        return $"{Result} = not {Operand1}";
     }
 }
 
 public class Invert : IrInstruction
 {
-    public Invert(IRegister result, IOperand op) : base(IrOp.Invert, [result, op])
+    public Invert(IRegister result, IOperand op) : base(IrOp.Invert, result, op)
     {
-        Result = result;
-        Operand = op;
     }
-
-    public IRegister Result;
-    public IOperand Operand;
 
     public override string ToString()
     {
-        return $"{Result} = invert {Operand}";
+        return $"{Result} = invert {Operand1}";
     }
 }
 
 public class Call : IrInstruction
 {
-    // public Call(IRegister result, string name) : base(IrOp.Call, [result])
-    // {
-    //     Result = result;
-    //     FunctionName = name;
-    // }
-    //
-    // public Call(IRegister result, string name, List<IOperand> arguments) : base(IrOp.Call, [result])
-    // {
-    //     Result = result;
-    //     FunctionName = name;
-    //     Arguments = arguments;
-    // }
-
     public Call(Label label, List<IRegister> args, List<PyType> argTypes) : base(IrOp.Call)
     {
         IsVoid = true;
@@ -640,17 +452,15 @@ public class Call : IrInstruction
     }
 
     //TODO: Maybe IOperand args?
-    public Call(Label label, IRegister result, PyType resultType, List<IRegister> args, List<PyType> argTypes) : base(IrOp.Call, [result])
+    public Call(Label label, IRegister result, PyType resultType, List<IRegister> args, List<PyType> argTypes) : base(IrOp.Call, result)
     {
         IsVoid = false;
-        Result = result;
         ResultType = resultType;
         Label = label;
         Arguments = args;
         ArgumentTypes = argTypes;
     }
 
-    public IRegister? Result;
     public PyType? ResultType;
 
     public bool IsVoid;
@@ -687,23 +497,20 @@ public class Call : IrInstruction
 
 public class Convert : IrInstruction
 {
-    public Convert(IRegister result, PyType resultType, IOperand op, PyType opType) : base(IrOp.Convert, [result, op])
+    public Convert(IRegister result, PyType resultType, IOperand op, PyType opType) : base(IrOp.Convert, result, op)
     {
         Result = result;
         ResultType = resultType;
-        Operand = op;
         OperandType = opType;
     }
 
-    public IRegister Result;
     public PyType ResultType;
-    public IOperand Operand;
     public PyType OperandType;
 
     public override string ToString()
     {
         var resType = ResultType.ToString().ToLower();
         var opType = OperandType.ToString().ToLower();
-        return $"{Result} = convert {resType} {opType} {Operand}";
+        return $"{Result} = convert {resType} {opType} {Operand1}";
     }
 }
