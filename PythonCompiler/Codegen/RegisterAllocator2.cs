@@ -14,6 +14,7 @@ namespace PythonCompiler.Codegen;
 
 public class RegisterAllocator2
 {
+    //TODO: LiveOut sets are probably not correct, check again later
     public RegisterAllocator2(RegisterClass registerClass)
     {
         if (registerClass == RegisterClass.Gpr)
@@ -29,39 +30,71 @@ public class RegisterAllocator2
     }
 
     int _k;
-    ControlFlowGraph _cfg;
+    // ControlFlowGraph<MachineBasicBlock> _cfg;
+    private List<MachineBasicBlock> _blocks;
 
-    public List<Instruction> Allocate(IrFunction function)
+    public List<Instruction> Allocate(List<MachineBasicBlock> blocks)
     {
-        _cfg = function.Cfg;
+        _blocks = blocks;
+        // _cfg = cfg;
         // while (true)
         // {
                 ComputeLiveness();
+                DebugPrintBlocks();
                 var graph = BuildInterferenceGraph();
                 Simplify(graph);
                 Select(graph);
         //     if (!HasSpills)
-        //         return Finalize();
+                    return Finish();
         //
         //     RewriteProgram();
         // }
         return null;
     }
 
-    public List<Instruction> Finalize()
+    private void DebugPrintBlocks()
     {
-        foreach (var block in _cfg.Blocks)
+        foreach (var block in _blocks)
         {
-            foreach (var instr in block.Instructions)
+            block.PrintDebugHeader();
+            block.PrintInstructions();
+        }
+    }
+
+    public List<Instruction> Finish()
+    {
+        var result = new List<Instruction>();
+        foreach (var mbb in _blocks)
+        {
+            if (mbb.Label != null)
             {
-                // foreach (var op in instr.)
-                // {
-                //
-                // }
+                result.Add(new Instruction(AsmOp.Label, mbb.Label));
+            }
+
+            foreach (var instr in mbb.Instructions)
+            {
+                if (instr.Operand1 is VirtualRegister v1)
+                {
+                    var size = instr.GetOperand1Constraint() ?? Size.Qword;
+                    var regEnum = (Registers64)_coloring[v1.Id];
+                    var reg = Registers.GetRegister(regEnum);
+                    reg.SetAlias(size);
+                    instr.Operand1 = reg;
+                }
+
+                if (instr.Operand2 is VirtualRegister v2)
+                {
+                    var size = instr.GetOperand2Constraint() ?? Size.Qword;
+                    var regEnum = (Registers64)_coloring[v2.Id];
+                    var reg = Registers.GetRegister(regEnum);
+                    reg.SetAlias(size);
+                    instr.Operand2 = reg;
+                }
+
+                result.Add(instr);
             }
         }
-
-        return null;
+        return result;
     }
 
     public void ComputeLiveness()
@@ -70,22 +103,27 @@ public class RegisterAllocator2
         do
         {
             changed = false;
-            foreach (var block in _cfg.Blocks)
+            foreach (var block in _blocks)
             {
-                var newLiveOut = new HashSet<int>(block.Successors.SelectMany(s => s.LiveIn));
-                var newLiveIn = new HashSet<int>(newLiveOut);
+                // liveOut[B] = ⋃ liveIn[S] for all successors S of B
+                // liveIn[B]  = uses[B] ∪ (liveOut[B] − defs[B])
 
+                var newLiveOut = new HashSet<int>(block.Successors.SelectMany(s => s.LiveIn));
+
+                var newLiveIn = new HashSet<int>(newLiveOut);
                 foreach (var def in block.Defs)
                 {
                     newLiveIn.Remove(def);
                 }
-
                 foreach (var use in block.Uses)
                 {
                     newLiveIn.Add(use);
                 }
 
-                changed = !newLiveIn.SetEquals(block.LiveIn) || !newLiveOut.SetEquals(block.LiveOut);
+                if (!newLiveIn.SetEquals(block.LiveIn) || !newLiveOut.SetEquals(block.LiveOut))
+                {
+                    changed = true;
+                }
 
                 block.LiveIn = newLiveIn;
                 block.LiveOut = newLiveOut;
@@ -97,7 +135,7 @@ public class RegisterAllocator2
     {
         var graph = new InterferenceGraph();
 
-        foreach (var block in _cfg.Blocks)
+        foreach (var block in _blocks)
         {
             var live = new HashSet<int>(block.LiveOut);
 
@@ -151,6 +189,7 @@ public class RegisterAllocator2
     }
 
     private Dictionary<int, int> _coloring = new();
+    // private Dictionary<int, int> _coloring = new();
 
     public void Select(InterferenceGraph graph)
     {
@@ -192,80 +231,4 @@ public class RegisterAllocator2
             }
         }
     }
-
-    // public void Select(InterferenceGraph graph)
-    // {
-    //     Dictionary<int, int> coloring = new(); // virtual -> physical
-    //
-    //     while (_selectStack.Count > 0)
-    //     {
-    //         var r = _selectStack.Pop();
-    //
-    //         var used = graph.Neighbors(r)
-    //             .Where(n => coloring.ContainsKey(n))
-    //             .Select(n => coloring[n])
-    //             .ToHashSet();
-    //
-    //         int color = Enumerable.Range(0, _k)
-    //             .FirstOrDefault(c => !used.Contains(c));
-    //
-    //         if (used.Count == _k)
-    //             _spillCandidates.Add(r);
-    //         else
-    //             coloring[r] = color;
-    //     }
-    // }
-
-    // public void BuildInterferenceGraph()
-    // {
-    //     foreach (var block in blocks)
-    //     {
-    //         var live = new HashSet<int>(block.LiveOut);
-    //
-    //         foreach (var instr in block.Instructions.AsEnumerable().Reverse())
-    //         {
-    //             foreach (var def in instr.Defs)
-    //             {
-    //                 foreach (var l in live)
-    //                     graph.AddEdge(def, l);
-    //             }
-    //
-    //             foreach (var def in instr.Defs)
-    //                 live.Remove(def);
-    //
-    //             foreach (var use in instr.Uses)
-    //                 live.Add(use);
-    //         }
-    //     }
-    // }
-
-    // public void ComputeLiveness()
-    // {
-    //     bool changed;
-    //     do
-    //     {
-    //         changed = false;
-    //         foreach (var block in _cfg.Blocks)
-    //         {
-    //             var newLiveOut = new HashSet<int>(
-    //                 block.Successors.SelectMany(s => s.LiveIn)
-    //             );
-    //
-    //             var newLiveIn = new HashSet<int>(newLiveOut);
-    //             foreach (var instr in block.Instructions.AsEnumerable().Reverse())
-    //             {
-    //                 if(instr.Def != null) newLiveIn.Remove(instr.Def.Value);
-    //
-    //                 foreach (var use in instr.Uses)
-    //                     newLiveIn.Add(use);
-    //             }
-    //
-    //             changed = !newLiveIn.SetEquals(block.LiveIn)
-    //                        || !newLiveOut.SetEquals(block.LiveOut);
-    //
-    //             block.LiveIn = newLiveIn;
-    //             block.LiveOut = newLiveOut;
-    //         }
-    //     } while (changed);
-    // }
 }

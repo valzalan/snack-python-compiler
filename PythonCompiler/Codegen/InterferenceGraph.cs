@@ -22,7 +22,7 @@ public class InterferenceGraph
     {
         foreach (var pair in _edges)
         {
-            if (pair.Value.Count >= maxDegree)
+            if (pair.Value.Count <= maxDegree)
             {
                 node = pair.Key;
                 return true;
@@ -81,13 +81,15 @@ public class InterferenceGraph
     public int MaxDegree { get; private set; }
     public HashSet<int> MaxDegreeNodes { get; private set; } = [];
 
-    //TODO: Do we REALLY need a copy?
     public InterferenceGraph Copy()
     {
         var copy = new InterferenceGraph();
+        foreach (var node in _edges.Keys)
+        {
+            copy.AddNode(node);
+        }
         foreach (var pair in _edges)
         {
-            copy.AddNode(pair.Key);
             foreach (var edge in pair.Value)
             {
                 copy.AddEdge(pair.Key, edge);

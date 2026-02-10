@@ -36,7 +36,7 @@ public class IrFunction
     // public PyType ReturnType;
     public List<Arg> Arguments = [];
 
-    public ControlFlowGraph Cfg;
+    public ControlFlowGraph<BasicBlock> Cfg;
     // public List<BasicBlock> Blocks;
     // public BasicBlock EntryBlock;
 
@@ -64,7 +64,7 @@ public class IrFunction
             irBuilder.CloseCurrentBlock();
         }
 
-        Cfg = new ControlFlowGraph(entryBlock);
+        Cfg = new ControlFlowGraph<BasicBlock>(entryBlock);
         foreach (var block in irBuilder.GetBlocks())
         {
             Cfg.AddBlock(block);

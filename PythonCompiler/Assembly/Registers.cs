@@ -8,6 +8,12 @@ public enum RegisterClass
 
 public enum Registers64
 {
+    //TODO: This enum's order shouldn't matter, regalloc needs a way to get register colors properly
+    R12,
+    R13,
+    R14,
+    R15,
+
     Rax,
     Rcx,
     Rdx,
@@ -20,10 +26,6 @@ public enum Registers64
     R9,
     R10,
     R11,
-    R12,
-    R13,
-    R14,
-    R15
 }
 
 public enum XmmRegisters

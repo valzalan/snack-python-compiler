@@ -305,12 +305,8 @@ public class IrBuilder
         Context.CurrentNextLoopBlock = nextLoopBlock;
 
         var loopVar = Store(range.Start, loopVarName);
-        var loopReg = Load(loopVarName);
-        //TODO: Avoid collisions
-        var endVar = Store(range.End, "end");
-        var endReg = Load(endVar.Name);
-        var incVar = Store(range.Increment, "inc");
-        var incReg = Load(incVar.Name);
+        var endReg = LoadNode(range.End);
+        var incReg = LoadNode(range.Increment);
 
         Emit(new Br(incBlock));
         CloseCurrentBlock();
@@ -325,9 +321,10 @@ public class IrBuilder
 
         SetCurrentBlock(nextLoopBlock);
 
-        var loopRegRes = new VirtualRegister();
-        Emit(new Add(loopRegRes, incReg, loopReg));
-        Emit(new Store(loopVar, loopRegRes, loopVar.Type));
+        var loopReg = Load(loopVarName);
+        var vr = new VirtualRegister();
+        Emit(new Add(vr, loopReg, incReg));
+        Emit(new Store(loopVar, vr, loopVar.Type));
         Emit(new Br(incBlock));
         CloseCurrentBlock();
 
@@ -341,7 +338,8 @@ public class IrBuilder
         //TODO: Get next item addr, check if its 0? if not, nextloop?
         SetCurrentBlock(incBlock);
         var res2 = new VirtualRegister();
-        Emit(new Cmp(Condition.Less, res2, loopReg, endReg));
+        var loopReg2 = Load(loopVarName);
+        Emit(new Cmp(Condition.Less, res2, loopReg2, endReg));
         Emit(new Brif(res2, bodyBlock, endBlock));
         CloseCurrentBlock();
 

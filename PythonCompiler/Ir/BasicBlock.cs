@@ -28,8 +28,8 @@ public class BasicBlock : IOperand
 
     // Dataflow sets (used by allocators/optimizers)
     // value is vreg id?
-    public HashSet<int> LiveIn { get; set; } = [];
-    public HashSet<int> LiveOut { get; set; } = [];
+    // public HashSet<int> LiveIn { get; set; } = [];
+    // public HashSet<int> LiveOut { get; set; } = [];
 
     public HashSet<int> Defs = [];
     public HashSet<int> Uses = [];
@@ -148,7 +148,9 @@ public class BasicBlock : IOperand
     {
         var uses = string.Join(",", Uses);
         var defs = string.Join(",", Defs);
-        return $"<BB id: {Id}, label: {Label}, defs: [{defs}], uses: [{uses}]>";
+        var suc = string.Join(",", Successors.Select(bb => bb.Id));
+        var pred = string.Join(",", Predecessors.Select(bb => bb.Id));
+        return $"<BB id: {Id}, label: {Label}, suc: [{suc}], pred: [{pred}], defs: [{defs}], uses: [{uses}]>";
     }
 
     public void PrintDebugHeader()

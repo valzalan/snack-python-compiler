@@ -1,39 +1,27 @@
 namespace PythonCompiler.Ir;
 
-public class ControlFlowGraph
+public class ControlFlowGraph<T>
 {
-    public BasicBlock Entry { get; }
+    public T Entry { get; }
 
-    public readonly HashSet<BasicBlock> Blocks = [];
+    public readonly HashSet<T> Blocks = [];
 
-    public ControlFlowGraph(BasicBlock entry)
+    public ControlFlowGraph(T entry)
     {
         Entry = entry;
 
         AddBlock(entry);
     }
 
-    public void AddBlock(BasicBlock block)
+    public void AddBlock(T block)
     {
         Blocks.Add(block);
     }
 
     //TODO:?
-    public void AddEdge(BasicBlock from, BasicBlock to)
-    {
-        from.Successors.Add(to);
-        to.Predecessors.Add(from);
-    }
-
-    public void Print()
-    {
-        Console.WriteLine("Entry:");
-        Entry.Print();
-        Console.WriteLine();
-        foreach (var block in Blocks)
-        {
-            block.Print();
-            Console.WriteLine();
-        }
-    }
+    // public void AddEdge(BasicBlock from, BasicBlock to)
+    // {
+    //     from.Successors.Add(to);
+    //     to.Predecessors.Add(from);
+    // }
 }

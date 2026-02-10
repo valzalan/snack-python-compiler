@@ -72,7 +72,12 @@ astResult = ast.parse(content)";
         var codeGen = new CodeGenerator();
         codeGen.Lower(mainFunction);
 
-        var allocatedInstructions = RegisterAllocator.Allocate(codeGen.Context, codeGen.Instructions);
+        var gprRegalloc = new RegisterAllocator2(RegisterClass.Gpr);
+        // var xmmRegalloc = new RegisterAllocator2(RegisterClass.Xmm);
+
+        // var allocatedInstructions = RegisterAllocator.Allocate(codeGen.Context, codeGen.GetLinearInstructionList());
+        var allocatedInstructions = gprRegalloc.Allocate(codeGen.GetBlocks());
+
         var mainSubroutine = new Subroutine("_main", allocatedInstructions);
 
         mainSubroutine.Instructions.Insert(0, new Instruction(AsmOp.Call, AssemblyEmitter.StartRuntimeLabel));
@@ -87,7 +92,9 @@ astResult = ast.parse(content)";
         {
             var funcCodegen = new CodeGenerator();
             funcCodegen.Lower(func);
-            var funcAlloc = RegisterAllocator.Allocate(funcCodegen.Context, funcCodegen.Instructions);
+            var funcRegalloc = new RegisterAllocator2(RegisterClass.Gpr);
+            var funcAlloc = funcRegalloc.Allocate(funcCodegen.GetBlocks());
+            // var funcAlloc = RegisterAllocator.Allocate(funcCodegen.Context, funcCodegen.GetLinearInstructionList());
             var funcSubroutine = new Subroutine(func.Name, funcAlloc);
             var funcStackSize = Math.Abs(funcCodegen.Context.CurrentOffset);
             funcSubroutine.SetupStackFrame(funcStackSize);

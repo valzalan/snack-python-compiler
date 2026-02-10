@@ -12,9 +12,6 @@ namespace PythonCompiler.Codegen;
 /// Generates x86-64 instructions from a list of IR instructions.
 /// </summary>
 
-//TODO:
-// Compilers lower from IR blocks to machine blocks, preserving CFG structure but changing everything else.
-
 public class CodeGenerator
 {
     private Dictionary<string, Register> _registerMap = new();
@@ -22,17 +19,44 @@ public class CodeGenerator
 
     public Context Context = new();
 
-    // private MachineBasicBlock _currentBasicBlock;
-    // public List<MachineBasicBlock> Blocks = [];
-    private List<BasicBlock> _blocks = [];
-    private BasicBlock _currentBlock;
+    private MachineBasicBlock _currentMachineBlock;
+    // public HashSet<MachineBasicBlock> Blocks = [];
+    private Dictionary<int, MachineBasicBlock> _machineBlocks = new();
+
+    private List<BasicBlock> _irBlocks = [];
+    private Dictionary<int, BasicBlock> _irBlockDict = new();
+    private BasicBlock _currentIrBlock;
     private int _currentBlockIndex;
 
-    public List<Instruction> Instructions = [];
+    // public List<Instruction> Instructions = [];
+
+    public List<Instruction> GetLinearInstructionList()
+    {
+        var result = new List<Instruction>();
+        foreach (var mbb in _machineBlocks.Values)
+        {
+            if (mbb.Label != null)
+            {
+                result.Add(new Instruction(AsmOp.Label, mbb.Label));
+            }
+
+            foreach (var instr in mbb.Instructions)
+            {
+                result.Add(instr);
+            }
+        }
+        return result;
+    }
+
+    public List<MachineBasicBlock> GetBlocks()
+    {
+        return _machineBlocks.Values.ToList();
+    }
     
     public void Emit(Instruction instruction)
     {
-        Instructions.Add(instruction);
+        // Instructions.Add(instruction);
+        _currentMachineBlock.Emit(instruction);
         // _currentBasicBlock.AddInstruction(instruction);
     }
 
@@ -120,13 +144,35 @@ public class CodeGenerator
     public void Lower(IrFunction function)
     {
         var cfg = function.Cfg;
-        _blocks.AddRange(cfg.Blocks);
+        _irBlocks.AddRange(cfg.Blocks);
 
-        for (var i = 0; i < _blocks.Count; i++)
+        foreach (var bb in cfg.Blocks)
         {
-            var bb = _blocks[i];
+            MapNamesToAddresses(bb.Instructions);
+        }
+
+        for (var i = 0; i < _irBlocks.Count; i++)
+        {
+            var bb = _irBlocks[i];
+            _irBlockDict.Add(bb.Id, bb);
             _currentBlockIndex = i;
             Lower(bb);
+        }
+
+        foreach (var pair in _machineBlocks)
+        {
+            var bb = _irBlockDict[pair.Key];
+            foreach (var successor in bb.Successors)
+            {
+                var mbb = _machineBlocks[successor.Id];
+                pair.Value.AddSuccessor(mbb);
+            }
+
+            foreach (var predecessor in bb.Predecessors)
+            {
+                var mbb = _machineBlocks[predecessor.Id];
+                pair.Value.AddPredecessor(mbb);
+            }
         }
     }
 
@@ -152,20 +198,17 @@ public class CodeGenerator
             throw new Exception();
         }
 
-        _currentBlock = bb;
-
-        MapNamesToAddresses(bb.Instructions);
-
-        // _currentBasicBlock = new MachineBasicBlock(bb.Name)
-        // {
-        //     Label = bb.Label
-        // };
-        // Blocks.Add(_currentBasicBlock);
-
-        if (bb.Label != null)
+        var mbb = new MachineBasicBlock(bb.Id, bb.Label)
         {
-            Emit(AsmOp.Label, bb.Label);
-        }
+            Defs = bb.Defs,
+            Uses = bb.Uses
+        };
+
+        _machineBlocks.Add(bb.Id, mbb);
+        _currentMachineBlock = mbb;
+
+        _currentIrBlock = bb;
+
         foreach (var instr in bb.Instructions)
         {
             Lower(instr);
@@ -184,20 +227,6 @@ public class CodeGenerator
     //         result.AddRange(bb.Instructions);
     //     }
     //     return result;
-    // }
-
-    // public void LowerIr(List<IrInstruction> irInstructions)
-    // {
-    //     MapNamesToAddresses(irInstructions);
-    //     var allocatedIr = RegisterAllocator.Allocate(Context, irInstructions);
-    //
-    //     foreach (var instr in irInstructions)
-    //     {
-    //         Lower(instr);
-    //     }
-    //
-    //     //TODO:
-    //     // var allocatedIr = RegisterAllocator.Allocate(Context, irInstructions);
     // }
 
     public void Lower(IrInstruction ir)
@@ -355,7 +384,7 @@ public class CodeGenerator
 
     private void GenBrif(Brif brif)
     {
-        var fallThroughBlock = _blocks[_currentBlockIndex + 1];
+        var fallThroughBlock = _irBlocks[_currentBlockIndex + 1];
         var invert = brif.FalseBlock == fallThroughBlock;
         var targetBlock = invert ? brif.TrueBlock : brif.FalseBlock;
         var op = invert ? AsmOp.Je : AsmOp.Jne;
