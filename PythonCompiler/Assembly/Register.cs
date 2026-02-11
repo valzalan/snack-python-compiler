@@ -16,26 +16,10 @@ public class XmmRegister : IRegister
 
 public class Register : IRegister
 {
-    // public Register(string name, bool isXmmRegister = false, bool isVolatile = false)
-    // {
-    //     Name = name;
-    //     IsXmmRegister = isXmmRegister;
-    //     IsVolatile = isVolatile;
-    // }
-    
-    // public Register(string name, Size size, bool isXmmRegister = false, bool isVolatile = false)
-    // {
-    //     Name = name;
-    //     Size = size;
-    //     // IsXmmRegister = isXmmRegister;
-    //     IsVolatile = isVolatile;
-    // }
-
     public Register(string name, int bytes, bool isVolatile = false)
     {
         Name = name;
         Size = (Size) bytes;
-        // IsXmmRegister = isXmmRegister;
         IsVolatile = isVolatile;
     }
 
@@ -60,17 +44,5 @@ public class Register : IRegister
 
     public override string ToString() => Name;
     
-    // public bool IsXmmRegister { get; }
-
     public bool IsVolatile { get; }
-
-    // public override bool Equals(object? obj)
-    // {
-    //     return obj is Register otherReg && otherReg.BaseReg == BaseReg;
-    // }
-    //
-    // public override int GetHashCode()
-    // {
-    //     return BaseReg.GetHashCode();
-    // }
 }

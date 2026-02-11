@@ -72,7 +72,7 @@ astResult = ast.parse(content)";
         var codeGen = new CodeGenerator();
         codeGen.Lower(mainFunction);
 
-        var gprRegalloc = new RegisterAllocator2(RegisterClass.Gpr);
+        var gprRegalloc = new RegisterAllocator(RegisterClass.Gpr);
         // var xmmRegalloc = new RegisterAllocator2(RegisterClass.Xmm);
 
         // var allocatedInstructions = RegisterAllocator.Allocate(codeGen.Context, codeGen.GetLinearInstructionList());
@@ -92,7 +92,7 @@ astResult = ast.parse(content)";
         {
             var funcCodegen = new CodeGenerator();
             funcCodegen.Lower(func);
-            var funcRegalloc = new RegisterAllocator2(RegisterClass.Gpr);
+            var funcRegalloc = new RegisterAllocator(RegisterClass.Gpr);
             var funcAlloc = funcRegalloc.Allocate(funcCodegen.GetBlocks());
             // var funcAlloc = RegisterAllocator.Allocate(funcCodegen.Context, funcCodegen.GetLinearInstructionList());
             var funcSubroutine = new Subroutine(func.Name, funcAlloc);

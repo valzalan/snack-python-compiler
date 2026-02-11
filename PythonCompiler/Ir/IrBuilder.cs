@@ -276,10 +276,12 @@ public class IrBuilder
     //TODO: Float types?
     public void GenLoop(List<Node> body, string loopVarName, RangeValues range)
     {
-        // var testBlock = new BasicBlock("test")
-        // {
-        //     Label = Context.GetNewLocalLabel()
-        // };
+        //TODO: Decrement still not working! RangeValue needs a -1 in incr.
+
+        var testBlock = new BasicBlock()
+        {
+            Label = Context.GetNewLocalLabel()
+        };
         var bodyBlock = new BasicBlock()
         {
             Label = Context.GetNewLocalLabel()
@@ -292,10 +294,10 @@ public class IrBuilder
         {
             Label = Context.GetNewLocalLabel()
         };
-        // var decBlock = new BasicBlock("dec")
-        // {
-        //     Label = Context.GetNewLocalLabel()
-        // };
+        var decBlock = new BasicBlock()
+        {
+            Label = Context.GetNewLocalLabel()
+        };
         var incBlock = new BasicBlock()
         {
             Label = Context.GetNewLocalLabel()
@@ -308,7 +310,7 @@ public class IrBuilder
         var endReg = LoadNode(range.End);
         var incReg = LoadNode(range.Increment);
 
-        Emit(new Br(incBlock));
+        Emit(new Br(testBlock));
         CloseCurrentBlock();
 
         SetCurrentBlock(bodyBlock);
@@ -325,15 +327,14 @@ public class IrBuilder
         var vr = new VirtualRegister();
         Emit(new Add(vr, loopReg, incReg));
         Emit(new Store(loopVar, vr, loopVar.Type));
-        Emit(new Br(incBlock));
+        Emit(new Br(testBlock));
         CloseCurrentBlock();
 
-        // SetCurrentBlock(testBlock);
-        // var res = new VirtualRegister();
-        // var incReg2 = Load(incVar.Name);
-        // Emit(new Cmp(Condition.Less, false, res, incReg2, new ImmOperand<int>(0)));
-        // Emit(new Brif(res, decBlock, incBlock));
-        // CloseCurrentBlock();
+        SetCurrentBlock(testBlock);
+        var res = new VirtualRegister();
+        Emit(new Cmp(Condition.Less, res, incReg, new ImmOperand<int>(0)));
+        Emit(new Brif(res, decBlock, incBlock));
+        CloseCurrentBlock();
 
         //TODO: Get next item addr, check if its 0? if not, nextloop?
         SetCurrentBlock(incBlock);
@@ -343,13 +344,12 @@ public class IrBuilder
         Emit(new Brif(res2, bodyBlock, endBlock));
         CloseCurrentBlock();
 
-        // SetCurrentBlock(decBlock);
-        // var res3 = new VirtualRegister();
-        // var loopReg3 = Load(loopVarName);
-        // var endReg2 = Load(endVar.Name);
-        // Emit(new Cmp(Condition.Greater, false, res3, loopReg3, endReg2));
-        // Emit(new Brif(res3, bodyBlock, endBlock));
-        // CloseCurrentBlock();
+        SetCurrentBlock(decBlock);
+        var res3 = new VirtualRegister();
+        var loopReg3 = Load(loopVarName);
+        Emit(new Cmp(Condition.Greater, res3, loopReg3, endReg));
+        Emit(new Brif(res3, bodyBlock, endBlock));
+        CloseCurrentBlock();
 
         SetCurrentBlock(endBlock);
     }
@@ -955,7 +955,46 @@ public class IrBuilder
 
 public class RangeValues
 {
-    public Node Start = new Constant(0);
+    // public RangeValues(Node end)
+    // {
+    //     End = end;
+    //
+    //     if (end.TryGetIntValue(out var endVal))
+    //     {
+    //         if (end < 0)
+    //         {
+    //             Increment = new Constant(-1);
+    //         }
+    //         else
+    //         {
+    //             Increment = new Constant(1);
+    //         }
+    //     }
+    // }
+    //
+    // public RangeValues(int start, int end)
+    // {
+    //     Start = new Constant(start);
+    //     End = new Constant(end);
+    //
+    //     if (end < start)
+    //     {
+    //         Increment = new Constant(-1);
+    //     }
+    //     else
+    //     {
+    //         Increment = new Constant(1);
+    //     }
+    // }
+    //
+    // public RangeValues(int start, int end, int incr)
+    // {
+    //     Start = new Constant(start);
+    //     End = new Constant(end);
+    //     Increment = new Constant(incr);
+    // }
+
+    public Node Start;// = new Constant(0);
     public Node End;
-    public Node Increment = new Constant(1);
+    public Node Increment;// = new Constant(1);
 }

@@ -133,14 +133,6 @@ public class CodeGenerator
     //     // Emit(AsmOp.Ret);
     // }
 
-    // public void Lower(ControlFlowGraph cfg)
-    // {
-    //     foreach (var block in cfg.Blocks)
-    //     {
-    //         LowerIr(block.Instructions);
-    //     }
-    // }
-
     public void Lower(IrFunction function)
     {
         var cfg = function.Cfg;
@@ -214,20 +206,6 @@ public class CodeGenerator
             Lower(instr);
         }
     }
-
-    // public List<Instruction> GetLinearInstructionList()
-    // {
-    //     var result = new List<Instruction>();
-    //     foreach (var bb in Blocks)
-    //     {
-    //         if (bb.Label != null)
-    //         {
-    //             result.Add(new Instruction(AsmOp.Label, bb.Label));
-    //         }
-    //         result.AddRange(bb.Instructions);
-    //     }
-    //     return result;
-    // }
 
     public void Lower(IrInstruction ir)
     {
@@ -698,13 +676,4 @@ public class CodeGenerator
                 throw new NotImplementedException();
         }
     }
-
-    // public void PrintBlocks()
-    // {
-    //     foreach (var block in Blocks)
-    //     {
-    //         block.Print();
-    //         Console.WriteLine();
-    //     }
-    // }
 }

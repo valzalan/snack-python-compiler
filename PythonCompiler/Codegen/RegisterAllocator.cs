@@ -3,124 +3,280 @@ using PythonCompiler.Ir;
 
 namespace PythonCompiler.Codegen;
 
-/// <summary>
-/// Register allocator used to assign real registers to virtual registers
-/// </summary>
+/*
+ * Graph coloring (Chaitin / Briggs)
+    - Scope: entire function
+    - Unit: virtual register
+    - Blocks: used only for analysis
+ */
 
-// Should be regular class maybe?
-public static class RegisterAllocator
+//NOTE: Register allocation happens AFTER instruction selection and lowering to machine instr.
+
+public class RegisterAllocator
 {
-    private static Dictionary<string, IRegister> _mapping = [];
-    //TODO: Will be removed later
-    private static Dictionary<Registers64, string> _currentPairs = [];
-    private static Dictionary<XmmRegisters, string> _currentXmmPairs = [];
-
-    public static List<Instruction> Allocate(Context context, List<Instruction> instructions)
+    //TODO: LiveOut sets are probably not correct, check again later
+    public RegisterAllocator(RegisterClass registerClass)
     {
-        _mapping.Clear();
-        _currentPairs.Clear();
-
-        var result = new List<Instruction>();
-        // var mapping = new Dictionary<string, Register>();
-        // var currentPairs = new Dictionary<Register, string>();
-
-        for (var i = 0; i < instructions.Count; i++)
+        if (registerClass == RegisterClass.Gpr)
         {
-            var instr = instructions[i];
-            if (instr.Operand1 is VirtualRegister v1)
+            // rbx r12 r13 r14 r15
+            _k = 5;
+        }
+        else if(registerClass == RegisterClass.Xmm)
+        {
+            // xmm8 - xmm15
+            _k = 8;
+        }
+    }
+
+    int _k;
+    // ControlFlowGraph<MachineBasicBlock> _cfg;
+    private List<MachineBasicBlock> _blocks;
+
+    public List<Instruction> Allocate(List<MachineBasicBlock> blocks)
+    {
+        _blocks = blocks;
+        // _cfg = cfg;
+        // while (true)
+        // {
+                ComputeLiveness();
+                DebugPrintBlocks();
+                var graph = BuildInterferenceGraph();
+                Simplify(graph);
+                Select(graph);
+        //     if (!HasSpills)
+                    return Finish();
+        //
+        //     RewriteProgram();
+        // }
+        return null;
+    }
+
+    private void DebugPrintBlocks()
+    {
+        foreach (var block in _blocks)
+        {
+            block.PrintDebugHeader();
+            block.PrintInstructions();
+        }
+    }
+
+    public List<Instruction> Finish()
+    {
+        var result = new List<Instruction>();
+        foreach (var mbb in _blocks)
+        {
+            if (mbb.Label != null)
             {
-                var constraint = instr.GetOperand1Constraint();
-                instr.Operand1 = MapToRealRegister(context, v1, constraint ?? Size.Qword);
-            }
-            if (instr.Operand2 is VirtualRegister v2)
-            {
-                var constraint = instr.GetOperand2Constraint();
-                instr.Operand2 = MapToRealRegister(context, v2, constraint ?? Size.Qword);
+                result.Add(new Instruction(AsmOp.Label, mbb.Label));
             }
 
-            result.Add(instr);
-
-            // TODO: Temporary
-            foreach (var reg in context.GetReservedRegisters())
+            foreach (var instr in mbb.Instructions)
             {
-                var vregName = _currentPairs[reg];
-                if (!IsLiveAt(vregName, instructions, i + 1))
+                if (instr.Operand1 is VirtualRegister v1)
                 {
-                    context.FreeRegister(reg);
-                    _currentPairs.Remove(reg);
+                    var size = instr.GetOperand1Constraint() ?? Size.Qword;
+                    var regEnum = (Registers64)_coloring[v1.Id];
+                    var reg = Registers.GetRegister(regEnum);
+                    reg.SetAlias(size);
+                    instr.Operand1 = reg;
                 }
-            }
 
-            // TODO: Temporary
-            foreach (var reg in context.GetReservedXmmRegisters())
-            {
-                var vregName = _currentXmmPairs[reg];
-                if (!IsLiveAt(vregName, instructions, i + 1))
+                if (instr.Operand2 is VirtualRegister v2)
                 {
-                    context.FreeRegister(reg);
-                    _currentXmmPairs.Remove(reg);
+                    var size = instr.GetOperand2Constraint() ?? Size.Qword;
+                    var regEnum = (Registers64)_coloring[v2.Id];
+                    var reg = Registers.GetRegister(regEnum);
+                    reg.SetAlias(size);
+                    instr.Operand2 = reg;
                 }
+
+                result.Add(instr);
             }
         }
         return result;
     }
 
-    private static IRegister MapToRealRegister(Context context, VirtualRegister vreg, Size size)
+    public void ComputeLiveness()
     {
-        if (!_mapping.ContainsKey(vreg.Name))
+        bool changed;
+        do
         {
-            if (vreg.IsFloat)
+            changed = false;
+            foreach (var block in _blocks)
             {
-                var xmmReg = new XmmRegister(context.ReserveNextXmmRegister());
-                _mapping.Add(vreg.Name, xmmReg);
-                if (!_currentXmmPairs.TryAdd(xmmReg.Enum, vreg.Name))
+                // liveOut[B] = ⋃ liveIn[S] for all successors S of B
+                // liveIn[B]  = uses[B] ∪ (liveOut[B] − defs[B])
+
+                var newLiveOut = new HashSet<int>(block.Successors.SelectMany(s => s.LiveIn));
+
+                var newLiveIn = new HashSet<int>(newLiveOut);
+                foreach (var def in block.Defs)
                 {
-                    _currentXmmPairs[xmmReg.Enum] = vreg.Name;
+                    newLiveIn.Remove(def);
                 }
+                foreach (var use in block.Uses)
+                {
+                    newLiveIn.Add(use);
+                }
+
+                if (!newLiveIn.SetEquals(block.LiveIn) || !newLiveOut.SetEquals(block.LiveOut))
+                {
+                    changed = true;
+                }
+
+                block.LiveIn = newLiveIn;
+                block.LiveOut = newLiveOut;
+            }
+        } while (changed);
+    }
+
+    public InterferenceGraph BuildInterferenceGraph()
+    {
+        var graph = new InterferenceGraph();
+
+        foreach (var block in _blocks)
+        {
+            var live = new HashSet<int>(block.LiveOut);
+
+            foreach (var def in block.Defs)
+            {
+                foreach (var l in live)
+                {
+                    graph.AddNode(def);
+                    graph.AddNode(l);
+                    graph.AddEdge(def, l);
+                }
+            }
+        }
+
+        return graph;
+    }
+
+    private Stack<int> _selectStack = new();
+    private HashSet<int> _spillCandidates = new();
+
+    /*
+     * while graph not empty:
+       if exists node n with degree < K:
+           push n onto stack
+           remove n from graph
+       else:
+           select spill candidate s
+           push s onto stack (marked as spill)
+           remove s from graph
+     */
+    // Marks nodes for coloring and spilling
+    //TODO: Rename?
+    public void Simplify(InterferenceGraph graph)
+    {
+        var copy = graph.Copy();
+
+        while (!copy.IsEmpty)
+        {
+            if (copy.TryGetNode(_k - 1, out var node))
+            {
+                _selectStack.Push(node);
+                copy.RemoveNode(node);
             }
             else
             {
-                var reg = context.ReserveNextRegister();
-                reg.SetAlias(size);
-                _mapping.Add(vreg.Name, reg);
+                var spillCandidate = copy.MaxDegreeNodes.ToList()[0];
+                _spillCandidates.Add(spillCandidate);
+                copy.RemoveNode(spillCandidate);
+            }
+        }
+    }
 
-                if (!_currentPairs.TryAdd(reg.BaseReg, vreg.Name))
+    private Dictionary<int, int> _coloring = new();
+    // private Dictionary<int, int> _coloring = new();
+
+    public void Select(InterferenceGraph graph)
+    {
+        // var coloring = new Dictionary<int, int>();
+
+        while (_selectStack.Count > 0)
+        {
+            var node = _selectStack.Pop();
+
+            // Track which colors are blocked
+            bool[] used = new bool[_k];
+
+            foreach (int neighbor in graph.Neighbors(node))
+            {
+                if (_coloring.TryGetValue(neighbor, out int color))
                 {
-                    _currentPairs[reg.BaseReg] = vreg.Name;
+                    used[color] = true;
                 }
             }
-        }
 
-        return _mapping[vreg.Name];
-    }
-
-    public static bool IsLiveAt(string vregName, /* this should be a BB?? */ List<Instruction> instructions, int atIndex)
-    {
-        for (var i = atIndex; i < instructions.Count; i++)
-        {
-            var vregs = instructions[i].GetVirtualRegisters();
-            for (var j = 0; j < vregs.Count; j++)
+            int chosenColor = -1;
+            for (int c = 0; c < _k; c++)
             {
-                if(vregs[j].Name == vregName) return true;
+                if (!used[c])
+                {
+                    chosenColor = c;
+                    break;
+                }
+            }
+
+            if (chosenColor == -1)
+            {
+                // No register available
+                _spillCandidates.Add(node);
+            }
+            else
+            {
+                _coloring[node] = chosenColor;
             }
         }
-        return false;
     }
 
-    private static void DebugLog(int i, Dictionary<string, Register> result, Dictionary<Register, string> currentPairs)
+
+    // true == free
+    private readonly Dictionary<Registers64, bool> _registerDict = new()
     {
-        Console.WriteLine($"i: {i}");
-        Console.WriteLine("result:");
-        foreach (var p in result)
-        {
-            Console.WriteLine($"[{p.Key}, {p.Value.Name}]");
-        }
-        Console.WriteLine("--------");
-        Console.WriteLine("currentPairs:");
-        foreach (var p in currentPairs)
-        {
-            Console.WriteLine($"[{p.Key.Name}, {p.Value}]");
-        }
-        Console.WriteLine("-------");
-    }
+        // Volatile registers
+        { Registers64.R11, true },
+        { Registers64.R10, true },
+        //------TODO: These are argument registers as well!
+        { Registers64.R9, true },
+        { Registers64.R8, true },
+        { Registers64.Rcx, true },
+        { Registers64.Rdx, true },
+        //--------
+
+        // Add register saving mechanism to allocator.
+        // Non-volatile registers
+        { Registers64.Rbx, true },
+        { Registers64.R12, true },
+        { Registers64.R13, true },
+        { Registers64.R14, true },
+        { Registers64.R15, true },
+
+        //TODO: Add even more registers?
+    };
+
+    private Dictionary<XmmRegisters, bool> _xmmRegisterDict = new()
+    {
+        //TODO: Improve reg allocator so these could also be used
+        // ------ -Argument registers
+        // { Registers.Xmm0, true },
+        // { Registers.Xmm1, true },
+        // { Registers.Xmm2, true },
+        // { Registers.Xmm3, true },
+        // { Registers.Xmm4, true },
+        // { Registers.Xmm5, true },
+        // { Registers.Xmm6, true },
+        // { Registers.Xmm7, true },
+        // --------------------------
+        { XmmRegisters.Xmm8, true },
+        { XmmRegisters.Xmm9, true },
+        { XmmRegisters.Xmm10, true },
+        { XmmRegisters.Xmm11, true },
+        { XmmRegisters.Xmm12, true },
+        { XmmRegisters.Xmm13, true },
+        { XmmRegisters.Xmm14, true },
+        { XmmRegisters.Xmm15, true },
+    };
 }

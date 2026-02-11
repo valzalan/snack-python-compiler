@@ -51,13 +51,6 @@ public class IrContext
     {
         return new Label(GetNewLocalLabelName());
     }
-    
-    // private int _tempVarCount;
-    // public string GetNewTempVarName() => $"temp{_tempVarCount++}";
-    
-    
-    public Label CurrentLoopEndLabel;
-    public Label CurrentNextLoopLabel;
 
     public BasicBlock CurrentLoopEndBlock;
     public BasicBlock CurrentNextLoopBlock;
