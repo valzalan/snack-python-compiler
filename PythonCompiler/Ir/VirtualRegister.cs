@@ -28,13 +28,18 @@ public class VirtualRegister : IRegister
     {
         Id = _virtualRegisterCount++;
         IsFloat = isFloat;
+        RegisterClass = isFloat ? RegisterClass.Xmm : RegisterClass.Gpr;
         Name = $"v{Id}";
     }
 
     public readonly int Id;
-    //TODO: Use RegisterClass?
+
+    //TODO: Remove?
     public bool IsFloat;
+
+    public RegisterClass RegisterClass;
     public string Name { get; }
+    public Size Size { get; set; } = Size.Qword;
 
     //TODO: Remove the toStrings!
     public override string ToString() => Name;

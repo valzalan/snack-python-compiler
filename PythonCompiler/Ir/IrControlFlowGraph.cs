@@ -1,19 +1,19 @@
 namespace PythonCompiler.Ir;
 
-public class ControlFlowGraph<T>
+public class IrControlFlowGraph
 {
-    public T Entry { get; }
+    public BasicBlock Entry { get; }
 
-    public readonly HashSet<T> Blocks = [];
+    public readonly HashSet<BasicBlock> Blocks = [];
 
-    public ControlFlowGraph(T entry)
+    public IrControlFlowGraph(BasicBlock entry)
     {
         Entry = entry;
 
         AddBlock(entry);
     }
 
-    public void AddBlock(T block)
+    public void AddBlock(BasicBlock block)
     {
         Blocks.Add(block);
     }

@@ -57,6 +57,8 @@ public class InterferenceGraph
         MaxDegreeNodes = nodes;
     }
 
+    public bool ContainsNode(int n) => _edges.ContainsKey(n);
+
     public HashSet<int> Neighbors(int n) => _edges[n];
 
     public bool IsEmpty => _edges.Count == 0;

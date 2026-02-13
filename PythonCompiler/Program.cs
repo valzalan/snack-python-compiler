@@ -68,17 +68,17 @@ astResult = ast.parse(content)";
         }
         File.WriteAllText(irFilePath, irFileContent);
 
-
         var codeGen = new CodeGenerator();
         codeGen.Lower(mainFunction);
 
         var gprRegalloc = new RegisterAllocator(RegisterClass.Gpr);
-        // var xmmRegalloc = new RegisterAllocator2(RegisterClass.Xmm);
+        var xmmRegalloc = new RegisterAllocator(RegisterClass.Xmm);
 
-        // var allocatedInstructions = RegisterAllocator.Allocate(codeGen.Context, codeGen.GetLinearInstructionList());
-        var allocatedInstructions = gprRegalloc.Allocate(codeGen.GetBlocks());
+        var machineCfg = codeGen.GetMachineCfg();
+        gprRegalloc.Allocate(machineCfg);
+        xmmRegalloc.Allocate(machineCfg);
 
-        var mainSubroutine = new Subroutine("_main", allocatedInstructions);
+        var mainSubroutine = new Subroutine("_main", machineCfg.GetLinearInstructionList());
 
         mainSubroutine.Instructions.Insert(0, new Instruction(AsmOp.Call, AssemblyEmitter.StartRuntimeLabel));
         var index = mainSubroutine.Instructions.Count - 1;
@@ -92,10 +92,12 @@ astResult = ast.parse(content)";
         {
             var funcCodegen = new CodeGenerator();
             funcCodegen.Lower(func);
-            var funcRegalloc = new RegisterAllocator(RegisterClass.Gpr);
-            var funcAlloc = funcRegalloc.Allocate(funcCodegen.GetBlocks());
-            // var funcAlloc = RegisterAllocator.Allocate(funcCodegen.Context, funcCodegen.GetLinearInstructionList());
-            var funcSubroutine = new Subroutine(func.Name, funcAlloc);
+            var funcCfg = funcCodegen.GetMachineCfg();
+
+            gprRegalloc.Allocate(funcCfg);
+            xmmRegalloc.Allocate(funcCfg);
+
+            var funcSubroutine = new Subroutine(func.Name, funcCfg.GetLinearInstructionList());
             var funcStackSize = Math.Abs(funcCodegen.Context.CurrentOffset);
             funcSubroutine.SetupStackFrame(funcStackSize);
             funcSubroutines.Add(funcSubroutine);

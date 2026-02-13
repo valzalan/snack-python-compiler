@@ -10,6 +10,16 @@ namespace PythonCompiler.Codegen;
     - Blocks: used only for analysis
  */
 
+/*
+ * The Algorithm (Chaitin’s Algorithm):
+        Liveness Analysis: Determine active variables at each program point.
+        Build Graph: Create the interference graph.
+        Coalescing: Remove redundant move instructions (eg.: a = b) by merging non-interfering nodes.
+        Simplify: Remove nodes with degree < K and push onto a stack.
+        Spill: If all nodes have degree >= K, pick a node to spill, remove it, and push onto the stack.
+        Select: Pop nodes from the stack and assign colors, ensuring no conflicts.
+ */
+
 //NOTE: Register allocation happens AFTER instruction selection and lowering to machine instr.
 
 public class RegisterAllocator
@@ -17,6 +27,7 @@ public class RegisterAllocator
     //TODO: LiveOut sets are probably not correct, check again later
     public RegisterAllocator(RegisterClass registerClass)
     {
+        _registerClass = registerClass;
         if (registerClass == RegisterClass.Gpr)
         {
             // rbx r12 r13 r14 r15
@@ -29,72 +40,73 @@ public class RegisterAllocator
         }
     }
 
-    int _k;
-    // ControlFlowGraph<MachineBasicBlock> _cfg;
-    private List<MachineBasicBlock> _blocks;
+    private int _k;
+    private RegisterClass _registerClass;
+    private MachineControlFlowGraph _cfg;
 
-    public List<Instruction> Allocate(List<MachineBasicBlock> blocks)
+    public void Allocate(MachineControlFlowGraph cfg)
     {
-        _blocks = blocks;
-        // _cfg = cfg;
+        _coloring.Clear();
+        _selectStack.Clear();
+        _spillCandidates.Clear();
+
+        // _blocks = blocks;
+        _cfg = cfg;
         // while (true)
         // {
                 ComputeLiveness();
                 DebugPrintBlocks();
-                var graph = BuildInterferenceGraph();
+                var graph = BuildInterferenceGraph2();
                 Simplify(graph);
                 Select(graph);
         //     if (!HasSpills)
-                    return Finish();
+                    Replace();
         //
         //     RewriteProgram();
         // }
-        return null;
     }
 
     private void DebugPrintBlocks()
     {
-        foreach (var block in _blocks)
+        foreach (var block in _cfg.Blocks)
         {
             block.PrintDebugHeader();
             block.PrintInstructions();
         }
     }
 
-    public List<Instruction> Finish()
+    private IRegister GetRealRegisterFor(VirtualRegister vreg)
     {
-        var result = new List<Instruction>();
-        foreach (var mbb in _blocks)
+        var color = _coloring[vreg.Id];
+        if (_registerClass == RegisterClass.Xmm)
         {
-            if (mbb.Label != null)
-            {
-                result.Add(new Instruction(AsmOp.Label, mbb.Label));
-            }
+            return Registers.GetXmmRegister((XmmRegisters) color);
+        }
+        else
+        {
+            var reg = Registers.GetRegister((Registers64) color);
+            reg.SetAlias(vreg.Size);
+            return reg;
+        }
+    }
 
+    public void Replace()
+    {
+        foreach (var mbb in _cfg.Blocks)
+        {
             foreach (var instr in mbb.Instructions)
             {
-                if (instr.Operand1 is VirtualRegister v1)
+                if (instr.Operand1 is VirtualRegister v1 && v1.RegisterClass == _registerClass)
                 {
-                    var size = instr.GetOperand1Constraint() ?? Size.Qword;
-                    var regEnum = (Registers64)_coloring[v1.Id];
-                    var reg = Registers.GetRegister(regEnum);
-                    reg.SetAlias(size);
-                    instr.Operand1 = reg;
+                    instr.Operand1 = GetRealRegisterFor(v1);
                 }
 
-                if (instr.Operand2 is VirtualRegister v2)
+                if (instr.Operand2 is VirtualRegister v2 && v2.RegisterClass == _registerClass)
                 {
-                    var size = instr.GetOperand2Constraint() ?? Size.Qword;
-                    var regEnum = (Registers64)_coloring[v2.Id];
-                    var reg = Registers.GetRegister(regEnum);
-                    reg.SetAlias(size);
-                    instr.Operand2 = reg;
+                    instr.Operand2 = GetRealRegisterFor(v2);
                 }
-
-                result.Add(instr);
             }
         }
-        return result;
     }
 
     public void ComputeLiveness()
@@ -103,7 +115,7 @@ public class RegisterAllocator
         do
         {
             changed = false;
-            foreach (var block in _blocks)
+            foreach (var block in _cfg.Blocks)
             {
                 // liveOut[B] = ⋃ liveIn[S] for all successors S of B
                 // liveIn[B]  = uses[B] ∪ (liveOut[B] − defs[B])
@@ -131,11 +143,21 @@ public class RegisterAllocator
         } while (changed);
     }
 
+    // live = LiveOut(block)
+    //
+    // walk instructions backward:
+    //      for each instruction:
+    //          for each def d:
+    //              for each l in live:
+    //                  add edge(d, l)
+    //
+    //          live.remove(defs)
+    //          live.add(uses)
     public InterferenceGraph BuildInterferenceGraph()
     {
         var graph = new InterferenceGraph();
 
-        foreach (var block in _blocks)
+        foreach (var block in _cfg.Blocks)
         {
             var live = new HashSet<int>(block.LiveOut);
 
@@ -146,6 +168,43 @@ public class RegisterAllocator
                     graph.AddNode(def);
                     graph.AddNode(l);
                     graph.AddEdge(def, l);
+                }
+            }
+        }
+
+        return graph;
+    }
+
+    public InterferenceGraph BuildInterferenceGraph2()
+    {
+        var graph = new InterferenceGraph();
+
+        foreach (var block in _cfg.Blocks)
+        {
+            var live = new HashSet<int>(block.LiveOut);
+
+            for (var i = block.Instructions.Count - 1; i >= 0; i--)
+            {
+                var inst = block.Instructions[i];
+
+                foreach (var def in inst.Defs)
+                {
+                    foreach (var l in live)
+                    {
+                        graph.AddNode(def);
+                        graph.AddNode(l);
+                        graph.AddEdge(def, l);
+                    }
+                }
+
+                foreach (var def in inst.Defs)
+                {
+                    live.Remove(def);
+                }
+
+                foreach (var use in inst.Uses)
+                {
+                    live.Add(use);
                 }
             }
         }
@@ -186,32 +245,47 @@ public class RegisterAllocator
                 copy.RemoveNode(spillCandidate);
             }
         }
+
+        //TODO: What is this?
+        foreach (var block in _cfg.Blocks)
+        {
+            foreach (var instr in block.Instructions)
+            {
+                foreach (var vreg in instr.GetVirtualRegisters())
+                {
+                    if (!_selectStack.Contains(vreg.Id) && !_spillCandidates.Contains(vreg.Id))
+                    {
+                        _selectStack.Push(vreg.Id);
+                    }
+                }
+            }
+        }
     }
 
     private Dictionary<int, int> _coloring = new();
-    // private Dictionary<int, int> _coloring = new();
 
     public void Select(InterferenceGraph graph)
     {
-        // var coloring = new Dictionary<int, int>();
-
         while (_selectStack.Count > 0)
         {
             var node = _selectStack.Pop();
 
             // Track which colors are blocked
-            bool[] used = new bool[_k];
+            var used = new bool[_k];
 
-            foreach (int neighbor in graph.Neighbors(node))
+            if (graph.ContainsNode(node))
             {
-                if (_coloring.TryGetValue(neighbor, out int color))
+                foreach (var neighbor in graph.Neighbors(node))
                 {
-                    used[color] = true;
+                    if (_coloring.TryGetValue(neighbor, out var color))
+                    {
+                        used[color] = true;
+                    }
                 }
             }
 
-            int chosenColor = -1;
-            for (int c = 0; c < _k; c++)
+            var chosenColor = -1;
+            for (var c = 0; c < _k; c++)
             {
                 if (!used[c])
                 {
@@ -232,6 +306,46 @@ public class RegisterAllocator
         }
     }
 
+
+    //TODO: These might not be needed:
+    private Registers64 ReserveNextRegister()
+    {
+        var regEnum = _registerDict.First(pair => pair.Value).Key;
+        _registerDict[regEnum] = false;
+        // return Registers.GetRegister(regEnum);
+        return regEnum;
+    }
+
+    private bool FreeRegisterAvailable()
+    {
+        return _registerDict.Any(pair => pair.Value);
+    }
+
+    private XmmRegisters ReserveNextXmmRegister()
+    {
+        var regEnum = _xmmRegisterDict.First(pair => pair.Value).Key;
+        _xmmRegisterDict[regEnum] = false;
+        // return Registers.GetXmmRegister(regEnum);
+        return regEnum;
+    }
+
+    private bool FreeXmmRegAvailable()
+    {
+        return _xmmRegisterDict.Any(pair => pair.Value);
+    }
+
+    private void FreeAllRegisters()
+    {
+        foreach (var key in _registerDict.Keys)
+        {
+            _registerDict[key] = true;
+        }
+
+        foreach (var key in _xmmRegisterDict.Keys)
+        {
+            _xmmRegisterDict[key] = true;
+        }
+    }
 
     // true == free
     private readonly Dictionary<Registers64, bool> _registerDict = new()

@@ -37,11 +37,5 @@ public enum IrOp
     Cmp,
     Fcmp,
     Return,
-
-    //TODO: Shouldn't be an ir op
-    Push,
-    Pop,
-    Move,
-
     Convert,
 }

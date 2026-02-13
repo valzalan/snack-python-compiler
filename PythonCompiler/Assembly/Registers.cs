@@ -30,14 +30,7 @@ public enum Registers64
 
 public enum XmmRegisters
 {
-    Xmm0,
-    Xmm1,
-    Xmm2,
-    Xmm3,
-    Xmm4,
-    Xmm5,
-    Xmm6,
-    Xmm7,
+    //TODO: This enum's order shouldn't matter, regalloc needs a way to get register colors properly
     Xmm8,
     Xmm9,
     Xmm10,
@@ -46,6 +39,16 @@ public enum XmmRegisters
     Xmm13,
     Xmm14,
     Xmm15,
+
+
+    Xmm0,
+    Xmm1,
+    Xmm2,
+    Xmm3,
+    Xmm4,
+    Xmm5,
+    Xmm6,
+    Xmm7,
 }
 
 public static class Registers
@@ -320,6 +323,62 @@ public static class Registers
 
     #endregion
 
+    public static XmmRegister GetXmmRegister(XmmRegisters xmmReg)
+    {
+        switch (xmmReg)
+        {
+            case XmmRegisters.Xmm0:
+                return Xmm0;
+                break;
+            case XmmRegisters.Xmm1:
+                return Xmm1;
+                break;
+            case XmmRegisters.Xmm2:
+                return Xmm2;
+                break;
+            case XmmRegisters.Xmm3:
+                return Xmm3;
+                break;
+            case XmmRegisters.Xmm4:
+                return Xmm4;
+                break;
+            case XmmRegisters.Xmm5:
+                return Xmm5;
+                break;
+            case XmmRegisters.Xmm6:
+                return Xmm6;
+                break;
+            case XmmRegisters.Xmm7:
+                return Xmm7;
+                break;
+            case XmmRegisters.Xmm8:
+                return Xmm8;
+                break;
+            case XmmRegisters.Xmm9:
+                return Xmm9;
+                break;
+            case XmmRegisters.Xmm10:
+                return Xmm10;
+                break;
+            case XmmRegisters.Xmm11:
+                return Xmm11;
+                break;
+            case XmmRegisters.Xmm12:
+                return Xmm12;
+                break;
+            case XmmRegisters.Xmm13:
+                return Xmm13;
+                break;
+            case XmmRegisters.Xmm14:
+                return Xmm14;
+                break;
+            case XmmRegisters.Xmm15:
+                return Xmm15;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(xmmReg), xmmReg, null);
+        }
+    }
     public static Register GetRegister(Registers64 reg)
     {
         switch (reg)

@@ -5,8 +5,7 @@ namespace PythonCompiler.Ir;
 
 /// <summary>
 /// Context used when generating IR instructions.
-/// Holds a dictionary of variables, tracks stack offsets, labels used for break and continue statements,
-/// virtual register and local label counts. (Although tracking offsets shouldn't be a responsibility here?)
+/// Holds a dictionary of variables, tracks stack offsets, blocks used for break and continue statements,
 /// </summary>
 
 public class IrContext

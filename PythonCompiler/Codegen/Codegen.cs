@@ -1,10 +1,5 @@
 using PythonCompiler.Assembly;
 using PythonCompiler.Ir;
-using PythonCompiler.PythonAst;
-using Call = PythonCompiler.Ir.Call;
-using Convert = PythonCompiler.Ir.Convert;
-using Load = PythonCompiler.Ir.Load;
-using Store = PythonCompiler.Ir.Store;
 
 namespace PythonCompiler.Codegen;
 
@@ -14,13 +9,11 @@ namespace PythonCompiler.Codegen;
 
 public class CodeGenerator
 {
-    private Dictionary<string, Register> _registerMap = new();
     private Dictionary<string, MemoryLocation> _memoryMap = new();
 
     public Context Context = new();
 
     private MachineBasicBlock _currentMachineBlock;
-    // public HashSet<MachineBasicBlock> Blocks = [];
     private Dictionary<int, MachineBasicBlock> _machineBlocks = new();
 
     private List<BasicBlock> _irBlocks = [];
@@ -28,29 +21,12 @@ public class CodeGenerator
     private BasicBlock _currentIrBlock;
     private int _currentBlockIndex;
 
-    // public List<Instruction> Instructions = [];
+    private IrControlFlowGraph _irCfg;
+    private MachineControlFlowGraph _machineCfg;
 
-    public List<Instruction> GetLinearInstructionList()
+    public MachineControlFlowGraph GetMachineCfg()
     {
-        var result = new List<Instruction>();
-        foreach (var mbb in _machineBlocks.Values)
-        {
-            if (mbb.Label != null)
-            {
-                result.Add(new Instruction(AsmOp.Label, mbb.Label));
-            }
-
-            foreach (var instr in mbb.Instructions)
-            {
-                result.Add(instr);
-            }
-        }
-        return result;
-    }
-
-    public List<MachineBasicBlock> GetBlocks()
-    {
-        return _machineBlocks.Values.ToList();
+        return _machineCfg;
     }
     
     public void Emit(Instruction instruction)
@@ -135,10 +111,10 @@ public class CodeGenerator
 
     public void Lower(IrFunction function)
     {
-        var cfg = function.Cfg;
-        _irBlocks.AddRange(cfg.Blocks);
+        _irCfg = function.Cfg;
+        _irBlocks.AddRange(_irCfg.Blocks);
 
-        foreach (var bb in cfg.Blocks)
+        foreach (var bb in _irCfg.Blocks)
         {
             MapNamesToAddresses(bb.Instructions);
         }
@@ -150,6 +126,9 @@ public class CodeGenerator
             _currentBlockIndex = i;
             Lower(bb);
         }
+
+        var entryMBB = _machineBlocks[_irCfg.Entry.Id];
+        _machineCfg = new MachineControlFlowGraph(entryMBB);
 
         foreach (var pair in _machineBlocks)
         {
@@ -165,23 +144,10 @@ public class CodeGenerator
                 var mbb = _machineBlocks[predecessor.Id];
                 pair.Value.AddPredecessor(mbb);
             }
+
+            _machineCfg.AddBlock(pair.Value);
         }
     }
-
-    // public void Lower(List<BasicBlock> bbs)
-    // {
-    //     _blocks = bbs;
-    //
-    //     //TODO: Block layout?
-    //     //TODO: Simplify bbs?
-    //
-    //     for (var i = 0; i < bbs.Count; i++)
-    //     {
-    //         var bb = bbs[i];
-    //         _currentBlockIndex = i;
-    //         Lower(bb);
-    //     }
-    // }
 
     public void Lower(BasicBlock bb)
     {
@@ -218,11 +184,8 @@ public class CodeGenerator
             case IrOp.Br:
                 GenBr((Br) ir);
                 break;
-            case IrOp.Move:
-                // GenMove(ir);
-                break;
             case IrOp.Add:
-                GenAdd((Add) ir);
+                GenAdd((Ir.Add) ir);
                 break;
             case IrOp.Fadd:
                 GenFAdd((Fadd) ir);
@@ -243,25 +206,25 @@ public class CodeGenerator
                 GenBitXor((BitXor) ir);
                 break;
             case IrOp.And:
-                GenAnd((And) ir);
+                GenAnd((Ir.And) ir);
                 break;
             case IrOp.Or:
-                GenOr((Or) ir);
+                GenOr((Ir.Or) ir);
                 break;
             case IrOp.Load:
-                GenLoad((Load) ir);
+                GenLoad((Ir.Load) ir);
                 break;
             case IrOp.Store:
-                GenStore((Store) ir);
+                GenStore((Ir.Store) ir);
                 break;
             case IrOp.Convert:
-                GenConvert((Convert) ir);
+                GenConvert((Ir.Convert) ir);
                 break;
             case IrOp.Call:
-                GenCall((Call) ir);
+                GenCall((Ir.Call) ir);
                 break;
             case IrOp.Sub:
-                GenSub((Sub) ir);
+                GenSub((Ir.Sub) ir);
                 break;
             case IrOp.Fsub:
                 GenFSub((Fsub) ir);
@@ -285,55 +248,50 @@ public class CodeGenerator
                 GenRshift((Rshift) ir);
                 break;
             case IrOp.Neg:
-                GenNeg((Neg) ir);
+                GenNeg((Ir.Neg) ir);
                 break;
             case IrOp.Fneg:
                 GenFneg((FNeg) ir);
                 break;
             case IrOp.Not:
-                GenNot((Not) ir);
+                GenNot((Ir.Not) ir);
                 break;
             case IrOp.Invert:
                 GenInvert((Invert) ir);
                 break;
             case IrOp.Cmp:
-                GenCmp((Cmp) ir);
+                GenCmp((Ir.Cmp) ir);
                 break;
             case IrOp.Fcmp:
                 GenFcmp((Fcmp) ir);
                 break;
-            // case IrOp.Push:
-            // {
-            //     Emit(AsmOp.Push, ir.Operands[0]);
-            //     break;
-            // }
-            // case IrOp.Pop:
-            // {
-            //     Emit(AsmOp.Pop, ir.Operands[0]);
-            //     break;
-            // }
             case IrOp.Return:
-                GenReturn((Ret) ir);
+                GenReturn((Ir.Ret) ir);
                 break;
             default:
                 throw new NotImplementedException();
         }
     }
 
-    private void GenReturn(Ret ret)
+    private void GenReturn(Ir.Ret ret)
     {
         if (!ret.IsVoid)
         {
-            var isFloat = ret.Type == PyType.Float;
-            var op = isFloat ? AsmOp.Movss : AsmOp.Mov;
-            var retReg = Registers.GetRetRegister(isFloat);
-            Emit(op, retReg, ret.Operand1);
+            if (ret.Type == PyType.Float)
+            {
+                Emit(new Movss(Registers.Xmm0, ret.Operand1));
+            }
+            else
+            {
+                Emit(new Mov(Registers.RAX, ret.Operand1));
+            }
         }
 
-        Emit(AsmOp.Ret);
+        // Emit(AsmOp.Ret);
+        Emit(new Assembly.Ret());
     }
 
-    private void GenCall(Call call)
+    private void GenCall(Ir.Call call)
     {
         for (var i = 0; i < call.Arguments.Count; i++)
         {
@@ -379,72 +337,94 @@ public class CodeGenerator
     // movss   xmm0, DWORD PTR [rbp-16]
     // ucomiss xmm0, DWORD PTR [rbp-12]
     // je      .L4
-    private void GenCmp(Cmp cmp)
+    private void GenCmp(Ir.Cmp irCmp)
     {
         // Emit a comparison that sets flags
-        Emit(AsmOp.Cmp, cmp.Operand1, cmp.Operand2);
+        Emit(new Assembly.Cmp(irCmp.Operand1, irCmp.Operand2));
+        // Emit(AsmOp.Cmp, irCmp.Operand1, irCmp.Operand2);
         // Materialize a boolean value from those flags
-        Emit(new Setcc(cmp.Condition, cmp.Result));
+        Emit(new Setcc(irCmp.Condition, irCmp.Result));
     }
 
     private void GenFcmp(Fcmp fcmp)
     {
         // Emit a comparison that sets flags
-        Emit(AsmOp.Comiss, fcmp.Operand1, fcmp.Operand2);
+        // Emit(AsmOp.Comiss, fcmp.Operand1, fcmp.Operand2);
+        Emit(new Comiss(fcmp.Operand1, fcmp.Operand2));
         // Materialize a boolean value from those flags
         Emit(new Setcc(fcmp.Condition, fcmp.Result));
     }
     
-    private void GenOr(Or or)
+    private void GenOr(Ir.Or or)
     {
-        Emit(AsmOp.Or, or.Operand1, or.Operand2);
-        Emit(AsmOp.Mov, or.Result, or.Operand1);
+        // Emit(AsmOp.Or, or.Operand1, or.Operand2);
+        Emit(new Assembly.Or(or.Operand1, or.Operand2));
+        // Emit(AsmOp.Mov, or.Result, or.Operand1);
+        Emit(new Mov(or.Result, or.Operand1));
     }
     
-    private void GenAnd(And and)
+    private void GenAnd(Ir.And and)
     {
-        Emit(AsmOp.And, and.Operand1, and.Operand2);
-        Emit(AsmOp.Mov, and.Result, and.Operand1);
+        // Emit(AsmOp.And, and.Operand1, and.Operand2);
+        Emit(new Assembly.And(and.Operand1, and.Operand2));
+        // Emit(AsmOp.Mov, and.Result, and.Operand1);
+        Emit(new Mov(and.Result, and.Operand1));
     }
 
     private void GenRshift(Rshift rshift)
     {
-        Emit(AsmOp.Mov, Registers.RCX, rshift.Operand2);
-        Emit(AsmOp.Sar, rshift.Operand1, Registers.CL);
-        Emit(AsmOp.Mov, rshift.Result, rshift.Operand1);
+        // Emit(AsmOp.Mov, Registers.RCX, rshift.Operand2);
+        Emit(new Mov(Registers.RCX, rshift.Operand2));
+        // Emit(AsmOp.Sar, rshift.Operand1, Registers.CL);
+        Emit(new Sar(rshift.Operand1));
+        // Emit(AsmOp.Mov, rshift.Result, rshift.Operand1);
+        Emit(new Mov(rshift.Result, rshift.Operand1));
     }
 
     private void GenLshift(Lshift lshift)
     {
-        Emit(AsmOp.Mov, Registers.RCX, lshift.Operand2);
-        Emit(AsmOp.Sal, lshift.Operand1, Registers.CL);
-        Emit(AsmOp.Mov, lshift.Result, lshift.Operand1);
+        // Emit(AsmOp.Mov, Registers.RCX, lshift.Operand2);
+        Emit(new Mov(Registers.RCX, lshift.Operand2));
+        // Emit(AsmOp.Sal, lshift.Operand1, Registers.CL);
+        Emit(new Sal(lshift.Operand1));
+        // Emit(AsmOp.Mov, lshift.Result, lshift.Operand1);
+        Emit(new Mov(lshift.Result, lshift.Operand1));
     }
     
     private void GenBitXor(BitXor bitXor)
     {
-        Emit(AsmOp.Xor, bitXor.Operand1, bitXor.Operand2);
-        Emit(AsmOp.Mov, bitXor.Result, bitXor.Operand1);
+        // Emit(AsmOp.Xor, bitXor.Operand1, bitXor.Operand2);
+        Emit(new Xor(bitXor.Operand1, bitXor.Operand2));
+        // Emit(AsmOp.Mov, bitXor.Result, bitXor.Operand1);
+        Emit(new Mov(bitXor.Result, bitXor.Operand1));
     }
 
     private void GenBitOr(BitOr bitOr)
     {
-        Emit(AsmOp.Or, bitOr.Operand1, bitOr.Operand2);
-        Emit(AsmOp.Mov, bitOr.Result, bitOr.Operand1);
+        // Emit(AsmOp.Or, bitOr.Operand1, bitOr.Operand2);
+        Emit(new Assembly.Or(bitOr.Operand1, bitOr.Operand2));
+        // Emit(AsmOp.Mov, bitOr.Result, bitOr.Operand1);
+        Emit(new Mov(bitOr.Result, bitOr.Operand1));
     }
 
     private void GenBitAnd(BitAnd bitAnd)
     {
-        Emit(AsmOp.And, bitAnd.Operand1, bitAnd.Operand2);
-        Emit(AsmOp.Mov, bitAnd.Result, bitAnd.Operand1);
+        // Emit(AsmOp.And, bitAnd.Operand1, bitAnd.Operand2);
+        Emit(new Assembly.And(bitAnd.Operand1, bitAnd.Operand2));
+        // Emit(AsmOp.Mov, bitAnd.Result, bitAnd.Operand1);
+        Emit(new Mov(bitAnd.Result, bitAnd.Operand1));
     }
 
     private void GenMod(Mod irMod)
     {
-        Emit(AsmOp.Mov, Registers.RAX, irMod.Operand1);
-        Emit(AsmOp.Cdq);
-        Emit(AsmOp.Idiv, irMod.Operand2);
-        Emit(AsmOp.Mov, irMod.Result, Registers.RDX);
+        // Emit(AsmOp.Mov, Registers.RAX, irMod.Operand1);
+        Emit(new Mov(Registers.RAX, irMod.Operand1));
+        // Emit(AsmOp.Cdq);
+        Emit(new Cdq());
+        // Emit(AsmOp.Idiv, irMod.Operand2);
+        Emit(new Idiv(irMod.Operand2));
+        // Emit(AsmOp.Mov, irMod.Result, Registers.RDX);
+        Emit(new Mov(irMod.Result, Registers.RDX));
     }
 
     private void GenFMod(Fmod irFmod)
@@ -454,36 +434,47 @@ public class CodeGenerator
 
     private void GenInvert(Invert invert)
     {
-        Emit(AsmOp.Not, invert.Operand1);
-        Emit(AsmOp.Mov, invert.Result, invert.Operand1);
+        // Emit(AsmOp.Not, invert.Operand1);
+        Emit(new Assembly.Not(invert.Operand1));
+        // Emit(AsmOp.Mov, invert.Result, invert.Operand1);
+        Emit(new Mov(invert.Result, invert.Operand1));
     }
 
-    private void GenNot(Not not)
+    private void GenNot(Ir.Not not)
     {
         var reg = new VirtualRegister();
         // Mask
-        Emit(AsmOp.Mov, reg, 1);
-        Emit(AsmOp.Xor, not.Operand1, reg);
-        Emit(AsmOp.Mov, not.Result, not.Operand1);
+        // Emit(AsmOp.Mov, reg, 1);
+        Emit(new Mov(reg, 1));
+        // Emit(AsmOp.Xor, not.Operand1, reg);
+        Emit(new Xor(not.Operand1, reg));
+        // Emit(AsmOp.Mov, not.Result, not.Operand1);
+        Emit(new Mov(not.Result, not.Operand1));
     }
 
-    private void GenNeg(Neg neg)
+    private void GenNeg(Ir.Neg neg)
     {
-        Emit(AsmOp.Neg, neg.Operand1);
-        Emit(AsmOp.Mov, neg.Result, neg.Operand1);
+        // Emit(AsmOp.Neg, neg.Operand1);
+        Emit(new Assembly.Neg(neg.Operand1));
+        // Emit(AsmOp.Mov, neg.Result, neg.Operand1);
+        Emit(new Mov(neg.Result, neg.Operand1));
     }
 
     private void GenFneg(FNeg fneg)
     {
         var reg = new VirtualRegister(true);
-        Emit(AsmOp.Movss, reg, AssemblyEmitter.SignBitMask32);
-        Emit(AsmOp.Xorps, fneg.Operand1, reg);
-        Emit(AsmOp.Movss, fneg.Result, fneg.Operand1);
+        // Emit(AsmOp.Movss, reg, AssemblyEmitter.SignBitMask32);
+        Emit(new Movss(reg, AssemblyEmitter.SignBitMask32));
+        // Emit(AsmOp.Xorps, fneg.Operand1, reg);
+        Emit(new Xorps(fneg.Operand1, reg));
+        // Emit(AsmOp.Movss, fneg.Result, fneg.Operand1);
+        Emit(new Movss(fneg.Result, fneg.Operand1));
     }
 
-    private void GenConvert(Convert convert)
+    private void GenConvert(Ir.Convert convert)
     {
         var op = GetConversionOp(convert.ResultType, convert.OperandType);
+        //TODO?::
         Emit(op, convert.Result, convert.Operand1);
     }
 
@@ -498,57 +489,75 @@ public class CodeGenerator
         throw new NotImplementedException();
     }
     
-    public void GenAdd(Add irAdd)
+    public void GenAdd(Ir.Add irAdd)
     {
-        Emit(AsmOp.Add, irAdd.Operand1, irAdd.Operand2);
-        Emit(AsmOp.Mov, irAdd.Result, irAdd.Operand1);
+        // Emit(AsmOp.Add, irAdd.Operand1, irAdd.Operand2);
+        Emit(new Assembly.Add(irAdd.Operand1, irAdd.Operand2));
+        // Emit(AsmOp.Mov, irAdd.Result, irAdd.Operand1);
+        Emit(new Mov(irAdd.Result, irAdd.Operand1));
     }
 
     public void GenFAdd(Fadd irFadd)
     {
-        Emit(AsmOp.Addss, irFadd.Operand1, irFadd.Operand2);
-        Emit(AsmOp.Movss, irFadd.Result, irFadd.Operand1);
+        // Emit(AsmOp.Addss, irFadd.Operand1, irFadd.Operand2);
+        Emit(new Addss(irFadd.Operand1, irFadd.Operand2));
+        // Emit(AsmOp.Movss, irFadd.Result, irFadd.Operand1);
+        Emit(new Movss(irFadd.Result, irFadd.Operand1));
     }
     
-    public void GenSub(Sub irSub)
+    public void GenSub(Ir.Sub irSub)
     {
-        Emit(AsmOp.Sub, irSub.Operand1, irSub.Operand2);
-        Emit(AsmOp.Mov, irSub.Result, irSub.Operand1);
+        // Emit(AsmOp.Sub, irSub.Operand1, irSub.Operand2);
+        Emit(new Assembly.Sub(irSub.Operand1, irSub.Operand2));
+        // Emit(AsmOp.Mov, irSub.Result, irSub.Operand1);
+        Emit(new Mov(irSub.Result, irSub.Operand1));
     }
 
     public void GenFSub(Fsub irFsub)
     {
-        Emit(AsmOp.Subss, irFsub.Operand1, irFsub.Operand2);
-        Emit(AsmOp.Movss, irFsub.Result, irFsub.Operand1);
+        // Emit(AsmOp.Subss, irFsub.Operand1, irFsub.Operand2);
+        Emit(new Subss(irFsub.Operand1, irFsub.Operand2));
+        // Emit(AsmOp.Movss, irFsub.Result, irFsub.Operand1);
+        Emit(new Movss(irFsub.Result, irFsub.Operand1));
     }
 
     public void GenMult(Mult irMult)
     {
-        Emit(AsmOp.Imul, irMult.Operand1, irMult.Operand2);
-        Emit(AsmOp.Mov, irMult.Result, irMult.Operand1);
+        // Emit(AsmOp.Imul, irMult.Operand1, irMult.Operand2);
+        Emit(new Imul(irMult.Operand1, irMult.Operand2));
+        // Emit(AsmOp.Mov, irMult.Result, irMult.Operand1);
+        Emit(new Mov(irMult.Result, irMult.Operand1));
     }
 
     public void GenFMult(Fmult irFmult)
     {
-        Emit(AsmOp.Mulss, irFmult.Operand1, irFmult.Operand2);
-        Emit(AsmOp.Movss, irFmult.Result, irFmult.Operand1);
+        // Emit(AsmOp.Mulss, irFmult.Operand1, irFmult.Operand2);
+        Emit(new Mulss(irFmult.Operand1, irFmult.Operand2));
+        // Emit(AsmOp.Movss, irFmult.Result, irFmult.Operand1);
+        Emit(new Movss(irFmult.Result, irFmult.Operand1));
     }
     
     public void GenDiv(Div irDiv)
     {
-        Emit(AsmOp.Mov, Registers.RAX, irDiv.Operand1);
-        Emit(AsmOp.Cdq);
-        Emit(AsmOp.Idiv, irDiv.Operand2);
-        Emit(AsmOp.Mov, irDiv.Result, Registers.RAX);
+        // Emit(AsmOp.Mov, Registers.RAX, irDiv.Operand1);
+        Emit(new Mov(Registers.RAX, irDiv.Operand1));
+        // Emit(AsmOp.Cdq);
+        Emit(new Cdq());
+        // Emit(AsmOp.Idiv, irDiv.Operand2);
+        Emit(new Idiv(irDiv.Operand2));
+        // Emit(AsmOp.Mov, irDiv.Result, Registers.RAX);
+        Emit(new Mov(irDiv.Result, Registers.RAX));
     }
 
     public void GenFDiv(Fdiv irFdiv)
     {
-        Emit(AsmOp.Divss, irFdiv.Operand1, irFdiv.Operand2);
-        Emit(AsmOp.Movss, irFdiv.Result, irFdiv.Operand1);
+        // Emit(AsmOp.Divss, irFdiv.Operand1, irFdiv.Operand2);
+        Emit(new Divss(irFdiv.Operand1, irFdiv.Operand2));
+        // Emit(AsmOp.Movss, irFdiv.Result, irFdiv.Operand1);
+        Emit(new Movss(irFdiv.Result, irFdiv.Operand1));
     }
     
-    public void GenLoad(Load load)
+    public void GenLoad(Ir.Load load)
     {
         var reg = load.Result;
 
@@ -558,13 +567,15 @@ public class CodeGenerator
             {
                 if(load.Operand1 is ImmOperand<int> imm)
                 {
-                    Emit(AsmOp.Mov, reg, imm.Value);
+                    // Emit(AsmOp.Mov, reg, imm.Value);
+                    Emit(new Mov(reg, imm.Value));
                 }
                 else
                 {
                     var variable = load.Operand1 as Variable;
                     var address = _memoryMap[variable.Name];
-                    Emit(AsmOp.Mov, reg, address);
+                    // Emit(AsmOp.Mov, reg, address);
+                    Emit(new Mov(reg, address));
                 }
                 break;
             }
@@ -574,14 +585,16 @@ public class CodeGenerator
                 {
                     var floatName = AssemblyEmitter.AddFloatConstant(imm.Value);
                     // Emit(AsmOp.Pxor, reg, reg);
-                    Emit(AsmOp.Movss, reg, new MemoryLocation(floatName));
+                    // Emit(AsmOp.Movss, reg, new MemoryLocation(floatName));
+                    Emit(new Movss( reg, new MemoryLocation(floatName)));
                 }
                 else
                 {
                     var variable = load.Operand1 as Variable;
                     var address = _memoryMap[variable.Name];
                     // Emit(AsmOp.Pxor, reg, reg);
-                    Emit(AsmOp.Movss, reg, address);
+                    // Emit(AsmOp.Movss, reg, address);
+                    Emit(new Movss(reg, address));
                 }
                 break;
             }
@@ -591,7 +604,8 @@ public class CodeGenerator
                 {
                     var strName = AssemblyEmitter.AddStringConstant(imm.Value);
                     var strAddr = new MemoryLocation(strName);
-                    Emit(AsmOp.Lea, reg, strAddr);
+                    // Emit(AsmOp.Lea, reg, strAddr);
+                    Emit(new Lea(reg, strAddr));
                 }
                 else
                 {
@@ -603,13 +617,15 @@ public class CodeGenerator
             {
                 if(load.Operand1 is ImmOperand<bool> imm)
                 {
-                    Emit(AsmOp.Mov, reg, imm.Value ? 1 : 0);
+                    // Emit(AsmOp.Mov, reg, imm.Value ? 1 : 0);
+                    Emit(new Mov(reg, imm.Value ? 1 : 0));
                 }
                 else
                 {
                     var variable = load.Operand1 as Variable;
                     var address = _memoryMap[variable.Name];
-                    Emit(AsmOp.Mov, reg, address);
+                    // Emit(AsmOp.Mov, reg, address);
+                    Emit(new Mov(reg, address));
                 }
                 break;
             }
@@ -619,7 +635,7 @@ public class CodeGenerator
     }
 
     //TODO: Simplify: immOperands can be used in Instruction class now.
-    public void GenStore(Store store)
+    public void GenStore(Ir.Store store)
     {
         var address = _memoryMap[store.Variable.Name];
 
@@ -629,11 +645,13 @@ public class CodeGenerator
             {
                 if(store.Operand1 is ImmOperand<int> imm)
                 {
-                    Emit(AsmOp.Mov, address, imm);
+                    // Emit(AsmOp.Mov, address, imm);
+                    Emit(new Mov(address, imm));
                 }
                 else
                 {
-                    Emit(AsmOp.Mov, address, store.Operand1);
+                    // Emit(AsmOp.Mov, address, store.Operand1);
+                    Emit(new Mov(address, store.Operand1));
                 }
                 break;
             }
@@ -641,11 +659,13 @@ public class CodeGenerator
             {
                 if(store.Operand1 is ImmOperand<bool> imm)
                 {
-                    Emit(AsmOp.Mov, address, imm.Value ? 1 : 0);
+                    // Emit(AsmOp.Mov, address, imm.Value ? 1 : 0);
+                    Emit(new Mov(address, imm.Value ? 1 : 0));
                 }
                 else
                 {
-                    Emit(AsmOp.Mov, address, store.Operand1);
+                    // Emit(AsmOp.Mov, address, store.Operand1);
+                    Emit(new Mov(address, store.Operand1));
                 }
                 break;
             }
@@ -657,12 +677,15 @@ public class CodeGenerator
                     var floatName = AssemblyEmitter.AddFloatConstant(imm.Value);
                     //TODO: Is pxor really necessary?
                     // Emit(AsmOp.Pxor, reg, reg);
-                    Emit(AsmOp.Movss, reg, new MemoryLocation(floatName));
-                    Emit(AsmOp.Movss, address, reg);
+                    // Emit(AsmOp.Movss, reg, new MemoryLocation(floatName));
+                    Emit(new Movss(reg, new MemoryLocation(floatName)));
+                    // Emit(AsmOp.Movss, address, reg);
+                    Emit(new Movss(address, reg));
                 }
                 else
                 {
-                    Emit(AsmOp.Movss, address, store.Operand1);
+                    // Emit(AsmOp.Movss, address, store.Operand1);
+                    Emit(new Movss(address, store.Operand1));
                 }
                 break;
             }

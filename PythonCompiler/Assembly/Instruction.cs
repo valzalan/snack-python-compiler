@@ -22,13 +22,6 @@ public class OperandConstraintAttribute : Attribute
 // TODO: Check tests for sal and sar ops!
 public class Instruction
 {
-    public AsmOp Op;
-    public virtual IOperand? Operand1 { get; set; }
-    public virtual IOperand? Operand2 { get; set; }
-
-    // Some instr. can have 3?
-    // public IOperand Operand3;
-    
     public Instruction(AsmOp op)
     {
         Op = op;
@@ -37,30 +30,57 @@ public class Instruction
     public Instruction(AsmOp op, IOperand operand)
     {
         Op = op;
+        var size = GetOperand1Constraint();
+        if (size != null) ApplySizeConstraint(operand, size.Value);
         Operand1 = operand;
     }
     
     public Instruction(AsmOp op, IOperand operand1, IOperand operand2)
     {
         Op = op;
+
+        var size1 = GetOperand1Constraint();
+        if(size1 != null) ApplySizeConstraint(operand1, size1.Value);
         Operand1 = operand1;
+
+        var size2 = GetOperand2Constraint();
+        if(size2 != null) ApplySizeConstraint(operand2, size2.Value);
         Operand2 = operand2;
     }
 
     public Instruction(AsmOp op, IOperand operand1, int imm)
     {
         Op = op;
+
+        var size1 = GetOperand1Constraint();
+        if(size1 != null) ApplySizeConstraint(operand1, size1.Value);
         Operand1 = operand1;
+
         Operand2 = new ImmOperand<int>(imm);
     }
 
-    //TODO: Add back named constructors, but keep the enums as well
-    // OR
-    // Allow every type of operand for every op, and add instr fixup pass?
+    public AsmOp Op;
+    public virtual IOperand? Operand1 { get; set; }
+    public virtual IOperand? Operand2 { get; set; }
 
+    // Some instr. can have 3?
+    // public IOperand Operand3;
 
-    //TODO: In case of too much foot shooting, use this template and make constructors private, Enum based emit would still be possible with a switch in emit method
-    // public static Instruction Mov(Register reg1, Register reg2) => new(AsmOp.Mov, reg1, reg2);
+    public HashSet<int> Defs = [];
+    public HashSet<int> Uses = [];
+
+    private void ApplySizeConstraint(IOperand operand, Size size)
+    {
+        if (operand is Register reg)
+        {
+            reg.SetAlias(size);
+        }
+
+        if (operand is VirtualRegister vreg)
+        {
+            vreg.Size = size;
+        }
+    }
 
     public string ToLineString()
     {
@@ -121,17 +141,16 @@ public class Instruction
         var attr = GetType().GetProperty(nameof(Operand2)).GetCustomAttribute<OperandConstraintAttribute>();
         return attr?.SizeConstraint;
     }
-}
 
-public class Setcc : Instruction
-{
-    public Setcc(Condition condition, IOperand operand) : base(Util.GetAsmOpForSetcc(condition), operand)
+    public void AddDef(IOperand op)
     {
+        if (op is VirtualRegister v) Defs.Add(v.Id);
     }
 
-    // r/m8
-    [OperandConstraint(Size.Byte)]
-    public override IOperand Operand1 { get; set; }
+    public void AddUse(IOperand op)
+    {
+        if (op is VirtualRegister v) Uses.Add(v.Id);
+    }
 }
 
 // NOTE: Conditions are the same for every "cc" instruction (eg.: jmpcc, setcc, movcc, etc.)

@@ -108,8 +108,26 @@
 # print(x)
 # print(y)
 
-for i in range(0, 10):
-    print(i)
+# for i in range(0, 7):
+#     print(i)
+
+# n1 = 1
+# n2 = 2
+# n3 = 3
+# n4 = 4
+# n5 = 5
+# n6 = 6
+# n7 = 7
+#
+# x = n1 + n2 + n3 + n4 + n5 + n6 + n7
+# print(x)
+
+#
+x = 1.1
+while x < 9.9:
+    x = x + 1.1
+    print(x)
+
 
 # print("----- For loops -----")
 #
