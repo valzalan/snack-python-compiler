@@ -30,8 +30,6 @@ public static class Extensions
                 return AsmOp.Cmp;
             case IrOp.Fcmp:
                 return AsmOp.Comiss;
-            case IrOp.Move:
-                return isFloat ? AsmOp.Movss : AsmOp.Mov;
             case IrOp.BitAnd:
                 return AsmOp.And;
             case IrOp.BitOr:

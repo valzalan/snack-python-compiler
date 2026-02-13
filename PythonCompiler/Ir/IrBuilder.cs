@@ -528,11 +528,14 @@ public class IrBuilder
             LoadNode(subscript.Slice, Registers.GetArgRegister(1));
             Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
             Emit(IrOp.Call, AssemblyEmitter.GetListItemTypeLabel);
-            Emit(IrOp.Push, Registers.RAX);
+
+            //TODO:
+            // Emit(IrOp.Push, Registers.RAX);
             
             LoadNode(node, vreg);
-            
-            Emit(IrOp.Pop, Registers.GetArgRegister(1));
+
+            //TODO:
+            // Emit(IrOp.Pop, Registers.GetArgRegister(1));
             Emit(IrOp.Call, AssemblyEmitter.PrintUnknownLabel);
         }
         else
