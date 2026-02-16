@@ -123,11 +123,27 @@
 # print(x)
 
 #
-x = 1.1
-while x < 9.9:
-    x = x + 1.1
-    print(x)
+# x = 1.1
+# while x < 9.9:
+#     x = x + 1.1
+#     print(x)
 
+x = False
+y = True
+if x:
+    print("var false")
+elif y:
+    if True:
+        print("innerIftrue")
+    elif False:
+        print("innerElifFalse")
+    else:
+        print("innerElse")
+    print("var elif true")
+else:
+    print("var else")
+
+print("after")
 
 # print("----- For loops -----")
 #

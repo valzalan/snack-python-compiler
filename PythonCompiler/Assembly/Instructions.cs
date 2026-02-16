@@ -237,7 +237,7 @@ public class Cmp : Instruction
 
 public class Comiss : Instruction
 {
-    public Comiss(IOperand op1, IOperand op2) : base(AsmOp.Cmp, op1, op2)
+    public Comiss(IOperand op1, IOperand op2) : base(AsmOp.Comiss, op1, op2)
     {
         AddUse(op1);
         AddUse(op2);

@@ -16,6 +16,15 @@ public class BasicBlock : IOperand
     public Label? Label;
 
     public bool IsClosed { get; private set; }
+    public bool IsEmpty { get; private set; } = true;
+    public bool IsTerminated { get; private set; }
+    public bool IsWellFormed
+    {
+        get
+        {
+            return !IsEmpty && IsClosed && IsTerminated && (Successors.Count > 0 || Predecessors.Count > 0);
+        }
+    }
 
     public List<IrInstruction> Instructions = [];
 
@@ -45,6 +54,8 @@ public class BasicBlock : IOperand
             }
 
             Instructions.Add(instr);
+            IsEmpty = false;
+            IsTerminated = instr.IsTerminator;
         }
         else
         {
@@ -66,7 +77,8 @@ public class BasicBlock : IOperand
     {
         if (IsClosed) return;
 
-        if (!IsTerminated())
+        //TODO: Maybe empty blocks could be closed?
+        if (!IsTerminated)
         {
             throw new Exception();
         }
@@ -79,16 +91,6 @@ public class BasicBlock : IOperand
         }
 
         IsClosed = true;
-    }
-
-    public bool IsTerminated()
-    {
-        if (Instructions.Count == 0)
-        {
-            return false;
-        }
-
-        return Instructions.Last().IsTerminator;
     }
 
     public void PrintInstructions()

@@ -112,9 +112,10 @@ public class CodeGenerator
     public void Lower(IrFunction function)
     {
         _irCfg = function.Cfg;
-        _irBlocks.AddRange(_irCfg.Blocks);
+        var blocks = _irCfg.LayoutBlocks();
+        _irBlocks.AddRange(blocks);
 
-        foreach (var bb in _irCfg.Blocks)
+        foreach (var bb in blocks)
         {
             MapNamesToAddresses(bb.Instructions);
         }

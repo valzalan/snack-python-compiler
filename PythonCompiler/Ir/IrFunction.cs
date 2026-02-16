@@ -22,14 +22,6 @@ public class IrFunction
             var arg = functionDef.Args.Args[i];
             Arguments.Add(new Arg(arg.Name, PyType.Int));
         }
-
-        // foreach (var node in functionDef.Body)
-        // {
-        //     if (node is Return retNode)
-        //     {
-        //         _returnNodes.Add(retNode);
-        //     }
-        // }
     }
 
     public string Name;
@@ -37,8 +29,6 @@ public class IrFunction
     public List<Arg> Arguments = [];
 
     public IrControlFlowGraph Cfg;
-    // public List<BasicBlock> Blocks;
-    // public BasicBlock EntryBlock;
 
     private List<Node> _astNodes;
     // private List<Return> _returnNodes = [];
@@ -64,20 +54,20 @@ public class IrFunction
             irBuilder.CloseCurrentBlock();
         }
 
-        Cfg = new IrControlFlowGraph(entryBlock);
+        Cfg = new IrControlFlowGraph(entryBlock, irBuilder.GetCurrentBlock());
         foreach (var block in irBuilder.GetBlocks())
         {
             Cfg.AddBlock(block);
         }
-
-        // irBuilder.PrintBlocks();
+        Cfg.Cleanup();
+        Cfg.Verify();
     }
 
     public void Print()
     {
         Console.WriteLine($"define {Name}({GetArgString()}) {{");
         // Cfg.Entry.PrintInstructions();
-        foreach (var block in Cfg.Blocks)
+        foreach (var block in Cfg.LayoutBlocks())
         {
             // if (block.Id == Cfg.Entry.Id) continue;
             // Console.WriteLine();
@@ -94,7 +84,7 @@ public class IrFunction
     {
         var result = $"define {Name}({GetArgString()}) {{\n";
         result += Cfg.Entry.GetIrString();
-        foreach (var block in Cfg.Blocks)
+        foreach (var block in Cfg.LayoutBlocks())
         {
             if (block.Id == Cfg.Entry.Id) continue;
             result += "\n";
