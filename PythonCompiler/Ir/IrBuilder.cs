@@ -15,13 +15,13 @@ public class IrBuilder
     public IrBuilder()
     {
         _entryBlock = new BasicBlock();
-        _currentBlock = _entryBlock;
+        SetCurrentBlock(_entryBlock);
     }
 
     public IrBuilder(BasicBlock entryBlock)
     {
         _entryBlock = entryBlock;
-        _currentBlock = _entryBlock;
+        SetCurrentBlock(_entryBlock);
     }
 
     public IrContext Context = new();
