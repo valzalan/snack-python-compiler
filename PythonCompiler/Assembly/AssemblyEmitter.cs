@@ -41,6 +41,8 @@ public static class AssemblyEmitter
     public static Label SetListItemTypeLabel = new("_setListItemType");
     public static Label GetListItemTypeLabel = new("_getListItemType");
 
+    public static Label CppTestLabel = new("_myCppFunction");
+
     public static List<Label> ExternLabels =
     [
         PrintLabel,
@@ -71,6 +73,8 @@ public static class AssemblyEmitter
 
         SetListItemTypeLabel,
         GetListItemTypeLabel,
+
+        CppTestLabel,
     ];
 
     public static string GenerateAssemblyFileContent(Subroutine mainSubroutine, List<Subroutine> otherSubroutines)

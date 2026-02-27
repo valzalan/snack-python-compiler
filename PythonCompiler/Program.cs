@@ -3,6 +3,7 @@ using PythonCompiler.Assembly;
 using PythonCompiler.Codegen;
 using PythonCompiler.Ir;
 using PythonCompiler.PythonAst;
+using Call = PythonCompiler.Assembly.Call;
 
 namespace PythonCompiler;
 
@@ -81,6 +82,7 @@ astResult = ast.parse(content)";
         var mainSubroutine = new Subroutine("_main", machineCfg.GetLinearInstructionList());
 
         mainSubroutine.Instructions.Insert(0, new Instruction(AsmOp.Call, AssemblyEmitter.StartRuntimeLabel));
+        mainSubroutine.Instructions.Insert(1, new Call(AssemblyEmitter.CppTestLabel));
         var index = mainSubroutine.Instructions.Count - 1;
         mainSubroutine.Instructions.Insert(index, new Instruction(AsmOp.Call, AssemblyEmitter.StopRuntimeLabel));
         mainSubroutine.Instructions.Insert(index + 1, new Instruction(AsmOp.Mov, Registers.RAX, 0));

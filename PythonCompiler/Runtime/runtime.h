@@ -15,12 +15,22 @@ enum PyType {
 };
 
 struct PyObject {
-    enum PyType Type;
-    void* Value;
+    enum PyType type;
+    void* value;
 };
+
+// struct PyTypeObject {
+//     const char* name;
+//     MethodTable* methods;
+//     AttributeDict* dict;
+// };
 
 void startRuntime();
 void stopRuntime();
+
+// struct PyObject* PyObject_GetIter(struct PyObject* obj);
+// struct PyObject* PyIter_Next(struct PyObject* iter);
+
 List* createList(char* name);
 
 void appendListItem_int(char* listName, int value);

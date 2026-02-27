@@ -26,6 +26,19 @@ void stopRuntime()
     free(listMap);
 }
 
+// struct PyObject* PyObject_GetIter(struct PyObject* obj) {
+//
+//
+//     // if (obj->type->tp_iter)
+//         // return obj->type->tp_iter(obj);
+//
+//     // if (obj->type->sq_item)
+//     //     return PySeqIter_New(obj);
+//
+//     // error("object is not iterable");
+// }
+
+
 __attribute__((force_align_arg_pointer))
 List* createList(char* name)
 {
