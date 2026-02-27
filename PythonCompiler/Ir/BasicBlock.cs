@@ -18,13 +18,8 @@ public class BasicBlock : IOperand
     public bool IsClosed { get; private set; }
     public bool IsEmpty { get; private set; } = true;
     public bool IsTerminated { get; private set; }
-    public bool IsWellFormed
-    {
-        get
-        {
-            return !IsEmpty && IsClosed && IsTerminated && (Successors.Count > 0 || Predecessors.Count > 0);
-        }
-    }
+
+    public bool IsWellFormed => !IsEmpty && IsClosed && IsTerminated;
 
     public List<IrInstruction> Instructions = [];
 
