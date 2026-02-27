@@ -36,14 +36,17 @@ public class IrControlFlowGraph
 
     public List<BasicBlock> LayoutBlocks()
     {
-        var result = new HashSet<BasicBlock>();
+        var result = new List<BasicBlock>();
         result.Add(Entry);
         foreach (var block in _blocks)
         {
-            result.Add(block);
+            if (block.Id != Entry.Id && block.Id != Exit.Id)
+            {
+                result.Add(block);
+            }
         }
-        result.Add(Exit);
-        return result.ToList();
+        if (Entry.Id != Exit.Id) result.Add(Exit);
+        return result;
     }
 
     public void Cleanup()
