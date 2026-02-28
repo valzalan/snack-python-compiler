@@ -5,30 +5,24 @@ namespace PythonCompiler.Ir;
 
 /// <summary>
 /// Context used when generating IR instructions.
-/// Holds a dictionary of variables, tracks stack offsets, blocks used for break and continue statements,
+/// Holds a dictionary of variables and target blocks for break and continue statements.
 /// </summary>
 
 public class IrContext
 {
-    private Dictionary<string, Variable> _variableTable = [];
-    
-    public int CurrentOffset { get; set; }
-    
-    //TODO: Remove?
-    public readonly int OffsetSize = (int) Size.Qword;
+    private Dictionary<string, Variable> _variables = [];
 
     public Variable GetVariable(string name)
     {
-        return _variableTable[name];
+        return _variables[name];
     }
 
     public Variable AddVariable(string name, PyType type)
     {
-        if (!_variableTable.TryGetValue(name, out var existing))
+        if (!_variables.TryGetValue(name, out var existing))
         {
             var variable = new Variable { Name = name, Type = type };
-            _variableTable.Add(name, variable);
-            CurrentOffset -= OffsetSize;
+            _variables.Add(name, variable);
             return variable;
         }
         else
@@ -57,7 +51,7 @@ public class IrContext
     public void PrintStatus()
     {
         Console.WriteLine("IRContext status:");
-        foreach (var pair in _variableTable)
+        foreach (var pair in _variables)
         {
             Console.WriteLine(pair.Value);
         }

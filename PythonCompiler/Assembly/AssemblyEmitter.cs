@@ -10,6 +10,7 @@ namespace PythonCompiler.Assembly;
 // NOTE: x86-64 Intel CoreI7 MacOs
 // TODO: Avoid name collisions later
 // Is this class the same as the Codegen class?? not really, but still
+//TODO: Should this be static?
 public static class AssemblyEmitter
 {
     public static Label PrintLabel = new("print");
@@ -102,17 +103,17 @@ public static class AssemblyEmitter
 
         result += DataSectionStr;
         
-        foreach (var item in DeclaredStrings)
+        foreach (var item in _allStaticStringData.Values)
         {
-            result += GetDataDeclaration(item.Key, item.Value);
+            result += GetDataDeclaration(item.Value, item.Name);
         }
-        foreach (var item in DeclaredFloats)
+        foreach (var item in _allStaticFloatData.Values)
         {
-            result += GetDataDeclaration(item.Key, item.Value);
+            result += GetDataDeclaration(item.Value, item.Name);
         }
-        foreach (var item in DeclaredInts)
+        foreach (var item in _allStaticIntData.Values)
         {
-            result += GetDataDeclaration(item.Key, item.Value);
+            result += GetDataDeclaration(item.Value, item.Name);
         }
         
         return result;
@@ -120,39 +121,61 @@ public static class AssemblyEmitter
 
     public static string TextSectionStr = "section .text\n\n";
     public static string DataSectionStr = "section .data\n";
-    
-    public static Dictionary<string, string> DeclaredStrings = [];
-    public static Dictionary<float, string> DeclaredFloats = [];
-    
-    public static MemoryLocation SignBitMask32 = new("SignBitMask32");
-    
-    public static Dictionary<int, string> DeclaredInts = new()
+
+    public static StaticData<int> SignBitMask32 = new("SignBitMask32", -2147483648, 4);
+
+    private static Dictionary<string, StaticData<int>> _allStaticIntData = new()
     {
-        {-2147483648, SignBitMask32.DataLabel!}
+        {SignBitMask32.Name, SignBitMask32}
     };
+    private static Dictionary<int, string> _declaredInts = new();
 
-    public static string AddStringConstant(string value)
+    private static Dictionary<string, StaticData<float>> _allStaticFloatData = new();
+    private static Dictionary<float, string> _declaredFloats = new();
+
+    private static Dictionary<string, StaticData<string>> _allStaticStringData = new();
+    private static Dictionary<string, string> _declaredStrings = new();
+
+    public static StaticData<int> GetOrCreateStaticIntData(int value)
     {
-        if (DeclaredStrings.TryGetValue(value, out var name))
+        if (_declaredInts.TryGetValue(value, out var name))
         {
-            return name;
+            return _allStaticIntData[name];
         }
 
-        name ??= $"str{DeclaredStrings.Count}";
-        DeclaredStrings.Add(value, name);
-        return name;
+        var newName = $"int{_declaredInts.Count}";
+        var newData = new StaticData<int>(newName, value, 4);
+        _declaredInts.Add(value, newName);
+        _allStaticIntData.Add(newName, newData);
+        return newData;
     }
-    
-    public static string AddFloatConstant(float value)
+
+    public static StaticData<float> GetOrCreateStaticFloatData(float value)
     {
-        if (DeclaredFloats.TryGetValue(value, out var name))
+        if (_declaredFloats.TryGetValue(value, out var name))
         {
-            return name;
+            return _allStaticFloatData[name];
         }
-        
-        name ??= $"f{DeclaredFloats.Count}";
-        DeclaredFloats.Add(value, name);
-        return name;
+
+        var newName = $"f{_declaredFloats.Count}";
+        var newData = new StaticData<float>(newName, value, 4);
+        _declaredFloats.Add(value, newName);
+        _allStaticFloatData.Add(newName, newData);
+        return newData;
+    }
+
+    public static StaticData<string> GetOrCreateStaticStringData(string value)
+    {
+        if (_declaredStrings.TryGetValue(value, out var name))
+        {
+            return _allStaticStringData[name];
+        }
+
+        var newName = $"str{_declaredStrings.Count}";
+        var newData = new StaticData<string>(newName, value, 1);
+        _declaredStrings.Add(value, newName);
+        _allStaticStringData.Add(newName, newData);
+        return newData;
     }
 
     // NOTE: '0': closing zero

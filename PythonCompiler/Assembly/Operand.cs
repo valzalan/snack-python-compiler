@@ -15,6 +15,16 @@ public interface IRegister : IOperand
     public string Name { get; }
 }
 
+public abstract class MemoryLocation : IOperand
+{
+    protected MemoryLocation(int size)
+    {
+        Size = size;
+    }
+
+    public int Size { get; }
+}
+
 public class Label : IOperand
 {
     public Label(string name)

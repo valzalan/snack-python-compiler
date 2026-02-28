@@ -17,7 +17,7 @@ public class Subroutine
     public Label Label;
     public List<Instruction> Instructions;
 
-    public void SetupStackFrame(int stackSize)
+    public void SetupStackFrame(int frameSize)
     {
         // On x86-64 system V the stack is aligned to 8 bytes on every function entry.
         var alignment = 8;
@@ -26,10 +26,10 @@ public class Subroutine
         Instructions.Insert(0, new Instruction(AsmOp.Push, Registers.RBP));
         alignment += 8;
         Instructions.Insert(1, new Instruction(AsmOp.Mov, Registers.RBP, Registers.RSP));
-        alignment += stackSize;
+        alignment += frameSize;
         // Align to 16 byte boundary
-        if (alignment % 16 == 8) stackSize += 8;
-        Instructions.Insert(2, new Instruction(AsmOp.Sub, Registers.RSP, stackSize));
+        if (alignment % 16 == 8) frameSize += 8;
+        Instructions.Insert(2, new Instruction(AsmOp.Sub, Registers.RSP, frameSize));
 
         // Epilogue
         var index = Instructions.Count - 1;
