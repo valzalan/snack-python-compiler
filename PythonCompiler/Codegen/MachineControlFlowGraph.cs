@@ -35,7 +35,7 @@ public class MachineControlFlowGraph
         {
             if (mbb.Label != null)
             {
-                result.Add(new Instruction(AsmOp.Label, mbb.Label));
+                result.Add(new Instruction(mbb.Label));
             }
 
             foreach (var instr in mbb.Instructions)

@@ -62,7 +62,7 @@ public static class Util
 
     public static string GetName(this Register register)
     {
-        return GetRegisterName(register.BaseReg, register.Size);
+        return GetRegisterName(register.BaseReg, (Size) register.Size);
     }
 
     public static string GetRegisterName(Registers64 baseReg, Size size)

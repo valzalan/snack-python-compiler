@@ -1,3 +1,5 @@
+using PythonCompiler.Codegen;
+
 namespace PythonCompiler.Assembly;
 
 public class Call : Instruction
@@ -15,7 +17,14 @@ public class Push : Instruction
 {
     public Push(IRegister operand) : base(AsmOp.Push, operand)
     {
-        AddUse(operand);
+        // AddUse(operand);
+    }
+
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
     }
 }
 
@@ -23,7 +32,14 @@ public class Pop : Instruction
 {
     public Pop(IRegister operand) : base(AsmOp.Pop, operand)
     {
-        AddDef(operand);
+        // AddDef(operand);
+    }
+
+    [Defines]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
     }
 }
 
@@ -36,9 +52,26 @@ public class Ret : Instruction
 
 public class Lea : Instruction
 {
-    public Lea(IRegister op1, MemoryLocation op2) : base(AsmOp.Lea, op1, op2)
+    public Lea(IRegister op1, StaticData op2) : base(AsmOp.Lea, op1, op2)
     {
-        AddDef(op1);
+        // AddDef(op1);
+    }
+
+    public Lea(IRegister op1, StackSlot op2) : base(AsmOp.Lea, op1, op2)
+    {
+        // AddDef(op1);
+    }
+
+    public Lea(IRegister op1, IOperand op2) : base(AsmOp.Lea, op1, op2)
+    {
+        // AddDef(op1);
+    }
+
+    [Defines]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
     }
 }
 
@@ -46,8 +79,22 @@ public class Neg : Instruction
 {
     public Neg(IOperand operand) : base(AsmOp.Neg, operand)
     {
-        AddDef(operand);
-        AddUse(operand);
+        // AddDef(operand);
+        // AddUse(operand);
+    }
+
+    [Defines]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -62,17 +109,31 @@ public class Mov : Instruction
 {
     public Mov(IOperand op1, IOperand op2) : base(AsmOp.Mov, op1, op2)
     {
-        AddDef(op1);
-        AddUse(op2);
+        // AddDef(op1);
+        // AddUse(op2);
     }
 
-    public Mov(MemoryLocation op1, int imm) : base(AsmOp.Mov, op1, imm)
+    public Mov(StackSlot op1, int imm) : base(AsmOp.Mov, op1, imm)
     {
     }
 
     public Mov(IRegister op1, int imm) : base(AsmOp.Mov, op1, imm)
     {
-        AddDef(op1);
+        // AddDef(op1);
+    }
+
+    [Defines]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -80,8 +141,22 @@ public class Movss : Instruction
 {
     public Movss(IOperand op1, IOperand op2) : base(AsmOp.Movss, op1, op2)
     {
-        AddDef(op1);
-        AddUse(op2);
+        // AddDef(op1);
+        // AddUse(op2);
+    }
+
+    [Defines]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -91,8 +166,22 @@ public class Cvtss2sd : Instruction
 {
     public Cvtss2sd(IOperand op1, IOperand op2) : base(AsmOp.Cvtss2sd, op1, op2)
     {
-        AddDef(op1);
-        AddUse(op2);
+        // AddDef(op1);
+        // AddUse(op2);
+    }
+
+    [Defines]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -100,8 +189,22 @@ public class Cvtsd2ss : Instruction
 {
     public Cvtsd2ss(IOperand op1, IOperand op2) : base(AsmOp.Cvtsd2ss, op1, op2)
     {
-        AddDef(op1);
-        AddUse(op2);
+        // AddDef(op1);
+        // AddUse(op2);
+    }
+
+    [Defines]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -109,8 +212,22 @@ public class Cvtsi2ss : Instruction
 {
     public Cvtsi2ss(IOperand op1, IOperand op2) : base(AsmOp.Cvtsi2ss, op1, op2)
     {
-        AddDef(op1);
-        AddUse(op2);
+        // AddDef(op1);
+        // AddUse(op2);
+    }
+
+    [Defines]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -118,8 +235,22 @@ public class Cvtsi2sd : Instruction
 {
     public Cvtsi2sd(IOperand op1, IOperand op2) : base(AsmOp.Cvtsi2sd, op1, op2)
     {
-        AddDef(op1);
-        AddUse(op2);
+        // AddDef(op1);
+        // AddUse(op2);
+    }
+
+    [Defines]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -127,8 +258,22 @@ public class Cvtsd2si : Instruction
 {
     public Cvtsd2si(IOperand op1, IOperand op2) : base(AsmOp.Cvtsd2si, op1, op2)
     {
-        AddDef(op1);
-        AddUse(op2);
+        // AddDef(op1);
+        // AddUse(op2);
+    }
+
+    [Defines]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -136,8 +281,22 @@ public class Cvttss2si : Instruction
 {
     public Cvttss2si(IOperand op1, IOperand op2) : base(AsmOp.Cvttss2si, op1, op2)
     {
-        AddDef(op1);
-        AddUse(op2);
+        // AddDef(op1);
+        // AddUse(op2);
+    }
+
+    [Defines]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -145,10 +304,25 @@ public class Add : Instruction
 {
     public Add(IOperand op1, IOperand op2) : base(AsmOp.Add, op1, op2)
     {
-        AddDef(op1);
+        // AddDef(op1);
+        //
+        // AddUse(op1);
+        // AddUse(op2);
+    }
 
-        AddUse(op1);
-        AddUse(op2);
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -156,10 +330,25 @@ public class Addss : Instruction
 {
     public Addss(IOperand op1, IOperand op2) : base(AsmOp.Addss, op1, op2)
     {
-        AddDef(op1);
+        // AddDef(op1);
+        //
+        // AddUse(op1);
+        // AddUse(op2);
+    }
 
-        AddUse(op1);
-        AddUse(op2);
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -167,10 +356,33 @@ public class Sub : Instruction
 {
     public Sub(IOperand op1, IOperand op2) : base(AsmOp.Sub, op1, op2)
     {
-        AddDef(op1);
+        // AddDef(op1);
+        //
+        // AddUse(op1);
+        // AddUse(op2);
+    }
 
-        AddUse(op1);
-        AddUse(op2);
+    public Sub(IOperand op1, int op2) : base(AsmOp.Sub, op1, op2)
+    {
+        // AddDef(op1);
+        //
+        // AddUse(op1);
+        // AddUse(op2);
+    }
+
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -178,10 +390,25 @@ public class Subss : Instruction
 {
     public Subss(IOperand op1, IOperand op2) : base(AsmOp.Subss, op1, op2)
     {
-        AddDef(op1);
+        // AddDef(op1);
+        //
+        // AddUse(op1);
+        // AddUse(op2);
+    }
 
-        AddUse(op1);
-        AddUse(op2);
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -189,10 +416,25 @@ public class Imul : Instruction
 {
     public Imul(IOperand op1, IOperand op2) : base(AsmOp.Imul, op1, op2)
     {
-        AddDef(op1);
+        // AddDef(op1);
+        //
+        // AddUse(op1);
+        // AddUse(op2);
+    }
 
-        AddUse(op1);
-        AddUse(op2);
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -200,10 +442,25 @@ public class Mulss : Instruction
 {
     public Mulss(IOperand op1, IOperand op2) : base(AsmOp.Mulss, op1, op2)
     {
-        AddDef(op1);
+        // AddDef(op1);
+        //
+        // AddUse(op1);
+        // AddUse(op2);
+    }
 
-        AddUse(op1);
-        AddUse(op2);
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -211,7 +468,14 @@ public class Idiv : Instruction
 {
     public Idiv(IOperand op1) : base(AsmOp.Idiv, op1)
     {
-        AddUse(op1);
+        // AddUse(op1);
+    }
+
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
     }
 }
 
@@ -219,10 +483,25 @@ public class Divss : Instruction
 {
     public Divss(IOperand op1, IOperand op2) : base(AsmOp.Divss, op1, op2)
     {
-        AddDef(op1);
+        // AddDef(op1);
+        //
+        // AddUse(op1);
+        // AddUse(op2);
+    }
 
-        AddUse(op1);
-        AddUse(op2);
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -230,8 +509,22 @@ public class Cmp : Instruction
 {
     public Cmp(IOperand op1, IOperand op2) : base(AsmOp.Cmp, op1, op2)
     {
-        AddUse(op1);
-        AddUse(op2);
+        // AddUse(op1);
+        // AddUse(op2);
+    }
+
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -239,8 +532,22 @@ public class Comiss : Instruction
 {
     public Comiss(IOperand op1, IOperand op2) : base(AsmOp.Comiss, op1, op2)
     {
-        AddUse(op1);
-        AddUse(op2);
+        // AddUse(op1);
+        // AddUse(op2);
+    }
+
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -340,10 +647,25 @@ public class And : Instruction
 {
     public And(IOperand op1, IOperand op2) : base(AsmOp.And, op1, op2)
     {
-        AddDef(op1);
+        // AddDef(op1);
+        //
+        // AddUse(op1);
+        // AddUse(op2);
+    }
 
-        AddUse(op1);
-        AddUse(op2);
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -352,10 +674,25 @@ public class Or : Instruction
 {
     public Or(IOperand op1, IOperand op2) : base(AsmOp.Or, op1, op2)
     {
-        AddDef(op1);
+        // AddDef(op1);
+        //
+        // AddUse(op1);
+        // AddUse(op2);
+    }
 
-        AddUse(op1);
-        AddUse(op2);
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -364,10 +701,25 @@ public class Xor : Instruction
 {
     public Xor(IOperand op1, IOperand op2) : base(AsmOp.Xor, op1, op2)
     {
-        AddDef(op1);
+        // AddDef(op1);
+        //
+        // AddUse(op1);
+        // AddUse(op2);
+    }
 
-        AddUse(op1);
-        AddUse(op2);
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -376,10 +728,25 @@ public class Pxor : Instruction
 {
     public Pxor(IOperand op1, IOperand op2) : base(AsmOp.Pxor, op1, op2)
     {
-        AddDef(op1);
+        // AddDef(op1);
+        //
+        // AddUse(op1);
+        // AddUse(op2);
+    }
 
-        AddUse(op1);
-        AddUse(op2);
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -388,10 +755,25 @@ public class Xorps : Instruction
 {
     public Xorps(IOperand op1, IOperand op2) : base(AsmOp.Xorps, op1, op2)
     {
-        AddDef(op1);
+        // AddDef(op1);
+        //
+        // AddUse(op1);
+        // AddUse(op2);
+    }
 
-        AddUse(op1);
-        AddUse(op2);
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
     }
 }
 
@@ -400,8 +782,16 @@ public class Not : Instruction
 {
     public Not(IOperand op1) : base(AsmOp.Not, op1)
     {
-        AddDef(op1);
-        AddUse(op1);
+        // AddDef(op1);
+        // AddUse(op1);
+    }
+
+    [Uses]
+    [Defines]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
     }
 }
 
@@ -410,8 +800,16 @@ public class Sal : Instruction
 {
     public Sal(IOperand op1) : base(AsmOp.Sal, op1, Registers.CL)
     {
-        AddDef(op1);
-        AddUse(op1);
+        // AddDef(op1);
+        // AddUse(op1);
+    }
+
+    [Uses]
+    [Defines]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
     }
 }
 
@@ -420,20 +818,34 @@ public class Sar : Instruction
 {
     public Sar(IOperand op1) : base(AsmOp.Sar, op1, Registers.CL)
     {
-        AddDef(op1);
-        AddUse(op1);
+        // AddDef(op1);
+        // AddUse(op1);
+    }
+
+    [Uses]
+    [Defines]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
     }
 }
 
 // https://www.felixcloutier.com/x86/setcc
+
 public class Setcc : Instruction
 {
     public Setcc(Condition condition, IOperand operand) : base(Util.GetAsmOpForSetcc(condition), operand)
     {
-        AddUse(operand);
+        // AddUse(operand);
     }
 
     // r/m8
     [OperandConstraint(Size.Byte)]
-    public override IOperand Operand1 { get; set; }
+    [Uses]
+    public override IOperand Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
 }

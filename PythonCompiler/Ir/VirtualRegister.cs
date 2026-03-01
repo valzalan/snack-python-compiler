@@ -39,7 +39,8 @@ public class VirtualRegister : IRegister
 
     public RegisterClass RegisterClass;
     public string Name { get; }
-    public Size Size { get; set; } = Size.Qword;
+    public int Size { get; set; } = 8;
+    // public Size Size { get; set; } = Size.Qword;
 
     //TODO: Remove the toStrings!
     public override string ToString() => Name;

@@ -9,6 +9,7 @@ namespace PythonCompiler.Assembly;
 /// Call representing an x86 instruction.
 /// </summary>
 
+[AttributeUsage(AttributeTargets.Property)]
 public class OperandConstraintAttribute : Attribute
 {
     public OperandConstraintAttribute(Size size)
@@ -19,49 +20,135 @@ public class OperandConstraintAttribute : Attribute
     public Size SizeConstraint { get; }
 }
 
+[AttributeUsage(AttributeTargets.Property)]
+public class DefinesAttribute : Attribute
+{
+}
+
+[AttributeUsage(AttributeTargets.Property)]
+public class UsesAttribute : Attribute
+{
+}
+
 // TODO: Check tests for sal and sar ops!
 public class Instruction
 {
-    public Instruction(AsmOp op)
+    protected Instruction(AsmOp op)
     {
         Op = op;
     }
     
-    public Instruction(AsmOp op, IOperand operand)
+    protected Instruction(AsmOp op, IOperand operand)
     {
         Op = op;
-        var size = GetOperand1Constraint();
-        if (size != null) ApplySizeConstraint(operand, size.Value);
         Operand1 = operand;
     }
     
-    public Instruction(AsmOp op, IOperand operand1, IOperand operand2)
+    protected Instruction(AsmOp op, IOperand operand1, IOperand operand2)
     {
         Op = op;
-
-        var size1 = GetOperand1Constraint();
-        if(size1 != null) ApplySizeConstraint(operand1, size1.Value);
         Operand1 = operand1;
-
-        var size2 = GetOperand2Constraint();
-        if(size2 != null) ApplySizeConstraint(operand2, size2.Value);
         Operand2 = operand2;
     }
 
-    public Instruction(AsmOp op, IOperand operand1, int imm)
+    protected Instruction(AsmOp op, IOperand operand1, int imm)
     {
         Op = op;
-
-        var size1 = GetOperand1Constraint();
-        if(size1 != null) ApplySizeConstraint(operand1, size1.Value);
         Operand1 = operand1;
-
         Operand2 = new ImmOperand<int>(imm);
     }
 
+    public Instruction(Label label)
+    {
+        Op = AsmOp.Label;
+        Operand1 = label;
+    }
+
     public AsmOp Op;
-    public virtual IOperand? Operand1 { get; set; }
-    public virtual IOperand? Operand2 { get; set; }
+
+    private IOperand? _operand1;
+    public virtual IOperand? Operand1
+    {
+        get => _operand1;
+        set
+        {
+            var hasConstraint = HasAttribute<OperandConstraintAttribute>(nameof(Operand1));
+
+            if (value is VirtualRegister vreg)
+            {
+                if (HasAttribute<DefinesAttribute>(nameof(Operand1)))
+                {
+                    Defs.Add(vreg.Id);
+                }
+
+                if (HasAttribute<UsesAttribute>(nameof(Operand1)))
+                {
+                    Uses.Add(vreg.Id);
+                }
+
+                if (hasConstraint)
+                {
+                    var attr = GetAttribute<OperandConstraintAttribute>(nameof(Operand1));
+                    vreg.Size = (int) attr.SizeConstraint;
+                }
+            }
+
+            if (value is Register reg && hasConstraint)
+            {
+                var attr = GetAttribute<OperandConstraintAttribute>(nameof(Operand1));
+                reg.SetAlias((int) attr.SizeConstraint);
+            }
+
+            _operand1 = value;
+        }
+    }
+
+    private IOperand? _operand2;
+    public virtual IOperand? Operand2
+    {
+        get => _operand2;
+        set
+        {
+            var hasConstraint = HasAttribute<OperandConstraintAttribute>(nameof(Operand2));
+
+            if (value is VirtualRegister vreg)
+            {
+                if (HasAttribute<DefinesAttribute>(nameof(Operand2)))
+                {
+                    Defs.Add(vreg.Id);
+                }
+
+                if (HasAttribute<UsesAttribute>(nameof(Operand2)))
+                {
+                    Uses.Add(vreg.Id);
+                }
+
+                if (hasConstraint)
+                {
+                    var attr = GetAttribute<OperandConstraintAttribute>(nameof(Operand2));
+                    vreg.Size = (int) attr.SizeConstraint;
+                }
+            }
+
+            if (value is Register reg && hasConstraint)
+            {
+                var attr = GetAttribute<OperandConstraintAttribute>(nameof(Operand2));
+                reg.SetAlias((int) attr.SizeConstraint);
+            }
+
+            _operand2 = value;
+        }
+    }
+
+    private bool HasAttribute<T>(string propertyName) where T : Attribute
+    {
+        return GetType().GetProperty(propertyName)!.IsDefined(typeof(T), true);
+    }
+
+    private T GetAttribute<T>(string propertyName) where T : Attribute
+    {
+        return GetType().GetProperty(propertyName)!.GetCustomAttribute<T>()!;
+    }
 
     // Some instr. can have 3?
     // public IOperand Operand3;
@@ -69,18 +156,18 @@ public class Instruction
     public HashSet<int> Defs = [];
     public HashSet<int> Uses = [];
 
-    private void ApplySizeConstraint(IOperand operand, Size size)
-    {
-        if (operand is Register reg)
-        {
-            reg.SetAlias(size);
-        }
-
-        if (operand is VirtualRegister vreg)
-        {
-            vreg.Size = size;
-        }
-    }
+    // private void ApplySizeConstraint(IOperand operand, Size size)
+    // {
+    //     if (operand is Register reg)
+    //     {
+    //         reg.SetAlias((int) size);
+    //     }
+    //
+    //     if (operand is VirtualRegister vreg)
+    //     {
+    //         vreg.Size = (int) size;
+    //     }
+    // }
 
     public string ToLineString()
     {
@@ -99,17 +186,17 @@ public class Instruction
         {
             if (Operand1 is MemoryLocation && Operand2 is Register r1)
             {
-                var size = r1.Size.ToString().ToUpper();
+                var size = Enum.GetName((Size) r1.Size)!.ToUpper();
                 result += $" {size} {Operand1}, {Operand2}";
             }
             else if (Operand1 is MemoryLocation m && Operand2 is ImmOperand)
             {
-                var size = m.Size.ToString().ToUpper();
+                var size = Enum.GetName((Size) m.Size)!.ToUpper();
                 result += $" {size} {Operand1}, {Operand2}";
             }
             else if (Operand1 is Register r2 && Operand2 is MemoryLocation)
             {
-                var size = r2.Size.ToString().ToUpper();
+                var size = Enum.GetName((Size) r2.Size)!.ToUpper();
                 result += $" {Operand1}, {size} {Operand2}";
             }
             else
@@ -130,27 +217,27 @@ public class Instruction
         return result;
     }
 
-    public Size? GetOperand1Constraint()
-    {
-        var attr = GetType().GetProperty(nameof(Operand1)).GetCustomAttribute<OperandConstraintAttribute>();
-        return attr?.SizeConstraint;
-    }
+    // public Size? GetOperand1Constraint()
+    // {
+    //     var attr = GetType().GetProperty(nameof(Operand1)).GetCustomAttribute<OperandConstraintAttribute>();
+    //     return attr?.SizeConstraint;
+    // }
+    //
+    // public Size? GetOperand2Constraint()
+    // {
+    //     var attr = GetType().GetProperty(nameof(Operand2)).GetCustomAttribute<OperandConstraintAttribute>();
+    //     return attr?.SizeConstraint;
+    // }
 
-    public Size? GetOperand2Constraint()
-    {
-        var attr = GetType().GetProperty(nameof(Operand2)).GetCustomAttribute<OperandConstraintAttribute>();
-        return attr?.SizeConstraint;
-    }
-
-    public void AddDef(IOperand op)
-    {
-        if (op is VirtualRegister v) Defs.Add(v.Id);
-    }
-
-    public void AddUse(IOperand op)
-    {
-        if (op is VirtualRegister v) Uses.Add(v.Id);
-    }
+    // public void AddDef(IOperand op)
+    // {
+    //     if (op is VirtualRegister v) Defs.Add(v.Id);
+    // }
+    //
+    // public void AddUse(IOperand op)
+    // {
+    //     if (op is VirtualRegister v) Uses.Add(v.Id);
+    // }
 }
 
 // NOTE: Conditions are the same for every "cc" instruction (eg.: jmpcc, setcc, movcc, etc.)

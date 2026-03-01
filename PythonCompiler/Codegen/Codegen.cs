@@ -37,31 +37,31 @@ public class CodeGenerator
     // global labels are the names of subroutines, which are processed in AssemblyEmitter?
     public void Emit(Label label)
     {
-        var instr = new Instruction(AsmOp.Label, label);
+        var instr = new Instruction(label);
         Emit(instr);
     }
     
     public void Emit(AsmOp op)
     {
-        var instr = new Instruction(op);
+        var instr = op.CreateInstruction();
         Emit(instr);
     }
 
     public void Emit(AsmOp op, IOperand operand)
     {
-        var instr = new Instruction(op, operand);
+        var instr = op.CreateInstruction(operand);
         Emit(instr);
     }
 
     public void Emit(AsmOp op, IOperand operand1, IOperand operand2)
     {
-        var instr = new Instruction(op, operand1, operand2);
+        var instr = op.CreateInstruction(operand1, operand2);
         Emit(instr);
     }
     
     public void Emit(AsmOp op, IOperand operand1, int imm)
     {
-        var instr = new Instruction(op, operand1, new ImmOperand<int>(imm));
+        var instr = op.CreateInstruction(operand1, new ImmOperand<int>(imm));
         Emit(instr);
     }
     
@@ -299,7 +299,7 @@ public class CodeGenerator
             var movOp = isFloat ? AsmOp.Movss : AsmOp.Mov;
             Emit(movOp, argReg, arg);
         }
-        Emit(AsmOp.Call, call.Label);
+        Emit(new Assembly.Call(call.Label));
         if (!call.IsVoid)
         {
             var isFloat = call.ResultType == PyType.Float || call.ResultType == PyType.Double;
@@ -312,7 +312,7 @@ public class CodeGenerator
     private void GenBr(Br br)
     {
         var label = br.Block.Label;
-        Emit(AsmOp.Jmp, label);
+        Emit(new Jmp(label));
     }
 
     private void GenBrif(Brif brif)

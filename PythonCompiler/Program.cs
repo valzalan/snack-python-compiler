@@ -76,17 +76,18 @@ astResult = ast.parse(content)";
         var xmmRegalloc = new RegisterAllocator(RegisterClass.Xmm);
 
         var machineCfg = codeGen.GetMachineCfg();
-        gprRegalloc.Allocate(machineCfg);
-        xmmRegalloc.Allocate(machineCfg);
+        gprRegalloc.Allocate(machineCfg, codeGen.StackFrame);
+        xmmRegalloc.Allocate(machineCfg, codeGen.StackFrame);
 
         var mainSubroutine = new Subroutine("_main", machineCfg.GetLinearInstructionList());
 
-        mainSubroutine.Instructions.Insert(0, new Instruction(AsmOp.Call, AssemblyEmitter.StartRuntimeLabel));
+        mainSubroutine.Instructions.Insert(0, new Call(AssemblyEmitter.StartRuntimeLabel));
         mainSubroutine.Instructions.Insert(1, new Call(AssemblyEmitter.CppTestLabel));
         var index = mainSubroutine.Instructions.Count - 1;
-        mainSubroutine.Instructions.Insert(index, new Instruction(AsmOp.Call, AssemblyEmitter.StopRuntimeLabel));
-        mainSubroutine.Instructions.Insert(index + 1, new Instruction(AsmOp.Mov, Registers.RAX, 0));
-        var stackSize = Math.Abs(codeGen.Context.CurrentOffset);
+        mainSubroutine.Instructions.Insert(index, new Call(AssemblyEmitter.StopRuntimeLabel));
+        mainSubroutine.Instructions.Insert(index + 1, new Mov(Registers.RAX, 0));
+
+        var stackSize = Math.Abs(codeGen.StackFrame.GetFrameSize());
         mainSubroutine.SetupStackFrame(stackSize);
 
         var funcSubroutines = new List<Subroutine>();
@@ -96,11 +97,11 @@ astResult = ast.parse(content)";
             funcCodegen.Lower(func);
             var funcCfg = funcCodegen.GetMachineCfg();
 
-            gprRegalloc.Allocate(funcCfg);
-            xmmRegalloc.Allocate(funcCfg);
+            gprRegalloc.Allocate(funcCfg, funcCodegen.StackFrame);
+            xmmRegalloc.Allocate(funcCfg, funcCodegen.StackFrame);
 
             var funcSubroutine = new Subroutine(func.Name, funcCfg.GetLinearInstructionList());
-            var funcStackSize = Math.Abs(funcCodegen.Context.CurrentOffset);
+            var funcStackSize = Math.Abs(funcCodegen.StackFrame.GetFrameSize());
             funcSubroutine.SetupStackFrame(funcStackSize);
             funcSubroutines.Add(funcSubroutine);
         }

@@ -23,19 +23,19 @@ public class Subroutine
         var alignment = 8;
 
         // Prologue
-        Instructions.Insert(0, new Instruction(AsmOp.Push, Registers.RBP));
+        Instructions.Insert(0, new Push(Registers.RBP));
         alignment += 8;
-        Instructions.Insert(1, new Instruction(AsmOp.Mov, Registers.RBP, Registers.RSP));
+        Instructions.Insert(1, new Mov(Registers.RBP, Registers.RSP));
         alignment += frameSize;
         // Align to 16 byte boundary
         if (alignment % 16 == 8) frameSize += 8;
-        Instructions.Insert(2, new Instruction(AsmOp.Sub, Registers.RSP, frameSize));
+        Instructions.Insert(2, new Sub(Registers.RSP, frameSize));
 
         // Epilogue
         var index = Instructions.Count - 1;
-        Instructions.Insert(index, new Instruction(AsmOp.Mov, Registers.RSP, Registers.RBP));
+        Instructions.Insert(index, new Mov(Registers.RSP, Registers.RBP));
         // Emit(AsmOp.Mov, Registers.RSP, Registers.RBP);
-        Instructions.Insert(index + 1, new Instruction(AsmOp.Pop, Registers.RBP));
+        Instructions.Insert(index + 1, new Pop(Registers.RBP));
         // Emit(AsmOp.Pop, Registers.RBP);
         // TODO: Ret shouldn't be added here?
         // Emit(AsmOp.Ret);
