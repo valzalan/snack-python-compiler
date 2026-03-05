@@ -23,14 +23,14 @@ public class Register : IRegister
         IsVolatile = isVolatile;
     }
 
-    public Register(Registers64 baseReg, Size size, bool isVolatile = false)
+    public Register(GprRegisters baseReg, Size size, bool isVolatile = false)
     {
         BaseReg = baseReg;
         Size = (int) size;
         Name = Util.GetRegisterName(baseReg, size);
     }
 
-    public Registers64 BaseReg { get; }
+    public GprRegisters BaseReg { get; }
     public string Name { get; private set; }
     //TODO: How do sizes work for xmm regs? What are we currently using this stuff for?
     // XMM registers are AT LEAST 16 bytes wide? Get source! We dont care for now.

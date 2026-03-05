@@ -1,12 +1,16 @@
 namespace PythonCompiler.Codegen;
 
+//TODO: Update to handle real registers as well?
 public class InterferenceGraph
 {
     Dictionary<int, HashSet<int>> _edges = new();
 
     public void AddNode(int n)
     {
-        _edges.TryAdd(n, []);
+        if (_edges.TryAdd(n, []) && MaxDegree == 0)
+        {
+            MaxDegreeNodes.Add(n);
+        }
     }
 
     public void AddEdge(int a, int b)
@@ -54,7 +58,7 @@ public class InterferenceGraph
         }
 
         MaxDegree = maxDegree;
-        MaxDegreeNodes = nodes;
+        MaxDegreeNodes = nodes.ToList();
     }
 
     public bool ContainsNode(int n) => _edges.ContainsKey(n);
@@ -81,7 +85,7 @@ public class InterferenceGraph
     }
 
     public int MaxDegree { get; private set; }
-    public HashSet<int> MaxDegreeNodes { get; private set; } = [];
+    public List<int> MaxDegreeNodes { get; private set; } = [];
 
     public InterferenceGraph Copy()
     {

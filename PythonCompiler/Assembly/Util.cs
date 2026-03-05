@@ -65,11 +65,11 @@ public static class Util
         return GetRegisterName(register.BaseReg, (Size) register.Size);
     }
 
-    public static string GetRegisterName(Registers64 baseReg, Size size)
+    public static string GetRegisterName(GprRegisters baseReg, Size size)
     {
         switch (baseReg)
         {
-            case Registers64.Rax:
+            case GprRegisters.Rax:
                 switch (size)
                 {
                     case Size.Byte: return "al";
@@ -78,7 +78,7 @@ public static class Util
                     case Size.Qword: return "rax";
                 }
                 break;
-            case Registers64.Rcx:
+            case GprRegisters.Rcx:
                 switch (size)
                 {
                     case Size.Byte: return "cl";
@@ -87,7 +87,7 @@ public static class Util
                     case Size.Qword: return "rcx";
                 }
                 break;
-            case Registers64.Rdx:
+            case GprRegisters.Rdx:
                 switch (size)
                 {
                     case Size.Byte: return "dl";
@@ -96,7 +96,7 @@ public static class Util
                     case Size.Qword: return "rdx";
                 }
                 break;
-            case Registers64.Rbx:
+            case GprRegisters.Rbx:
                 switch (size)
                 {
                     case Size.Byte: return "bl";
@@ -105,7 +105,7 @@ public static class Util
                     case Size.Qword: return "rbx";
                 }
                 break;
-            case Registers64.Rsi:
+            case GprRegisters.Rsi:
                 switch (size)
                 {
                     case Size.Byte: return "sil";
@@ -114,7 +114,7 @@ public static class Util
                     case Size.Qword: return "rsi";
                 }
                 break;
-            case Registers64.Rdi:
+            case GprRegisters.Rdi:
                 switch (size)
                 {
                     case Size.Byte: return "dil";
@@ -123,7 +123,7 @@ public static class Util
                     case Size.Qword: return "rdi";
                 }
                 break;
-            case Registers64.Rsp:
+            case GprRegisters.Rsp:
                 switch (size)
                 {
                     case Size.Byte: return "spl";
@@ -132,7 +132,7 @@ public static class Util
                     case Size.Qword: return "rsp";
                 }
                 break;
-            case Registers64.Rbp:
+            case GprRegisters.Rbp:
                 switch (size)
                 {
                     case Size.Byte: return "bpl";
@@ -141,7 +141,7 @@ public static class Util
                     case Size.Qword: return "rbp";
                 }
                 break;
-            case Registers64.R8:
+            case GprRegisters.R8:
                 switch (size)
                 {
                     case Size.Byte: return "r8b";
@@ -150,7 +150,7 @@ public static class Util
                     case Size.Qword: return "r8";
                 }
                 break;
-            case Registers64.R9:
+            case GprRegisters.R9:
                 switch (size)
                 {
                     case Size.Byte: return "r9b";
@@ -159,7 +159,7 @@ public static class Util
                     case Size.Qword: return "r9";
                 }
                 break;
-            case Registers64.R10:
+            case GprRegisters.R10:
                 switch (size)
                 {
                     case Size.Byte: return "r10b";
@@ -168,7 +168,7 @@ public static class Util
                     case Size.Qword: return "r10";
                 }
                 break;
-            case Registers64.R11:
+            case GprRegisters.R11:
                 switch (size)
                 {
                     case Size.Byte: return "r11b";
@@ -177,7 +177,7 @@ public static class Util
                     case Size.Qword: return "r11";
                 }
                 break;
-            case Registers64.R12:
+            case GprRegisters.R12:
                 switch (size)
                 {
                     case Size.Byte: return "r12b";
@@ -186,7 +186,7 @@ public static class Util
                     case Size.Qword: return "r12";
                 }
                 break;
-            case Registers64.R13:
+            case GprRegisters.R13:
                 switch (size)
                 {
                     case Size.Byte: return "r13b";
@@ -195,7 +195,7 @@ public static class Util
                     case Size.Qword: return "r13";
                 }
                 break;
-            case Registers64.R14:
+            case GprRegisters.R14:
                 switch (size)
                 {
                     case Size.Byte: return "r14b";
@@ -204,7 +204,7 @@ public static class Util
                     case Size.Qword: return "r14";
                 }
                 break;
-            case Registers64.R15:
+            case GprRegisters.R15:
                 switch (size)
                 {
                     case Size.Byte: return "r15b";

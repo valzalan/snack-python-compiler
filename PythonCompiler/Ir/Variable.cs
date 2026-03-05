@@ -21,6 +21,8 @@ public class Variable : IOperand
 
     public string Name;
     public PyType Type { get; set; }
+    public StackSlot Slot { get; set; }
+    public VirtualRegister Vreg { get; set; }
     
     public List<PyType> ItemTypes = [];
 

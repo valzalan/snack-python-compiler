@@ -842,7 +842,7 @@ public class Setcc : Instruction
 
     // r/m8
     [OperandConstraint(Size.Byte)]
-    [Uses]
+    [Defines]
     public override IOperand Operand1
     {
         get => base.Operand1!;

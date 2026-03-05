@@ -154,11 +154,7 @@ public class CodeGenerator
             throw new Exception();
         }
 
-        var mbb = new MachineBasicBlock(bb.Id, bb.Label)
-        {
-            Defs = bb.Defs,
-            Uses = bb.Uses
-        };
+        var mbb = new MachineBasicBlock(bb.Id, bb.Label);
 
         _machineBlocks.Add(bb.Id, mbb);
         _currentMachineBlock = mbb;

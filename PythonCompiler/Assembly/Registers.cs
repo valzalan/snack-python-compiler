@@ -6,14 +6,8 @@ public enum RegisterClass
     Xmm
 }
 
-public enum Registers64
+public enum GprRegisters
 {
-    //TODO: This enum's order shouldn't matter, regalloc needs a way to get register colors properly
-    R12,
-    R13,
-    R14,
-    R15,
-
     Rax,
     Rcx,
     Rdx,
@@ -26,21 +20,14 @@ public enum Registers64
     R9,
     R10,
     R11,
+    R12,
+    R13,
+    R14,
+    R15,
 }
 
 public enum XmmRegisters
 {
-    //TODO: This enum's order shouldn't matter, regalloc needs a way to get register colors properly
-    Xmm8,
-    Xmm9,
-    Xmm10,
-    Xmm11,
-    Xmm12,
-    Xmm13,
-    Xmm14,
-    Xmm15,
-
-
     Xmm0,
     Xmm1,
     Xmm2,
@@ -49,6 +36,14 @@ public enum XmmRegisters
     Xmm5,
     Xmm6,
     Xmm7,
+    Xmm8,
+    Xmm9,
+    Xmm10,
+    Xmm11,
+    Xmm12,
+    Xmm13,
+    Xmm14,
+    Xmm15,
 }
 
 public static class Registers
@@ -128,13 +123,13 @@ public static class Registers
     // public static Register CreateReg(Registers64 baseReg, Size size, bool isVolatile = false) => new Register(baseReg, size, isVolatile);
     // public static XmmRegister CreateXmmReg(XmmRegisters xmmReg) => new XmmRegister(xmmReg);
 
-    public static Register RBP => new Register(Registers64.Rbp, Size.Qword);
+    public static Register RBP => new Register(GprRegisters.Rbp, Size.Qword);
     // public static Register EBP => CreateReg(Registers64.Rbp, Size.Dword);
 
     // StackPointer: Points to the top of the current stack frame
     // %rsp %esp %sp %spl
     // public static Register RSP = new("rsp", 8);
-    public static Register RSP = new Register(Registers64.Rsp, Size.Qword);
+    public static Register RSP = new Register(GprRegisters.Rsp, Size.Qword);
 
     // public static Register ESP = new("esp", 4);
     // public static Register SP = new("sp", 2);
@@ -143,7 +138,7 @@ public static class Registers
     // Return
     // %rax %eax %ax %al
     // public static Register RAX = new("rax", 8, isVolatile: true);
-    public static Register RAX = new Register(Registers64.Rax, Size.Qword, true);
+    public static Register RAX = new Register(GprRegisters.Rax, Size.Qword, true);
 
     // public static Register EAX => new("eax", 4, isVolatile: true);
     // public static Register AX => new("ax", 2, isVolatile: true);
@@ -152,7 +147,7 @@ public static class Registers
     // First int arg
     // %rdi %edi %di %dil
     // public static Register RDI => new("rdi", 8, isVolatile: true);
-    public static Register RDI => new Register(Registers64.Rdi, Size.Qword, true);
+    public static Register RDI => new Register(GprRegisters.Rdi, Size.Qword, true);
 
     // public static Register EDI => new("edi", 4, isVolatile: true);
     // public static Register DI => new("di", 2, isVolatile: true);
@@ -161,7 +156,7 @@ public static class Registers
     // Second int arg
     // %rsi %esi %si %sil
     // public static Register RSI => new("rsi", 8, isVolatile: true);
-    public static Register RSI => new Register(Registers64.Rsi, Size.Qword, true);
+    public static Register RSI => new Register(GprRegisters.Rsi, Size.Qword, true);
 
     // public static Register ESI => new("esi", 4, isVolatile: true);
     // public static Register SI => new("si", 2, isVolatile: true);
@@ -170,7 +165,7 @@ public static class Registers
     // Third int arg
     // %rdx %edx %dx %dl
     // public static Register RDX => new("rdx", 8, isVolatile: true);
-    public static Register RDX => new Register(Registers64.Rdx, Size.Qword, true);
+    public static Register RDX => new Register(GprRegisters.Rdx, Size.Qword, true);
 
     // public static Register EDX => new("edx", 4, isVolatile: true);
     // public static Register DX => new("dx", 2, isVolatile: true);
@@ -179,16 +174,16 @@ public static class Registers
     // Fourth int arg, loop counter
     // %rcx %ecx %cx %cl
     // public static Register RCX => new("rcx", 8, isVolatile: true);
-    public static Register RCX => new Register(Registers64.Rcx, Size.Qword, true);
+    public static Register RCX => new Register(GprRegisters.Rcx, Size.Qword, true);
 
     // public static Register ECX = new("ecx", 4, isVolatile: true);
     // public static Register CX => new("cl", 2, isVolatile: true);
-    public static Register CL => new Register(Registers64.Rcx, Size.Byte, true);
+    public static Register CL => new Register(GprRegisters.Rcx, Size.Byte, true);
 
     // Fifth int arg
     // %r8 %r8d %r8w %r8b
     // public static Register R8 => new("r8", 8, isVolatile: true);
-    public static Register R8 => new Register(Registers64.R8, Size.Qword, true);
+    public static Register R8 => new Register(GprRegisters.R8, Size.Qword, true);
 
     // public static Register R8d => new("r8d", 4, isVolatile: true);
     // public static Register R8w => new("r8w", 2, isVolatile: true);
@@ -197,7 +192,7 @@ public static class Registers
     // Sixth int arg
     // %r9 %r9d %r9w %r9b
     // public static Register R9 => new("r9", 8, isVolatile: true);
-    public static Register R9 => new Register(Registers64.R9, Size.Qword, true);
+    public static Register R9 => new Register(GprRegisters.R9, Size.Qword, true);
 
     // public static Register R9d => new("r9d", 4, isVolatile: true);
     // public static Register R9w => new("r9w", 2, isVolatile: true);
@@ -217,7 +212,7 @@ public static class Registers
 
     // %r10 %r10d %r10w %r10b
     // public static Register R10 => new("r10", 8, isVolatile: true);
-    public static Register R10 => new Register(Registers64.R10, Size.Qword, true);
+    public static Register R10 => new Register(GprRegisters.R10, Size.Qword, true);
 
     // public static Register R10d => new("r10d", 4, isVolatile: true);
     // public static Register R10w => new("r10w", 2, isVolatile: true);
@@ -225,7 +220,7 @@ public static class Registers
 
     // %r11 %r11d %r11w %r11b
     // public static Register R11 => new("r11", 8, isVolatile: true);
-    public static Register R11 => new Register(Registers64.R11, Size.Qword, true);
+    public static Register R11 => new Register(GprRegisters.R11, Size.Qword, true);
 
     // public static Register R11d => new("r11d", 4, isVolatile: true);
     // public static Register R11w => new("r11w", 2, isVolatile: true);
@@ -233,35 +228,35 @@ public static class Registers
 
     // %rbx %ebx %bx %bl
     // public static Register RBX => new("rbx", 8);
-    public static Register RBX => new Register(Registers64.Rbx, Size.Qword);
+    public static Register RBX => new Register(GprRegisters.Rbx, Size.Qword);
 
     // public static Register EBX => new("ebx", 4);
     // public static Register BX => new("bx", 2);
     // public static Register BL => new("bl", 1);
 
     // public static Register R12 => new("r12", 8);
-    public static Register R12 => new Register(Registers64.R12, Size.Qword);
+    public static Register R12 => new Register(GprRegisters.R12, Size.Qword);
 
     // public static Register R12d => new("r12d", 4);
     // public static Register R12w => new("r12w", 2);
     // public static Register R12b => new("r12b", 1);
 
     // public static Register R13 => new("r13", 8);
-    public static Register R13 => new Register(Registers64.R13, Size.Qword);
+    public static Register R13 => new Register(GprRegisters.R13, Size.Qword);
 
     // public static Register R13d => new("r13d", 4);
     // public static Register R13w => new("r13w", 2);
     // public static Register R13b => new("r13b", 1);
 
     // public static Register R14 => new("r14", 8);
-    public static Register R14 => new Register(Registers64.R14, Size.Qword);
+    public static Register R14 => new Register(GprRegisters.R14, Size.Qword);
 
     // public static Register R14d => new("r14d", 4);
     // public static Register R14w => new("r14w", 2);
     // public static Register R14b => new("r14b", 1);
 
     // public static Register R15 => new("r15", 8);
-    public static Register R15 => new Register(Registers64.R15, Size.Qword);
+    public static Register R15 => new Register(GprRegisters.R15, Size.Qword);
 
     // public static Register R15d => new("r15d", 4);
     // public static Register R15w => new("r15w", 2);
@@ -327,102 +322,46 @@ public static class Registers
     {
         switch (xmmReg)
         {
-            case XmmRegisters.Xmm0:
-                return Xmm0;
-                break;
-            case XmmRegisters.Xmm1:
-                return Xmm1;
-                break;
-            case XmmRegisters.Xmm2:
-                return Xmm2;
-                break;
-            case XmmRegisters.Xmm3:
-                return Xmm3;
-                break;
-            case XmmRegisters.Xmm4:
-                return Xmm4;
-                break;
-            case XmmRegisters.Xmm5:
-                return Xmm5;
-                break;
-            case XmmRegisters.Xmm6:
-                return Xmm6;
-                break;
-            case XmmRegisters.Xmm7:
-                return Xmm7;
-                break;
-            case XmmRegisters.Xmm8:
-                return Xmm8;
-                break;
-            case XmmRegisters.Xmm9:
-                return Xmm9;
-                break;
-            case XmmRegisters.Xmm10:
-                return Xmm10;
-                break;
-            case XmmRegisters.Xmm11:
-                return Xmm11;
-                break;
-            case XmmRegisters.Xmm12:
-                return Xmm12;
-                break;
-            case XmmRegisters.Xmm13:
-                return Xmm13;
-                break;
-            case XmmRegisters.Xmm14:
-                return Xmm14;
-                break;
-            case XmmRegisters.Xmm15:
-                return Xmm15;
-                break;
+            case XmmRegisters.Xmm0: return Xmm0;
+            case XmmRegisters.Xmm1: return Xmm1;
+            case XmmRegisters.Xmm2: return Xmm2;
+            case XmmRegisters.Xmm3: return Xmm3;
+            case XmmRegisters.Xmm4: return Xmm4;
+            case XmmRegisters.Xmm5: return Xmm5;
+            case XmmRegisters.Xmm6: return Xmm6;
+            case XmmRegisters.Xmm7: return Xmm7;
+            case XmmRegisters.Xmm8: return Xmm8;
+            case XmmRegisters.Xmm9: return Xmm9;
+            case XmmRegisters.Xmm10: return Xmm10;
+            case XmmRegisters.Xmm11: return Xmm11;
+            case XmmRegisters.Xmm12: return Xmm12;
+            case XmmRegisters.Xmm13: return Xmm13;
+            case XmmRegisters.Xmm14: return Xmm14;
+            case XmmRegisters.Xmm15: return Xmm15;
             default:
                 throw new ArgumentOutOfRangeException(nameof(xmmReg), xmmReg, null);
         }
     }
-    public static Register GetRegister(Registers64 reg)
+    public static Register GetGprRegister(GprRegisters reg)
     {
         switch (reg)
         {
-            case Registers64.Rax: return RAX;
-            case Registers64.Rcx: return RCX;
-            case Registers64.Rdx: return RDX;
-            case Registers64.Rbx: return RBX;
-            case Registers64.Rsi:
-                return RSI;
-                break;
-            case Registers64.Rdi:
-                return RDI;
-                break;
-            case Registers64.Rsp:
-                return RSP;
-                break;
-            case Registers64.Rbp:
-                return RBP;
-                break;
-            case Registers64.R8:
-                return R8;
-                break;
-            case Registers64.R9:
-                return R9;
-                break;
-            case Registers64.R10:
-                return R10;
-                break;
-            case Registers64.R11:
-                return R11;
-                break;
-            case Registers64.R12:
-                return R12;
-                break;
-            case Registers64.R13:
-                return R13;
-                break;
-            case Registers64.R14:
-                return R14;
-                break;
-            case Registers64.R15:
-                return R15;
-                break;
+            case GprRegisters.Rax: return RAX;
+            case GprRegisters.Rcx: return RCX;
+            case GprRegisters.Rdx: return RDX;
+            case GprRegisters.Rbx: return RBX;
+            case GprRegisters.Rsi: return RSI;
+            case GprRegisters.Rdi: return RDI;
+            case GprRegisters.Rsp: return RSP;
+            case GprRegisters.Rbp: return RBP;
+            case GprRegisters.R8: return R8;
+            case GprRegisters.R9: return R9;
+            case GprRegisters.R10: return R10;
+            case GprRegisters.R11: return R11;
+            case GprRegisters.R12: return R12;
+            case GprRegisters.R13: return R13;
+            case GprRegisters.R14: return R14;
+            case GprRegisters.R15: return R15;
         }
 
         throw new ArgumentException();

@@ -42,6 +42,14 @@ public class VirtualRegister : IRegister
     public int Size { get; set; } = 8;
     // public Size Size { get; set; } = Size.Qword;
 
+    //TODO: ??
+    public bool IsSpillTemporary { get; set; }
+
     //TODO: Remove the toStrings!
     public override string ToString() => Name;
+
+    public override int GetHashCode()
+    {
+        return Id;
+    }
 }

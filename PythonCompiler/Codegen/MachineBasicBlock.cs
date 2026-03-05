@@ -1,6 +1,6 @@
 using PythonCompiler.Assembly;
 
-namespace PythonCompiler.Ir;
+namespace PythonCompiler.Codegen;
 
 public class MachineBasicBlock : IOperand
 {
@@ -13,9 +13,8 @@ public class MachineBasicBlock : IOperand
     public readonly int Id;
     public Label? Label;
 
-    public bool IsClosed { get; private set; }
-
-    public List<Instruction> Instructions = [];
+    //TODO: Return new list to avoid editing from outside?
+    public List<Instruction> Instructions { get; } = [];
 
     public HashSet<MachineBasicBlock> Predecessors = [];
     public HashSet<MachineBasicBlock> Successors = [];
@@ -29,26 +28,83 @@ public class MachineBasicBlock : IOperand
     public HashSet<int> LiveIn { get; set; } = [];
     public HashSet<int> LiveOut { get; set; } = [];
 
+    public Dictionary<int, Tuple<int, int>> LiveRanges = [];
+
     public HashSet<int> Defs = [];
     public HashSet<int> Uses = [];
 
     public void Emit(Instruction instr)
     {
-        if (!IsClosed)
-        {
-            //TODO: THIS IS NEEDED FOR MBBS?!
-            // if (instr.Def != null) Defs.Add(instr.Def.Value);
-            // foreach (var use in instr.Uses)
-            // {
-            //     if(!Defs.Contains(use)) Uses.Add(use);
-            // }
+        Instructions.Add(instr);
+        AddDefsAndUses(instr);
+        UpdateLiveRanges(instr, Instructions.Count - 1);
+    }
 
-            Instructions.Add(instr);
-        }
-        else
+    public void Insert(Instruction instr, int atIndex)
+    {
+        Instructions.Insert(atIndex, instr);
+        AddDefsAndUses(instr);
+        UpdateLiveRanges(instr, atIndex);
+    }
+
+    private void AddDefsAndUses(Instruction instr)
+    {
+        foreach (var def in instr.Defs)
         {
-            throw new Exception();
+            Defs.Add(def);
         }
+
+        foreach (var use in instr.Uses)
+        {
+            if (!Defs.Contains(use))
+            {
+                Uses.Add(use);
+            }
+        }
+    }
+
+    private void UpdateLiveRanges(Instruction instr, int index)
+    {
+        foreach (var def in instr.Defs)
+        {
+            if (LiveRanges.ContainsKey(def))
+            {
+                var prevRange = LiveRanges[def];
+                LiveRanges[def] = new Tuple<int, int>(prevRange.Item1, index);
+            }
+            else
+            {
+                LiveRanges.Add(def, new Tuple<int, int>(index, index));
+            }
+        }
+
+        foreach (var use in instr.Uses)
+        {
+            if (LiveRanges.ContainsKey(use))
+            {
+                var prevRange = LiveRanges[use];
+                LiveRanges[use] = new Tuple<int, int>(prevRange.Item1, index);
+            }
+            else
+            {
+                LiveRanges.Add(use, new Tuple<int, int>(0, index));
+            }
+        }
+    }
+
+    public List<int> GetLiveValuesAt(int index)
+    {
+        var result = new List<int>();
+        foreach (var pair in LiveRanges)
+        {
+            var start = pair.Value.Item1;
+            var end = pair.Value.Item2;
+            if (index >= start && index <= end)
+            {
+                result.Add(pair.Key);
+            }
+        }
+        return result;
     }
 
     public void AddSuccessor(MachineBasicBlock bb)
@@ -60,28 +116,6 @@ public class MachineBasicBlock : IOperand
     {
         Predecessors.Add(bb);
     }
-
-    public void Close()
-    {
-        if (IsClosed) return;
-
-        // if (!IsTerminated())
-        // {
-        //     throw new Exception();
-        // }
-
-        IsClosed = true;
-    }
-
-    // public bool IsTerminated()
-    // {
-    //     if (Instructions.Count == 0)
-    //     {
-    //         return false;
-    //     }
-    //
-    //     return Instructions.Last().IsTerminator;
-    // }
 
     public void PrintInstructions()
     {

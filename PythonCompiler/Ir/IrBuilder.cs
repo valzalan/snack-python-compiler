@@ -583,19 +583,19 @@ public class IrBuilder
                     Emit(new Load(destination, variable, variable.Type));
                     break;
                 case AugAssign augAssign:
-                    LoadBinOp(augAssign.Operation, augAssign.Target, augAssign.Value, type, destination);
+                    destination = LoadBinOp(augAssign.Operation, augAssign.Target, augAssign.Value, type, destination);
                     break;
                 case BinOp binOp:
-                    LoadBinOp(binOp.Operator, binOp.Left, binOp.Right, type, destination);
+                    destination = LoadBinOp(binOp.Operator, binOp.Left, binOp.Right, type, destination);
                     break;
                 case UnaryOp unaryOp:
-                    LoadUnaryOp(unaryOp, destination);
+                    destination = LoadUnaryOp(unaryOp, destination);
                     break;
                 case BoolOp boolOp:
-                    LoadBoolOp(boolOp, destination);
+                    destination = LoadBoolOp(boolOp, destination);
                     break;
                 case Compare compare:
-                    GenCompare(compare, destination);
+                    destination = GenCompare(compare, destination);
                     break;
                 case PythonAst.Call call:
                     GenCall(call);
@@ -842,10 +842,10 @@ public class IrBuilder
                 // Emit(IrOp.Convert, [Registers.GetArgRegister(0, true), leftReg, PyType.Double, leftType]);
                 rightReg = Convert(rightReg, rightType, PyType.Double);
                 // Emit(IrOp.Convert, [Registers.GetArgRegister(1, true), rightReg, PyType.Double, rightType]);
-                var callRes = new VirtualRegister(true);
-                Emit(new Call(AssemblyEmitter.PowLabel, callRes, PyType.Double, [leftReg, rightReg], [PyType.Double, PyType.Double]));
+                // var callRes = new VirtualRegister(true);
+                Emit(new Call(AssemblyEmitter.PowLabel, result, PyType.Double, [leftReg, rightReg], [PyType.Double, PyType.Double]));
                 // Emit(IrOp.Call, [AssemblyEmitter.PowLabel]);
-                Convert(callRes, PyType.Double, resultType);
+                result = Convert(result, PyType.Double, resultType);
                 // Emit(IrOp.Convert, [result, Registers.Xmm0, resultType, PyType.Double]);
                 break;
             case BinaryOperators.RShift:
