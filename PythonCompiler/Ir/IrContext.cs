@@ -17,21 +17,25 @@ public class IrContext
         return _variables[name];
     }
 
-    public Variable AddVariable(string name, PyType type)
+    public Variable SetVariable(string name, PyType type)
     {
         if (!_variables.TryGetValue(name, out var existing))
         {
-            var variable = new Variable { Name = name, Type = type };
+            var variable = new Variable(name, type);
             _variables.Add(name, variable);
             return variable;
         }
         else
         {
-            // TODO: AddVariable name is a bit confusing for this side effect
             // NOTE: Override type if variable with same name is present
             existing.Type = type;
             return existing;
         }
+    }
+
+    public bool VariableExists(string name)
+    {
+        return _variables.ContainsKey(name);
     }
 
     private int _generatedLocalLabelCounter;

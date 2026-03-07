@@ -269,7 +269,7 @@ public class IrBuilder
         
         LoadBinOp(node.Operation, node.Target, node.Value, type, reg);
         
-        var variable = Context.AddVariable(name, type);
+        var variable = Context.SetVariable(name, type);
         Emit(new Store(variable, reg, type));
     }
 
@@ -888,9 +888,9 @@ public class IrBuilder
         else if(node.TryGetNameValue(out var sourceName))
         {
             var sourceVar = Context.GetVariable(sourceName);
-            var destination = new VirtualRegister(type == PyType.Float);
-            Emit(new Load(destination, sourceVar, sourceVar.Type));
-            Emit(new Store(variable, destination, sourceVar.Type));
+            var reg = new VirtualRegister(type == PyType.Float);
+            Emit(new Load(reg, sourceVar, sourceVar.Type));
+            Emit(new Store(variable, reg, sourceVar.Type));
             //TODO: Handle if type changes
         }
         else if (node is List listNode)
