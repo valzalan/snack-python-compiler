@@ -42,7 +42,7 @@ public class IrFunction
         for(var i = 0; i < Arguments.Count; i++)
         {
             var arg = Arguments[i];
-            var variable = irBuilder.Context.AddVariable(arg.Name, arg.Type);
+            var variable = irBuilder.Context.SetVariable(arg.Name, arg.Type);
             var argReg = Registers.GetArgRegister(i);
             irBuilder.Emit(new Store(variable, argReg, arg.Type));
         }
