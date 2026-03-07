@@ -45,17 +45,31 @@ public class RegisterAllocator
         // DebugPrintBlocks();
         while (true)
         {
+            // var prevSpills = new HashSet<int>(_spills);
+            _spills.Clear();
             _selectStack.Clear();
-            var prevSpills = new HashSet<int>(_spills);
 
             ComputeLiveness();
             DebugPrintBlocks();
             var graph = BuildInterferenceGraph();
+            graph.PrintDotGraph();
             Simplify(graph);
             Assign();
-            RewriteProgram();
-            var changed = !prevSpills.SetEquals(_spills);
-            if (!changed) break;
+            Console.WriteLine("BEFORE Rewrite:");
+            DebugPrintBlocks();
+            Console.WriteLine("------------------");
+            if (_spills.Count > 0)
+            {
+                // throw new Exception();
+                RewriteProgram();
+                Console.WriteLine("AFTER Rewrite:");
+                DebugPrintBlocks();
+                Console.WriteLine("------------------");
+            }
+            else
+            {
+                break;
+            }
         }
 
         Replace();
@@ -68,6 +82,8 @@ public class RegisterAllocator
         {
             block.LiveIn.Clear();
             block.LiveOut.Clear();
+            block.CalculateDefsAndUses();
+            block.CalculateLiveRanges();
         }
 
         while (true)
@@ -154,14 +170,15 @@ public class RegisterAllocator
     // Pushes color or potential spill decisions onto the selectStack
     private void Simplify(InterferenceGraph graph)
     {
+        Console.WriteLine("Simplify");
         //TODO: We might not need to copy? graph gets reconstructed either way? does it?
         // var copy = graph.Copy();
         while (!graph.IsEmpty)
         {
-            if (graph.MaxDegree < _k)
+            Console.WriteLine("---------");
+            graph.PrintDotGraph();
+            if (graph.TryGetNode(_k - 1, out var node))
             {
-                //TODO: Should we pick the highest degree node to color?
-                var node = graph.MaxDegreeNodes[0];
                 var neighbors = graph.Neighbors(node);
                 var item = new SelectItem(node, neighbors, true);
                 _selectStack.Push(item);
@@ -170,12 +187,13 @@ public class RegisterAllocator
             else
             {
                 // Pick the highest degree node for spilling
-                var node = graph.MaxDegreeNodes[0];
-                var neighbors = graph.Neighbors(node);
-                var item = new SelectItem(node, neighbors, false);
+                var spillNode = graph.MaxDegreeNodes[0];
+                var neighbors = graph.Neighbors(spillNode);
+                var item = new SelectItem(spillNode, neighbors, false);
                 _selectStack.Push(item);
-                graph.RemoveNode(node);
+                graph.RemoveNode(spillNode);
             }
+            Console.WriteLine("---------");
         }
     }
 
@@ -245,7 +263,7 @@ public class RegisterAllocator
                 {
                     if (_spills.Contains(vreg1.Id))
                     {
-                        if (instr.Defs.Contains(vreg1.Id))
+                        if (instr.Defs.Contains(vreg1.Id) && !_stackFrame.HasSpillSlot(vreg1.Id))
                         {
                             var slot = _stackFrame.CreateSpill(vreg1.Id, vreg1.Size);
                             var storeInstr = (Instruction) (vreg1.IsFloat ? new Movss(slot, vreg1) : new Mov(slot, vreg1));
@@ -268,7 +286,7 @@ public class RegisterAllocator
                 {
                     if (_spills.Contains(vreg2.Id))
                     {
-                        if (instr.Defs.Contains(vreg2.Id))
+                        if (instr.Defs.Contains(vreg2.Id) && !_stackFrame.HasSpillSlot(vreg2.Id))
                         {
                             var slot = _stackFrame.CreateSpill(vreg2.Id, vreg2.Size);
                             var storeInstr = (Instruction) (vreg2.IsFloat ? new Movss(slot, vreg2) : new Mov(slot, vreg2));
@@ -320,6 +338,7 @@ public class RegisterAllocator
         else
         {
             var reg = Registers.GetGprRegister(_gprRegisters[color]);
+            if (reg.IsVolatile) _stackFrame.AddUsedVolatileReg(reg.BaseReg);
             // If the instruction itself does not have a constraint, but the vreg was set to an alias.
             reg.SetAlias(vreg.Size);
             return reg;
@@ -328,17 +347,24 @@ public class RegisterAllocator
 
     private readonly GprRegisters[] _gprRegisters =
     [
+        // Volatile, non-arg
+        GprRegisters.R11,
+        GprRegisters.R10,
+
+        // Volatile, arg
+        GprRegisters.R9,
+        GprRegisters.R8,
+        GprRegisters.Rcx,
+        GprRegisters.Rdx,
+        GprRegisters.Rsi,
+        GprRegisters.Rdi,
+
+        // Non-volatile
         GprRegisters.Rbx,
         GprRegisters.R12,
         GprRegisters.R13,
         GprRegisters.R14,
         GprRegisters.R15,
-        GprRegisters.R11,
-        GprRegisters.R10,
-        GprRegisters.R9,
-        GprRegisters.R8,
-        GprRegisters.Rcx,
-        GprRegisters.Rdx
     ];
 
     private readonly XmmRegisters[] _xmmRegisters =
