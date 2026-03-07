@@ -36,58 +36,66 @@ public class MachineBasicBlock : IOperand
     public void Emit(Instruction instr)
     {
         Instructions.Add(instr);
-        AddDefsAndUses(instr);
-        UpdateLiveRanges(instr, Instructions.Count - 1);
     }
 
     public void Insert(Instruction instr, int atIndex)
     {
         Instructions.Insert(atIndex, instr);
-        AddDefsAndUses(instr);
-        UpdateLiveRanges(instr, atIndex);
     }
 
-    private void AddDefsAndUses(Instruction instr)
+    public void CalculateDefsAndUses()
     {
-        foreach (var def in instr.Defs)
-        {
-            Defs.Add(def);
-        }
+        Defs.Clear();
+        Uses.Clear();
 
-        foreach (var use in instr.Uses)
+        foreach (var instr in Instructions)
         {
-            if (!Defs.Contains(use))
+            foreach (var def in instr.Defs)
             {
-                Uses.Add(use);
+                Defs.Add(def);
+            }
+
+            foreach (var use in instr.Uses)
+            {
+                if (!Defs.Contains(use))
+                {
+                    Uses.Add(use);
+                }
             }
         }
     }
 
-    private void UpdateLiveRanges(Instruction instr, int index)
+    public void CalculateLiveRanges()
     {
-        foreach (var def in instr.Defs)
-        {
-            if (LiveRanges.ContainsKey(def))
-            {
-                var prevRange = LiveRanges[def];
-                LiveRanges[def] = new Tuple<int, int>(prevRange.Item1, index);
-            }
-            else
-            {
-                LiveRanges.Add(def, new Tuple<int, int>(index, index));
-            }
-        }
+        LiveRanges.Clear();
 
-        foreach (var use in instr.Uses)
+        for (var i = 0; i < Instructions.Count; i++)
         {
-            if (LiveRanges.ContainsKey(use))
+            var instr = Instructions[i];
+            foreach (var def in instr.Defs)
             {
-                var prevRange = LiveRanges[use];
-                LiveRanges[use] = new Tuple<int, int>(prevRange.Item1, index);
+                if (LiveRanges.ContainsKey(def))
+                {
+                    var prevRange = LiveRanges[def];
+                    LiveRanges[def] = new Tuple<int, int>(prevRange.Item1, i);
+                }
+                else
+                {
+                    LiveRanges.Add(def, new Tuple<int, int>(i, i));
+                }
             }
-            else
+
+            foreach (var use in instr.Uses)
             {
-                LiveRanges.Add(use, new Tuple<int, int>(0, index));
+                if (LiveRanges.ContainsKey(use))
+                {
+                    var prevRange = LiveRanges[use];
+                    LiveRanges[use] = new Tuple<int, int>(prevRange.Item1, i);
+                }
+                else
+                {
+                    LiveRanges.Add(use, new Tuple<int, int>(0, i));
+                }
             }
         }
     }
