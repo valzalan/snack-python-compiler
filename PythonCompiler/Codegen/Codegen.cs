@@ -313,12 +313,9 @@ public class CodeGenerator
 
     private void GenBrif(Brif brif)
     {
-        var fallThroughBlock = _irBlocks[_currentBlockIndex + 1];
-        var invert = brif.FalseBlock == fallThroughBlock;
-        var targetBlock = invert ? brif.TrueBlock : brif.FalseBlock;
-        var op = invert ? AsmOp.Je : AsmOp.Jne;
         Emit(AsmOp.Cmp, brif.Value, 1);
-        Emit(op, targetBlock.Label);
+        Emit(AsmOp.Je, brif.TrueBlock.Label);
+        Emit(AsmOp.Jmp, brif.FalseBlock.Label);
     }
 
     //TODO: Floating point == and != is done in 2 steps in gcc, with ucomiss and parity jumps.
