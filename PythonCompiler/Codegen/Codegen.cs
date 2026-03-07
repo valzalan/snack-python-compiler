@@ -497,130 +497,65 @@ public class CodeGenerator
         Emit(new Divss(irFdiv.Result, irFdiv.Operand2));
     }
     
-    public void GenLoad(Ir.Load load)
+    public void GenLoad(Load load)
     {
         var reg = load.Result;
 
-        switch (load.Type)
+        if (load.Operand1 is ImmOperand imm)
         {
-            case PyType.Int:
+            switch (imm)
             {
-                if(load.Operand1 is ImmOperand<int> imm)
-                {
-                    Emit(new Mov(reg, imm.Value));
-                }
-                else
-                {
-                    var variable = load.Operand1 as Variable;
-                    var slot = StackFrame.GetLocalSlot(variable.Name);
-                    Emit(new Mov(reg, slot));
-                }
-                break;
-            }
-            case PyType.Float:
-            {
-                if(load.Operand1 is ImmOperand<float> imm)
-                {
-                    var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(imm.Value);
-                    Emit(new Movss( reg, floatData));
-                }
-                else
-                {
-                    var variable = load.Operand1 as Variable;
-                    var address = StackFrame.GetLocalSlot(variable.Name);
-                    Emit(new Movss(reg, address));
-                }
-                break;
-            }
-            case PyType.String:
-            {
-                if(load.Operand1 is ImmOperand<string> imm)
-                {
-                    var strData = AssemblyEmitter.GetOrCreateStaticStringData(imm.Value);
+                case ImmOperand<int> immInt:
+                    Emit(new Mov(reg, immInt.Value));
+                    break;
+                case ImmOperand<float> floatImm:
+                    var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
+                    Emit(new Movss(reg, floatData));
+                    break;
+                case ImmOperand<bool> boolImm:
+                    Emit(new Mov(reg, boolImm.Value ? 1 : 0));
+                    break;
+                case ImmOperand<string> strImm:
+                    var strData = AssemblyEmitter.GetOrCreateStaticStringData(strImm.Value);
                     Emit(new Lea(reg, strData));
-                }
-                else
-                {
-                    throw new NotImplementedException();
-                }
-                break;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
             }
-            case PyType.Boolean:
-            {
-                if(load.Operand1 is ImmOperand<bool> imm)
-                {
-                    Emit(new Mov(reg, imm.Value ? 1 : 0));
-                }
-                else
-                {
-                    var variable = load.Operand1 as Variable;
-                    var slot = StackFrame.GetLocalSlot(variable.Name);
-                    Emit(new Mov(reg, slot));
-                }
-                break;
-            }
-            default:
-                throw new NotImplementedException();
+        }
+        else if (load.Operand1 is Variable variable)
+        {
+            var slot = StackFrame.GetLocalSlot(variable.Name);
+            Instruction movInstr = variable.Type == PyType.Float ? new Movss(reg, slot) : new Mov(reg, slot);
+            Emit(movInstr);
+        }
+        else
+        {
+            throw new Exception();
         }
     }
 
-    //TODO: Simplify: immOperands can be used in Instruction class now.
-    public void GenStore(Ir.Store store)
+    public void GenStore(Store store)
     {
         //TODO: Store size in variable?
-        var address = StackFrame.AllocateLocal(store.Variable.Name, 8);
+        var slot = StackFrame.GetOrCreateLocal(store.Variable.Name, 8);
 
-        switch (store.Type)
+        if (store.Operand1 is ImmOperand<float> floatImm)
         {
-            case PyType.Int:
-            {
-                if(store.Operand1 is ImmOperand<int> imm)
-                {
-                    Emit(new Mov(address, imm));
-                }
-                else
-                {
-                    Emit(new Mov(address, store.Operand1));
-                }
-                break;
-            }
-            case PyType.Boolean:
-            {
-                if(store.Operand1 is ImmOperand<bool> imm)
-                {
-                    Emit(new Mov(address, imm.Value ? 1 : 0));
-                }
-                else
-                {
-                    Emit(new Mov(address, store.Operand1));
-                }
-                break;
-            }
-            case PyType.Float:
-            {
-                if(store.Operand1 is ImmOperand<float> imm)
-                {
-                    var reg = new VirtualRegister(true);
-                    var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(imm.Value);
-                    //TODO: Is pxor really necessary?
-                    // Emit(AsmOp.Pxor, reg, reg);
-                    Emit(new Movss(reg, floatData));
-                    Emit(new Movss(address, reg));
-                }
-                else
-                {
-                    Emit(new Movss(address, store.Operand1));
-                }
-                break;
-            }
-            // case ValueType.String:
-            //     //TODO:??
-            //     break;
-            // case ValueType.List:
-            //     //TODO:??
-            //     break;
-            default:
-                throw new NotImplementedException();
+            var reg = new VirtualRegister(true);
+            var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
+            //TODO: Is pxor really necessary?
+            // Emit(AsmOp.Pxor, reg, reg);
+            Emit(new Movss(reg, floatData));
+            Emit(new Movss(slot, reg));
+        }
+        else if(store.Type == PyType.Float)
+        {
+            Emit(new Movss(slot, store.Operand1));
+        }
+        else
+        {
+            Emit(new Mov(slot, store.Operand1));
         }
     }
 }
