@@ -103,4 +103,60 @@ public class InterferenceGraph
         }
         return copy;
     }
+
+    public void PrintEdges()
+    {
+        Console.WriteLine("Interference graph:");
+        foreach (var pair in _edges)
+        {
+            foreach (var neighbor in pair.Value)
+            {
+                Console.WriteLine($"{pair.Key} -- {neighbor}");
+            }
+        }
+    }
+
+    public void PrintDotGraph()
+    {
+        // graph G {
+        //     1 -- 2;
+        //     1 -- 3;
+        //     2 -- 4;
+        // }
+
+        Console.WriteLine("graph G {");
+        var uniqueEdges = GetUniqueEdges();
+        foreach (var pair in uniqueEdges)
+        {
+            foreach (var value in pair.Value)
+            {
+                Console.WriteLine($"    {pair.Key} -- {value};");
+            }
+        }
+
+        Console.WriteLine("}");
+    }
+
+    private Dictionary<int, List<int>> GetUniqueEdges()
+    {
+        var dict = new Dictionary<int, List<int>>();
+        foreach (var pair in _edges)
+        {
+            foreach (var n in pair.Value)
+            {
+                if (!dict.ContainsKey(n))
+                {
+                    if (dict.ContainsKey(pair.Key))
+                    {
+                        dict[pair.Key].Add(n);
+                    }
+                    else
+                    {
+                        dict[pair.Key] = [n];
+                    }
+                }
+            }
+        }
+        return dict;
+    }
 }
