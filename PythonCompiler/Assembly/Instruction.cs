@@ -73,33 +73,15 @@ public class Instruction
         set
         {
             var hasConstraint = HasAttribute<OperandConstraintAttribute>(nameof(Operand1));
-
-            if (value is VirtualRegister vreg)
-            {
-                if (HasAttribute<DefinesAttribute>(nameof(Operand1)))
-                {
-                    Defs.Add(vreg.Id);
-                }
-
-                if (HasAttribute<UsesAttribute>(nameof(Operand1)))
-                {
-                    Uses.Add(vreg.Id);
-                }
-
-                if (hasConstraint)
-                {
-                    var attr = GetAttribute<OperandConstraintAttribute>(nameof(Operand1));
-                    vreg.Size = (int) attr.SizeConstraint;
-                }
-            }
-
-            if (value is Register reg && hasConstraint)
+            if (hasConstraint)
             {
                 var attr = GetAttribute<OperandConstraintAttribute>(nameof(Operand1));
-                reg.SetAlias((int) attr.SizeConstraint);
+                if (value is VirtualRegister vreg) vreg.Size = (int) attr.SizeConstraint;
+                if (value is Register reg) reg.SetAlias((int) attr.SizeConstraint);
             }
 
             _operand1 = value;
+            UpdateDefsAndUses();
         }
     }
 
@@ -110,33 +92,47 @@ public class Instruction
         set
         {
             var hasConstraint = HasAttribute<OperandConstraintAttribute>(nameof(Operand2));
-
-            if (value is VirtualRegister vreg)
-            {
-                if (HasAttribute<DefinesAttribute>(nameof(Operand2)))
-                {
-                    Defs.Add(vreg.Id);
-                }
-
-                if (HasAttribute<UsesAttribute>(nameof(Operand2)))
-                {
-                    Uses.Add(vreg.Id);
-                }
-
-                if (hasConstraint)
-                {
-                    var attr = GetAttribute<OperandConstraintAttribute>(nameof(Operand2));
-                    vreg.Size = (int) attr.SizeConstraint;
-                }
-            }
-
-            if (value is Register reg && hasConstraint)
+            if (hasConstraint)
             {
                 var attr = GetAttribute<OperandConstraintAttribute>(nameof(Operand2));
-                reg.SetAlias((int) attr.SizeConstraint);
+                if (value is VirtualRegister vreg) vreg.Size = (int) attr.SizeConstraint;
+                if (value is Register reg) reg.SetAlias((int) attr.SizeConstraint);
             }
 
             _operand2 = value;
+            UpdateDefsAndUses();
+        }
+    }
+
+    private void UpdateDefsAndUses()
+    {
+        Defs.Clear();
+        Uses.Clear();
+
+        if (Operand1 is VirtualRegister vreg)
+        {
+            if (HasAttribute<DefinesAttribute>(nameof(Operand1)))
+            {
+                Defs.Add(vreg.Id);
+            }
+
+            if (HasAttribute<UsesAttribute>(nameof(Operand1)))
+            {
+                Uses.Add(vreg.Id);
+            }
+        }
+
+        if (Operand2 is VirtualRegister vreg2)
+        {
+            if (HasAttribute<DefinesAttribute>(nameof(Operand2)))
+            {
+                Defs.Add(vreg2.Id);
+            }
+
+            if (HasAttribute<UsesAttribute>(nameof(Operand2)))
+            {
+                Uses.Add(vreg2.Id);
+            }
         }
     }
 
