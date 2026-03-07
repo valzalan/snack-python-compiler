@@ -345,46 +345,46 @@ public class CodeGenerator
     
     private void GenOr(Ir.Or or)
     {
-        Emit(new Assembly.Or(or.Operand1, or.Operand2));
         Emit(new Mov(or.Result, or.Operand1));
+        Emit(new Assembly.Or(or.Result, or.Operand2));
     }
     
     private void GenAnd(Ir.And and)
     {
-        Emit(new Assembly.And(and.Operand1, and.Operand2));
         Emit(new Mov(and.Result, and.Operand1));
+        Emit(new Assembly.And(and.Result, and.Operand2));
     }
 
     private void GenRshift(Rshift rshift)
     {
         Emit(new Mov(Registers.RCX, rshift.Operand2));
-        Emit(new Sar(rshift.Operand1));
         Emit(new Mov(rshift.Result, rshift.Operand1));
+        Emit(new Sar(rshift.Result));
     }
 
     private void GenLshift(Lshift lshift)
     {
         Emit(new Mov(Registers.RCX, lshift.Operand2));
-        Emit(new Sal(lshift.Operand1));
         Emit(new Mov(lshift.Result, lshift.Operand1));
+        Emit(new Sal(lshift.Result));
     }
     
     private void GenBitXor(BitXor bitXor)
     {
-        Emit(new Xor(bitXor.Operand1, bitXor.Operand2));
         Emit(new Mov(bitXor.Result, bitXor.Operand1));
+        Emit(new Xor(bitXor.Result, bitXor.Operand2));
     }
 
     private void GenBitOr(BitOr bitOr)
     {
-        Emit(new Assembly.Or(bitOr.Operand1, bitOr.Operand2));
         Emit(new Mov(bitOr.Result, bitOr.Operand1));
+        Emit(new Assembly.Or(bitOr.Result, bitOr.Operand2));
     }
 
     private void GenBitAnd(BitAnd bitAnd)
     {
-        Emit(new Assembly.And(bitAnd.Operand1, bitAnd.Operand2));
         Emit(new Mov(bitAnd.Result, bitAnd.Operand1));
+        Emit(new Assembly.And(bitAnd.Result, bitAnd.Operand2));
     }
 
     private void GenMod(Mod irMod)
@@ -402,31 +402,30 @@ public class CodeGenerator
 
     private void GenInvert(Invert invert)
     {
-        Emit(new Assembly.Not(invert.Operand1));
         Emit(new Mov(invert.Result, invert.Operand1));
+        Emit(new Assembly.Not(invert.Result));
     }
 
     private void GenNot(Ir.Not not)
     {
-        var reg = new VirtualRegister();
-        // Mask
-        Emit(new Mov(reg, 1));
-        Emit(new Xor(not.Operand1, reg));
         Emit(new Mov(not.Result, not.Operand1));
+        // 1: Mask
+        Emit(new Xor(not.Result, 1));
     }
 
     private void GenNeg(Ir.Neg neg)
     {
-        Emit(new Assembly.Neg(neg.Operand1));
         Emit(new Mov(neg.Result, neg.Operand1));
+        Emit(new Assembly.Neg(neg.Result));
     }
 
     private void GenFneg(FNeg fneg)
     {
         var reg = new VirtualRegister(true);
         Emit(new Movss(reg, AssemblyEmitter.SignBitMask32));
-        Emit(new Xorps(fneg.Operand1, reg));
         Emit(new Movss(fneg.Result, fneg.Operand1));
+        Emit(new Xorps(fneg.Result, reg));
+
     }
 
     private void GenConvert(Ir.Convert convert)
@@ -449,40 +448,41 @@ public class CodeGenerator
     
     public void GenAdd(Ir.Add irAdd)
     {
-        Emit(new Assembly.Add(irAdd.Operand1, irAdd.Operand2));
         Emit(new Mov(irAdd.Result, irAdd.Operand1));
+        Emit(new Assembly.Add(irAdd.Result, irAdd.Operand2));
     }
 
     public void GenFAdd(Fadd irFadd)
     {
-        Emit(new Addss(irFadd.Operand1, irFadd.Operand2));
         Emit(new Movss(irFadd.Result, irFadd.Operand1));
+        Emit(new Addss(irFadd.Result, irFadd.Operand2));
     }
     
     public void GenSub(Ir.Sub irSub)
     {
-        Emit(new Assembly.Sub(irSub.Operand1, irSub.Operand2));
         Emit(new Mov(irSub.Result, irSub.Operand1));
+        Emit(new Assembly.Sub(irSub.Result, irSub.Operand2));
     }
 
     public void GenFSub(Fsub irFsub)
     {
-        Emit(new Subss(irFsub.Operand1, irFsub.Operand2));
         Emit(new Movss(irFsub.Result, irFsub.Operand1));
+        Emit(new Subss(irFsub.Result, irFsub.Operand2));
     }
 
     public void GenMult(Mult irMult)
     {
-        Emit(new Imul(irMult.Operand1, irMult.Operand2));
         Emit(new Mov(irMult.Result, irMult.Operand1));
+        Emit(new Imul(irMult.Result, irMult.Operand2));
     }
 
     public void GenFMult(Fmult irFmult)
     {
-        Emit(new Mulss(irFmult.Operand1, irFmult.Operand2));
         Emit(new Movss(irFmult.Result, irFmult.Operand1));
+        Emit(new Mulss(irFmult.Result, irFmult.Operand2));
     }
-    
+
+    //TODO: How to collapse to two address?
     public void GenDiv(Div irDiv)
     {
         Emit(new Mov(Registers.RAX, irDiv.Operand1));
@@ -493,8 +493,8 @@ public class CodeGenerator
 
     public void GenFDiv(Fdiv irFdiv)
     {
-        Emit(new Divss(irFdiv.Operand1, irFdiv.Operand2));
         Emit(new Movss(irFdiv.Result, irFdiv.Operand1));
+        Emit(new Divss(irFdiv.Result, irFdiv.Operand2));
     }
     
     public void GenLoad(Ir.Load load)
