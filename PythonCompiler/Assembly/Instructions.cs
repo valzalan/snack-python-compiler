@@ -282,6 +282,10 @@ public class Add : Instruction
     {
     }
 
+    public Add(IOperand op1, int imm) : base(AsmOp.Add, op1, imm)
+    {
+    }
+
     [Defines]
     [Uses]
     public override IOperand? Operand1

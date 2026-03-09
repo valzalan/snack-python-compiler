@@ -205,6 +205,9 @@ public static class Registers
     // NOTE: Volatile == Caller saved == call can clobber it up (which means that WE can clobber it up as well.)
     // We can use these everywhere freely, except if we want one of them to survive a call
 
+    // Volatile: Save BEFORE call IF it's live AFTER the call
+    // Non-volatile: Save if USED, RESTORE before return?
+
     // eg. this would not work:
     // mov r10, 1
     // call func

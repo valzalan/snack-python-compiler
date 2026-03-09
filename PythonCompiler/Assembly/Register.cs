@@ -28,6 +28,7 @@ public class Register : IRegister
         BaseReg = baseReg;
         Size = (int) size;
         Name = Util.GetRegisterName(baseReg, size);
+        IsVolatile = isVolatile;
     }
 
     public GprRegisters BaseReg { get; }

@@ -4,15 +4,27 @@ namespace PythonCompiler.Codegen;
 
 public class StackSlot : MemoryLocation
 {
-    public StackSlot(int offset, int size) : base(size)
+    public StackSlot(int id, int size) : base(size)
     {
-        Offset = offset;
+        Id = id;
     }
 
-    //TODO:?
-    // public int Id { get; }
+    public int Id { get; }
+    public bool IsAssigned { get; private set; }
 
-    public int Offset { get; }
+    private int _offset;
+    public int Offset
+    {
+        get => _offset;
+        set
+        {
+            _offset = value;
+            IsAssigned = true;
+        }
+    }
 
-    public override string ToString() => $"[rbp - {Offset}]";
+    public override string ToString()
+    {
+        return IsAssigned ? $"[rbp - {Offset}]" : $"%{Id}";
+    }
 }

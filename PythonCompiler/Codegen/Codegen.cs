@@ -64,58 +64,12 @@ public class CodeGenerator
         var instr = op.CreateInstruction(operand1, new ImmOperand<int>(imm));
         Emit(instr);
     }
-    
-    // public void MapNamesToAddresses(List<IrInstruction> irInstructions)
-    // {
-    //     foreach (var instr in irInstructions)
-    //     {
-    //         foreach (var variable in instr.GetVariableOperands())
-    //         {
-    //             if (!_memoryMap.ContainsKey(variable.Name))
-    //             {
-    //                 var address = Context.AllocateOnStack();
-    //                 _memoryMap.Add(variable.Name, address);
-    //             }
-    //         }
-    //     }
-    // }
-
-    //TODO: Should be called on function objects?
-    // public void SetupStackFrame()
-    // {
-    //     // On x86-64 system V the stack is aligned to 8 bytes on every function entry.
-    //     var alignment = 8;
-    //
-    //     // Prologue
-    //     Instructions.Insert(0, new Instruction(AsmOp.Push, Registers.RBP));
-    //     alignment += 8;
-    //     Instructions.Insert(1, new Instruction(AsmOp.Mov, Registers.RBP, Registers.RSP));
-    //     var offset = Math.Abs(Context.CurrentOffset);
-    //     alignment += offset;
-    //     // Align to 16 byte boundary
-    //     if (alignment % 16 == 8) offset += 8;
-    //     Instructions.Insert(2, new Instruction(AsmOp.Sub, Registers.RSP, offset));
-    //
-    //     // Epilogue
-    //     var index = Instructions.Count - 1;
-    //     Instructions.Insert(index, new Instruction(AsmOp.Mov, Registers.RSP, Registers.RBP));
-    //     // Emit(AsmOp.Mov, Registers.RSP, Registers.RBP);
-    //     Instructions.Insert(index + 1, new Instruction(AsmOp.Pop, Registers.RBP));
-    //     // Emit(AsmOp.Pop, Registers.RBP);
-    //     // TODO: Ret shouldn't be added here?
-    //     // Emit(AsmOp.Ret);
-    // }
 
     public void Lower(IrFunction function)
     {
         _irCfg = function.Cfg;
         var blocks = _irCfg.LayoutBlocks();
         _irBlocks.AddRange(blocks);
-
-        // foreach (var bb in blocks)
-        // {
-        //     MapNamesToAddresses(bb.Instructions);
-        // }
 
         for (var i = 0; i < _irBlocks.Count; i++)
         {

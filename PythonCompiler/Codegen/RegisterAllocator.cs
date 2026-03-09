@@ -338,7 +338,7 @@ public class RegisterAllocator
         else
         {
             var reg = Registers.GetGprRegister(_gprRegisters[color]);
-            if (reg.IsVolatile) _stackFrame.AddUsedVolatileReg(reg.BaseReg);
+            if (!reg.IsVolatile) _stackFrame.AddUsedCalleeSaveReg(reg);
             // If the instruction itself does not have a constraint, but the vreg was set to an alias.
             reg.SetAlias(vreg.Size);
             return reg;

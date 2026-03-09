@@ -79,16 +79,14 @@ astResult = ast.parse(content)";
         gprRegalloc.Allocate(machineCfg, codeGen.StackFrame);
         xmmRegalloc.Allocate(machineCfg, codeGen.StackFrame);
 
-        var mainSubroutine = new Subroutine("_main", machineCfg.GetLinearInstructionList());
+        var instructions = machineCfg.GetLinearInstructionList();
+        // instructions.Insert(0, new Call(AssemblyEmitter.StartRuntimeLabel));
+        // instructions.Insert(1, new Call(AssemblyEmitter.CppTestLabel));
+        // var index = instructions.Count - 1;
+        // instructions.Insert(index, new Call(AssemblyEmitter.StopRuntimeLabel));
+        // instructions.Insert(instructions.Count - 1, new Mov(Registers.RAX, 0));
 
-        mainSubroutine.Instructions.Insert(0, new Call(AssemblyEmitter.StartRuntimeLabel));
-        mainSubroutine.Instructions.Insert(1, new Call(AssemblyEmitter.CppTestLabel));
-        var index = mainSubroutine.Instructions.Count - 1;
-        mainSubroutine.Instructions.Insert(index, new Call(AssemblyEmitter.StopRuntimeLabel));
-        mainSubroutine.Instructions.Insert(index + 1, new Mov(Registers.RAX, 0));
-
-        var stackSize = Math.Abs(codeGen.StackFrame.GetFrameSize());
-        mainSubroutine.SetupStackFrame(stackSize);
+        var mainSubroutine = new Subroutine("_main", instructions, codeGen.StackFrame);
 
         var funcSubroutines = new List<Subroutine>();
         foreach (var func in functions)
@@ -100,9 +98,7 @@ astResult = ast.parse(content)";
             gprRegalloc.Allocate(funcCfg, funcCodegen.StackFrame);
             xmmRegalloc.Allocate(funcCfg, funcCodegen.StackFrame);
 
-            var funcSubroutine = new Subroutine(func.Name, funcCfg.GetLinearInstructionList());
-            var funcStackSize = Math.Abs(funcCodegen.StackFrame.GetFrameSize());
-            funcSubroutine.SetupStackFrame(funcStackSize);
+            var funcSubroutine = new Subroutine(func.Name, funcCfg.GetLinearInstructionList(), funcCodegen.StackFrame);
             funcSubroutines.Add(funcSubroutine);
         }
 

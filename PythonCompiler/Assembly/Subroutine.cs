@@ -1,44 +1,62 @@
+using PythonCompiler.Codegen;
+
 namespace PythonCompiler.Assembly;
 
 public class Subroutine
 {
-    public Subroutine(Label label, List<Instruction> instructions)
-    {
-        Label = label;
-        Instructions = instructions;
-    }
-
-    public Subroutine(string name, List<Instruction> instructions)
+    public Subroutine(string name, List<Instruction> instructions, StackFrame stackFrame)
     {
         Label = new Label(name);
-        Instructions = instructions;
+        _stackFrame = stackFrame;
+
+        _stackFrame.CalculateOffsets();
+
+        Instructions.AddRange(CreatePrologue());
+        Instructions.AddRange(instructions);
+        Instructions.AddRange(CreateEpilogue());
     }
 
     public Label Label;
-    public List<Instruction> Instructions;
+    public List<Instruction> Instructions = [];
+    private StackFrame _stackFrame;
 
-    public void SetupStackFrame(int frameSize)
+    private List<Instruction> CreatePrologue()
     {
-        // On x86-64 system V the stack is aligned to 8 bytes on every function entry.
-        var alignment = 8;
+        var result = new List<Instruction>();
+        result.Add(new Push(Registers.RBP));
+        result.Add(new Mov(Registers.RBP, Registers.RSP));
 
-        // Prologue
-        Instructions.Insert(0, new Push(Registers.RBP));
-        alignment += 8;
-        Instructions.Insert(1, new Mov(Registers.RBP, Registers.RSP));
-        alignment += frameSize;
-        // Align to 16 byte boundary
-        if (alignment % 16 == 8) frameSize += 8;
-        Instructions.Insert(2, new Sub(Registers.RSP, frameSize));
+        foreach (var reg in _stackFrame.GetUsedCalleeSaveRegisters())
+        {
+            result.Add(new Push(reg));
+        }
 
-        // Epilogue
-        var index = Instructions.Count - 1;
-        Instructions.Insert(index, new Mov(Registers.RSP, Registers.RBP));
-        // Emit(AsmOp.Mov, Registers.RSP, Registers.RBP);
-        Instructions.Insert(index + 1, new Pop(Registers.RBP));
-        // Emit(AsmOp.Pop, Registers.RBP);
-        // TODO: Ret shouldn't be added here?
-        // Emit(AsmOp.Ret);
+        result.Add(new Sub(Registers.RSP, _stackFrame.GetFrameSize()));
+        return result;
+    }
+
+    private List<Instruction> CreateEpilogue()
+    {
+        var result = new List<Instruction>();
+        if (_stackFrame.HasUsedCalleeSaveRegisters())
+        {
+            result.Add(new Add(Registers.RSP, _stackFrame.GetFrameSize()));
+        }
+        else
+        {
+            result.Add(new Mov(Registers.RSP, Registers.RBP));
+        }
+
+        var regs = _stackFrame.GetUsedCalleeSaveRegisters();
+        for (var i = regs.Count - 1; i >= 0; i--)
+        {
+            var reg = regs[i];
+            result.Add(new Pop(reg));
+        }
+
+        result.Add(new Pop(Registers.RBP));
+        result.Add(new Ret());
+        return result;
     }
 
     //TODO: Rename ToOutputString, Serialize?
