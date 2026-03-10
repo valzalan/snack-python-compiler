@@ -81,28 +81,44 @@ public class Ret : IrInstruction
 {
     public Ret() : base(IrOp.Return)
     {
-        IsVoid = true;
     }
-
-    public Ret(IOperand operand, PyType type) : base(IrOp.Return, operand)
-    {
-        Type = type;
-        IsVoid = false;
-    }
-
-    public PyType? Type;
-
-    public bool IsVoid;
 
     public override bool IsTerminator => true;
 
     public override string ToString()
     {
-        if (IsVoid) return "ret";
-
-        return $"ret {Type.ToString()!.ToLower()} {Operand1}";
+        return "ret";
     }
 }
+
+//TODO: Maybe ret instruction shouldnt have operand and type on it. void and non void returns can both exist in a function
+// and we want only one exit block with one return? do we really want only one exit block
+// public class Ret : IrInstruction
+// {
+//     public Ret() : base(IrOp.Return)
+//     {
+//         IsVoid = true;
+//     }
+//
+//     public Ret(IOperand operand, PyType type) : base(IrOp.Return, operand)
+//     {
+//         Type = type;
+//         IsVoid = false;
+//     }
+//
+//     public PyType? Type;
+//
+//     public bool IsVoid;
+//
+//     public override bool IsTerminator => true;
+//
+//     public override string ToString()
+//     {
+//         if (IsVoid) return "ret";
+//
+//         return $"ret {Type.ToString()!.ToLower()} {Operand1}";
+//     }
+// }
 
 public class Load : IrInstruction
 {

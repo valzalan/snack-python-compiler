@@ -160,10 +160,10 @@ public class CodeGenerator
                 GenOr((Ir.Or) ir);
                 break;
             case IrOp.Load:
-                GenLoad((Ir.Load) ir);
+                GenLoad((Load) ir);
                 break;
             case IrOp.Store:
-                GenStore((Ir.Store) ir);
+                GenStore((Store) ir);
                 break;
             case IrOp.Convert:
                 GenConvert((Ir.Convert) ir);
@@ -223,19 +223,20 @@ public class CodeGenerator
 
     private void GenReturn(Ir.Ret ret)
     {
-        if (!ret.IsVoid)
-        {
-            if (ret.Type == PyType.Float)
-            {
-                Emit(new Movss(Registers.Xmm0, ret.Operand1));
-            }
-            else
-            {
-                Emit(new Mov(Registers.RAX, ret.Operand1));
-            }
-        }
+        //TODO: Do not emit anything?
+        // if (!ret.IsVoid)
+        // {
+        //     if (ret.Type == PyType.Float)
+        //     {
+        //         Emit(new Movss(Registers.Xmm0, ret.Operand1));
+        //     }
+        //     else
+        //     {
+        //         Emit(new Mov(Registers.RAX, ret.Operand1));
+        //     }
+        // }
 
-        Emit(new Assembly.Ret());
+        // Emit(new Assembly.Ret());
     }
 
     private void GenCall(Ir.Call call)

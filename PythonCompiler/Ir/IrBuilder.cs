@@ -9,30 +9,49 @@ using PythonCompiler.PythonAst;
 /// Generates a list of IR instructions from a list of AST nodes.
 /// </summary>
 
-//TODO: Rename methods to "Build..."
 public class IrBuilder
 {
-    public IrBuilder()
+    public IrBuilder() : this(new BasicBlock())
     {
-        _entryBlock = new BasicBlock();
-        SetCurrentBlock(_entryBlock);
     }
 
     public IrBuilder(BasicBlock entryBlock)
     {
-        _entryBlock = entryBlock;
-        SetCurrentBlock(_entryBlock);
+        _returnVar = Context.CreateVariable("__ret", PyType.Int);
+        _exitBlock = new BasicBlock()
+        {
+            Label = Context.GetNewLocalLabel()
+        };
+        _cfg = new IrControlFlowGraph(entryBlock, _exitBlock);
+        SetCurrentBlock(entryBlock);
     }
 
     public IrContext Context = new();
+    private Variable _returnVar;
 
-    private HashSet<BasicBlock> _blocks = [];
-    private BasicBlock _entryBlock;
+    private IrControlFlowGraph _cfg;
+    private BasicBlock _exitBlock;
     private BasicBlock _currentBlock;
 
-    public List<BasicBlock> GetBlocks()
+    public IrControlFlowGraph FinalizeCfg()
     {
-        return _blocks.ToList();
+        if (_hasNonVoidReturn)
+        {
+            var reg = Registers.GetRetRegister(_returnVar.Type == PyType.Float);
+            _exitBlock.Emit(new Load(reg, _returnVar, _returnVar.Type));
+        }
+        _exitBlock.Emit(new Ret());
+        _exitBlock.Close();
+
+        if (!IsCurrentBlockClosed())
+        {
+            Emit(new Br(_exitBlock));
+            CloseCurrentBlock();
+        }
+
+        _cfg.Cleanup();
+        _cfg.Verify();
+        return _cfg;
     }
 
     public bool IsCurrentBlockClosed()
@@ -48,7 +67,7 @@ public class IrBuilder
     public void SetCurrentBlock(BasicBlock block)
     {
         _currentBlock = block;
-        _blocks.Add(block);
+        _cfg.TryAddBlock(block);
     }
 
     public void CloseCurrentBlock()
@@ -73,12 +92,6 @@ public class IrBuilder
         Emit(instr);
     }
 
-    // public void Emit(IrOp op, List<object> operands)
-    // {
-    //     var instr = new IrInstruction(op, operands);
-    //     Emit(instr);
-    // }
-
     public void Build(List<Node> nodes)
     {
         foreach (var node in nodes)
@@ -95,19 +108,19 @@ public class IrBuilder
         switch (target)
         {
             case Assign assign:
-                GenAssignment(assign);
+                BuildAssignment(assign);
                 break;
             case AugAssign augAssign:
-                GenAugAssignment(augAssign);
+                BuildAugAssignment(augAssign);
                 break;
             case If ifNode:
-                GenIf(ifNode);
+                BuildIf(ifNode);
                 break;
             case For forNode:
-                GenForLoop(forNode);
+                BuildForLoop(forNode);
                 break;
             case While whileNode:
-                GenWhileLoop(whileNode);
+                BuildWhileLoop(whileNode);
                 break;
             case Break:
                 Emit(new Br(Context.CurrentLoopEndBlock));
@@ -118,7 +131,7 @@ public class IrBuilder
                 CloseCurrentBlock();
                 break;
             case PythonAst.Call call:
-                GenCall(call);
+                BuildCall(call);
                 break;
             case Return ret:
                 BuildReturn(ret);
@@ -130,15 +143,23 @@ public class IrBuilder
         }
     }
 
+    private bool _hasNonVoidReturn;
+
     private void BuildReturn(Return ret)
     {
-        var type = ret.Value.GetNodeType(Context);
-        var value = LoadNode(ret.Value);
-        Emit(new Ret(value, type));
+        if (ret.Value is not NoneConstant)
+        {
+            _hasNonVoidReturn = true;
+            var type = ret.Value.GetNodeType(Context);
+            var value = LoadNode(ret.Value);
+            Emit(new Store(_returnVar, value, type));
+        }
+
+        Emit(new Br(_exitBlock));
         CloseCurrentBlock();
     }
 
-    public void GenWhileLoop(While whileNode)
+    public void BuildWhileLoop(While whileNode)
     {
         var testBlock = new BasicBlock()
         {
@@ -174,7 +195,7 @@ public class IrBuilder
 
     //TODO: We could also store the actual value of a variable in context when known, update it while we can,
     // could be useful. (eg.: to statically get index value for simple cases)
-    public void GenAssignment(Assign node)
+    public void BuildAssignment(Assign node)
     {
         switch (node.Targets[0])
         {
@@ -261,7 +282,7 @@ public class IrBuilder
         }
     }
     
-    public void GenAugAssignment(AugAssign node)
+    public void BuildAugAssignment(AugAssign node)
     {
         var type = node.GetNodeType(Context);
         var name = node.Target.GetName();
@@ -355,7 +376,7 @@ public class IrBuilder
     }
     
     //TODO: List arguments
-    public void GenForLoop(For forNode)
+    public void BuildForLoop(For forNode)
     {
         //TODO: Load iter node instead?
         if (forNode.Iter is PythonAst.Call call)
@@ -382,7 +403,7 @@ public class IrBuilder
         }
     }
 
-    public void GenIf(If node)
+    public void BuildIf(If node)
     {
         var hasOrElse = node.OrElse.Count != 0;
         var prevBlock = _currentBlock;
@@ -468,7 +489,7 @@ public class IrBuilder
         return result;
     }
     
-    public void GenCall(PythonAst.Call callNode)
+    public void BuildCall(PythonAst.Call callNode)
     {
         if (callNode.Func is Name name)
         {
@@ -598,7 +619,7 @@ public class IrBuilder
                     destination = GenCompare(compare, destination);
                     break;
                 case PythonAst.Call call:
-                    GenCall(call);
+                    BuildCall(call);
                     //TODO: Remove this check, redundant instructions should be removed at a later step (peephole?)
                     // if (destination.Type != RegisterType.Return)
                     // {
@@ -879,7 +900,7 @@ public class IrBuilder
     public Variable Store(Node node, string name)
     {
         var type = node.GetNodeType(Context);
-        var variable = Context.AddVariable(name, type);
+        var variable = Context.SetVariable(name, type);
         
         if (node.TryComputeValue(out var value, out _))
         {
@@ -938,7 +959,7 @@ public class IrBuilder
 
     public void PrintBlocks()
     {
-        foreach (var block in _blocks)
+        foreach (var block in _cfg.LayoutBlocks())
         {
             block.Print();
             Console.WriteLine("Predecessors:");

@@ -17,6 +17,7 @@ public class IrContext
         return _variables[name];
     }
 
+    //TODO: Rename GetOrCreate?
     public Variable SetVariable(string name, PyType type)
     {
         if (!_variables.TryGetValue(name, out var existing))
@@ -31,6 +32,13 @@ public class IrContext
             existing.Type = type;
             return existing;
         }
+    }
+
+    public Variable CreateVariable(string name, PyType type)
+    {
+        var variable = new Variable(name, type);
+        _variables.Add(name, variable);
+        return variable;
     }
 
     public bool VariableExists(string name)

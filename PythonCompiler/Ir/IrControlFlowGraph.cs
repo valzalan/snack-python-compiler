@@ -5,16 +5,16 @@ public class IrControlFlowGraph
     public IrControlFlowGraph(BasicBlock entry, BasicBlock exit)
     {
         Entry = entry;
-        AddBlock(entry);
+        TryAddBlock(entry);
         Exit = exit;
-        AddBlock(exit);
+        TryAddBlock(exit);
     }
 
     public IrControlFlowGraph(BasicBlock entry)
     {
         Entry = entry;
         Exit = entry;
-        AddBlock(entry);
+        TryAddBlock(entry);
     }
 
     public BasicBlock Entry { get; }
@@ -26,12 +26,20 @@ public class IrControlFlowGraph
     private HashSet<int> _blockIds = [];
     private readonly List<BasicBlock> _blocks = [];
 
-    public void AddBlock(BasicBlock block)
+    // public void AddBlock(BasicBlock block)
+    // {
+    //     _blockIds.Add(block.Id);
+    //     _blocks.Add(block);
+    // }
+
+    public bool TryAddBlock(BasicBlock block)
     {
         if (_blockIds.Add(block.Id))
         {
             _blocks.Add(block);
+            return true;
         }
+        return false;
     }
 
     public List<BasicBlock> LayoutBlocks()

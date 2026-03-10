@@ -1,4 +1,5 @@
 using PythonCompiler.Assembly;
+using PythonCompiler.Ir;
 
 namespace PythonCompiler.Codegen;
 
@@ -8,17 +9,17 @@ namespace PythonCompiler.Codegen;
 
 public class Context
 {
-    private int _generatedLocalLabelCounter;
-    public string GetNewLocalLabelName()
-    {
-        return $".L{_generatedLocalLabelCounter++}";
-    }
-
-    public Label GetNewLocalLabel()
-    {
-        return new Label(GetNewLocalLabelName());
-    }
-
+    //TODO: Not used currently
+    // private int _generatedLocalLabelCounter;
+    // public string GetNewLocalLabelName()
+    // {
+    //     return $".L{_generatedLocalLabelCounter++}";
+    // }
+    //
+    // public Label GetNewLocalLabel()
+    // {
+    //     return new Label(GetNewLocalLabelName());
+    // }
 
     //TODO: These might not be needed:
     private GprRegisters ReserveNextRegister()

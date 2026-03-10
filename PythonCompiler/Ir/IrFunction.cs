@@ -36,8 +36,7 @@ public class IrFunction
 
     public void Build()
     {
-        var entryBlock = new BasicBlock();
-        var irBuilder = new IrBuilder(entryBlock);
+        var irBuilder = new IrBuilder();
 
         for(var i = 0; i < Arguments.Count; i++)
         {
@@ -48,19 +47,8 @@ public class IrFunction
         }
 
         irBuilder.Build(_astNodes);
-        if (!irBuilder.IsCurrentBlockClosed())
-        {
-            irBuilder.Emit(new Ret());
-            irBuilder.CloseCurrentBlock();
-        }
 
-        Cfg = new IrControlFlowGraph(entryBlock, irBuilder.GetCurrentBlock());
-        foreach (var block in irBuilder.GetBlocks())
-        {
-            Cfg.AddBlock(block);
-        }
-        Cfg.Cleanup();
-        Cfg.Verify();
+        Cfg = irBuilder.FinalizeCfg();
     }
 
     public void Print()
@@ -87,7 +75,6 @@ public class IrFunction
         foreach (var block in Cfg.LayoutBlocks())
         {
             if (block.Id == Cfg.Entry.Id) continue;
-            result += "\n";
             result += $"{block.Id}:\n";
             result += block.GetIrString();
         }
