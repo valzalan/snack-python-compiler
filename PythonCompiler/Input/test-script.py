@@ -4,15 +4,53 @@
 # x = n1 + n2 + n3
 # print(x)
 
-# def func():
-#     print("func")
-#     return
+def compound_interest(principal, rate, time):
+    x = 1 + rate / 100
+    y = x ** time
+    amount = principal * y
+    ci = amount - principal
+    print(ci)
+
+compound_interest(10000, 10, 5)
+
+# def fib(n):
+#     num1 = 0
+#     num2 = 1
+#     next_number = num2
+#     count = 1
 #
-# func()
+#     while count <= n:
+#         print(next_number)
+#         count += 1
+#         num1, num2 = num2, next_number
+#         next_number = num1 + num2
+#
+# fib(30)
+
+# ---------- Factorial ----------
+# Result for num=6: 720
+# def factorial(num):
+#     f = 1
+#     for i in range(1, num + 1):
+#         f *= i
+#     print("The factorial of", num, "is", f)
+#
+# factorial(6)
+
+# def func2(n1):
+#     res = n1 + 1
+#     return res
+#
+# def func3(n1, n2):
+#     res = func2(n1) + n2
+#     return res
+#
+# print("nested function calls to check proper stack frames:")
+# print(func3(1, 1))
 
 
-for i in range(0, 10):
-    print(i)
+# for i in range(10, 1, -1):
+#     print(i)
 
 # print("for i in range(-10, 0):")
 # for i in range(-10, 0):

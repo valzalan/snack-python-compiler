@@ -451,7 +451,7 @@ public class IrBuilder
     }
 
     //TODO: Handle multiple comparisons
-    public IRegister GenCompare(Compare compare, IRegister? result = null)
+    public IRegister BuildCompare(Compare compare, IRegister? result = null)
     {
         result ??= new VirtualRegister();
 
@@ -489,7 +489,7 @@ public class IrBuilder
         return result;
     }
     
-    public void BuildCall(PythonAst.Call callNode)
+    public IRegister BuildCall(PythonAst.Call callNode, IRegister? result = null)
     {
         if (callNode.Func is Name name)
         {
@@ -500,11 +500,12 @@ public class IrBuilder
                     //TODO: Handle multiple args, but NOT with separate print calls. Should build an output string and print that once instead
                     foreach (var node in callNode.Args)
                     {
-                        GenPrint(node);
+                        BuildPrint(node);
                     }
                     break;
                 }
                 default:
+                {
                     var args = new List<IRegister>();
                     var argTypes = new List<PyType>();
                     for (var i = 0; i < callNode.Args.Count; i++)
@@ -516,18 +517,26 @@ public class IrBuilder
                         argTypes.Add(type);
                     }
 
-                    var result = new VirtualRegister();
-                    Emit(new Call(new Label(name.Id), result, PyType.Int, args, argTypes));
-                    break;
+                    if (result == null)
+                    {
+                        Emit(new Call(new Label(name.Id), args, argTypes));
+                    }
+                    else
+                    {
+                        Emit(new Call(new Label(name.Id), result, PyType.Int, args, argTypes));
+                    }
+                    return result;
+                }
             }
         }
         else
         {
             throw new NotImplementedException();
         }
+        return null;
     }
     
-    public void GenPrint(Node node)
+    public void BuildPrint(Node node)
     {
         var type = node.GetNodeType(Context);
         //TODO: This wont work either when type is unknown. Well unless we convert the float into a regular register. We do it right now.
@@ -616,16 +625,10 @@ public class IrBuilder
                     destination = LoadBoolOp(boolOp, destination);
                     break;
                 case Compare compare:
-                    destination = GenCompare(compare, destination);
+                    destination = BuildCompare(compare, destination);
                     break;
                 case PythonAst.Call call:
-                    BuildCall(call);
-                    //TODO: Remove this check, redundant instructions should be removed at a later step (peephole?)
-                    // if (destination.Type != RegisterType.Return)
-                    // {
-                    //     var retReg = new VirtualRegister(RegisterType.Return, type == PyType.Float);
-                    //     Emit(IrOp.Move, [destination, retReg]);
-                    // }
+                    BuildCall(call, destination);
                     break;
                 case List list:
                     throw new NotImplementedException();
