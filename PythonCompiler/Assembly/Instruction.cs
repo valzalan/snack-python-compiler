@@ -152,19 +152,6 @@ public class Instruction
     public HashSet<int> Defs = [];
     public HashSet<int> Uses = [];
 
-    // private void ApplySizeConstraint(IOperand operand, Size size)
-    // {
-    //     if (operand is Register reg)
-    //     {
-    //         reg.SetAlias((int) size);
-    //     }
-    //
-    //     if (operand is VirtualRegister vreg)
-    //     {
-    //         vreg.Size = (int) size;
-    //     }
-    // }
-
     public string ToLineString()
     {
         if (Op is AsmOp.Label)
@@ -212,93 +199,5 @@ public class Instruction
         if(Operand2 is VirtualRegister v2) result.Add(v2);
         return result;
     }
-
-    // public Size? GetOperand1Constraint()
-    // {
-    //     var attr = GetType().GetProperty(nameof(Operand1)).GetCustomAttribute<OperandConstraintAttribute>();
-    //     return attr?.SizeConstraint;
-    // }
-    //
-    // public Size? GetOperand2Constraint()
-    // {
-    //     var attr = GetType().GetProperty(nameof(Operand2)).GetCustomAttribute<OperandConstraintAttribute>();
-    //     return attr?.SizeConstraint;
-    // }
-
-    // public void AddDef(IOperand op)
-    // {
-    //     if (op is VirtualRegister v) Defs.Add(v.Id);
-    // }
-    //
-    // public void AddUse(IOperand op)
-    // {
-    //     if (op is VirtualRegister v) Uses.Add(v.Id);
-    // }
-}
-
-// NOTE: Conditions are the same for every "cc" instruction (eg.: jmpcc, setcc, movcc, etc.)
-// Always tied to the status flags
-public enum Condition
-{
-    // (CF=0 and ZF=0)
-    Above,
-    // (CF=0)
-    AboveOrEqual,
-    // (CF=1)
-    Below,
-    // (CF=1 or ZF=1)
-    BelowOrEqual,
-    // (CF=1)
-    Carry,
-    // (ZF=1)
-    Equal,
-    // (ZF=0 and SF=OF)
-    Greater,
-    // (SF=OF)
-    GreaterOrEqual,
-    // (SF≠OF)
-    Less,
-    // (ZF=1 or SF≠OF)
-    LessOrEqual,
-    // (CF=1 or ZF=1)
-    NotAbove,
-    // (CF=1)
-    NotAboveOrEqual,
-    // (CF=0)
-    NotBelow,
-    // (CF=0 and ZF=0)
-    NotBelowOrEqual,
-    // (CF=0)
-    NotCarry,
-    // (ZF=0)
-    NotEqual,
-    // (ZF=1 or SF≠OF)
-    NotGreater,
-    // (SF≠OF)
-    NotGreaterOrEqual,
-    // (SF=OF)
-    NotLess,
-    // (ZF=0 and SF=OF)
-    NotLessOrEqual,
-    // (OF=0)
-    NotOverflow,
-    // (PF=0)
-    NotParity,
-    // (SF=0)
-    NotSign,
-    // (ZF=0)
-    NotZero,
-    // (OF=1)
-    Overflow,
-    // (PF=1)
-    Parity,
-    // (PF=1)
-    ParityEven,
-    // (PF=0)
-    ParityOdd,
-    // (SF=1)
-    Sign,
-    // (ZF=1)
-    Zero
 }
 
