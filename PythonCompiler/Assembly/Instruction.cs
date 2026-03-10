@@ -1,6 +1,5 @@
 using System.Reflection;
 using PythonCompiler.Ir;
-using PythonCompiler.PythonAst;
 using Attribute = System.Attribute;
 
 namespace PythonCompiler.Assembly;
@@ -104,6 +103,9 @@ public class Instruction
         }
     }
 
+    public HashSet<int> Defs = [];
+    public HashSet<int> Uses = [];
+
     private void UpdateDefsAndUses()
     {
         Defs.Clear();
@@ -145,12 +147,6 @@ public class Instruction
     {
         return GetType().GetProperty(propertyName)!.GetCustomAttribute<T>()!;
     }
-
-    // Some instr. can have 3?
-    // public IOperand Operand3;
-
-    public HashSet<int> Defs = [];
-    public HashSet<int> Uses = [];
 
     public string ToLineString()
     {
@@ -195,8 +191,8 @@ public class Instruction
     public List<VirtualRegister> GetVirtualRegisters()
     {
         var result = new List<VirtualRegister>();
-        if(Operand1 is VirtualRegister v1) result.Add(v1);
-        if(Operand2 is VirtualRegister v2) result.Add(v2);
+        if (Operand1 is VirtualRegister v1) result.Add(v1);
+        if (Operand2 is VirtualRegister v2) result.Add(v2);
         return result;
     }
 }

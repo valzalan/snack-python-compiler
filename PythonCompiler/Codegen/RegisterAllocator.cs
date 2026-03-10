@@ -60,7 +60,6 @@ public class RegisterAllocator
             Console.WriteLine("------------------");
             if (_spills.Count > 0)
             {
-                // throw new Exception();
                 RewriteProgram();
                 Console.WriteLine("AFTER Rewrite:");
                 DebugPrintBlocks();
@@ -73,6 +72,8 @@ public class RegisterAllocator
         }
 
         Replace();
+
+        if (_registerClass == RegisterClass.Gpr) SaveVolatileRegs();
     }
 
     //TODO: Traverse blocks backwards: more efficient apparently
@@ -342,6 +343,62 @@ public class RegisterAllocator
             // If the instruction itself does not have a constraint, but the vreg was set to an alias.
             reg.SetAlias(vreg.Size);
             return reg;
+        }
+    }
+
+    private void SaveVolatileRegs()
+    {
+        foreach (var block in _cfg.Blocks)
+        {
+            var newInstructions = new List<Instruction>();
+
+            for (var i = 0; i < block.Instructions.Count; i++)
+            {
+                var liveVolatileRegs = new List<Register>();
+                var instr = block.Instructions[i];
+                if (instr.Op == AsmOp.Call)
+                {
+                    var liveValues = block.GetLiveValuesAt(i);
+                    liveValues.AddRange(block.LiveOut);
+                    foreach (var live in liveValues)
+                    {
+                        if (_coloring.TryGetValue(live, out var color))
+                        {
+                            var reg = Registers.GetGprRegister(_gprRegisters[color]);
+                            if (reg.IsVolatile) liveVolatileRegs.Add(reg);
+                        }
+                    }
+                    var needsAlignment = liveVolatileRegs.Count % 2 == 1;
+
+                    foreach (var reg in liveVolatileRegs)
+                    {
+                        newInstructions.Add(new Push(reg));
+                    }
+
+                    if (needsAlignment)
+                    {
+                        newInstructions.Add(new Assembly.Sub(Registers.RSP, 8));
+                    }
+                    newInstructions.Add(instr);
+                    if (needsAlignment)
+                    {
+                        newInstructions.Add(new Assembly.Add(Registers.RSP, 8));
+                    }
+
+                    for (var j = liveVolatileRegs.Count - 1; j >= 0; j--)
+                    {
+                        var reg = liveVolatileRegs[j];
+                        newInstructions.Add(new Pop(reg));
+                    }
+                }
+                else
+                {
+                    newInstructions.Add(instr);
+                }
+            }
+
+            block.Instructions.Clear();
+            block.Instructions.AddRange(newInstructions);
         }
     }
 

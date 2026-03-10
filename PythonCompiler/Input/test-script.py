@@ -1,3 +1,65 @@
+# n1 = 1
+# n2 = 2
+# n3 = 3
+# x = n1 + n2 + n3
+# print(x)
+
+# def func():
+#     print("func")
+#     return
+#
+# func()
+
+
+for i in range(0, 10):
+    print(i)
+
+# print("for i in range(-10, 0):")
+# for i in range(-10, 0):
+#     print(i)
+
+# print("for i in range(0, 5, 2):")
+# for i in range(0, 5, 2):
+#     print(i)
+#
+# print("for i in range(7, 0, -1):")
+# for i in range(7, 0, -1):
+#     print(i)
+#
+# print("for i in range(0, 10) SKIP 5:")
+# for i in range(0, 10):
+#     if i == 5:
+#         continue
+#     print(i)
+#
+# print("for i in range(0, 10) BREAK 3:")
+# for i in range(0, 10):
+#     if i == 3:
+#         break
+#     print(i)
+
+
+
+
+# a = 2
+# b = 4
+# x = a ** b
+# print("int pow:")
+# print(x)
+
+# def func(n):
+#     z = 10
+#     x = 0
+#     y = 1
+#     while x < n:
+#         z = x * 2 + y
+#         x = x + 1
+#         y = x + z
+#     return y
+#
+# func(10)
+
+
 # EXAMPLE SCRIPT
 # arr = [5.5, 6, 7.7, 8]
 # 
@@ -128,22 +190,25 @@
 #     x = x + 1.1
 #     print(x)
 
-x = False
-y = True
-if x:
-    print("var false")
-elif y:
-    if True:
-        print("innerIftrue")
-    elif False:
-        print("innerElifFalse")
-    else:
-        print("innerElse")
-    print("var elif true")
-else:
-    print("var else")
 
-print("after")
+
+
+# x = False
+# y = True
+# if x:
+#     print("var false")
+# elif y:
+#     if True:
+#         print("innerIftrue")
+#     elif False:
+#         print("innerElifFalse")
+#     else:
+#         print("innerElse")
+#     print("var elif true")
+# else:
+#     print("var else")
+#
+# print("after")
 
 # print("----- For loops -----")
 #
