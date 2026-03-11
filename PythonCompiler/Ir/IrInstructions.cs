@@ -169,35 +169,26 @@ public class Store : IrInstruction
         Type = type;
     }
 
-    public Store(Variable var, int imm) : base(IrOp.Store, new ImmOperand<int>(imm))
-    {
-        Variable = var;
-        Type = PyType.Int;
-    }
-    
-    public Store(Variable var, float imm) : base(IrOp.Store, new ImmOperand<float>(imm))
-    {
-        Variable = var;
-        Type = PyType.Int;
-    }
-    
-    public Store(Variable var, bool imm) : base(IrOp.Store, new ImmOperand<bool>(imm))
-    {
-        Variable = var;
-        Type = PyType.Int;
-    }
-
     public Store(Variable var, object imm, PyType type) : base(IrOp.Store, ConvertObjToOperand(imm))
     {
         Variable = var;
         Type = type;
     }
 
+    public Store(Variable var, int imm) : this(var, imm, PyType.Int)
+    {
+    }
+
+    public Store(Variable var, float imm) : this(var, imm, PyType.Float)
+    {
+    }
+
+    public Store(Variable var, bool imm) : this(var, imm, PyType.Boolean)
+    {
+    }
+
     public Variable Variable;
     public PyType Type;
-
-    //TODO: ?
-    // public override bool ProducesValue { get; }
     
     public override string ToString()
     {

@@ -4,14 +4,22 @@
 # x = n1 + n2 + n3
 # print(x)
 
-def compound_interest(principal, rate, time):
-    x = 1 + rate / 100
-    y = x ** time
-    amount = principal * y
-    ci = amount - principal
-    print(ci)
 
-compound_interest(10000, 10, 5)
+a = True
+x = not a
+print("not True:")
+print(x)
+
+
+
+# def compound_interest(principal, rate, time):
+#     x = 1 + rate / 100
+#     y = x ** time
+#     amount = principal * y
+#     ci = amount - principal
+#     print(ci)
+#
+# compound_interest(10000, 10, 5)
 
 # def fib(n):
 #     num1 = 0

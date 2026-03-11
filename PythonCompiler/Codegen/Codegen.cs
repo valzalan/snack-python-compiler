@@ -523,13 +523,14 @@ public class CodeGenerator
             Emit(new Movss(reg, floatData));
             Emit(new Movss(slot, reg));
         }
-        else if(store.Type == PyType.Float)
+        else if(store.Operand1 is ImmOperand<bool> boolImm)
         {
-            Emit(new Movss(slot, store.Operand1));
+            Emit(new Mov(slot, boolImm.Value ? 1 : 0));
         }
         else
         {
-            Emit(new Mov(slot, store.Operand1));
+            var movOp = GetMoveOpForType(store.Type);
+            Emit(movOp, slot, store.Operand1);
         }
     }
 }
