@@ -10,15 +10,10 @@ public class RegisterAllocator
         _registerClass = registerClass;
         if (registerClass == RegisterClass.Gpr)
         {
-            // rbx r12 r13 r14 r15
             _k = _gprRegisters.Length;
-            // _k = 5;
-            // _k = 2;
         }
         else if(registerClass == RegisterClass.Xmm)
         {
-            // xmm8 - xmm15
-            // _k = 8;
             _k = _xmmRegisters.Length;
         }
     }
@@ -27,12 +22,8 @@ public class RegisterAllocator
     private RegisterClass _registerClass;
     private MachineControlFlowGraph _cfg;
     private StackFrame _stackFrame;
-
-    // private Stack<int> _selectStack = new();
-    // true == color, false == spill
     private Stack<SelectItem> _selectStack = new();
     private HashSet<int> _spills = [];
-
     private Dictionary<int, int> _coloring = new();
 
     public void Allocate(MachineControlFlowGraph cfg, StackFrame stackFrame)
@@ -42,7 +33,8 @@ public class RegisterAllocator
 
         _cfg = cfg;
         _stackFrame = stackFrame;
-        // DebugPrintBlocks();
+        Console.WriteLine($"Before allocation ({_registerClass}):");
+        DebugPrintBlocks();
         while (true)
         {
             // var prevSpills = new HashSet<int>(_spills);
@@ -52,15 +44,16 @@ public class RegisterAllocator
             ComputeLiveness();
             DebugPrintBlocks();
             var graph = BuildInterferenceGraph();
-            graph.PrintDotGraph();
+            // graph.PrintDotGraph();
             Simplify(graph);
             Assign();
-            Console.WriteLine("BEFORE Rewrite:");
-            DebugPrintBlocks();
-            Console.WriteLine("------------------");
+            // Console.WriteLine("BEFORE Rewrite:");
+            // DebugPrintBlocks();
+            // Console.WriteLine("------------------");
             if (_spills.Count > 0)
             {
                 RewriteProgram();
+                Console.WriteLine("------------------");
                 Console.WriteLine("AFTER Rewrite:");
                 DebugPrintBlocks();
                 Console.WriteLine("------------------");
@@ -74,6 +67,9 @@ public class RegisterAllocator
         Replace();
 
         if (_registerClass == RegisterClass.Gpr) SaveVolatileRegs();
+
+        Console.WriteLine($"After allocation ({_registerClass}):");
+        DebugPrintBlocks();
     }
 
     //TODO: Traverse blocks backwards: more efficient apparently
@@ -171,13 +167,13 @@ public class RegisterAllocator
     // Pushes color or potential spill decisions onto the selectStack
     private void Simplify(InterferenceGraph graph)
     {
-        Console.WriteLine("Simplify");
+        // Console.WriteLine("Simplify");
         //TODO: We might not need to copy? graph gets reconstructed either way? does it?
         // var copy = graph.Copy();
         while (!graph.IsEmpty)
         {
-            Console.WriteLine("---------");
-            graph.PrintDotGraph();
+            // Console.WriteLine("---------");
+            // graph.PrintDotGraph();
             if (graph.TryGetNode(_k - 1, out var node))
             {
                 var neighbors = graph.Neighbors(node);
@@ -194,7 +190,7 @@ public class RegisterAllocator
                 _selectStack.Push(item);
                 graph.RemoveNode(spillNode);
             }
-            Console.WriteLine("---------");
+            // Console.WriteLine("---------");
         }
     }
 
