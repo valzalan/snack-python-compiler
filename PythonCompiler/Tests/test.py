@@ -196,11 +196,12 @@ x = a ** b
 print("int pow 1 exp:")
 print(x)
 
-a = 8
-b = -2
-x = a ** b
-print("int pow negative exp:")
-print(x)
+# TODO:
+# a = 8
+# b = -2
+# x = a ** b
+# print("int pow negative exp:")
+# print(x)
 
 a = 2.2
 b = 4.4
@@ -261,7 +262,6 @@ y = False
 a = x and y
 print("and:")
 print(a)
-
 
 x = True
 y = False

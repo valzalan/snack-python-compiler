@@ -863,14 +863,10 @@ public class IrBuilder
                 break;
             case BinaryOperators.Pow:
                 leftReg = Convert(leftReg, leftType, PyType.Double);
-                // Emit(IrOp.Convert, [Registers.GetArgRegister(0, true), leftReg, PyType.Double, leftType]);
                 rightReg = Convert(rightReg, rightType, PyType.Double);
-                // Emit(IrOp.Convert, [Registers.GetArgRegister(1, true), rightReg, PyType.Double, rightType]);
-                // var callRes = new VirtualRegister(true);
+                result = new VirtualRegister(true);
                 Emit(new Call(AssemblyEmitter.PowLabel, result, PyType.Double, [leftReg, rightReg], [PyType.Double, PyType.Double]));
-                // Emit(IrOp.Call, [AssemblyEmitter.PowLabel]);
                 result = Convert(result, PyType.Double, resultType);
-                // Emit(IrOp.Convert, [result, Registers.Xmm0, resultType, PyType.Double]);
                 break;
             case BinaryOperators.RShift:
                 Emit(new Rshift(result, leftReg, rightReg));

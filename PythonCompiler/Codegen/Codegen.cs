@@ -247,7 +247,7 @@ public class CodeGenerator
             var type = call.ArgumentTypes[i];
             var isFloat = type == PyType.Float || type == PyType.Double;
             var argReg = Registers.GetArgRegister(i, isFloat);
-            var movOp = isFloat ? AsmOp.Movss : AsmOp.Mov;
+            var movOp = GetMoveOpForType(type);
             Emit(movOp, argReg, arg);
         }
         Emit(new Assembly.Call(call.Label));
@@ -255,8 +255,27 @@ public class CodeGenerator
         {
             var isFloat = call.ResultType == PyType.Float || call.ResultType == PyType.Double;
             var retReg = Registers.GetRetRegister(isFloat);
-            var movOp = isFloat ? AsmOp.Movss : AsmOp.Mov;
-            Emit(movOp, call.Result, retReg);
+            var movOp = GetMoveOpForType(call.ResultType!.Value);
+            Emit(movOp, call.Result!, retReg);
+        }
+    }
+
+    private AsmOp GetMoveOpForType(PyType type)
+    {
+        switch (type)
+        {
+            case PyType.Int:
+            case PyType.Boolean:
+            case PyType.String:
+            case PyType.List:
+            case PyType.Unknown:
+                return AsmOp.Mov;
+            case PyType.Float:
+                return AsmOp.Movss;
+            case PyType.Double:
+                return AsmOp.Movsd;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(type), type, null);
         }
     }
 

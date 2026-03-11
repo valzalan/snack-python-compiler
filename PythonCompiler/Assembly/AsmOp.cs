@@ -23,26 +23,15 @@ public enum AsmOp
     Syscall,
     Neg,
     Cdq,
-    
-    // Moves
-    // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
-    
-    // Memory - Register
-    // Memory - Immediate
-    // Register - Memory
-    // Register - Immediate
-    // Register - Register
+
     Mov,
-    
+    Movss,
+    Movsd,
+
     // NOTE: Move if not sign (SF=0).
     // Register - Register
     // Register - Memory
     Cmovns,
-    
-    // XmmRegister - XmmRegister
-    // XmmRegister - Memory
-    // Memory - XmmRegister
-    Movss,
     
     // Push a value onto the FPU register stack
     Fld,
@@ -52,35 +41,11 @@ public enum AsmOp
     Fstp,
     
     // Conversions
-    
-    // Convert float to double
-    // XmmRegister - Memory
-    // XmmRegister - XmmRegister
     Cvtss2sd,
-    
-    // Convert double to float
-    // XmmRegister - Memory
-    // XmmRegister - XmmRegister
     Cvtsd2ss,
-    
-    // Convert int to float
-    // XmmRegister - Memory
-    // XmmRegister - Register
     Cvtsi2ss,
-    
-    // Convert int to double
-    // XmmRegister - Memory
-    // XmmRegister - Register
     Cvtsi2sd,
-    
-    // Convert double to int
-    // Register - Memory
-    // Register - XmmRegister
     Cvtsd2si,
-    
-    // Convert float to int with truncation
-    // Register - Memory
-    // Register - XmmRegister
     Cvttss2si,
     
     // Arithmetic

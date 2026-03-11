@@ -35,6 +35,8 @@ public static class Extensions
             //     break;
             case AsmOp.Movss:
                 return new Movss(operand1, operand2);
+            case AsmOp.Movsd:
+                return new Movsd(operand1, operand2);
             // case AsmOp.Fld:
             //     break;
             // case AsmOp.Fstp:

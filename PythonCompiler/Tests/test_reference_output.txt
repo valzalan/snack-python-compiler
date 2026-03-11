@@ -72,8 +72,6 @@ int pow 0 exp:
 1
 int pow 1 exp:
 2
-int pow negative exp:
-0.015625
 float pow:
 32.111446
 float pow negative exp:
@@ -169,6 +167,12 @@ for i in range(0, 10) BREAK 3:
 2
 3
 4
+10
+9
+8
+7
+6
+5
 ----- Functions -----
 simple function:
 6

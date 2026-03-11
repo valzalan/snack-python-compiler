@@ -98,6 +98,14 @@ public class Cdq : Instruction
     }
 }
 
+// Moves
+// Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
+
+// Memory - Register
+// Memory - Immediate
+// Register - Memory
+// Register - Immediate
+// Register - Register
 public class Mov : Instruction
 {
     public Mov(IOperand op1, IOperand op2) : base(AsmOp.Mov, op1, op2)
@@ -127,6 +135,9 @@ public class Mov : Instruction
     }
 }
 
+// XmmRegister - XmmRegister
+// XmmRegister - Memory
+// Memory - XmmRegister
 public class Movss : Instruction
 {
     public Movss(IOperand op1, IOperand op2) : base(AsmOp.Movss, op1, op2)
@@ -148,6 +159,28 @@ public class Movss : Instruction
     }
 }
 
+public class Movsd : Instruction
+{
+    public Movsd(IOperand op1, IOperand op2) : base(AsmOp.Movsd, op1, op2)
+    {
+    }
+
+    [Defines]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
+    }
+}
+
+// Convert float to double
 // XmmRegister - Memory
 // XmmRegister - XmmRegister
 public class Cvtss2sd : Instruction
@@ -171,6 +204,9 @@ public class Cvtss2sd : Instruction
     }
 }
 
+// Convert double to float
+// XmmRegister - Memory
+// XmmRegister - XmmRegister
 public class Cvtsd2ss : Instruction
 {
     public Cvtsd2ss(IOperand op1, IOperand op2) : base(AsmOp.Cvtsd2ss, op1, op2)
@@ -192,6 +228,9 @@ public class Cvtsd2ss : Instruction
     }
 }
 
+// Convert int to float
+// XmmRegister - Memory
+// XmmRegister - Register
 public class Cvtsi2ss : Instruction
 {
     public Cvtsi2ss(IOperand op1, IOperand op2) : base(AsmOp.Cvtsi2ss, op1, op2)
@@ -213,6 +252,9 @@ public class Cvtsi2ss : Instruction
     }
 }
 
+// Convert int to double
+// XmmRegister - Memory
+// XmmRegister - Register
 public class Cvtsi2sd : Instruction
 {
     public Cvtsi2sd(IOperand op1, IOperand op2) : base(AsmOp.Cvtsi2sd, op1, op2)
@@ -234,6 +276,9 @@ public class Cvtsi2sd : Instruction
     }
 }
 
+// Convert double to int
+// Register - Memory
+// Register - XmmRegister
 public class Cvtsd2si : Instruction
 {
     public Cvtsd2si(IOperand op1, IOperand op2) : base(AsmOp.Cvtsd2si, op1, op2)
@@ -255,6 +300,9 @@ public class Cvtsd2si : Instruction
     }
 }
 
+// Convert float to int with truncation
+// Register - Memory
+// Register - XmmRegister
 public class Cvttss2si : Instruction
 {
     public Cvttss2si(IOperand op1, IOperand op2) : base(AsmOp.Cvttss2si, op1, op2)
