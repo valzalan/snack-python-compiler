@@ -68,6 +68,16 @@ public class BasicBlock : IOperand
         Predecessors.Add(bb);
     }
 
+    public IrInstruction GetTerminator()
+    {
+        if (!IsTerminated)
+        {
+            throw new Exception();
+        }
+
+        return Instructions.Last();
+    }
+
     public void Close()
     {
         if (IsClosed) return;

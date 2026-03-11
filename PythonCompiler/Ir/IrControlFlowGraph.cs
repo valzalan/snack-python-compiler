@@ -61,6 +61,8 @@ public class IrControlFlowGraph
     {
         var result = new List<BasicBlock>();
         var blocks = LayoutBlocks();
+        var swaps = new Dictionary<BasicBlock, BasicBlock>();
+
         for (var i = 0; i < blocks.Count; i++)
         {
             var block = blocks[i];
@@ -69,23 +71,53 @@ public class IrControlFlowGraph
                 if (i < blocks.Count - 1)
                 {
                     var nextBlock = blocks[i + 1];
+                    swaps.Add(block, nextBlock);
                     foreach (var pred in block.Predecessors)
                     {
                         pred.Successors.Remove(block);
                         pred.Successors.Add(nextBlock);
                     }
+
+                    if (block.Successors.Count > 0)
+                    {
+                        //TODO: We might have to update the block's successors as well, not sure yet.
+                        throw new Exception();
+                    }
                 }
                 else
                 {
-                    // What to do if last block is empty?
-                    // TODO:????
-                    throw new NotImplementedException();
-                    result.Add(block);
+                    // Last block can not be empty because it must be the dedicated exit block?
+                    // Maybe this whole index check is not even needed then, but keep for now
+                    throw new Exception();
                 }
             }
             else
             {
                 result.Add(block);
+            }
+        }
+
+        foreach (var block in result)
+        {
+            var instr = block.GetTerminator();
+            if (instr is Br br)
+            {
+                if (swaps.ContainsKey(br.Block))
+                {
+                    br.Block = swaps[br.Block];
+                }
+            }
+            if (instr is Brif brif)
+            {
+                if (swaps.ContainsKey(brif.TrueBlock))
+                {
+                    brif.TrueBlock = swaps[brif.TrueBlock];
+                }
+
+                if (swaps.ContainsKey(brif.FalseBlock))
+                {
+                    brif.FalseBlock = swaps[brif.FalseBlock];
+                }
             }
         }
 

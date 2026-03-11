@@ -4,12 +4,18 @@
 # x = n1 + n2 + n3
 # print(x)
 
+print("before everything")
 
-a = True
-x = not a
-print("not True:")
-print(x)
+x = False
+y = True
+if x:
+    print("var false")
+elif y:
+    print("var elif true")
+else:
+    print("var else")
 
+print("after everything")
 
 
 # def compound_interest(principal, rate, time):
