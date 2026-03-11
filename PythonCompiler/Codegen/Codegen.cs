@@ -500,8 +500,8 @@ public class CodeGenerator
         else if (load.Operand1 is Variable variable)
         {
             var slot = StackFrame.GetLocalSlot(variable.Name);
-            Instruction movInstr = variable.Type == PyType.Float ? new Movss(reg, slot) : new Mov(reg, slot);
-            Emit(movInstr);
+            var movOp = GetMoveOpForType(load.Type);
+            Emit(movOp, reg, slot);
         }
         else
         {
