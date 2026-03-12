@@ -33,8 +33,8 @@ public class RegisterAllocator
 
         _cfg = cfg;
         _stackFrame = stackFrame;
-        Console.WriteLine($"Before allocation ({_registerClass}):");
-        DebugPrintBlocks();
+        // Console.WriteLine($"Before allocation ({_registerClass}):");
+        // DebugPrintBlocks();
         while (true)
         {
             // var prevSpills = new HashSet<int>(_spills);
@@ -42,7 +42,7 @@ public class RegisterAllocator
             _selectStack.Clear();
 
             ComputeLiveness();
-            DebugPrintBlocks();
+            // DebugPrintBlocks();
             var graph = BuildInterferenceGraph();
             // graph.PrintDotGraph();
             Simplify(graph);
@@ -53,10 +53,10 @@ public class RegisterAllocator
             if (_spills.Count > 0)
             {
                 RewriteProgram();
-                Console.WriteLine("------------------");
-                Console.WriteLine("AFTER Rewrite:");
-                DebugPrintBlocks();
-                Console.WriteLine("------------------");
+                // Console.WriteLine("------------------");
+                // Console.WriteLine("AFTER Rewrite:");
+                // DebugPrintBlocks();
+                // Console.WriteLine("------------------");
             }
             else
             {
@@ -68,8 +68,8 @@ public class RegisterAllocator
 
         if (_registerClass == RegisterClass.Gpr) SaveVolatileRegs();
 
-        Console.WriteLine($"After allocation ({_registerClass}):");
-        DebugPrintBlocks();
+        // Console.WriteLine($"After allocation ({_registerClass}):");
+        // DebugPrintBlocks();
     }
 
     //TODO: Traverse blocks backwards: more efficient apparently
