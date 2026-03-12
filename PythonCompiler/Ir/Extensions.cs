@@ -6,14 +6,14 @@ namespace PythonCompiler.Ir;
 public static class Extensions
 {
     //TODO: Rename to GetPyType? Or get result type? This is for getting the type that will represent the result?
-    public static PyType GetNodeType(this Node node, IrContext context)
+    public static PyType GetNodeType(this Node node, Scope scope)
     {
         switch (node)
         {
             //TODO: add every node possible!!
             case Name name:
             {
-                var variable = context.GetVariable(name.Id);
+                var variable = scope.GetVariable(name.Id);
                 return variable.Type;
             }
             case Constant constant:
@@ -23,12 +23,12 @@ public static class Extensions
                 if (constant.Value is BoolConstant) return PyType.Boolean;
                 throw new NotImplementedException();
             case Assign assign:
-                return assign.Value.GetNodeType(context);
+                return assign.Value.GetNodeType(scope);
             case AugAssign augAssign:
             {
                 if (augAssign.Operation is BinaryOperators.Div) return PyType.Float;
-                var leftType = augAssign.Target.GetNodeType(context);
-                var rightType = augAssign.Value.GetNodeType(context);
+                var leftType = augAssign.Target.GetNodeType(scope);
+                var rightType = augAssign.Value.GetNodeType(scope);
                 if (leftType == rightType) return leftType;
                 if (leftType == PyType.Float || rightType == PyType.Float) return PyType.Float;
                 throw new NotImplementedException();
@@ -40,17 +40,17 @@ public static class Extensions
                 // Maybe this issue will come back again when dealing with functions in depth. Think about it then.
                 // Well we only have to decide if it should go in regular or xmm reg. That we can do easily, but it breaks later type info
                 if (binOp.Operator is BinaryOperators.Div) return PyType.Float;
-                var leftType = binOp.Left.GetNodeType(context);
-                var rightType = binOp.Right.GetNodeType(context);
+                var leftType = binOp.Left.GetNodeType(scope);
+                var rightType = binOp.Right.GetNodeType(scope);
                 if (leftType == rightType) return leftType;
                 if (leftType == PyType.Float || rightType == PyType.Float) return PyType.Float;
                 throw new NotImplementedException();
             }
             case UnaryOp unaryOp:
-                return unaryOp.Operand.GetNodeType(context);
+                return unaryOp.Operand.GetNodeType(scope);
             case BoolOp boolOp:
             {
-                var types = boolOp.Values.Select(value => value.GetNodeType(context)).ToList();
+                var types = boolOp.Values.Select(value => value.GetNodeType(scope)).ToList();
                 if (types.All(v => v == PyType.Boolean)) return PyType.Boolean;
                 return PyType.Unknown;
             }
@@ -67,7 +67,7 @@ public static class Extensions
                 // Statically known index
                 if (subscript.Slice.TryGetIntValue(out var index))
                 {
-                    var variable = context.GetVariable(listName);
+                    var variable = scope.GetVariable(listName);
                     return variable.ItemTypes[index];
                 }
                 // Unknown index

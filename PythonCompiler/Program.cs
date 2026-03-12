@@ -33,19 +33,13 @@ public static class Program
         var outputNasmFilePath = args[1];
         Runtime.PythonDLL = args[2];
 
-        var readAstPyCode = @$"
-import ast
+        var module = GetPythonAst(scriptPath);
 
-path = ""{scriptPath}""
-file = open(path, ""r"")
-content = file.read()
-astResult = ast.parse(content)";
-
-        var pyAst = GetPythonAst(readAstPyCode);
-
+        // Does this mean that an IrFunction can contain other IrFunctions? Yes, but those are "nested functions",
+        // top level function declarations are NOT nested functions.
 
         var functions = new List<IrFunction>();
-        foreach (var node in pyAst.Body)
+        foreach (var node in module.Body)
         {
             if (node is FunctionDef funcDef)
             {
@@ -55,13 +49,13 @@ astResult = ast.parse(content)";
             }
         }
 
-        var mainFunction = new IrFunction("_main", pyAst.Body);
+        var mainFunction = new IrFunction("_main", module.Body);
         mainFunction.Build();
-
 
         var irFilePath = "/Users/macintosh/Projects/python-compiler/PythonCompiler/Output/program_ir.txt";
         var irFileContent = mainFunction.GetIrFileContent();
         mainFunction.Print();
+
         foreach (var fn in functions)
         {
             fn.Print();
@@ -109,7 +103,7 @@ astResult = ast.parse(content)";
         PythonEngine.Shutdown();
     }
     
-    public static Module GetPythonAst(string pyCode)
+    public static Module GetPythonAst(string scriptPath)
     {
         PyObject pyObject;
         // NOTE: Default formatter is BinaryFormatter, which is no longer supported on .NET 9
@@ -121,7 +115,14 @@ astResult = ast.parse(content)";
         {
             using var scope = Py.CreateScope();
             {
-                scope.Exec(pyCode);
+                var readAstPyCode = @$"
+import ast
+
+path = ""{scriptPath}""
+file = open(path, ""r"")
+content = file.read()
+astResult = ast.parse(content)";
+                scope.Exec(readAstPyCode);
                 pyObject = scope.Get<PyObject>("astResult");
             }
         }
