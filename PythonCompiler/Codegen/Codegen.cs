@@ -213,7 +213,7 @@ public class CodeGenerator
             case IrOp.Fcmp:
                 GenFcmp((Fcmp) ir);
                 break;
-            case IrOp.Return:
+            case IrOp.Ret:
                 GenReturn((Ir.Ret) ir);
                 break;
             default:

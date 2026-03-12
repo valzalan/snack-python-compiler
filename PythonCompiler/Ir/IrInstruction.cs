@@ -16,23 +16,6 @@ public class IrInstruction
     {
         Op = op;
     }
-    
-    // public IrInstruction(IrOp op, object operand)
-    // {
-    //     Op = op;
-    //     Operands = [ConvertObjToOperand(operand)];
-    // }
-    
-    // public IrInstruction(IrOp op, List<object> operands)
-    // {
-    //     Op = op;
-    //     var operandList = new List<IOperand>();
-    //     foreach (var obj in operands)
-    //     {
-    //         operandList.Add(ConvertObjToOperand(obj));
-    //     }
-    //     Operands = operandList;
-    // }
 
     public IrInstruction(IrOp op, IOperand operand1)
     {
@@ -48,31 +31,30 @@ public class IrInstruction
         if (result is VirtualRegister vr) Def = vr.Id;
     }
 
-    public IrInstruction(IrOp op, IRegister result, IOperand operand1)
+    public IrInstruction(IrOp op, IOperand operand1, IRegister result)
     {
         Op = op;
-        Result = result;
-        if (result is VirtualRegister vr) Def = vr.Id;
         Operand1 = operand1;
         if (operand1 is VirtualRegister v1) Uses.Add(v1.Id);
-    }
-
-    public IrInstruction(IrOp op, IRegister result, IOperand operand1, IOperand operand2)
-    {
-        Op = op;
         Result = result;
         if (result is VirtualRegister vr) Def = vr.Id;
+    }
+
+    public IrInstruction(IrOp op, IOperand operand1, IOperand operand2, IRegister result)
+    {
+        Op = op;
         Operand1 = operand1;
         if (operand1 is VirtualRegister v1) Uses.Add(v1.Id);
         Operand2 = operand2;
         if (operand2 is VirtualRegister v2) Uses.Add(v2.Id);
+        Result = result;
+        if (result is VirtualRegister vr) Def = vr.Id;
     }
 
     public IrOp Op;
-
     public virtual bool IsTerminator { get; } = false;
-    //TODO: Might be useful for printing v1 = op v2 forms?
-    public virtual bool ProducesValue { get; } = false;
+    //TODO: Not useful currently
+    // public virtual bool ProducesValue { get; } = false;
 
     public IRegister? Result;
     public IOperand? Operand1;
@@ -100,17 +82,11 @@ public class IrInstruction
         return result;
     }
     
-    // public override string ToString()
-    // {
-    //     var result = Op.ToString().ToLower();
-    //     for(var i = 0; i < Operands.Count; i++)
-    //     {
-    //         if (i != 0) result += ",";
-    //         result += $" {Operands[i]}".ToLower();
-    //     }
-    //
-    //     return result;
-    // }
+    public override string ToString()
+    {
+        var op = Op.ToString().ToLower();
+        return $"{Result} = {op} {Operand1}" + (Operand2 != null ? $", {Operand2}" : "");
+    }
 
     public static IOperand ConvertObjToOperand(object obj)
     {

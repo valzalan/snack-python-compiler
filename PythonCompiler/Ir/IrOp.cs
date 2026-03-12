@@ -36,6 +36,6 @@ public enum IrOp
     Brif,
     Cmp,
     Fcmp,
-    Return,
+    Ret,
     Convert,
 }
