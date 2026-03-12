@@ -8,23 +8,55 @@ namespace PythonCompiler.Ir;
 /// Holds a dictionary of variables and target blocks for break and continue statements.
 /// </summary>
 
-public class IrContext
+public class Scope
 {
-    private Dictionary<string, Variable> _variables = [];
+    public Scope(Scope? outer = null)
+    {
+        OuterScope = outer;
+    }
+
+    public Scope? OuterScope;
+
+    private Dictionary<string, Variable> _variableBindings = [];
 
     public Variable GetVariable(string name)
     {
-        return _variables[name];
+        if (_variableBindings.ContainsKey(name))
+        {
+            return _variableBindings[name];
+        }
+
+        if (OuterScope != null)
+        {
+            return OuterScope.GetVariable(name);
+        }
+
+        //NOTE: Compile time NameError
+        throw new Exception();
     }
 
-    //TODO: Rename GetOrCreate?
+    public bool VariableExists(string name)
+    {
+        if (_variableBindings.ContainsKey(name))
+        {
+            return true;
+        }
+
+        return OuterScope?.VariableExists(name) ?? false;
+    }
+
+    public Variable AddNewVariable(string name, PyType type)
+    {
+        var variable = new Variable(name, type);
+        _variableBindings.Add(name, variable);
+        return variable;
+    }
+
     public Variable SetVariable(string name, PyType type)
     {
-        if (!_variables.TryGetValue(name, out var existing))
+        if (!_variableBindings.TryGetValue(name, out var existing))
         {
-            var variable = new Variable(name, type);
-            _variables.Add(name, variable);
-            return variable;
+            return AddNewVariable(name, type);
         }
         else
         {
@@ -33,19 +65,10 @@ public class IrContext
             return existing;
         }
     }
+}
 
-    public Variable CreateVariable(string name, PyType type)
-    {
-        var variable = new Variable(name, type);
-        _variables.Add(name, variable);
-        return variable;
-    }
-
-    public bool VariableExists(string name)
-    {
-        return _variables.ContainsKey(name);
-    }
-
+public class IrContext
+{
     private int _generatedLocalLabelCounter;
     public string GetNewLocalLabelName()
     {
@@ -59,14 +82,4 @@ public class IrContext
 
     public BasicBlock CurrentLoopEndBlock;
     public BasicBlock CurrentNextLoopBlock;
-
-    public void PrintStatus()
-    {
-        Console.WriteLine("IRContext status:");
-        foreach (var pair in _variables)
-        {
-            Console.WriteLine(pair.Value);
-        }
-        Console.WriteLine("----------");
-    }
 }

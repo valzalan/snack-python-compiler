@@ -34,14 +34,16 @@ public class IrFunction
     // private List<Return> _returnNodes = [];
     // private List<PyType> _returnTypes = [];
 
-    public void Build()
+    // private IrBuilder _irBuilder;
+
+    public void Build(Scope? outerScope = null)
     {
-        var irBuilder = new IrBuilder();
+        var irBuilder = new IrBuilder(outerScope);
 
         for(var i = 0; i < Arguments.Count; i++)
         {
             var arg = Arguments[i];
-            var variable = irBuilder.Context.SetVariable(arg.Name, arg.Type);
+            var variable = irBuilder.Scope.SetVariable(arg.Name, arg.Type);
             var argReg = Registers.GetArgRegister(i);
             irBuilder.Emit(new Store(variable, argReg, arg.Type));
         }

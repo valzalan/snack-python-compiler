@@ -11,13 +11,13 @@ using PythonCompiler.PythonAst;
 
 public class IrBuilder
 {
-    public IrBuilder() : this(new BasicBlock())
+    public IrBuilder(Scope? outerScope = null)
     {
-    }
+        Context = new IrContext();
+        Scope = new Scope(outerScope);
 
-    public IrBuilder(BasicBlock entryBlock)
-    {
-        _returnVar = Context.CreateVariable("__ret", PyType.Int);
+        var entryBlock = new BasicBlock();
+        _returnVar = Scope.AddNewVariable("__ret", PyType.Int);
         _exitBlock = new BasicBlock()
         {
             Label = Context.GetNewLocalLabel()
@@ -26,9 +26,13 @@ public class IrBuilder
         SetCurrentBlock(entryBlock);
     }
 
-    public IrContext Context = new();
-    private Variable _returnVar;
+    public IrContext Context;
+    public Scope Scope;
 
+    //TODO: Nested functions? Or top levels too?
+    // public List<IrFunction> Functions = [];
+
+    private Variable _returnVar;
     private IrControlFlowGraph _cfg;
     private BasicBlock _exitBlock;
     private BasicBlock _currentBlock;
@@ -136,7 +140,13 @@ public class IrBuilder
             case Return ret:
                 BuildReturn(ret);
                 break;
-            case FunctionDef:
+            case FunctionDef funcDef:
+                //TODO: Nested functions, top level functionDefs should not be handled here?
+                // Is there really a difference?
+
+                // var func = new IrFunction(funcDef);
+                // func.Build(Scope);
+                // Functions.Add(func);
                 break;
             default:
                 throw new NotImplementedException();
@@ -150,7 +160,7 @@ public class IrBuilder
         if (ret.Value is not NoneConstant)
         {
             _hasNonVoidReturn = true;
-            var type = ret.Value.GetNodeType(Context);
+            var type = ret.Value.GetNodeType(Scope);
             var value = LoadNode(ret.Value);
             Emit(new Store(_returnVar, value, type));
         }
@@ -222,7 +232,7 @@ public class IrBuilder
                 break;
             case Subscript subscript:
                 var listName = subscript.Value.GetName();
-                var type = node.GetNodeType(Context);
+                var type = node.GetNodeType(Scope);
                 
                 if (type == PyType.Int)
                 {
@@ -257,13 +267,13 @@ public class IrBuilder
                 //TODO: KNOWN NEGATIVE INDEX!!!
                 if (subscript.Slice.TryGetIntValue(out var index))
                 {
-                    var variable = Context.GetVariable(listName);
-                    var itemType = node.Value.GetNodeType(Context);
+                    var variable = Scope.GetVariable(listName);
+                    var itemType = node.Value.GetNodeType(Scope);
                     variable.ItemTypes[index] = itemType;
                 }
                 else
                 { 
-                    var variable = Context.GetVariable(listName);
+                    var variable = Scope.GetVariable(listName);
                     // So sad :( one unknown index and the whole thing collapses, bye bye types.
                     for (var i = 0; i < variable.ItemTypes.Count; i++)
                     {
@@ -284,13 +294,13 @@ public class IrBuilder
     
     public void BuildAugAssignment(AugAssign node)
     {
-        var type = node.GetNodeType(Context);
+        var type = node.GetNodeType(Scope);
         var name = node.Target.GetName();
         var reg = new VirtualRegister(type == PyType.Float);
         
         LoadBinOp(node.Operation, node.Target, node.Value, type, reg);
         
-        var variable = Context.SetVariable(name, type);
+        var variable = Scope.SetVariable(name, type);
         Emit(new Store(variable, reg, type));
     }
 
@@ -458,9 +468,9 @@ public class IrBuilder
         var leftReg = LoadNode(compare.Left);
         var rightReg = LoadNode(compare.Comparators[0]);
 
-        var leftType = compare.Left.GetNodeType(Context);
+        var leftType = compare.Left.GetNodeType(Scope);
         //TODO: Multiple compare operators?
-        var rightType = compare.Comparators[0].GetNodeType(Context);
+        var rightType = compare.Comparators[0].GetNodeType(Scope);
 
         if (rightType == PyType.Float && leftType == PyType.Int)
         {
@@ -513,7 +523,7 @@ public class IrBuilder
                         var argNode = callNode.Args[i];
                         var reg = LoadNode(argNode);
                         args.Add(reg);
-                        var type = argNode.GetNodeType(Context);
+                        var type = argNode.GetNodeType(Scope);
                         argTypes.Add(type);
                     }
 
@@ -538,7 +548,7 @@ public class IrBuilder
     
     public void BuildPrint(Node node)
     {
-        var type = node.GetNodeType(Context);
+        var type = node.GetNodeType(Scope);
         //TODO: This wont work either when type is unknown. Well unless we convert the float into a regular register. We do it right now.
         var vreg = Registers.GetArgRegister(0, type == PyType.Float);
         
@@ -578,7 +588,7 @@ public class IrBuilder
     // RegisterType could be an input. But is there a case where we WANT to specify an EXACT register? Could be optional.
     public IRegister LoadNode(Node node, IRegister? destination = null)
     {
-        var type = node.GetNodeType(Context);
+        var type = node.GetNodeType(Scope);
 
         if (destination == null) destination = new VirtualRegister(type == PyType.Float);
 
@@ -609,7 +619,7 @@ public class IrBuilder
             switch (node)
             {
                 case Name name:
-                    var variable = Context.GetVariable(name.Id);
+                    var variable = Scope.GetVariable(name.Id);
                     Emit(new Load(destination, variable, variable.Type));
                     break;
                 case AugAssign augAssign:
@@ -648,7 +658,7 @@ public class IrBuilder
     private void LoadSubscript(Subscript subscript, IOperand register)
     {
         var name = subscript.Value.GetName();
-        var list = Context.GetVariable(name);
+        var list = Scope.GetVariable(name);
         Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
         LoadNode(subscript.Slice, Registers.GetArgRegister(1));
         if (subscript.Slice.TryGetIntValue(out var index))
@@ -699,7 +709,7 @@ public class IrBuilder
         // the following values are interpreted as false: False, None, numeric zero of all types, and empty strings
         // and containers (including strings, tuples, lists, dictionaries, sets and frozensets).
         // All other values are interpreted as true.
-        var resultType = boolOp.GetNodeType(Context);
+        var resultType = boolOp.GetNodeType(Scope);
 
         if (result == null) result = new VirtualRegister(resultType == PyType.Float);
 
@@ -727,7 +737,7 @@ public class IrBuilder
 
     private IRegister LoadUnaryOp(UnaryOp unaryOp, IRegister? result = null)
     {
-        var type = unaryOp.Operand.GetNodeType(Context);
+        var type = unaryOp.Operand.GetNodeType(Scope);
 
         if (result == null) result = new VirtualRegister(type == PyType.Float);
 
@@ -785,8 +795,8 @@ public class IrBuilder
     {
         var isFloat = resultType == PyType.Float;
 
-        var leftType = leftNode.GetNodeType(Context);
-        var rightType = rightNode.GetNodeType(Context);
+        var leftType = leftNode.GetNodeType(Scope);
+        var rightType = rightNode.GetNodeType(Scope);
         var isDiv = binOp is BinaryOperators.Div;
 
         if (result == null) result = new VirtualRegister(resultType == PyType.Float);
@@ -890,7 +900,7 @@ public class IrBuilder
     
     public VirtualRegister Load(string name)
     {
-        var variable = Context.GetVariable(name);
+        var variable = Scope.GetVariable(name);
         var register = new VirtualRegister(variable.Type == PyType.Float);
         Emit(new Load(register, variable, variable.Type));
         return register;
@@ -898,8 +908,8 @@ public class IrBuilder
     
     public Variable Store(Node node, string name)
     {
-        var type = node.GetNodeType(Context);
-        var variable = Context.SetVariable(name, type);
+        var type = node.GetNodeType(Scope);
+        var variable = Scope.SetVariable(name, type);
         
         if (node.TryComputeValue(out var value, out _))
         {
@@ -907,7 +917,7 @@ public class IrBuilder
         }
         else if(node.TryGetNameValue(out var sourceName))
         {
-            var sourceVar = Context.GetVariable(sourceName);
+            var sourceVar = Scope.GetVariable(sourceName);
             var reg = new VirtualRegister(type == PyType.Float);
             Emit(new Load(reg, sourceVar, sourceVar.Type));
             Emit(new Store(variable, reg, sourceVar.Type));
@@ -920,7 +930,7 @@ public class IrBuilder
 
             foreach (var itemNode in listNode.Elements)
             {
-                var itemType = itemNode.GetNodeType(Context);
+                var itemType = itemNode.GetNodeType(Scope);
                 variable.ItemTypes.Add(itemType);
                 
                 if (itemType == PyType.Int)

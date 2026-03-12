@@ -4,18 +4,20 @@
 # x = n1 + n2 + n3
 # print(x)
 
-print("before everything")
+# x = 10
+# if True:
+#     x = 3.3
+# else:
+#     print("var else")
 
-x = False
-y = True
-if x:
-    print("var false")
-elif y:
-    print("var elif true")
-else:
-    print("var else")
+# "x" is a global variable in this case. It is a special case, not a simple outer scope case.
+x = 7
 
-print("after everything")
+def func():
+    print(x)
+
+func()
+
 
 
 # def compound_interest(principal, rate, time):
