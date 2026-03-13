@@ -390,6 +390,7 @@ public class CodeGenerator
     private void GenNeg(Ir.Neg neg)
     {
         Emit(new Mov(neg.Result, neg.Operand1));
+        //TODO: Or just sub value from 0?
         Emit(new Assembly.Neg(neg.Result));
     }
 

@@ -144,6 +144,10 @@ public class Movss : Instruction
     {
     }
 
+    public Movss(IOperand op1, int imm) : base(AsmOp.Movss, op1, imm)
+    {
+    }
+
     [Defines]
     public override IOperand? Operand1
     {

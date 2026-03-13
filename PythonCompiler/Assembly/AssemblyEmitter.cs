@@ -122,12 +122,9 @@ public static class AssemblyEmitter
     public static string TextSectionStr = "section .text\n\n";
     public static string DataSectionStr = "section .data\n";
 
-    public static StaticData<int> SignBitMask32 = new("SignBitMask32", -2147483648, 4);
+    public static readonly int SignBitMask32 = -2147483648;
 
-    private static Dictionary<string, StaticData<int>> _allStaticIntData = new()
-    {
-        {SignBitMask32.Name, SignBitMask32}
-    };
+    private static Dictionary<string, StaticData<int>> _allStaticIntData = new();
     private static Dictionary<int, string> _declaredInts = new();
 
     private static Dictionary<string, StaticData<float>> _allStaticFloatData = new();
