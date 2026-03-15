@@ -337,12 +337,18 @@ public class Invert : IrInstruction
 
 public class Call : IrInstruction
 {
+    public Call(Label label) : base(IrOp.Call)
+    {
+        IsVoid = true;
+        Label = label;
+    }
+
     public Call(Label label, List<IRegister> args, List<PyType> argTypes) : base(IrOp.Call)
     {
         IsVoid = true;
         Label = label;
-        Arguments = args;
-        ArgumentTypes = argTypes;
+        Arguments.AddRange(args);
+        ArgumentTypes.AddRange(argTypes);
     }
 
     //TODO: Maybe IOperand args?
@@ -351,8 +357,8 @@ public class Call : IrInstruction
         IsVoid = false;
         ResultType = resultType;
         Label = label;
-        Arguments = args;
-        ArgumentTypes = argTypes;
+        Arguments.AddRange(args);
+        ArgumentTypes.AddRange(argTypes);
     }
 
     public PyType? ResultType;
@@ -361,8 +367,8 @@ public class Call : IrInstruction
     //TODO: Should it be a label?
     // public string FunctionName;
     public Label Label;
-    public List<IRegister> Arguments;
-    public List<PyType> ArgumentTypes;
+    public List<IRegister> Arguments = [];
+    public List<PyType> ArgumentTypes = [];
     
     public override string ToString()
     {

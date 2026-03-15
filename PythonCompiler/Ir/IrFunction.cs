@@ -7,16 +7,15 @@ namespace PythonCompiler.Ir;
 //TODO: From cranelift: When entering a function, the incoming function parameters are passed as arguments to the entry BB's parameters.
 public class IrFunction
 {
-    public IrFunction(string name, List<Node> astNodes)
+    public IrFunction(string name, List<Node> astNodes, Scope? outerScope = null)
     {
         Name = name;
         _astNodes = astNodes;
+        _irBuilder = new IrBuilder(outerScope);
     }
 
-    public IrFunction(FunctionDef functionDef)
+    public IrFunction(FunctionDef functionDef, Scope? outerScope = null) : this(functionDef.Name, functionDef.Body, outerScope)
     {
-        Name = functionDef.Name;
-        _astNodes = functionDef.Body;
         for (var i = 0; i < functionDef.Args.Args.Count; i++)
         {
             var arg = functionDef.Args.Args[i];
@@ -34,29 +33,34 @@ public class IrFunction
     // private List<Return> _returnNodes = [];
     // private List<PyType> _returnTypes = [];
 
-    // private IrBuilder _irBuilder;
-
-    public Scope Scope;
+    private IrBuilder _irBuilder;
 
     public List<IrFunction> NestedFunctions = [];
 
-    public void Build(Scope? outerScope = null)
+    public void Build()
     {
-        var irBuilder = new IrBuilder(outerScope);
-        Scope = irBuilder.Scope;
-
         for(var i = 0; i < Arguments.Count; i++)
         {
             var arg = Arguments[i];
-            var variable = irBuilder.Scope.SetVariable(arg.Name, arg.Type);
+            var variable = _irBuilder.Scope.SetVariable(arg.Name, arg.Type);
             var argReg = Registers.GetArgRegister(i);
-            irBuilder.Emit(new Store(variable, argReg, arg.Type));
+            _irBuilder.Emit(new Store(variable, argReg, arg.Type));
         }
 
-        irBuilder.Build(_astNodes);
-        NestedFunctions = irBuilder.NestedFunctions;
+        _irBuilder.Build(_astNodes);
+        NestedFunctions = _irBuilder.NestedFunctions;
+    }
 
-        Cfg = irBuilder.FinalizeCfg();
+    //TODO: Rethink IrBuilder and IrFunction relations, this seems like a symptom of a problem
+    public void Emit(IrInstruction instr)
+    {
+        _irBuilder.Emit(instr);
+    }
+
+    //TODO: Rethink IrBuilder and IrFunction relations, this seems like a symptom of a problem
+    public void FinalizeCfg()
+    {
+        Cfg = _irBuilder.FinalizeCfg();
     }
 
     public void Print()

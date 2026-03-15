@@ -23,9 +23,10 @@
 # print("negate int:")
 # print(x)
 
-a = 7.9
-x = -a
-print(x)
+a = 1
+b = 2
+c = a + b
+print(c)
 
 # print("negate float:")
 # print(x)

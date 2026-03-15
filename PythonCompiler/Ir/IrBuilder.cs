@@ -138,8 +138,9 @@ public class IrBuilder
                 BuildReturn(ret);
                 break;
             case FunctionDef funcDef:
-                var func = new IrFunction(funcDef);
-                func.Build(Scope);
+                var func = new IrFunction(funcDef, Scope);
+                func.Build();
+                func.FinalizeCfg();
                 NestedFunctions.Add(func);
                 break;
             default:
