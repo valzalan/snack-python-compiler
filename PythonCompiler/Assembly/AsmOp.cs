@@ -25,6 +25,7 @@ public enum AsmOp
     Cdq,
 
     Mov,
+    Movd,
     Movss,
     Movsd,
 

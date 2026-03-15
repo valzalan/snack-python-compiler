@@ -112,11 +112,11 @@ public class Mov : Instruction
     {
     }
 
-    public Mov(IOperand op1, int imm) : base(AsmOp.Mov, op1, imm)
+    public Mov(IOperand op1, int imm) : this(op1, new ImmOperand<int>(imm))
     {
     }
 
-    public Mov(IOperand op1, ImmOperand<bool> imm) : base(AsmOp.Mov, op1, imm.Value ? 1 : 0)
+    public Mov(IOperand op1, ImmOperand<bool> imm) : this(op1, imm.Value ? 1 : 0)
     {
     }
 
@@ -128,6 +128,33 @@ public class Mov : Instruction
     }
 
     [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
+    }
+}
+
+public class Movd : Instruction
+{
+    public Movd(IOperand op1, IOperand op2) : base(AsmOp.Movd, op1, op2)
+    {
+    }
+
+    public Movd(IOperand op1, int imm) : base(AsmOp.Movd, op1, imm)
+    {
+    }
+
+    [Defines]
+    [OperandConstraint(Size.Dword)]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    [OperandConstraint(Size.Dword)]
     public override IOperand? Operand2
     {
         get => base.Operand2!;

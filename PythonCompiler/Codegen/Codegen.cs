@@ -403,11 +403,11 @@ public class CodeGenerator
 
     private void GenFneg(FNeg fneg)
     {
-        var reg = new VirtualRegister(true);
-        Emit(new Movss(reg, AssemblyEmitter.SignBitMask32));
-        Emit(new Movss(fneg.Result, fneg.Operand1));
-        Emit(new Xorps(fneg.Result, reg));
-
+        //TODO: Revert to older version, using a STORED sign bit mask, and XORPS-ing in place is actually more efficient.
+        var reg = new VirtualRegister();
+        Emit(new Movd(reg, fneg.Operand1));
+        Emit(new Xor(reg, AssemblyEmitter.SignBitMask32));
+        Emit(new Movd(fneg.Result, reg));
     }
 
     private void GenConvert(Ir.Convert convert)

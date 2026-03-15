@@ -5,7 +5,7 @@ using Attribute = System.Attribute;
 namespace PythonCompiler.Assembly;
 
 /// <summary>
-/// Call representing an x86 instruction.
+/// Base class representing an x86 instruction.
 /// </summary>
 
 [AttributeUsage(AttributeTargets.Property)]

@@ -18,14 +18,31 @@
 #     x = 8
 #     func()
 
-def func():
-    def func2():
-        print("func2")
+# a = 9
+# x = -a
+# print("negate int:")
+# print(x)
 
-    print("func")
-    func2()
+a = 7.9
+x = -a
+print(x)
 
-func()
+# print("negate float:")
+# print(x)
+
+# a = -7.9
+# x = -a
+# print("negate negative float:")
+# print(x)
+
+# def func():
+#     def func2():
+#         print("func2")
+#
+#     print("func")
+#     func2()
+#
+# func()
 
 
 
