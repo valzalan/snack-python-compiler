@@ -19,7 +19,7 @@ public class IrFunction
         for (var i = 0; i < functionDef.Args.Args.Count; i++)
         {
             var arg = functionDef.Args.Args[i];
-            Arguments.Add(new Arg(arg.Name, PyType.Int));
+            Arguments.Add(new Arg(arg.Name, PyType.Unknown));
         }
     }
 

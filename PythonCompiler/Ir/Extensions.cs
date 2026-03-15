@@ -57,8 +57,7 @@ public static class Extensions
             case Compare:
                 return PyType.Boolean;
             case PythonAst.Call:
-                //TODO: Other return types
-                return PyType.Int;
+                return PyType.Unknown;
             case List:
                 return PyType.List;
             case Subscript subscript:

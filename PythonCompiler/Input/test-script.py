@@ -23,10 +23,28 @@
 # print("negate int:")
 # print(x)
 
-a = 1
-b = 2
-c = a + b
-print(c)
+def func(a, b):
+    x = a + b
+    print(x)
+
+# n1 = 1
+# n2 = 2
+
+func(1, 2)
+
+# func(1.1, 2.2)
+
+
+# def func1():
+#     return 1
+#
+# def func2():
+#     return 2
+#
+# a = func1()
+# b = func2()
+# c = a + b
+# print(c)
 
 # print("negate float:")
 # print(x)

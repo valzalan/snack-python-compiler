@@ -587,7 +587,9 @@ public class IrBuilder
         }
         else
         {
-            throw new NotImplementedException();
+            // LoadNode(node, vreg);
+            Emit(new Call(AssemblyEmitter.PrintUnknownLabel));
+            // throw new NotImplementedException();
         }
     }
     
@@ -826,7 +828,12 @@ public class IrBuilder
         switch (binOp)
         {
             case BinaryOperators.Add:
-                if (isFloat)
+                if (resultType == PyType.Unknown)
+                {
+                    throw new Exception();
+                    // Emit(new Call())
+                }
+                else if (isFloat)
                 {
                     Emit(new Fadd(result, leftReg, rightReg));
                 }

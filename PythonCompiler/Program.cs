@@ -43,6 +43,8 @@ public static class Program
         mainFunction.Emit(new Ir.Call(AssemblyEmitter.StopRuntimeLabel));
         mainFunction.FinalizeCfg();
 
+        PrintAndWriteIr(mainFunction);
+
         // instructions.Insert(0, new Call(AssemblyEmitter.StartRuntimeLabel));
         // instructions.Insert(1, new Call(AssemblyEmitter.CppTestLabel));
         // var index = instructions.Count - 1;
@@ -85,18 +87,31 @@ public static class Program
         return new Subroutine(function.Name, cfg.GetLinearInstructionList(), codegen.StackFrame);
     }
 
-    private static void PrintAndWriteIr(List<IrFunction> functions)
+    private static void PrintAndWriteIr(IrFunction function)
     {
         var irFilePath = "/Users/macintosh/Projects/python-compiler/PythonCompiler/Output/program_ir.txt";
-        var irFileContent = "";
+        var irFileContent = function.GetIrFileContent();
 
-        foreach (var fn in functions)
+        function.Print();
+
+        foreach (var fn in GetNestedFunctions(function))
         {
             fn.Print();
             irFileContent += fn.GetIrFileContent();
         }
 
         File.WriteAllText(irFilePath, irFileContent);
+    }
+
+    private static List<IrFunction> GetNestedFunctions(IrFunction parent)
+    {
+        var result = new List<IrFunction>();
+        foreach (var func in parent.NestedFunctions)
+        {
+            result.Add(func);
+            result.AddRange(func.NestedFunctions);
+        }
+        return result;
     }
     
     public static Module GetPythonAst(string scriptPath)
