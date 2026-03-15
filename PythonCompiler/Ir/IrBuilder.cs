@@ -29,8 +29,7 @@ public class IrBuilder
     public IrContext Context;
     public Scope Scope;
 
-    //TODO: Nested functions? Or top levels too?
-    // public List<IrFunction> Functions = [];
+    public List<IrFunction> NestedFunctions = [];
 
     private Variable _returnVar;
     private IrControlFlowGraph _cfg;
@@ -127,12 +126,10 @@ public class IrBuilder
                 BuildWhileLoop(whileNode);
                 break;
             case Break:
-                Emit(new Br(Context.CurrentLoopEndBlock));
-                CloseCurrentBlock();
+                BuildBreak();
                 break;
             case Continue:
-                Emit(new Br(Context.CurrentNextLoopBlock));
-                CloseCurrentBlock();
+                BuildContinue();
                 break;
             case PythonAst.Call call:
                 BuildCall(call);
@@ -141,21 +138,30 @@ public class IrBuilder
                 BuildReturn(ret);
                 break;
             case FunctionDef funcDef:
-                //TODO: Nested functions, top level functionDefs should not be handled here?
-                // Is there really a difference?
-
-                // var func = new IrFunction(funcDef);
-                // func.Build(Scope);
-                // Functions.Add(func);
+                var func = new IrFunction(funcDef);
+                func.Build(Scope);
+                NestedFunctions.Add(func);
                 break;
             default:
                 throw new NotImplementedException();
         }
     }
 
+    public void BuildContinue()
+    {
+        Emit(new Br(Context.CurrentNextLoopBlock));
+        CloseCurrentBlock();
+    }
+
+    public void BuildBreak()
+    {
+        Emit(new Br(Context.CurrentLoopEndBlock));
+        CloseCurrentBlock();
+    }
+
     private bool _hasNonVoidReturn;
 
-    private void BuildReturn(Return ret)
+    public void BuildReturn(Return ret)
     {
         if (ret.Value is not NoneConstant)
         {

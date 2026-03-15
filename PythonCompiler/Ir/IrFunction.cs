@@ -36,9 +36,14 @@ public class IrFunction
 
     // private IrBuilder _irBuilder;
 
+    public Scope Scope;
+
+    public List<IrFunction> NestedFunctions = [];
+
     public void Build(Scope? outerScope = null)
     {
         var irBuilder = new IrBuilder(outerScope);
+        Scope = irBuilder.Scope;
 
         for(var i = 0; i < Arguments.Count; i++)
         {
@@ -49,6 +54,7 @@ public class IrFunction
         }
 
         irBuilder.Build(_astNodes);
+        NestedFunctions = irBuilder.NestedFunctions;
 
         Cfg = irBuilder.FinalizeCfg();
     }

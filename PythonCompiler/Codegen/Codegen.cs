@@ -9,14 +9,21 @@ namespace PythonCompiler.Codegen;
 
 public class CodeGenerator
 {
+    public CodeGenerator()
+    {
+        StackFrame = new StackFrame();
+    }
+
     public Context Context = new();
-    public StackFrame StackFrame = new();
+    public StackFrame StackFrame;
 
     private MachineBasicBlock _currentMachineBlock;
     private Dictionary<int, MachineBasicBlock> _machineBlocks = new();
 
     private List<BasicBlock> _irBlocks = [];
     private Dictionary<int, BasicBlock> _irBlockDict = new();
+
+    //TODO: Remove?
     private BasicBlock _currentIrBlock;
     private int _currentBlockIndex;
 

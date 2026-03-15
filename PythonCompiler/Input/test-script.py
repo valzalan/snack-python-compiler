@@ -11,10 +11,19 @@
 #     print("var else")
 
 # "x" is a global variable in this case. It is a special case, not a simple outer scope case.
-x = 7
+# def func():
+#     print(x)
+
+# def func2():
+#     x = 8
+#     func()
 
 def func():
-    print(x)
+    def func2():
+        print("func2")
+
+    print("func")
+    func2()
 
 func()
 

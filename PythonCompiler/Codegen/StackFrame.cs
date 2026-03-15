@@ -2,9 +2,20 @@ using PythonCompiler.Assembly;
 
 namespace PythonCompiler.Codegen;
 
+//TODO: Add stack walking at some point: Need to add a way to represent memory locations with a register as the address inside
+// To get to the Grandparent's frame:
+// mov rax, [rbp] (Now rax is the Parent's rbp)
+// mov rbx, [rax] (Now rbx is the Grandparent's rbp)
+// mov rdx, [rbx + offset] (Access data in the grandparent's frame)
+
 public class StackFrame
 {
+    public StackFrame()
+    {
+    }
+
     private int _stackSlotCount;
+
     private List<StackSlot> _allSlots = [];
     private Dictionary<string, StackSlot> _locals = new();
     private Dictionary<string, StackSlot> _parameters = new();
@@ -41,6 +52,11 @@ public class StackFrame
     public StackSlot GetLocalSlot(string name)
     {
         return _locals[name];
+    }
+
+    public bool HasLocalSlot(string name)
+    {
+        return _locals.ContainsKey(name);
     }
 
     public StackSlot CreateSpill(int vregId, int size)
