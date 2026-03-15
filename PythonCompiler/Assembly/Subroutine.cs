@@ -20,6 +20,7 @@ public class Subroutine
     public List<Instruction> Instructions = [];
     private StackFrame _stackFrame;
 
+    //TODO: This should be done in codegen instead?
     private List<Instruction> CreatePrologue()
     {
         var result = new List<Instruction>();

@@ -1,5 +1,14 @@
 using PythonCompiler.Assembly;
 using PythonCompiler.Ir;
+using Add = PythonCompiler.Assembly.Add;
+using And = PythonCompiler.Assembly.And;
+using Call = PythonCompiler.Assembly.Call;
+using Cmp = PythonCompiler.Assembly.Cmp;
+using Neg = PythonCompiler.Assembly.Neg;
+using Not = PythonCompiler.Assembly.Not;
+using Or = PythonCompiler.Assembly.Or;
+using Ret = PythonCompiler.Assembly.Ret;
+using Sub = PythonCompiler.Assembly.Sub;
 
 namespace PythonCompiler.Codegen;
 
@@ -257,7 +266,7 @@ public class CodeGenerator
             var movOp = GetMoveOpForType(type);
             Emit(movOp, argReg, arg);
         }
-        Emit(new Assembly.Call(call.Label));
+        Emit(new Call(call.Label));
         if (!call.IsVoid)
         {
             var isFloat = call.ResultType == PyType.Float || call.ResultType == PyType.Double;
@@ -311,7 +320,7 @@ public class CodeGenerator
     private void GenCmp(Ir.Cmp irCmp)
     {
         // Emit a comparison that sets flags
-        Emit(new Assembly.Cmp(irCmp.Operand1, irCmp.Operand2));
+        Emit(new Cmp(irCmp.Operand1, irCmp.Operand2));
         // Materialize a boolean value from those flags
         Emit(new Setcc(irCmp.Condition, irCmp.Result));
     }
@@ -327,13 +336,13 @@ public class CodeGenerator
     private void GenOr(Ir.Or or)
     {
         Emit(new Mov(or.Result, or.Operand1));
-        Emit(new Assembly.Or(or.Result, or.Operand2));
+        Emit(new Or(or.Result, or.Operand2));
     }
     
     private void GenAnd(Ir.And and)
     {
         Emit(new Mov(and.Result, and.Operand1));
-        Emit(new Assembly.And(and.Result, and.Operand2));
+        Emit(new And(and.Result, and.Operand2));
     }
 
     private void GenRshift(Rshift rshift)
@@ -359,13 +368,13 @@ public class CodeGenerator
     private void GenBitOr(BitOr bitOr)
     {
         Emit(new Mov(bitOr.Result, bitOr.Operand1));
-        Emit(new Assembly.Or(bitOr.Result, bitOr.Operand2));
+        Emit(new Or(bitOr.Result, bitOr.Operand2));
     }
 
     private void GenBitAnd(BitAnd bitAnd)
     {
         Emit(new Mov(bitAnd.Result, bitAnd.Operand1));
-        Emit(new Assembly.And(bitAnd.Result, bitAnd.Operand2));
+        Emit(new And(bitAnd.Result, bitAnd.Operand2));
     }
 
     private void GenMod(Mod irMod)
@@ -384,7 +393,7 @@ public class CodeGenerator
     private void GenInvert(Invert invert)
     {
         Emit(new Mov(invert.Result, invert.Operand1));
-        Emit(new Assembly.Not(invert.Result));
+        Emit(new Not(invert.Result));
     }
 
     private void GenNot(Ir.Not not)
@@ -398,7 +407,7 @@ public class CodeGenerator
     {
         Emit(new Mov(neg.Result, neg.Operand1));
         //TODO: Or just sub value from 0?
-        Emit(new Assembly.Neg(neg.Result));
+        Emit(new Neg(neg.Result));
     }
 
     private void GenFneg(FNeg fneg)
@@ -431,7 +440,7 @@ public class CodeGenerator
     public void GenAdd(Ir.Add irAdd)
     {
         Emit(new Mov(irAdd.Result, irAdd.Operand1));
-        Emit(new Assembly.Add(irAdd.Result, irAdd.Operand2));
+        Emit(new Add(irAdd.Result, irAdd.Operand2));
     }
 
     public void GenFAdd(Fadd irFadd)
@@ -443,7 +452,7 @@ public class CodeGenerator
     public void GenSub(Ir.Sub irSub)
     {
         Emit(new Mov(irSub.Result, irSub.Operand1));
-        Emit(new Assembly.Sub(irSub.Result, irSub.Operand2));
+        Emit(new Sub(irSub.Result, irSub.Operand2));
     }
 
     public void GenFSub(Fsub irFsub)

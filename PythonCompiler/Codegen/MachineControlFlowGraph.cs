@@ -21,13 +21,6 @@ public class MachineControlFlowGraph
         Blocks.Add(block);
     }
 
-    //TODO:?
-    // public void AddEdge(BasicBlock from, BasicBlock to)
-    // {
-    //     from.Successors.Add(to);
-    //     to.Predecessors.Add(from);
-    // }
-
     public List<Instruction> GetLinearInstructionList()
     {
         var result = new List<Instruction>();
