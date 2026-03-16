@@ -24,23 +24,31 @@ public static class AssemblyEmitter
     
     public static Label StartRuntimeLabel = new("_startRuntime");
     public static Label StopRuntimeLabel = new("_stopRuntime");
-    public static Label CreateListLabel = new("_createList");
-    
-    public static Label AppendListItem_int_Label = new("_appendListItem_int");
-    public static Label AppendListItem_float_Label = new("_appendListItem_float");
-    public static Label AppendListItem_bool_Label = new("_appendListItem_bool");
-    
-    public static Label SetListItem_int_Label = new("_setListItem_int");
-    public static Label SetListItem_float_Label = new("_setListItem_float");
-    public static Label SetListItem_bool_Label = new("_setListItem_bool");
 
-    public static Label GetListItem_int_Label = new("_getListItem_int");
-    public static Label GetListItem_float_Label = new("_getListItem_float");
-    public static Label GetListItem_bool_Label = new("_getListItem_bool");
-    public static Label GetListItem_unknown_Label = new("_getListItem_unknown");
-    
-    public static Label SetListItemTypeLabel = new("_setListItemType");
-    public static Label GetListItemTypeLabel = new("_getListItemType");
+    public static Label CreatePyObjectIntLabel = new("_createPyObject_int");
+    public static Label CreatePyObjectFloatLabel = new("_createPyObject_float");
+    public static Label StorePyObjectLabel = new("_storePyObject");
+    public static Label AddLabel = new("_add");
+
+    public static Label PrintPyObjectLabel = new("_printPyObject");
+
+    // public static Label CreateListLabel = new("_createList");
+    //
+    // public static Label AppendListItem_int_Label = new("_appendListItem_int");
+    // public static Label AppendListItem_float_Label = new("_appendListItem_float");
+    // public static Label AppendListItem_bool_Label = new("_appendListItem_bool");
+    //
+    // public static Label SetListItem_int_Label = new("_setListItem_int");
+    // public static Label SetListItem_float_Label = new("_setListItem_float");
+    // public static Label SetListItem_bool_Label = new("_setListItem_bool");
+    //
+    // public static Label GetListItem_int_Label = new("_getListItem_int");
+    // public static Label GetListItem_float_Label = new("_getListItem_float");
+    // public static Label GetListItem_bool_Label = new("_getListItem_bool");
+    // public static Label GetListItem_unknown_Label = new("_getListItem_unknown");
+    //
+    // public static Label SetListItemTypeLabel = new("_setListItemType");
+    // public static Label GetListItemTypeLabel = new("_getListItemType");
 
     public static Label CppTestLabel = new("_myCppFunction");
 
@@ -57,23 +65,29 @@ public static class AssemblyEmitter
 
         StartRuntimeLabel,
         StopRuntimeLabel,
-        CreateListLabel,
+        CreatePyObjectIntLabel,
+        CreatePyObjectFloatLabel,
+        StorePyObjectLabel,
+        AddLabel,
+        PrintPyObjectLabel,
 
-        AppendListItem_int_Label,
-        AppendListItem_float_Label,
-        AppendListItem_bool_Label,
-
-        SetListItem_int_Label,
-        SetListItem_float_Label,
-        SetListItem_bool_Label,
-
-        GetListItem_int_Label,
-        GetListItem_float_Label,
-        GetListItem_bool_Label,
-        GetListItem_unknown_Label,
-
-        SetListItemTypeLabel,
-        GetListItemTypeLabel,
+        // CreateListLabel,
+        //
+        // AppendListItem_int_Label,
+        // AppendListItem_float_Label,
+        // AppendListItem_bool_Label,
+        //
+        // SetListItem_int_Label,
+        // SetListItem_float_Label,
+        // SetListItem_bool_Label,
+        //
+        // GetListItem_int_Label,
+        // GetListItem_float_Label,
+        // GetListItem_bool_Label,
+        // GetListItem_unknown_Label,
+        //
+        // SetListItemTypeLabel,
+        // GetListItemTypeLabel,
 
         CppTestLabel,
     ];

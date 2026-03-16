@@ -1,21 +1,20 @@
 #ifndef MAP_H
 #define MAP_H
 
-#include "linked_list.h"
+#include "runtime.h"
 
 #define MAX_SIZE 100
 
-typedef struct Map Map;
-
-struct Map {
+typedef struct Map {
     int size;
-    char keys[MAX_SIZE][100];
-    List* values[MAX_SIZE];
-};
+    int keys[MAX_SIZE];
+    PyObject* values[MAX_SIZE];
+} Map;
 
-int getIndex(Map* map, char key[]);
-void insert(Map* map, char key[], List* list);
-List* get(Map* map, char key[]);
+int getIndex(Map* map, int key);
+void insert(Map* map, int key, PyObject* obj);
+PyObject* get(Map* map, int key);
 void printMap(Map* map);
 void testMap();
+
 #endif //MAP_H

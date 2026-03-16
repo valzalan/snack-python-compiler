@@ -1,25 +1,25 @@
 #include "map.h"
 #include "runtime.h"
 #include <stdio.h>
-#include <string.h>
+#include <stdlib.h>
 
-int getIndex(Map* map, char key[])
+int getIndex(Map* map, int key)
 {
-    debugPrint("map.c:getIndex(key: %s)\n", key);
+    debugPrint("map.c:getIndex(key: %d)\n", key);
     for (int i = 0; i < map->size; i++) {
-        if (strcmp(map->keys[i], key) == 0) {
+        if (map->keys[i] == key) {
             return i;
         }
     }
     return -1;
 }
 
-void insert(Map* map, char key[], List* value)
+void insert(Map* map, int key, PyObject* value)
 {
-    debugPrint("map.c:insert(key: %s)\n", key);
+    debugPrint("map.c:insert(key: %d)\n", key);
     int index = getIndex(map, key);
     if (index == -1) {
-        strcpy(map->keys[map->size], key);
+        map->keys[map->size] = key;
         map->values[map->size] = value;
         map->size++;
     }
@@ -28,9 +28,9 @@ void insert(Map* map, char key[], List* value)
     }
 }
 
-List* get(Map* map, char key[])
+PyObject* get(Map* map, int key)
 {
-    debugPrint("map.c:get(key: %s)\n", key);
+    debugPrint("map.c:get(key: %d)\n", key);
     int index = getIndex(map, key);
     if (index == -1) {
         printf("Key not found\n");
@@ -41,29 +41,41 @@ List* get(Map* map, char key[])
     }
 }
 
+void freeMap(Map* map) {
+    for (int i = 0; i < map->size; i++) {
+        free(map->values[i]);
+    }
+    free(map);
+}
+
 void printMap(Map* map)
 {
     printf("map.c:printMap\n");
     for (int i = 0; i < map->size; i++) {
-        printf("%s: %p\n", map->keys[i], map->values[i]);
+        printf("%d: %p\n", map->keys[i], map->values[i]);
     }
 }
 
 void testMap()
 {
     printf("map.c:testMap\n");
-    // TODO:
-    // List* list1 = createList("list1");
-    // insertAtEnd(&list1, 2);
-    // insertAtEnd(&list1, 3);
-    //
-    // List* list2 = createList("list2");
-    // insertAtEnd(&list2, 5);
-    // insertAtEnd(&list2, 6);
-    //
-    // printf("Printing list1:\n");
-    // printLinkedList(list1);
-    //
-    // printf("Printing list2:\n");
-    // printLinkedList(list2);
+    Map* map = malloc(sizeof(Map));
+    map->size = 0;
+
+    PyObject* obj1 = malloc(sizeof(PyObject));
+    obj1->intValue = 10;
+    insert(map, 1, obj1);
+
+    PyObject* obj2 = malloc(sizeof(PyObject));
+    obj2->intValue = 11;
+    insert(map, 2, obj2);
+
+    PyObject* obj3 = malloc(sizeof(PyObject));
+    obj3->intValue = 12;
+    insert(map, 3, obj3);
+
+    printf("Printing map:\n");
+    printMap(map);
+
+    freeMap(map);
 }

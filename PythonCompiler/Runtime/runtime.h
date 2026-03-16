@@ -14,64 +14,41 @@ enum PyType {
     STRING  // 3
 };
 
-struct PyObject {
+typedef struct PyObject {
     enum PyType type;
-    void* value;
-};
-
-// struct PyTypeObject {
-//     const char* name;
-//     MethodTable* methods;
-//     AttributeDict* dict;
-// };
+    int intValue;
+    float floatValue;
+    int boolValue;
+    void* ptrValue;
+} PyObject;
 
 void startRuntime();
 void stopRuntime();
 
-// struct PyObject* PyObject_GetIter(struct PyObject* obj);
-// struct PyObject* PyIter_Next(struct PyObject* iter);
+PyObject* add(PyObject* a, PyObject* b);
+PyObject* createPyObject(int id, int value);
+void storePyObject(PyObject* obj, int id);
+void printPyObject(PyObject* obj);
 
-List* createList(char* name);
 
-void appendListItem_int(char* listName, int value);
-void appendListItem_float(char* listName, float value);
-void appendListItem_bool(char* listName, int value);
-
-void setListItem_int(char* listName, int value, int index);
-void setListItem_float(char* listName, float value, int index);
-void setListItem_bool(char* listName, int value, int index);
-
-int getListItem_int(char* listName, int index);
-float getListItem_float(char* listName, int index);
-int getListItem_bool(char* listName, int index);
-void* getListItem_unknown(char* listName, int index);
-
-void setListItemType(char* listName, int index, int pyType);
-int getListItemType(char* listName, int index);
-
-void printList(char* listName);
-
-//TODO:
-// struct Iterable {
+// List* createList(char* name);
 //
-// };
+// void appendListItem_int(char* listName, int value);
+// void appendListItem_float(char* listName, float value);
+// void appendListItem_bool(char* listName, int value);
 //
-// void* iter_next(struct Iterable* iter) {
+// void setListItem_int(char* listName, int value, int index);
+// void setListItem_float(char* listName, float value, int index);
+// void setListItem_bool(char* listName, int value, int index);
 //
-// }
-
-// _it = iter(obj)          # calls obj.__iter__()
-// while True:
-//     try:
-//         x = next(_it)    # calls _it.__next__()
-//     except StopIteration:
-//         break
-
-
-// The object must implement the iteration protocol:
+// int getListItem_int(char* listName, int index);
+// float getListItem_float(char* listName, int index);
+// int getListItem_bool(char* listName, int index);
+// void* getListItem_unknown(char* listName, int index);
 //
-// Either __iter__() returning an iterator
+// void setListItemType(char* listName, int index, int pyType);
+// int getListItemType(char* listName, int index);
 //
-// Or __getitem__(index) starting at index 0 (legacy fallback)
+// void printList(char* listName);
 
 #endif //RUNTIME_H

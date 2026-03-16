@@ -9,34 +9,19 @@ namespace PythonCompiler.Ir;
 
 public class Variable : IOperand
 {
+    private static int _idCounter;
+
     public Variable(string name, PyType type)
     {
+        Id = _idCounter++;
         Name = name;
-        Type = type;
+        Type = PyType.Unknown;
+        // Type = type;
     }
 
+    public int Id;
     public string Name;
     public PyType Type { get; set; }
-    
-    public List<PyType> ItemTypes = [];
 
-    public override string ToString()
-    {
-        var result = Name;
-        
-        if (Type == PyType.List)
-        {
-            var itemTypeStr = "[";
-            for (var i = 1; i < ItemTypes.Count; i++)
-            {
-                var type = ItemTypes[i];
-                itemTypeStr += $"{type}";
-                if (i != ItemTypes.Count - 1) itemTypeStr += ", ";
-            }
-            itemTypeStr += "]";
-            result += $", {itemTypeStr}";
-        }
-
-        return result;
-    }
+    public override string ToString() => Name;
 }

@@ -1,8 +1,19 @@
-# n1 = 1
-# n2 = 2
-# n3 = 3
-# x = n1 + n2 + n3
+# Printing
+# print("----- Printing -----")
+# print("hi")
+# print(1)
+# print(1.1)
+# print(True)
+# print(False)
+
+print(3 + 2 * 4 - 1)
+
+# n1 = 1.1
+# n2 = 2.2
+#
+# x = n1 + n2
 # print(x)
+
 
 # x = 10
 # if True:
@@ -23,14 +34,14 @@
 # print("negate int:")
 # print(x)
 
-def func(a, b):
-    x = a + b
-    print(x)
+# def func(a, b):
+#     x = a + b
+#     print(x)
 
 # n1 = 1
 # n2 = 2
 
-func(1, 2)
+# func(1, 2)
 
 # func(1.1, 2.2)
 

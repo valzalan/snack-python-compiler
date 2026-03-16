@@ -11,16 +11,28 @@ public enum IrOp
     Load,
     Store,
     Call,
+
     Add,
     Fadd,
+    //TODO: Rename, "U" usually means unsigned
+    Uadd,
+
     Sub,
     Fsub,
+    Usub,
+
     Mult,
     Fmult,
+    Umult,
+
     Div,
     Fdiv,
+    Udiv,
+
     Mod,
     Fmod,
+    Umod,
+
     BitAnd,
     BitOr,
     BitXor,
@@ -32,10 +44,14 @@ public enum IrOp
     Fneg,
     Not,
     Invert,
+
     Br,
     Brif,
+
     Cmp,
     Fcmp,
+    Ucmp,
+
     Ret,
     Convert,
 }

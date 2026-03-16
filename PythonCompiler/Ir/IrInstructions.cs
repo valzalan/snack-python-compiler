@@ -202,6 +202,13 @@ public class Fadd : IrInstruction
     }
 }
 
+public class Uadd : IrInstruction
+{
+    public Uadd(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Uadd, op1, op2, result)
+    {
+    }
+}
+
 public class Sub : IrInstruction
 {
     public Sub(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Sub, op1, op2, result)
@@ -212,6 +219,13 @@ public class Sub : IrInstruction
 public class Fsub : IrInstruction
 {
     public Fsub(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fsub, op1, op2, result)
+    {
+    }
+}
+
+public class Usub : IrInstruction
+{
+    public Usub(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Usub, op1, op2, result)
     {
     }
 }
@@ -230,6 +244,13 @@ public class Fmult : IrInstruction
     }
 }
 
+public class Umult : IrInstruction
+{
+    public Umult(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Umult, op1, op2, result)
+    {
+    }
+}
+
 public class Div : IrInstruction
 {
     public Div(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Div, op1, op2, result)
@@ -244,6 +265,14 @@ public class Fdiv : IrInstruction
     }
 }
 
+public class Udiv : IrInstruction
+{
+    public Udiv(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Udiv, op1, op2, result)
+    {
+    }
+}
+
+
 public class Mod : IrInstruction
 {
     public Mod(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Mod, op1, op2, result)
@@ -254,6 +283,13 @@ public class Mod : IrInstruction
 public class Fmod : IrInstruction
 {
     public Fmod(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Fmod, op1, op2, result)
+    {
+    }
+}
+
+public class Umod : IrInstruction
+{
+    public Umod(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Umod, op1, op2, result)
     {
     }
 }

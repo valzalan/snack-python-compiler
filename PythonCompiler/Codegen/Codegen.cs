@@ -154,6 +154,9 @@ public class CodeGenerator
             case IrOp.Fadd:
                 GenFAdd((Fadd) ir);
                 break;
+            case IrOp.Uadd:
+                GenUAdd((Uadd) ir);
+                break;
             case IrOp.Mult:
                 GenMult((Mult) ir);
                 break;
@@ -443,10 +446,18 @@ public class CodeGenerator
         Emit(new Add(irAdd.Result, irAdd.Operand2));
     }
 
-    public void GenFAdd(Fadd irFadd)
+    public void GenFAdd(Fadd fadd)
     {
-        Emit(new Movss(irFadd.Result, irFadd.Operand1));
-        Emit(new Addss(irFadd.Result, irFadd.Operand2));
+        Emit(new Movss(fadd.Result, fadd.Operand1));
+        Emit(new Addss(fadd.Result, fadd.Operand2));
+    }
+
+    public void GenUAdd(Uadd uadd)
+    {
+        Emit(new Mov(Registers.RDI, uadd.Operand1));
+        Emit(new Mov(Registers.RSI, uadd.Operand2));
+        Emit(new Call(AssemblyEmitter.AddLabel));
+        Emit(new Mov(uadd.Result, Registers.RAX));
     }
     
     public void GenSub(Ir.Sub irSub)
@@ -487,7 +498,8 @@ public class CodeGenerator
         Emit(new Movss(irFdiv.Result, irFdiv.Operand1));
         Emit(new Divss(irFdiv.Result, irFdiv.Operand2));
     }
-    
+
+    //TODO: For primitive unknowns do we just load the ptr or do we dynamically load the actual value?
     public void GenLoad(Load load)
     {
         var reg = load.Result;
@@ -528,26 +540,43 @@ public class CodeGenerator
 
     public void GenStore(Store store)
     {
+        var name = store.Variable.Name;
         //TODO: Store size in variable?
-        var slot = StackFrame.GetOrCreateLocal(store.Variable.Name, 8);
-
+        var slot = StackFrame.GetOrCreateLocal(name, 8);
         if (store.Operand1 is ImmOperand<float> floatImm)
         {
-            var reg = new VirtualRegister(true);
+            Emit(new Mov(Registers.RDI, store.Variable.Id));
             var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
-            //TODO: Is pxor really necessary?
-            // Emit(AsmOp.Pxor, reg, reg);
-            Emit(new Movss(reg, floatData));
-            Emit(new Movss(slot, reg));
+            Emit(new Movss(Registers.Xmm0, floatData));
+            Emit(new Call(AssemblyEmitter.CreatePyObjectFloatLabel));
+            Emit(new Mov(slot, Registers.RAX));
+
+            // var reg = new VirtualRegister(true);
+            // var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
+            // Emit(new Movss(reg, floatData));
+            // Emit(new Movss(slot, reg));
         }
         else if(store.Operand1 is ImmOperand<bool> boolImm)
         {
             Emit(new Mov(slot, boolImm.Value ? 1 : 0));
         }
+        else if (store.Type == PyType.Unknown)
+        {
+            Emit(new Mov(slot, store.Operand1));
+            Emit(new Mov(Registers.RDI, store.Operand1));
+            Emit(new Mov(Registers.RSI, store.Variable.Id));
+            //TODO: Is this really needed?
+            Emit(new Call(AssemblyEmitter.StorePyObjectLabel));
+        }
         else
         {
-            var movOp = GetMoveOpForType(store.Type);
-            Emit(movOp, slot, store.Operand1);
+            Emit(new Mov(Registers.RDI, store.Variable.Id));
+            Emit(new Mov(Registers.RSI, store.Operand1));
+            Emit(new Call(AssemblyEmitter.CreatePyObjectIntLabel));
+            Emit(new Mov(slot, Registers.RAX));
+
+            // var movOp = GetMoveOpForType(store.Type);
+            // Emit(movOp, slot, store.Operand1);
         }
     }
 }

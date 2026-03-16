@@ -8,6 +8,16 @@ public static class Extensions
     //TODO: Rename to GetPyType? Or get result type? This is for getting the type that will represent the result?
     public static PyType GetNodeType(this Node node, Scope scope)
     {
+        // if (node is Constant constant)
+        // {
+        //     if (constant.Value is IntConstant) return PyType.Int;
+        //     if (constant.Value is FloatConstant) return PyType.Float;
+        //     if (constant.Value is StringConstant) return PyType.String;
+        //     if (constant.Value is BoolConstant) return PyType.Boolean;
+        // }
+        //
+        // return PyType.Unknown;
+
         switch (node)
         {
             //TODO: add every node possible!!
@@ -62,20 +72,21 @@ public static class Extensions
                 return PyType.List;
             case Subscript subscript:
             {
-                var listName = subscript.Value.GetName();
-                // Statically known index
-                if (subscript.Slice.TryGetIntValue(out var index))
-                {
-                    var variable = scope.GetVariable(listName);
-                    return variable.ItemTypes[index];
-                }
-                // Unknown index
-                else
-                {
-                    //TODO: Later, if we know that this list contains only one type, we can return that.
-                    return PyType.Unknown;
-                    // throw new NotImplementedException();
-                }
+                return PyType.Unknown;
+                // var listName = subscript.Value.GetName();
+                // // Statically known index
+                // if (subscript.Slice.TryGetIntValue(out var index))
+                // {
+                //     var variable = scope.GetVariable(listName);
+                //     return variable.ItemTypes[index];
+                // }
+                // // Unknown index
+                // else
+                // {
+                //     //TODO: Later, if we know that this list contains only one type, we can return that.
+                //     return PyType.Unknown;
+                //     // throw new NotImplementedException();
+                // }
             }
             default:
                 throw new NotImplementedException();

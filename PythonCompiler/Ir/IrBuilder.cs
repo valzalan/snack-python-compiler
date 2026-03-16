@@ -276,16 +276,16 @@ public class IrBuilder
                 {
                     var variable = Scope.GetVariable(listName);
                     var itemType = node.Value.GetNodeType(Scope);
-                    variable.ItemTypes[index] = itemType;
+                    // variable.ItemTypes[index] = itemType;
                 }
                 else
                 { 
                     var variable = Scope.GetVariable(listName);
                     // So sad :( one unknown index and the whole thing collapses, bye bye types.
-                    for (var i = 0; i < variable.ItemTypes.Count; i++)
-                    {
-                        variable.ItemTypes[i] = PyType.Unknown;
-                    }
+                    // for (var i = 0; i < variable.ItemTypes.Count; i++)
+                    // {
+                    //     variable.ItemTypes[i] = PyType.Unknown;
+                    // }
 
                     LoadNode(subscript.Slice, Registers.GetArgRegister(1));
                     Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(listName), PyType.String));
@@ -574,7 +574,7 @@ public class IrBuilder
             //TODO: Valszeg kell majd egy LoadNodeType, ami ezt csinálja minden node-ra
             LoadNode(subscript.Slice, Registers.GetArgRegister(1));
             Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
-            Emit(IrOp.Call, AssemblyEmitter.GetListItemTypeLabel);
+            // Emit(IrOp.Call, AssemblyEmitter.GetListItemTypeLabel);
 
             //TODO:
             // Emit(IrOp.Push, Registers.RAX);
@@ -587,8 +587,9 @@ public class IrBuilder
         }
         else
         {
-            // LoadNode(node, vreg);
-            Emit(new Call(AssemblyEmitter.PrintUnknownLabel));
+            var reg = LoadNode(node);
+            Emit(new Call(AssemblyEmitter.PrintPyObjectLabel, [reg], [type]));
+            // Emit(new Call(AssemblyEmitter.PrintUnknownLabel));
             // throw new NotImplementedException();
         }
     }
@@ -670,43 +671,44 @@ public class IrBuilder
         var list = Scope.GetVariable(name);
         Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
         LoadNode(subscript.Slice, Registers.GetArgRegister(1));
-        if (subscript.Slice.TryGetIntValue(out var index))
-        {
-            var itemType = list.ItemTypes[index];
-            if (itemType == PyType.Int)
-            {
-                // Emit(IrOp.Call, [AssemblyEmitter.GetListItem_int_Label]);
-                // Emit(IrOp.Move, [register, Registers.RAX]);
-            }
-            else if (itemType == PyType.Float)
-            {
-                // Emit(IrOp.Call, [AssemblyEmitter.GetListItem_float_Label]);
-                // Emit(IrOp.Move, [register, Registers.Xmm0]);
-            }
-            else if(itemType == PyType.Boolean)
-            {
-                // Emit(IrOp.Call, [AssemblyEmitter.GetListItem_bool_Label]);
-                // Emit(IrOp.Move, [register, Registers.RAX]);
-            }
-            else if (itemType == PyType.Unknown)
-            {
-                //TODO: GetListItemType?
-                // Void pointerezni kéne?
-                // A void pointer legalább fix regular registerbe fér, nem kell aggódni itt
-                // Ez a register itt nagyon nem az igazi. DE MER ABBA VAN A CÍM. UNKNOWN TYPE == POINTER.
-                // CSAK VISSZAADJUK A POINTERT ÍGY SZÉPEN, DEREF RUNTIMEON BELÜL 
-                // Emit(IrOp.Call, [AssemblyEmitter.GetListItem_unknown_Label]);
-                // Emit(IrOp.Move, [register, Registers.RAX]);
-            }
-            else
-            {
-                throw new NotImplementedException();
-            }
-        }
-        else
-        {
-            throw new NotImplementedException();
-        }
+        //TODO:
+        // if (subscript.Slice.TryGetIntValue(out var index))
+        // {
+        //     var itemType = list.ItemTypes[index];
+        //     if (itemType == PyType.Int)
+        //     {
+        //         // Emit(IrOp.Call, [AssemblyEmitter.GetListItem_int_Label]);
+        //         // Emit(IrOp.Move, [register, Registers.RAX]);
+        //     }
+        //     else if (itemType == PyType.Float)
+        //     {
+        //         // Emit(IrOp.Call, [AssemblyEmitter.GetListItem_float_Label]);
+        //         // Emit(IrOp.Move, [register, Registers.Xmm0]);
+        //     }
+        //     else if(itemType == PyType.Boolean)
+        //     {
+        //         // Emit(IrOp.Call, [AssemblyEmitter.GetListItem_bool_Label]);
+        //         // Emit(IrOp.Move, [register, Registers.RAX]);
+        //     }
+        //     else if (itemType == PyType.Unknown)
+        //     {
+        //         //TODO: GetListItemType?
+        //         // Void pointerezni kéne?
+        //         // A void pointer legalább fix regular registerbe fér, nem kell aggódni itt
+        //         // Ez a register itt nagyon nem az igazi. DE MER ABBA VAN A CÍM. UNKNOWN TYPE == POINTER.
+        //         // CSAK VISSZAADJUK A POINTERT ÍGY SZÉPEN, DEREF RUNTIMEON BELÜL
+        //         // Emit(IrOp.Call, [AssemblyEmitter.GetListItem_unknown_Label]);
+        //         // Emit(IrOp.Move, [register, Registers.RAX]);
+        //     }
+        //     else
+        //     {
+        //         throw new NotImplementedException();
+        //     }
+        // }
+        // else
+        // {
+        //     throw new NotImplementedException();
+        // }
         // Emit(Operation.Call, [Generator.GetListItemLabel]);
         
     }
@@ -802,6 +804,7 @@ public class IrBuilder
 
     public IRegister LoadBinOp(BinaryOperator binOp, Node leftNode, Node rightNode, PyType resultType, IRegister? result = null)
     {
+        var isUnknown = resultType == PyType.Unknown;
         var isFloat = resultType == PyType.Float;
 
         var leftType = leftNode.GetNodeType(Scope);
@@ -828,10 +831,9 @@ public class IrBuilder
         switch (binOp)
         {
             case BinaryOperators.Add:
-                if (resultType == PyType.Unknown)
+                if (isUnknown)
                 {
-                    throw new Exception();
-                    // Emit(new Call())
+                    Emit(new Uadd(result, leftReg, rightReg));
                 }
                 else if (isFloat)
                 {
@@ -842,47 +844,61 @@ public class IrBuilder
                     Emit(new Add(result, leftReg, rightReg));
                 }
                 break;
-            case BinaryOperators.BitAnd:
-                Emit(new BitAnd(result, leftReg, rightReg));
-                break;
-            case BinaryOperators.BitOr:
-                Emit(new BitOr(result, leftReg, rightReg));
-                break;
-            case BinaryOperators.BitXor:
-                Emit(new BitXor(result, leftReg, rightReg));
-                break;
-            //TODO: Is div ALWAYS going to be an fdiv? Division of integers results in a float...
-            case BinaryOperators.Div:
-                Emit(new Fdiv(result, leftReg, rightReg));
-                break;
-            //TODO: This is going to be the normal div?
-            case BinaryOperators.FloorDiv:
-                Emit(new Div(result, leftReg, rightReg));
-                break;
-            case BinaryOperators.LShift:
-                Emit(new Lshift(result, leftReg, rightReg));
-                break;
-            case BinaryOperators.MatMult:
-                throw new NotImplementedException();
-                break;
-            case BinaryOperators.Mod:
-                if (isFloat)
+            case BinaryOperators.Sub:
+                if (isUnknown)
                 {
-                    Emit(new Fmod(result, leftReg, rightReg));
+                    Emit(new Usub(result, leftReg, rightReg));
+                }
+                else if (isFloat)
+                {
+                    Emit(new Fsub(result, leftReg, rightReg));
                 }
                 else
                 {
-                    Emit(new Mod(result, leftReg, rightReg));
+                    Emit(new Sub(result, leftReg, rightReg));
                 }
                 break;
             case BinaryOperators.Mult:
-                if (isFloat)
+                if (isUnknown)
+                {
+                    Emit(new Umult(result, leftReg, rightReg));
+                }
+                else if (isFloat)
                 {
                     Emit(new Fmult(result, leftReg, rightReg));
                 }
                 else
                 {
                     Emit(new Mult(result, leftReg, rightReg));
+                }
+                break;
+            //TODO: Is div ALWAYS going to be an fdiv? Division of integers results in a float...
+            case BinaryOperators.Div:
+                if (isUnknown)
+                {
+                    Emit(new Udiv(result, leftReg, rightReg));
+                }
+                else
+                {
+                    Emit(new Fdiv(result, leftReg, rightReg));
+                }
+                break;
+            //TODO: This is going to be the normal div?
+            case BinaryOperators.FloorDiv:
+                Emit(new Div(result, leftReg, rightReg));
+                break;
+            case BinaryOperators.Mod:
+                if (isUnknown)
+                {
+                    Emit(new Umod(result, leftReg, rightReg));
+                }
+                else if (isFloat)
+                {
+                    Emit(new Fmod(result, leftReg, rightReg));
+                }
+                else
+                {
+                    Emit(new Mod(result, leftReg, rightReg));
                 }
                 break;
             case BinaryOperators.Pow:
@@ -892,18 +908,23 @@ public class IrBuilder
                 Emit(new Call(AssemblyEmitter.PowLabel, result, PyType.Double, [leftReg, rightReg], [PyType.Double, PyType.Double]));
                 result = Convert(result, PyType.Double, resultType);
                 break;
+            case BinaryOperators.MatMult:
+                throw new NotImplementedException();
+                break;
             case BinaryOperators.RShift:
                 Emit(new Rshift(result, leftReg, rightReg));
                 break;
-            case BinaryOperators.Sub:
-                if (isFloat)
-                {
-                    Emit(new Fsub(result, leftReg, rightReg));
-                }
-                else
-                {
-                    Emit(new Sub(result, leftReg, rightReg));
-                }
+            case BinaryOperators.BitAnd:
+                Emit(new BitAnd(result, leftReg, rightReg));
+                break;
+            case BinaryOperators.BitOr:
+                Emit(new BitOr(result, leftReg, rightReg));
+                break;
+            case BinaryOperators.BitXor:
+                Emit(new BitXor(result, leftReg, rightReg));
+                break;
+            case BinaryOperators.LShift:
+                Emit(new Lshift(result, leftReg, rightReg));
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(binOp));
@@ -945,7 +966,7 @@ public class IrBuilder
             foreach (var itemNode in listNode.Elements)
             {
                 var itemType = itemNode.GetNodeType(Scope);
-                variable.ItemTypes.Add(itemType);
+                // variable.ItemTypes.Add(itemType);
                 
                 if (itemType == PyType.Int)
                 {
