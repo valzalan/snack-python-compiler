@@ -60,8 +60,9 @@ public class Scope
         }
         else
         {
+            //TODO: All variables are Unknown types currently.
             // NOTE: Override type if variable with same name is present
-            existing.Type = type;
+            // existing.Type = type;
             return existing;
         }
     }

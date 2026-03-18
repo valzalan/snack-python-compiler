@@ -142,12 +142,6 @@ public class CodeGenerator
         //TODO: Switch on type later?
         switch (ir.Op)
         {
-            case IrOp.Brif:
-                GenBrif((Brif) ir);
-                break;
-            case IrOp.Br:
-                GenBr((Br) ir);
-                break;
             case IrOp.Add:
                 GenAdd((Ir.Add) ir);
                 break;
@@ -157,11 +151,44 @@ public class CodeGenerator
             case IrOp.Uadd:
                 GenUAdd((Uadd) ir);
                 break;
+            case IrOp.NewAdd:
+                GenNewAdd((NewAdd) ir);
+                break;
+            case IrOp.Sub:
+                GenSub((Ir.Sub) ir);
+                break;
+            case IrOp.Fsub:
+                GenFSub((Fsub) ir);
+                break;
+            case IrOp.Usub:
+                GenUSub((Usub)ir);
+                break;
             case IrOp.Mult:
                 GenMult((Mult) ir);
                 break;
             case IrOp.Fmult:
                 GenFMult((Fmult) ir);
+                break;
+            case IrOp.Umult:
+                GenUMult((Umult) ir);
+                break;
+            case IrOp.Div:
+                GenDiv((Div) ir);
+                break;
+            case IrOp.Fdiv:
+                GenFDiv((Fdiv) ir);
+                break;
+            case IrOp.Udiv:
+                GenUDiv((Udiv)ir);
+                break;
+            case IrOp.Mod:
+                GenMod((Mod) ir);
+                break;
+            case IrOp.Fmod:
+                GenFMod((Fmod) ir);
+                break;
+            case IrOp.Umod:
+                GenUMod((Umod) ir);
                 break;
             case IrOp.BitAnd:
                 GenBitAnd((BitAnd) ir);
@@ -190,24 +217,6 @@ public class CodeGenerator
             case IrOp.Call:
                 GenCall((Ir.Call) ir);
                 break;
-            case IrOp.Sub:
-                GenSub((Ir.Sub) ir);
-                break;
-            case IrOp.Fsub:
-                GenFSub((Fsub) ir);
-                break;
-            case IrOp.Div:
-                GenDiv((Div) ir);
-                break;
-            case IrOp.Fdiv:
-                GenFDiv((Fdiv) ir);
-                break;
-            case IrOp.Mod:
-                GenMod((Mod) ir);
-                break;
-            case IrOp.Fmod:
-                GenFMod((Fmod) ir);
-                break;
             case IrOp.Lshift:
                 GenLshift((Lshift) ir);
                 break;
@@ -232,6 +241,12 @@ public class CodeGenerator
             case IrOp.Fcmp:
                 GenFcmp((Fcmp) ir);
                 break;
+            case IrOp.Brif:
+                GenBrif((Brif) ir);
+                break;
+            case IrOp.Br:
+                GenBr((Br) ir);
+                break;
             case IrOp.Ret:
                 GenReturn((Ir.Ret) ir);
                 break;
@@ -240,108 +255,135 @@ public class CodeGenerator
         }
     }
 
-    private void GenReturn(Ir.Ret ret)
+    public void GenAdd(Ir.Add irAdd)
     {
-        //TODO: Do not emit anything?
-        // if (!ret.IsVoid)
-        // {
-        //     if (ret.Type == PyType.Float)
-        //     {
-        //         Emit(new Movss(Registers.Xmm0, ret.Operand1));
-        //     }
-        //     else
-        //     {
-        //         Emit(new Mov(Registers.RAX, ret.Operand1));
-        //     }
-        // }
-
-        // Emit(new Assembly.Ret());
+        Emit(new Mov(irAdd.Result, irAdd.Operand1));
+        Emit(new Add(irAdd.Result, irAdd.Operand2));
     }
 
-    private void GenCall(Ir.Call call)
+    public void GenFAdd(Fadd fadd)
     {
-        for (var i = 0; i < call.Arguments.Count; i++)
+        Emit(new Movss(fadd.Result, fadd.Operand1));
+        Emit(new Addss(fadd.Result, fadd.Operand2));
+    }
+
+    public void GenUAdd(Uadd uadd)
+    {
+        Emit(new Mov(Registers.RDI, uadd.Operand1));
+        Emit(new Mov(Registers.RSI, uadd.Operand2));
+        Emit(new Call(AssemblyEmitter.AddLabel));
+        Emit(new Mov(uadd.Result, Registers.RAX));
+    }
+
+    private void GenNewAdd(NewAdd ir)
+    {
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, ir.Operand2));
+        if (ir.Type2 == PyType.Unknown)
         {
-            var arg = call.Arguments[i];
-            var type = call.ArgumentTypes[i];
-            var isFloat = type == PyType.Float || type == PyType.Double;
-            var argReg = Registers.GetArgRegister(i, isFloat);
-            var movOp = GetMoveOpForType(type);
-            Emit(movOp, argReg, arg);
+            Emit(new Call(AssemblyEmitter.AddLabel));
         }
-        Emit(new Call(call.Label));
-        if (!call.IsVoid)
+        else if (ir.Type2 == PyType.Int)
         {
-            var isFloat = call.ResultType == PyType.Float || call.ResultType == PyType.Double;
-            var retReg = Registers.GetRetRegister(isFloat);
-            var movOp = GetMoveOpForType(call.ResultType!.Value);
-            Emit(movOp, call.Result!, retReg);
+            Emit(new Call(AssemblyEmitter.AddImmIntLabel));
         }
-    }
-
-    private AsmOp GetMoveOpForType(PyType type)
-    {
-        switch (type)
+        else if (ir.Type2 == PyType.Float)
         {
-            case PyType.Int:
-            case PyType.Boolean:
-            case PyType.String:
-            case PyType.List:
-            case PyType.Unknown:
-                return AsmOp.Mov;
-            case PyType.Float:
-                return AsmOp.Movss;
-            case PyType.Double:
-                return AsmOp.Movsd;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(type), type, null);
+            Emit(new Call(AssemblyEmitter.AddImmFloatLabel));
         }
+        Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenBr(Br br)
+    public void GenSub(Ir.Sub irSub)
     {
-        var label = br.Block.Label;
-        Emit(new Jmp(label));
+        Emit(new Mov(irSub.Result, irSub.Operand1));
+        Emit(new Sub(irSub.Result, irSub.Operand2));
     }
 
-    private void GenBrif(Brif brif)
+    public void GenFSub(Fsub irFsub)
     {
-        Emit(AsmOp.Cmp, brif.Value, 1);
-        Emit(AsmOp.Je, brif.TrueBlock.Label);
-        Emit(AsmOp.Jmp, brif.FalseBlock.Label);
+        Emit(new Movss(irFsub.Result, irFsub.Operand1));
+        Emit(new Subss(irFsub.Result, irFsub.Operand2));
     }
 
-    //TODO: Floating point == and != is done in 2 steps in gcc, with ucomiss and parity jumps.
-    // Investigate why. It is currently working fine (simple examples) with comiss and je, jne
-    // Example:
-    // movss   xmm0, DWORD PTR [rbp-16]
-    // ucomiss xmm0, DWORD PTR [rbp-12]
-    // jp      .L8
-    // movss   xmm0, DWORD PTR [rbp-16]
-    // ucomiss xmm0, DWORD PTR [rbp-12]
-    // je      .L4
-    private void GenCmp(Ir.Cmp irCmp)
+    private void GenUSub(Usub ir)
     {
-        // Emit a comparison that sets flags
-        Emit(new Cmp(irCmp.Operand1, irCmp.Operand2));
-        // Materialize a boolean value from those flags
-        Emit(new Setcc(irCmp.Condition, irCmp.Result));
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Call(AssemblyEmitter.SubLabel));
+        Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenFcmp(Fcmp fcmp)
+    public void GenMult(Mult irMult)
     {
-        // Emit a comparison that sets flags
-        Emit(new Comiss(fcmp.Operand1, fcmp.Operand2));
-        // Materialize a boolean value from those flags
-        Emit(new Setcc(fcmp.Condition, fcmp.Result));
+        Emit(new Mov(irMult.Result, irMult.Operand1));
+        Emit(new Imul(irMult.Result, irMult.Operand2));
     }
-    
+
+    public void GenFMult(Fmult irFmult)
+    {
+        Emit(new Movss(irFmult.Result, irFmult.Operand1));
+        Emit(new Mulss(irFmult.Result, irFmult.Operand2));
+    }
+
+    private void GenUMult(Umult ir)
+    {
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Call(AssemblyEmitter.MultLabel));
+        Emit(new Mov(ir.Result, Registers.RAX));
+    }
+
+    //TODO: How to collapse to two address?
+    public void GenDiv(Div irDiv)
+    {
+        Emit(new Mov(Registers.RAX, irDiv.Operand1));
+        Emit(new Cdq());
+        Emit(new Idiv(irDiv.Operand2));
+        Emit(new Mov(irDiv.Result, Registers.RAX));
+    }
+
+    public void GenFDiv(Fdiv irFdiv)
+    {
+        Emit(new Movss(irFdiv.Result, irFdiv.Operand1));
+        Emit(new Divss(irFdiv.Result, irFdiv.Operand2));
+    }
+
+    private void GenUDiv(Udiv ir)
+    {
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Call(AssemblyEmitter.DivLabel));
+        Emit(new Mov(ir.Result, Registers.RAX));
+    }
+
+    private void GenMod(Mod irMod)
+    {
+        Emit(new Mov(Registers.RAX, irMod.Operand1));
+        Emit(new Cdq());
+        Emit(new Idiv(irMod.Operand2));
+        Emit(new Mov(irMod.Result, Registers.RDX));
+    }
+
+    private void GenFMod(Fmod irFmod)
+    {
+        throw new NotImplementedException();
+    }
+
+    private void GenUMod(Umod ir)
+    {
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Call(AssemblyEmitter.ModLabel));
+        Emit(new Mov(ir.Result, Registers.RAX));
+    }
+
     private void GenOr(Ir.Or or)
     {
         Emit(new Mov(or.Result, or.Operand1));
         Emit(new Or(or.Result, or.Operand2));
     }
-    
+
     private void GenAnd(Ir.And and)
     {
         Emit(new Mov(and.Result, and.Operand1));
@@ -361,7 +403,7 @@ public class CodeGenerator
         Emit(new Mov(lshift.Result, lshift.Operand1));
         Emit(new Sal(lshift.Result));
     }
-    
+
     private void GenBitXor(BitXor bitXor)
     {
         Emit(new Mov(bitXor.Result, bitXor.Operand1));
@@ -378,19 +420,6 @@ public class CodeGenerator
     {
         Emit(new Mov(bitAnd.Result, bitAnd.Operand1));
         Emit(new And(bitAnd.Result, bitAnd.Operand2));
-    }
-
-    private void GenMod(Mod irMod)
-    {
-        Emit(new Mov(Registers.RAX, irMod.Operand1));
-        Emit(new Cdq());
-        Emit(new Idiv(irMod.Operand2));
-        Emit(new Mov(irMod.Result, Registers.RDX));
-    }
-
-    private void GenFMod(Fmod irFmod)
-    {
-        throw new NotImplementedException();
     }
 
     private void GenInvert(Invert invert)
@@ -422,6 +451,83 @@ public class CodeGenerator
         Emit(new Movd(fneg.Result, reg));
     }
 
+    private void GenCall(Ir.Call call)
+    {
+        for (var i = 0; i < call.Arguments.Count; i++)
+        {
+            var arg = call.Arguments[i];
+            var type = call.ArgumentTypes[i];
+            var isFloat = type == PyType.Float || type == PyType.Double;
+            var argReg = Registers.GetArgRegister(i, isFloat);
+            var movOp = GetMoveOpForType(type);
+            Emit(movOp, argReg, arg);
+        }
+        Emit(new Call(call.Label));
+        if (!call.IsVoid)
+        {
+            var isFloat = call.ResultType == PyType.Float || call.ResultType == PyType.Double;
+            var retReg = Registers.GetRetRegister(isFloat);
+            var movOp = GetMoveOpForType(call.ResultType!.Value);
+            Emit(movOp, call.Result!, retReg);
+        }
+    }
+
+    private void GenBr(Br br)
+    {
+        var label = br.Block.Label;
+        Emit(new Jmp(label));
+    }
+
+    private void GenBrif(Brif brif)
+    {
+        Emit(AsmOp.Cmp, brif.Value, 1);
+        Emit(AsmOp.Je, brif.TrueBlock.Label);
+        Emit(AsmOp.Jmp, brif.FalseBlock.Label);
+    }
+
+    private void GenReturn(Ir.Ret ret)
+    {
+        //TODO: Do not emit anything?
+        // if (!ret.IsVoid)
+        // {
+        //     if (ret.Type == PyType.Float)
+        //     {
+        //         Emit(new Movss(Registers.Xmm0, ret.Operand1));
+        //     }
+        //     else
+        //     {
+        //         Emit(new Mov(Registers.RAX, ret.Operand1));
+        //     }
+        // }
+
+        // Emit(new Assembly.Ret());
+    }
+
+    //TODO: Floating point == and != is done in 2 steps in gcc, with ucomiss and parity jumps.
+    // Investigate why. It is currently working fine (simple examples) with comiss and je, jne
+    // Example:
+    // movss   xmm0, DWORD PTR [rbp-16]
+    // ucomiss xmm0, DWORD PTR [rbp-12]
+    // jp      .L8
+    // movss   xmm0, DWORD PTR [rbp-16]
+    // ucomiss xmm0, DWORD PTR [rbp-12]
+    // je      .L4
+    private void GenCmp(Ir.Cmp irCmp)
+    {
+        // Emit a comparison that sets flags
+        Emit(new Cmp(irCmp.Operand1, irCmp.Operand2));
+        // Materialize a boolean value from those flags
+        Emit(new Setcc(irCmp.Condition, irCmp.Result));
+    }
+
+    private void GenFcmp(Fcmp fcmp)
+    {
+        // Emit a comparison that sets flags
+        Emit(new Comiss(fcmp.Operand1, fcmp.Operand2));
+        // Materialize a boolean value from those flags
+        Emit(new Setcc(fcmp.Condition, fcmp.Result));
+    }
+
     private void GenConvert(Ir.Convert convert)
     {
         var op = GetConversionOp(convert.ResultType, convert.OperandType);
@@ -438,65 +544,6 @@ public class CodeGenerator
         if (fromType == PyType.Double && toType == PyType.Int) return AsmOp.Cvtsd2si;
         if (fromType == PyType.Double && toType == PyType.Float) return AsmOp.Cvtsd2ss;
         throw new NotImplementedException();
-    }
-    
-    public void GenAdd(Ir.Add irAdd)
-    {
-        Emit(new Mov(irAdd.Result, irAdd.Operand1));
-        Emit(new Add(irAdd.Result, irAdd.Operand2));
-    }
-
-    public void GenFAdd(Fadd fadd)
-    {
-        Emit(new Movss(fadd.Result, fadd.Operand1));
-        Emit(new Addss(fadd.Result, fadd.Operand2));
-    }
-
-    public void GenUAdd(Uadd uadd)
-    {
-        Emit(new Mov(Registers.RDI, uadd.Operand1));
-        Emit(new Mov(Registers.RSI, uadd.Operand2));
-        Emit(new Call(AssemblyEmitter.AddLabel));
-        Emit(new Mov(uadd.Result, Registers.RAX));
-    }
-    
-    public void GenSub(Ir.Sub irSub)
-    {
-        Emit(new Mov(irSub.Result, irSub.Operand1));
-        Emit(new Sub(irSub.Result, irSub.Operand2));
-    }
-
-    public void GenFSub(Fsub irFsub)
-    {
-        Emit(new Movss(irFsub.Result, irFsub.Operand1));
-        Emit(new Subss(irFsub.Result, irFsub.Operand2));
-    }
-
-    public void GenMult(Mult irMult)
-    {
-        Emit(new Mov(irMult.Result, irMult.Operand1));
-        Emit(new Imul(irMult.Result, irMult.Operand2));
-    }
-
-    public void GenFMult(Fmult irFmult)
-    {
-        Emit(new Movss(irFmult.Result, irFmult.Operand1));
-        Emit(new Mulss(irFmult.Result, irFmult.Operand2));
-    }
-
-    //TODO: How to collapse to two address?
-    public void GenDiv(Div irDiv)
-    {
-        Emit(new Mov(Registers.RAX, irDiv.Operand1));
-        Emit(new Cdq());
-        Emit(new Idiv(irDiv.Operand2));
-        Emit(new Mov(irDiv.Result, Registers.RAX));
-    }
-
-    public void GenFDiv(Fdiv irFdiv)
-    {
-        Emit(new Movss(irFdiv.Result, irFdiv.Operand1));
-        Emit(new Divss(irFdiv.Result, irFdiv.Operand2));
     }
 
     //TODO: For primitive unknowns do we just load the ptr or do we dynamically load the actual value?
@@ -548,7 +595,7 @@ public class CodeGenerator
             Emit(new Mov(Registers.RDI, store.Variable.Id));
             var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
             Emit(new Movss(Registers.Xmm0, floatData));
-            Emit(new Call(AssemblyEmitter.CreatePyObjectFloatLabel));
+            Emit(new Call(AssemblyEmitter.SetPyObjectFloatLabel));
             Emit(new Mov(slot, Registers.RAX));
 
             // var reg = new VirtualRegister(true);
@@ -572,11 +619,30 @@ public class CodeGenerator
         {
             Emit(new Mov(Registers.RDI, store.Variable.Id));
             Emit(new Mov(Registers.RSI, store.Operand1));
-            Emit(new Call(AssemblyEmitter.CreatePyObjectIntLabel));
+            Emit(new Call(AssemblyEmitter.SetPyObjectIntLabel));
             Emit(new Mov(slot, Registers.RAX));
 
             // var movOp = GetMoveOpForType(store.Type);
             // Emit(movOp, slot, store.Operand1);
+        }
+    }
+
+    private AsmOp GetMoveOpForType(PyType type)
+    {
+        switch (type)
+        {
+            case PyType.Int:
+            case PyType.Boolean:
+            case PyType.String:
+            case PyType.List:
+            case PyType.Unknown:
+                return AsmOp.Mov;
+            case PyType.Float:
+                return AsmOp.Movss;
+            case PyType.Double:
+                return AsmOp.Movsd;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(type), type, null);
         }
     }
 }

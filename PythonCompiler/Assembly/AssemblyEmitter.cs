@@ -25,10 +25,17 @@ public static class AssemblyEmitter
     public static Label StartRuntimeLabel = new("_startRuntime");
     public static Label StopRuntimeLabel = new("_stopRuntime");
 
-    public static Label CreatePyObjectIntLabel = new("_createPyObject_int");
-    public static Label CreatePyObjectFloatLabel = new("_createPyObject_float");
+    public static Label SetPyObjectIntLabel = new("_setPyObject_int");
+    public static Label SetPyObjectFloatLabel = new("_setPyObject_float");
     public static Label StorePyObjectLabel = new("_storePyObject");
-    public static Label AddLabel = new("_add");
+
+    public static Label AddLabel = new("_pyObj_add");
+    public static Label AddImmIntLabel = new("_pyObj_add_imm_int");
+    public static Label AddImmFloatLabel = new("_pyObj_add_imm_float");
+    public static Label SubLabel = new("_pyObj_sub");
+    public static Label MultLabel = new("_pyObj_mult");
+    public static Label DivLabel = new("_pyObj_div");
+    public static Label ModLabel = new("_pyObj_mod");
 
     public static Label PrintPyObjectLabel = new("_printPyObject");
 
@@ -65,10 +72,18 @@ public static class AssemblyEmitter
 
         StartRuntimeLabel,
         StopRuntimeLabel,
-        CreatePyObjectIntLabel,
-        CreatePyObjectFloatLabel,
+        SetPyObjectIntLabel,
+        SetPyObjectFloatLabel,
         StorePyObjectLabel,
+
         AddLabel,
+        AddImmIntLabel,
+        AddImmFloatLabel,
+        SubLabel,
+        MultLabel,
+        DivLabel,
+        ModLabel,
+
         PrintPyObjectLabel,
 
         // CreateListLabel,

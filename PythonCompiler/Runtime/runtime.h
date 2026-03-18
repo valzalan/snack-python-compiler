@@ -4,7 +4,7 @@
 
 #include "linked_list.h"
 
-#define DEBUG false
+#define DEBUG true
 #define debugPrint(...) if(DEBUG) printf(__VA_ARGS__);
 
 enum PyType {
@@ -25,8 +25,17 @@ typedef struct PyObject {
 void startRuntime();
 void stopRuntime();
 
-PyObject* add(PyObject* a, PyObject* b);
-PyObject* createPyObject(int id, int value);
+PyObject* pyObj_add(PyObject* a, PyObject* b);
+PyObject* pyObj_add_imm_int(PyObject* a, int b);
+PyObject* pyObj_add_imm_float(PyObject* a, float b);
+PyObject* pyObj_sub(PyObject* a, PyObject* b);
+PyObject* pyObj_mult(PyObject* a, PyObject* b);
+PyObject* pyObj_div(PyObject* a, PyObject* b);
+PyObject* pyObj_mod(PyObject* a, PyObject* b);
+
+PyObject* setPyObject_int(int id, int value);
+PyObject* setPyObject_float(int id, float value);
+
 void storePyObject(PyObject* obj, int id);
 void printPyObject(PyObject* obj);
 

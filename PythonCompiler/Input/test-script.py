@@ -1,17 +1,119 @@
-# Printing
-# print("----- Printing -----")
-# print("hi")
-# print(1)
-# print(1.1)
-# print(True)
-# print(False)
-
-print(3 + 2 * 4 - 1)
-
-# n1 = 1.1
-# n2 = 2.2
+# x = 1
+# y = 2
+# a = x + y
+# print("int add:")
+# print(a)
 #
-# x = n1 + n2
+# y = 2.2
+# a = x + y
+# print("float add:")
+# print(a)
+#
+# x = 1
+# y = 2.2
+# a = x + y
+# print("int, float add:")
+# print(a)
+#
+# x = 1.1
+# y = 2
+# a = x + y
+# print("float, int add:")
+# print(a)
+#
+# x = 5
+# y = 3
+# a = x - y
+# print("int sub:")
+# print(a)
+#
+# x = 5.5
+# y = 3.3
+# a = x - y
+# print("float sub:")
+# print(a)
+#
+# x = 5
+# y = 3.3
+# a = x - y
+# print("int, float sub:")
+# print(a)
+#
+# x = 5.5
+# y = 3
+# a = x - y
+# print("float, int sub:")
+# print(a)
+#
+# x = 2
+# y = 4
+# a = x * y
+# print("int mult:")
+# print(a)
+#
+# x = 2.2
+# y = 4.4
+# a = x * y
+# print("float mult:")
+# print(a)
+#
+# x = 2
+# y = 4.4
+# a = x * y
+# print("int, float mult:")
+# print(a)
+#
+# x = 2.2
+# y = 4
+# a = x * y
+# print("float, int mult:")
+# print(a)
+#
+# x = 4
+# y = 2
+# a = x / y
+# print("int div:")
+# print(a)
+#
+# x = 4.4
+# y = 2.2
+# a = x / y
+# print("float div:")
+# print(a)
+#
+# x = 4
+# y = 2.2
+# a = x / y
+# print("int, float div:")
+# print(a)
+#
+# x = 4.4
+# y = 2
+# a = x / y
+# print("float, int div:")
+# print(a)
+#
+# a = 10
+# b = 4
+# x = a % b
+# print("int mod:")
+# print(x)
+
+a = 5
+b = 7
+x = a + b + 9
+print(x)
+
+# a = 2
+# c = 4.7
+# d = 9
+# x = d / a * c / d
+# print("d / a * c / d:")
+# print(x)
+
+# n = 4
+# x = (n * (n + 1) / 2) * (2 * n + 1) / 3
+# print("(n * (n + 1) / 2) * (2 * n + 1) / 3:")
 # print(x)
 
 

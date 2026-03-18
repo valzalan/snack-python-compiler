@@ -15,6 +15,7 @@ public class Variable : IOperand
     {
         Id = _idCounter++;
         Name = name;
+        //NOTE: To force runtime calls. Actual type info would be used for unboxed compilations later?
         Type = PyType.Unknown;
         // Type = type;
     }

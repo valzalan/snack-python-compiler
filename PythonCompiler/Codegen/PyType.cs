@@ -20,5 +20,7 @@ public enum PyType
     List,
     // Statically unknown type
     // This means it is handled (allocated and dereferenced) by runtime?
+    //TODO: Rename to Pointer maybe? Well not really, there needs to be a regular unknown type for statically unknowns.
+    //Maybe add a separate ptr type later when we need it
     Unknown,
 }
