@@ -8,27 +8,6 @@ namespace PythonCompiler.Assembly;
 /// Base class representing an x86 instruction.
 /// </summary>
 
-[AttributeUsage(AttributeTargets.Property)]
-public class OperandConstraintAttribute : Attribute
-{
-    public OperandConstraintAttribute(Size size)
-    {
-        SizeConstraint = size;
-    }
-
-    public Size SizeConstraint { get; }
-}
-
-[AttributeUsage(AttributeTargets.Property)]
-public class DefinesAttribute : Attribute
-{
-}
-
-[AttributeUsage(AttributeTargets.Property)]
-public class UsesAttribute : Attribute
-{
-}
-
 // TODO: Check tests for sal and sar ops!
 public class Instruction
 {

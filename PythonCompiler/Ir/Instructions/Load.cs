@@ -1,0 +1,39 @@
+using PythonCompiler.Assembly;
+using PythonCompiler.Codegen;
+
+namespace PythonCompiler.Ir;
+
+public class Load : IrInstruction
+{
+    public Load(IRegister result, IOperand operand, PyType type) : base(IrOp.Load, operand, result)
+    {
+        Type = type;
+    }
+
+    public Load(IRegister result, int imm) : this(result, new ImmOperand<int>(imm), PyType.Int)
+    {
+    }
+
+    public Load(IRegister result, float imm) : this(result, new ImmOperand<float>(imm), PyType.Float)
+    {
+    }
+
+    public Load(IRegister result, bool imm) : this(result, new ImmOperand<bool>(imm), PyType.Boolean)
+    {
+    }
+
+    public Load(IRegister result, string imm) : this(result, new ImmOperand<string>(imm), PyType.String)
+    {
+    }
+
+    public PyType Type;
+
+    public override string ToString()
+    {
+        if (Operand1 is Variable)
+        {
+            return $"{Result} = load ${Operand1}, {Type.ToString().ToLower()}";
+        }
+        return $"{Result} = load {Operand1}, {Type.ToString().ToLower()}";
+    }
+}
