@@ -1,4 +1,9 @@
-# x = 1
+# a = 2.1
+# b = 3.1
+# x = 3.1 + a + 2.1 + b
+# print(x)
+
+
 # y = 2
 # a = x + y
 # print("int add:")
@@ -98,11 +103,6 @@
 # x = a % b
 # print("int mod:")
 # print(x)
-
-a = 5
-b = 7
-x = a + b + 9
-print(x)
 
 # a = 2
 # c = 4.7

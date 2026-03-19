@@ -271,26 +271,43 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, uadd.Operand1));
         Emit(new Mov(Registers.RSI, uadd.Operand2));
-        Emit(new Call(AssemblyEmitter.AddLabel));
+        Emit(new Call(ExternLabels.Add));
         Emit(new Mov(uadd.Result, Registers.RAX));
     }
 
     private void GenNewAdd(NewAdd ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
-        if (ir.Type2 == PyType.Unknown)
+        if (ir.Type1 == PyType.Int)
         {
-            Emit(new Call(AssemblyEmitter.AddLabel));
+            Emit(new Mov(Registers.RDI, ir.Operand2));
+            Emit(new Mov(Registers.RSI, ir.Operand1));
+            Emit(new Call(ExternLabels.AddInt));
         }
         else if (ir.Type2 == PyType.Int)
         {
-            Emit(new Call(AssemblyEmitter.AddImmIntLabel));
+            Emit(new Mov(Registers.RDI, ir.Operand1));
+            Emit(new Mov(Registers.RSI, ir.Operand2));
+            Emit(new Call(ExternLabels.AddInt));
+        }
+        if (ir.Type1 == PyType.Float)
+        {
+            Emit(new Mov(Registers.RDI, ir.Operand2));
+            Emit(new Movss(Registers.Xmm0, ir.Operand1));
+            Emit(new Call(ExternLabels.AddFloat));
         }
         else if (ir.Type2 == PyType.Float)
         {
-            Emit(new Call(AssemblyEmitter.AddImmFloatLabel));
+            Emit(new Mov(Registers.RDI, ir.Operand1));
+            Emit(new Movss(Registers.Xmm0, ir.Operand2));
+            Emit(new Call(ExternLabels.AddFloat));
         }
+        else if (ir.Type1 == PyType.Unknown && ir.Type2 == PyType.Unknown)
+        {
+            Emit(new Mov(Registers.RDI, ir.Operand1));
+            Emit(new Mov(Registers.RSI, ir.Operand2));
+            Emit(new Call(ExternLabels.Add));
+        }
+
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -310,7 +327,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(AssemblyEmitter.SubLabel));
+        Emit(new Call(ExternLabels.Sub));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -330,7 +347,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(AssemblyEmitter.MultLabel));
+        Emit(new Call(ExternLabels.Mult));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -353,7 +370,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(AssemblyEmitter.DivLabel));
+        Emit(new Call(ExternLabels.Div));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -374,7 +391,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(AssemblyEmitter.ModLabel));
+        Emit(new Call(ExternLabels.Mod));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -595,7 +612,7 @@ public class CodeGenerator
             Emit(new Mov(Registers.RDI, store.Variable.Id));
             var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
             Emit(new Movss(Registers.Xmm0, floatData));
-            Emit(new Call(AssemblyEmitter.SetPyObjectFloatLabel));
+            Emit(new Call(ExternLabels.SetPyObjectFloat));
             Emit(new Mov(slot, Registers.RAX));
 
             // var reg = new VirtualRegister(true);
@@ -613,13 +630,13 @@ public class CodeGenerator
             Emit(new Mov(Registers.RDI, store.Operand1));
             Emit(new Mov(Registers.RSI, store.Variable.Id));
             //TODO: Is this really needed?
-            Emit(new Call(AssemblyEmitter.StorePyObjectLabel));
+            Emit(new Call(ExternLabels.StorePyObject));
         }
         else
         {
             Emit(new Mov(Registers.RDI, store.Variable.Id));
             Emit(new Mov(Registers.RSI, store.Operand1));
-            Emit(new Call(AssemblyEmitter.SetPyObjectIntLabel));
+            Emit(new Call(ExternLabels.SetPyObjectInt));
             Emit(new Mov(slot, Registers.RAX));
 
             // var movOp = GetMoveOpForType(store.Type);

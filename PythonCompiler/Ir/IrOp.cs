@@ -17,6 +17,8 @@ public enum IrOp
     //TODO: Rename, "U" usually means unsigned
     Uadd,
 
+    NewAdd,
+
     Sub,
     Fsub,
     Usub,

@@ -209,6 +209,26 @@ public class Uadd : IrInstruction
     }
 }
 
+public class NewAdd : IrInstruction
+{
+    public NewAdd(IRegister result, IOperand op1, PyType type1, IOperand op2, PyType type2) : base(IrOp.NewAdd, op1, op2, result)
+    {
+        Type1 = type1;
+        Type2 = type2;
+        // HasImmOperand = type1 != PyType.Unknown || type2 != PyType.Unknown;
+    }
+
+    public PyType Type1;
+    public PyType Type2;
+
+    public bool HasImmOperand;
+
+    public override string ToString()
+    {
+        return $"{Result} = newadd {Operand1} ({Type1}), {Operand2} ({Type2})";
+    }
+}
+
 public class Sub : IrInstruction
 {
     public Sub(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Sub, op1, op2, result)

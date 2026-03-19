@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Reflection;
 using PyType = PythonCompiler.Codegen.PyType;
 
 namespace PythonCompiler.Assembly;
@@ -13,105 +14,11 @@ namespace PythonCompiler.Assembly;
 //TODO: Should this be static?
 public static class AssemblyEmitter
 {
-    public static Label PrintLabel = new("print");
-    public static Label PrintIntLabel = new("printInt");
-    public static Label PrintBoolLabel = new("printBool");
-    public static Label PrintFloatLabel = new("printFloat");
-    public static Label PrintCharLabel = new("printChar");
-    public static Label PrintUnknownLabel = new("printUnknown");
-    
-    public static Label PowLabel = new("_pow");
-    
-    public static Label StartRuntimeLabel = new("_startRuntime");
-    public static Label StopRuntimeLabel = new("_stopRuntime");
-
-    public static Label SetPyObjectIntLabel = new("_setPyObject_int");
-    public static Label SetPyObjectFloatLabel = new("_setPyObject_float");
-    public static Label StorePyObjectLabel = new("_storePyObject");
-
-    public static Label AddLabel = new("_pyObj_add");
-    public static Label AddImmIntLabel = new("_pyObj_add_imm_int");
-    public static Label AddImmFloatLabel = new("_pyObj_add_imm_float");
-    public static Label SubLabel = new("_pyObj_sub");
-    public static Label MultLabel = new("_pyObj_mult");
-    public static Label DivLabel = new("_pyObj_div");
-    public static Label ModLabel = new("_pyObj_mod");
-
-    public static Label PrintPyObjectLabel = new("_printPyObject");
-
-    // public static Label CreateListLabel = new("_createList");
-    //
-    // public static Label AppendListItem_int_Label = new("_appendListItem_int");
-    // public static Label AppendListItem_float_Label = new("_appendListItem_float");
-    // public static Label AppendListItem_bool_Label = new("_appendListItem_bool");
-    //
-    // public static Label SetListItem_int_Label = new("_setListItem_int");
-    // public static Label SetListItem_float_Label = new("_setListItem_float");
-    // public static Label SetListItem_bool_Label = new("_setListItem_bool");
-    //
-    // public static Label GetListItem_int_Label = new("_getListItem_int");
-    // public static Label GetListItem_float_Label = new("_getListItem_float");
-    // public static Label GetListItem_bool_Label = new("_getListItem_bool");
-    // public static Label GetListItem_unknown_Label = new("_getListItem_unknown");
-    //
-    // public static Label SetListItemTypeLabel = new("_setListItemType");
-    // public static Label GetListItemTypeLabel = new("_getListItemType");
-
-    public static Label CppTestLabel = new("_myCppFunction");
-
-    public static List<Label> ExternLabels =
-    [
-        PrintLabel,
-        PrintBoolLabel,
-        PrintIntLabel,
-        PrintFloatLabel,
-        PrintCharLabel,
-        PrintUnknownLabel,
-
-        PowLabel,
-
-        StartRuntimeLabel,
-        StopRuntimeLabel,
-        SetPyObjectIntLabel,
-        SetPyObjectFloatLabel,
-        StorePyObjectLabel,
-
-        AddLabel,
-        AddImmIntLabel,
-        AddImmFloatLabel,
-        SubLabel,
-        MultLabel,
-        DivLabel,
-        ModLabel,
-
-        PrintPyObjectLabel,
-
-        // CreateListLabel,
-        //
-        // AppendListItem_int_Label,
-        // AppendListItem_float_Label,
-        // AppendListItem_bool_Label,
-        //
-        // SetListItem_int_Label,
-        // SetListItem_float_Label,
-        // SetListItem_bool_Label,
-        //
-        // GetListItem_int_Label,
-        // GetListItem_float_Label,
-        // GetListItem_bool_Label,
-        // GetListItem_unknown_Label,
-        //
-        // SetListItemTypeLabel,
-        // GetListItemTypeLabel,
-
-        CppTestLabel,
-    ];
-
     public static string GenerateAssemblyFileContent(Subroutine mainSubroutine, List<Subroutine> otherSubroutines)
     {
         var result = $"global {mainSubroutine.Label.Name}\n\n";
-        
-        foreach (var label in ExternLabels)
+
+        foreach (var label in ExternLabels.GetAllLabels())
         {
             result += $"extern {label.Name}\n";
         }
@@ -224,13 +131,13 @@ public static class AssemblyEmitter
         switch (type)
         {
             case PyType.Int:
-                return PrintIntLabel;
+                return ExternLabels.PrintInt;
             case PyType.Float:
-                return PrintFloatLabel;
+                return ExternLabels.PrintFloat;
             case PyType.Boolean:
-                return PrintBoolLabel;
+                return ExternLabels.PrintBool;
             case PyType.String:
-                return PrintLabel;
+                return ExternLabels.Print;
             // case PyType.Double:
             //     break;
             // case PyType.List:

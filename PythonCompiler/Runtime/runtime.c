@@ -27,90 +27,182 @@ void stopRuntime()
     free(objectMap);
 }
 
+//TODO: Should we free temp objects here?
+// What are temp objects? objects which does not have a valid id?
+// Should we just wait until we make a gc?
 __attribute__((force_align_arg_pointer))
-PyObject* pyObj_add(PyObject* a, PyObject* b) {
-    debugPrint("runtime.c:pyObj_add(a: %p, b: %p)\n", a, b);
-
-    //THIS is not going to work?
+PyObject* add_pyObj(PyObject* a, PyObject* b) {
+    debugPrint("runtime.c:add_pyObj(a: %p, b: %p)\n", a, b);
+    debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
     PyObject* result = malloc(sizeof(PyObject));
     if (a->type == INT && b->type == INT) {
         result->type = INT;
         result->intValue = a->intValue + b->intValue;
+        debugPrint("result value: %d\n", result->intValue);
     }
     else if (a->type == FLOAT && b->type == FLOAT) {
         result->type = FLOAT;
         result->floatValue = a->floatValue + b->floatValue;
+        debugPrint("result value: %f\n", result->floatValue);
     }
     else if (a->type == INT && b->type == FLOAT) {
         result->type = FLOAT;
         result->floatValue = a->intValue + b->floatValue;
+        debugPrint("result value: %f\n", result->floatValue);
     }
     else if(a->type == FLOAT && b->type == INT) {
         result->type = FLOAT;
         result->floatValue = a->floatValue + b->intValue;
+        debugPrint("result value: %f\n", result->floatValue);
     }
-    debugPrint("result: %p\n", result);
+    debugPrint("result obj: %p\n", result);
     return result;
 }
 
 __attribute__((force_align_arg_pointer))
-PyObject* pyObj_add_imm_int(PyObject* a, int b) {
-    debugPrint("runtime.c:pyObj_add_imm_int(a: %p, b: %d)\n", a, b);
-
-    //THIS is not going to work?
+PyObject* add_pyObj_int(PyObject* a, int b) {
+    debugPrint("runtime.c:add_pyObj_int(a: %p, b: %d)\n", a, b);
+    debugPrint("a type: %d\n", a->type);
     PyObject* result = malloc(sizeof(PyObject));
     if (a->type == INT) {
         result->type = INT;
         result->intValue = a->intValue + b;
+        debugPrint("result value: %d\n", result->intValue);
     }
     else if (a->type == FLOAT) {
         result->type = FLOAT;
         result->floatValue = a->floatValue + b;
+        debugPrint("result value: %f\n", result->floatValue);
     }
     debugPrint("result: %p\n", result);
     return result;
 }
 
 __attribute__((force_align_arg_pointer))
-PyObject* pyObj_add_imm_float(PyObject* a, float b) {
-    debugPrint("runtime.c:pyObj_add_imm_float(a: %p, b: %f)\n", a, b);
+PyObject* add_pyObj_float(PyObject* a, float b) {
+    debugPrint("runtime.c:add_pyObj_float(a: %p, b: %f)\n", a, b);
+    debugPrint("a type: %d\n", a->type);
     PyObject* result = malloc(sizeof(PyObject));
     if (a->type == INT) {
         result->type = FLOAT;
         result->floatValue = a->intValue + b;
+        debugPrint("result value: %f\n", result->floatValue);
     }
     else if (a->type == FLOAT) {
         result->type = FLOAT;
         result->floatValue = a->floatValue + b;
+        debugPrint("result value: %f\n", result->floatValue);
     }
     debugPrint("result: %p\n", result);
     return result;
 }
 
 __attribute__((force_align_arg_pointer))
-PyObject* pyObj_sub(PyObject* a, PyObject* b) {
-    debugPrint("runtime.c:pyObj_sub(a: %p, b: %p)\n", a, b);
-
+PyObject* sub_pyObj(PyObject* a, PyObject* b) {
+    debugPrint("runtime.c:sub_pyObj(a: %p, b: %p)\n", a, b);
+    debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
     PyObject* result = malloc(sizeof(PyObject));
     if (a->type == INT && b->type == INT) {
         result->type = INT;
         result->intValue = a->intValue - b->intValue;
+        debugPrint("result value: %d\n", result->intValue);
     }
     else if (a->type == FLOAT && b->type == FLOAT) {
         result->type = FLOAT;
         result->floatValue = a->floatValue - b->floatValue;
+        debugPrint("result value: %f\n", result->floatValue);
     }
     else if (a->type == INT && b->type == FLOAT) {
         result->type = FLOAT;
         result->floatValue = a->intValue - b->floatValue;
+        debugPrint("result value: %f\n", result->floatValue);
     }
     else if(a->type == FLOAT && b->type == INT) {
         result->type = FLOAT;
         result->floatValue = a->floatValue - b->intValue;
+        debugPrint("result value: %f\n", result->floatValue);
     }
     debugPrint("result: %p\n", result);
     return result;
 }
+
+__attribute__((force_align_arg_pointer))
+PyObject* sub_pyObj_int(PyObject* a, int b) {
+    debugPrint("runtime.c:sub_pyObj_int(a: %p, b: %d)\n", a, b);
+    debugPrint("a type: %d\n", a->type);
+    PyObject* result = malloc(sizeof(PyObject));
+    if (a->type == INT) {
+        result->type = INT;
+        result->intValue = a->intValue - b;
+        debugPrint("result value: %d\n", result->intValue);
+    }
+    else if (a->type == FLOAT) {
+        result->type = FLOAT;
+        result->floatValue = a->floatValue - b;
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
+__attribute__((force_align_arg_pointer))
+PyObject* sub_int_pyObj(int a, PyObject* b) {
+    debugPrint("runtime.c:sub_int_pyObj(a: %d, b: %p)\n", a, b);
+    debugPrint("b type: %d\n", b->type);
+    PyObject* result = malloc(sizeof(PyObject));
+    if (b->type == INT) {
+        result->type = INT;
+        result->intValue = a - b->intValue;
+        debugPrint("result value: %d\n", result->intValue);
+    }
+    else if (b->type == FLOAT) {
+        result->type = FLOAT;
+        result->floatValue = a - b->floatValue;
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
+__attribute__((force_align_arg_pointer))
+PyObject* sub_pyObj_float(PyObject* a, float b) {
+    debugPrint("runtime.c:sub_pyObj_float(a: %p, b: %f)\n", a, b);
+    debugPrint("a type: %d\n", a->type);
+    PyObject* result = malloc(sizeof(PyObject));
+    if (a->type == INT) {
+        result->type = FLOAT;
+        result->floatValue = a->intValue - b;
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    else if (a->type == FLOAT) {
+        result->type = FLOAT;
+        result->floatValue = a->floatValue - b;
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
+__attribute__((force_align_arg_pointer))
+PyObject* sub_float_pyObj(float a, PyObject* b) {
+    debugPrint("runtime.c:sub_float_pyObj(a: %f, b: %p)\n", a, b);
+    debugPrint("b type: %d\n", b->type);
+    PyObject* result = malloc(sizeof(PyObject));
+    if (b->type == INT) {
+        result->type = FLOAT;
+        result->floatValue = a - b->intValue;
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    else if (b->type == FLOAT) {
+        result->type = FLOAT;
+        result->floatValue = a - b->floatValue;
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
+
 
 __attribute__((force_align_arg_pointer))
 PyObject* pyObj_mult(PyObject* a, PyObject* b) {
@@ -204,13 +296,18 @@ PyObject* pyObj_mod(PyObject* a, PyObject* b) {
 //     Not,
 //     Invert,
 
+PyObject* createPyObject(int id) {
+    PyObject* result = malloc(sizeof(PyObject));
+    insert(objectMap, id, result);
+    return result;
+}
+
 __attribute__((force_align_arg_pointer))
 PyObject* setPyObject_int(int id, int value) {
     debugPrint("runtime.c:setPyObject_int(id: %d, value: %d)\n", id, value);
     PyObject* obj = get(objectMap, id);
     if (obj == NULL) {
-        obj = malloc(sizeof(PyObject));
-        insert(objectMap, id, obj);
+        obj = createPyObject(id);
     }
     obj->intValue = value;
     obj->type = INT;
@@ -222,8 +319,7 @@ PyObject* setPyObject_float(int id, float value) {
     debugPrint("runtime.c:setPyObject_float(id: %d, value: %f)\n", id, value);
     PyObject* obj = get(objectMap, id);
     if (obj == NULL) {
-        obj = malloc(sizeof(PyObject));
-        insert(objectMap, id, obj);
+        obj = createPyObject(id);
     }
     obj->floatValue = value;
     obj->type = FLOAT;

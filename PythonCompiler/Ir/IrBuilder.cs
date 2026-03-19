@@ -583,12 +583,12 @@ public class IrBuilder
 
             //TODO:
             // Emit(IrOp.Pop, Registers.GetArgRegister(1));
-            Emit(IrOp.Call, AssemblyEmitter.PrintUnknownLabel);
+            Emit(IrOp.Call, ExternLabels.PrintUnknown);
         }
         else
         {
             var reg = LoadNode(node);
-            Emit(new Call(AssemblyEmitter.PrintPyObjectLabel, [reg], [type]));
+            Emit(new Call(ExternLabels.PrintPyObject, [reg], [type]));
             // Emit(new Call(AssemblyEmitter.PrintUnknownLabel));
             // throw new NotImplementedException();
         }
@@ -833,7 +833,8 @@ public class IrBuilder
             case BinaryOperators.Add:
                 if (isUnknown)
                 {
-                    Emit(new Uadd(result, leftReg, rightReg));
+                    Emit(new NewAdd(result, leftReg, leftType, rightReg, rightType));
+                    // Emit(new Uadd(result, leftReg, rightReg));
                 }
                 else if (isFloat)
                 {
@@ -905,7 +906,7 @@ public class IrBuilder
                 leftReg = Convert(leftReg, leftType, PyType.Double);
                 rightReg = Convert(rightReg, rightType, PyType.Double);
                 result = new VirtualRegister(true);
-                Emit(new Call(AssemblyEmitter.PowLabel, result, PyType.Double, [leftReg, rightReg], [PyType.Double, PyType.Double]));
+                Emit(new Call(ExternLabels.Pow, result, PyType.Double, [leftReg, rightReg], [PyType.Double, PyType.Double]));
                 result = Convert(result, PyType.Double, resultType);
                 break;
             case BinaryOperators.MatMult:

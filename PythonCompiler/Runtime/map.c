@@ -5,7 +5,7 @@
 
 int getIndex(Map* map, int key)
 {
-    debugPrint("map.c:getIndex(key: %d)\n", key);
+    // debugPrint("map.c:getIndex(key: %d)\n", key);
     for (int i = 0; i < map->size; i++) {
         if (map->keys[i] == key) {
             return i;
@@ -16,7 +16,7 @@ int getIndex(Map* map, int key)
 
 void insert(Map* map, int key, PyObject* value)
 {
-    debugPrint("map.c:insert(key: %d)\n", key);
+    // debugPrint("map.c:insert(key: %d)\n", key);
     int index = getIndex(map, key);
     if (index == -1) {
         map->keys[map->size] = key;
@@ -30,7 +30,7 @@ void insert(Map* map, int key, PyObject* value)
 
 PyObject* get(Map* map, int key)
 {
-    debugPrint("map.c:get(key: %d)\n", key);
+    // debugPrint("map.c:get(key: %d)\n", key);
     int index = getIndex(map, key);
     if (index == -1) {
         printf("Key not found\n");

@@ -14,25 +14,27 @@ enum PyType {
     STRING  // 3
 };
 
+//TODO: How do we make it into a "base" struct?
 typedef struct PyObject {
     enum PyType type;
     int intValue;
     float floatValue;
     int boolValue;
-    void* ptrValue;
+    // void* ptrValue;
 } PyObject;
 
 void startRuntime();
 void stopRuntime();
 
-PyObject* pyObj_add(PyObject* a, PyObject* b);
-PyObject* pyObj_add_imm_int(PyObject* a, int b);
-PyObject* pyObj_add_imm_float(PyObject* a, float b);
-PyObject* pyObj_sub(PyObject* a, PyObject* b);
+PyObject* add_pyObj(PyObject* a, PyObject* b);
+PyObject* add_pyObj_int(PyObject* a, int b);
+// void pyObj_add_float(PyObject* result, PyObject* a, float b);
+PyObject* sub_pyObj(PyObject* a, PyObject* b);
 PyObject* pyObj_mult(PyObject* a, PyObject* b);
 PyObject* pyObj_div(PyObject* a, PyObject* b);
 PyObject* pyObj_mod(PyObject* a, PyObject* b);
 
+PyObject* createPyObject(int id);
 PyObject* setPyObject_int(int id, int value);
 PyObject* setPyObject_float(int id, float value);
 

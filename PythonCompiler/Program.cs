@@ -38,9 +38,9 @@ public static class Program
         //TODO: Maybe this should be a module instead. Works currently, and should work like this bc. of nested functions
         // But main is special.
         var mainFunction = new IrFunction("_main", module.Body);
-        mainFunction.Emit(new Ir.Call(AssemblyEmitter.StartRuntimeLabel));
+        mainFunction.Emit(new Ir.Call(ExternLabels.StartRuntime));
         mainFunction.Build();
-        mainFunction.Emit(new Ir.Call(AssemblyEmitter.StopRuntimeLabel));
+        mainFunction.Emit(new Ir.Call(ExternLabels.StopRuntime));
         mainFunction.FinalizeCfg();
 
         PrintAndWriteIr(mainFunction);
