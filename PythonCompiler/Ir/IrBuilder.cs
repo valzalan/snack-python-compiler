@@ -833,8 +833,7 @@ public class IrBuilder
             case BinaryOperators.Add:
                 if (isUnknown)
                 {
-                    Emit(new NewAdd(result, leftReg, leftType, rightReg, rightType));
-                    // Emit(new Uadd(result, leftReg, rightReg));
+                    Emit(new Radd(result, leftReg, leftType, rightReg, rightType));
                 }
                 else if (isFloat)
                 {
@@ -848,7 +847,7 @@ public class IrBuilder
             case BinaryOperators.Sub:
                 if (isUnknown)
                 {
-                    Emit(new Usub(result, leftReg, rightReg));
+                    Emit(new Rsub(result, leftReg, leftType, rightReg, rightType));
                 }
                 else if (isFloat)
                 {

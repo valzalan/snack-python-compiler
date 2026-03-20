@@ -19,17 +19,34 @@ typedef struct PyObject {
     enum PyType type;
     int intValue;
     float floatValue;
-    int boolValue;
-    // void* ptrValue;
+    // int boolValue;
 } PyObject;
+
+//TODO: Try to do these:? Not priority rn
+// typedef struct PyIntObject {
+//     PyObject base;
+//     int value;
+// } PyIntObject;
+//
+// typedef struct PyFloatObject {
+//     PyObject base;
+//     float value;
+// } PyFloatObject;
 
 void startRuntime();
 void stopRuntime();
 
 PyObject* add_pyObj(PyObject* a, PyObject* b);
 PyObject* add_pyObj_int(PyObject* a, int b);
-// void pyObj_add_float(PyObject* result, PyObject* a, float b);
+PyObject* add_pyObj_float(PyObject* a, float b);
+
 PyObject* sub_pyObj(PyObject* a, PyObject* b);
+PyObject* sub_pyObj_int(PyObject* a, int b);
+PyObject* sub_int_pyObj(int a, PyObject* b);
+PyObject* sub_pyObj_float(PyObject* a, float b);
+PyObject* sub_float_pyObj(float a, PyObject* b);
+
+
 PyObject* pyObj_mult(PyObject* a, PyObject* b);
 PyObject* pyObj_div(PyObject* a, PyObject* b);
 PyObject* pyObj_mod(PyObject* a, PyObject* b);

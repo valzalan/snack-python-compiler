@@ -202,8 +202,6 @@ PyObject* sub_float_pyObj(float a, PyObject* b) {
     return result;
 }
 
-
-
 __attribute__((force_align_arg_pointer))
 PyObject* pyObj_mult(PyObject* a, PyObject* b) {
     debugPrint("runtime.c:pyObj_mult(a: %p, b: %p)\n", a, b);

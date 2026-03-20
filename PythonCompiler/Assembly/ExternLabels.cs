@@ -21,11 +21,16 @@ public static class ExternLabels
     public static Label SetPyObjectFloat = new("_setPyObject_float");
     public static Label StorePyObject = new("_storePyObject");
 
-    public static Label Add = new("_add_PyObj");
-    public static Label AddInt = new("_add_PyObj_int");
-    public static Label AddFloat = new("_add_PyObj_float");
-    public static Label Sub = new("_sub_PyObj");
-    // public static Label SubPyObjInt = new("_sub_PyObj");
+    public static Label Add = new("_add_pyObj");
+    public static Label AddInt = new("_add_pyObj_int");
+    public static Label AddFloat = new("_add_pyObj_float");
+
+    public static Label Sub = new("_sub_pyObj");
+    public static Label SubPyObjInt = new("_sub_pyObj_int");
+    public static Label SubIntPyObj = new("_sub_int_pyObj");
+    public static Label SubPyObjFloat = new("_sub_pyObj_float");
+    public static Label SubFloatPyObj = new("_sub_float_pyObj");
+
     public static Label Mult = new("_pyObj_mult");
     public static Label Div = new("_pyObj_div");
     public static Label Mod = new("_pyObj_mod");

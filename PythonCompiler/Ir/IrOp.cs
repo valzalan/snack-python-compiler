@@ -14,14 +14,13 @@ public enum IrOp
 
     Add,
     Fadd,
-    //TODO: Rename, "U" usually means unsigned
-    Uadd,
-
-    NewAdd,
+    // TODO: Find a better name?
+    // Runtime add
+    Radd,
 
     Sub,
     Fsub,
-    Usub,
+    Rsub,
 
     Mult,
     Fmult,

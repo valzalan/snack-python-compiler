@@ -148,11 +148,8 @@ public class CodeGenerator
             case IrOp.Fadd:
                 GenFAdd((Fadd) ir);
                 break;
-            case IrOp.Uadd:
-                GenUAdd((Uadd) ir);
-                break;
-            case IrOp.NewAdd:
-                GenNewAdd((NewAdd) ir);
+            case IrOp.Radd:
+                GenRAdd((Radd) ir);
                 break;
             case IrOp.Sub:
                 GenSub((Ir.Sub) ir);
@@ -160,8 +157,8 @@ public class CodeGenerator
             case IrOp.Fsub:
                 GenFSub((Fsub) ir);
                 break;
-            case IrOp.Usub:
-                GenUSub((Usub)ir);
+            case IrOp.Rsub:
+                GenRSub((Rsub)ir);
                 break;
             case IrOp.Mult:
                 GenMult((Mult) ir);
@@ -267,15 +264,7 @@ public class CodeGenerator
         Emit(new Addss(fadd.Result, fadd.Operand2));
     }
 
-    public void GenUAdd(Uadd uadd)
-    {
-        Emit(new Mov(Registers.RDI, uadd.Operand1));
-        Emit(new Mov(Registers.RSI, uadd.Operand2));
-        Emit(new Call(ExternLabels.Add));
-        Emit(new Mov(uadd.Result, Registers.RAX));
-    }
-
-    private void GenNewAdd(NewAdd ir)
+    private void GenRAdd(Radd ir)
     {
         if (ir.Type1 == PyType.Int)
         {
@@ -323,11 +312,39 @@ public class CodeGenerator
         Emit(new Subss(irFsub.Result, irFsub.Operand2));
     }
 
-    private void GenUSub(Usub ir)
+    private void GenRSub(Rsub ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.Sub));
+        if (ir.Type1 == PyType.Unknown && ir.Type2 == PyType.Unknown)
+        {
+            Emit(new Mov(Registers.RDI, ir.Operand1));
+            Emit(new Mov(Registers.RSI, ir.Operand2));
+            Emit(new Call(ExternLabels.Sub));
+        }
+        else if (ir.Type1 == PyType.Unknown && ir.Type2 == PyType.Int)
+        {
+            Emit(new Mov(Registers.RDI, ir.Operand1));
+            Emit(new Mov(Registers.RSI, ir.Operand2));
+            Emit(new Call(ExternLabels.SubPyObjInt));
+        }
+        else if (ir.Type1 == PyType.Int && ir.Type2 == PyType.Unknown)
+        {
+            Emit(new Mov(Registers.RDI, ir.Operand1));
+            Emit(new Mov(Registers.RSI, ir.Operand2));
+            Emit(new Call(ExternLabels.SubIntPyObj));
+        }
+        else if (ir.Type1 == PyType.Unknown && ir.Type2 == PyType.Float)
+        {
+            Emit(new Mov(Registers.RDI, ir.Operand1));
+            Emit(new Movss(Registers.Xmm0, ir.Operand2));
+            Emit(new Call(ExternLabels.SubPyObjFloat));
+        }
+        else if (ir.Type1 == PyType.Float && ir.Type2 == PyType.Unknown)
+        {
+            Emit(new Movss(Registers.Xmm0, ir.Operand1));
+            Emit(new Mov(Registers.RDI, ir.Operand2));
+            Emit(new Call(ExternLabels.SubFloatPyObj));
+        }
+
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 

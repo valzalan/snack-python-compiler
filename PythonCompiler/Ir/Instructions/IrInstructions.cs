@@ -60,30 +60,20 @@ public class Fadd : IrInstruction
     }
 }
 
-public class Uadd : IrInstruction
+public class Radd : IrInstruction
 {
-    public Uadd(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Uadd, op1, op2, result)
-    {
-    }
-}
-
-public class NewAdd : IrInstruction
-{
-    public NewAdd(IRegister result, IOperand op1, PyType type1, IOperand op2, PyType type2) : base(IrOp.NewAdd, op1, op2, result)
+    public Radd(IRegister result, IOperand op1, PyType type1, IOperand op2, PyType type2) : base(IrOp.Radd, op1, op2, result)
     {
         Type1 = type1;
         Type2 = type2;
-        // HasImmOperand = type1 != PyType.Unknown || type2 != PyType.Unknown;
     }
 
     public PyType Type1;
     public PyType Type2;
 
-    public bool HasImmOperand;
-
     public override string ToString()
     {
-        return $"{Result} = newadd {Operand1} ({Type1}), {Operand2} ({Type2})";
+        return $"{Result} = radd {Operand1} ({Type1}), {Operand2} ({Type2})";
     }
 }
 
@@ -101,10 +91,20 @@ public class Fsub : IrInstruction
     }
 }
 
-public class Usub : IrInstruction
+public class Rsub : IrInstruction
 {
-    public Usub(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Usub, op1, op2, result)
+    public Rsub(IRegister result, IOperand op1, PyType type1, IOperand op2, PyType type2) : base(IrOp.Rsub, op1, op2, result)
     {
+        Type1 = type1;
+        Type2 = type2;
+    }
+
+    public PyType Type1;
+    public PyType Type2;
+
+    public override string ToString()
+    {
+        return $"{Result} = rsub {Operand1} ({Type1}), {Operand2} ({Type2})";
     }
 }
 
