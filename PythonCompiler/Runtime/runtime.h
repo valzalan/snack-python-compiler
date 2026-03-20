@@ -46,8 +46,10 @@ PyObject* sub_int_pyObj(int a, PyObject* b);
 PyObject* sub_pyObj_float(PyObject* a, float b);
 PyObject* sub_float_pyObj(float a, PyObject* b);
 
+PyObject* mult_pyObj(PyObject* a, PyObject* b);
+PyObject* mult_pyObj_int(PyObject* a, int b);
+PyObject* mult_pyObj_float(PyObject* a, float b);
 
-PyObject* pyObj_mult(PyObject* a, PyObject* b);
 PyObject* pyObj_div(PyObject* a, PyObject* b);
 PyObject* pyObj_mod(PyObject* a, PyObject* b);
 

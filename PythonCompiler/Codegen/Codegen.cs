@@ -166,8 +166,8 @@ public class CodeGenerator
             case IrOp.Fmult:
                 GenFMult((Fmult) ir);
                 break;
-            case IrOp.Umult:
-                GenUMult((Umult) ir);
+            case IrOp.Rmult:
+                GenRMult((Rmult) ir);
                 break;
             case IrOp.Div:
                 GenDiv((Div) ir);
@@ -264,7 +264,7 @@ public class CodeGenerator
         Emit(new Addss(fadd.Result, fadd.Operand2));
     }
 
-    private void GenRAdd(Radd ir)
+    public void GenRAdd(Radd ir)
     {
         if (ir.Type1 == PyType.Int)
         {
@@ -278,7 +278,7 @@ public class CodeGenerator
             Emit(new Mov(Registers.RSI, ir.Operand2));
             Emit(new Call(ExternLabels.AddInt));
         }
-        if (ir.Type1 == PyType.Float)
+        else if (ir.Type1 == PyType.Float)
         {
             Emit(new Mov(Registers.RDI, ir.Operand2));
             Emit(new Movss(Registers.Xmm0, ir.Operand1));
@@ -312,8 +312,13 @@ public class CodeGenerator
         Emit(new Subss(irFsub.Result, irFsub.Operand2));
     }
 
-    private void GenRSub(Rsub ir)
+    public void GenRSub(Rsub ir)
     {
+        //TODO: Maybe refactor like this
+        // var movOp1 = GetMoveOpForType(ir.Type1);
+        // var reg1 = Registers.GetArgRegister(0, ir.Type1);
+        // Emit(movOp1, reg1, ir.Operand1);
+
         if (ir.Type1 == PyType.Unknown && ir.Type2 == PyType.Unknown)
         {
             Emit(new Mov(Registers.RDI, ir.Operand1));
@@ -360,11 +365,39 @@ public class CodeGenerator
         Emit(new Mulss(irFmult.Result, irFmult.Operand2));
     }
 
-    private void GenUMult(Umult ir)
+    public void GenRMult(Rmult ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.Mult));
+        if (ir.Type1 == PyType.Int)
+        {
+            Emit(new Mov(Registers.RDI, ir.Operand2));
+            Emit(new Mov(Registers.RSI, ir.Operand1));
+            Emit(new Call(ExternLabels.MultInt));
+        }
+        else if (ir.Type2 == PyType.Int)
+        {
+            Emit(new Mov(Registers.RDI, ir.Operand1));
+            Emit(new Mov(Registers.RSI, ir.Operand2));
+            Emit(new Call(ExternLabels.MultInt));
+        }
+        else if (ir.Type1 == PyType.Float)
+        {
+            Emit(new Mov(Registers.RDI, ir.Operand2));
+            Emit(new Movss(Registers.Xmm0, ir.Operand1));
+            Emit(new Call(ExternLabels.MultFloat));
+        }
+        else if (ir.Type2 == PyType.Float)
+        {
+            Emit(new Mov(Registers.RDI, ir.Operand1));
+            Emit(new Movss(Registers.Xmm0, ir.Operand2));
+            Emit(new Call(ExternLabels.MultFloat));
+        }
+        else if (ir.Type1 == PyType.Unknown && ir.Type2 == PyType.Unknown)
+        {
+            Emit(new Mov(Registers.RDI, ir.Operand1));
+            Emit(new Mov(Registers.RSI, ir.Operand2));
+            Emit(new Call(ExternLabels.Mult));
+        }
+
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -491,16 +524,14 @@ public class CodeGenerator
         {
             var arg = call.Arguments[i];
             var type = call.ArgumentTypes[i];
-            var isFloat = type == PyType.Float || type == PyType.Double;
-            var argReg = Registers.GetArgRegister(i, isFloat);
+            var argReg = Registers.GetArgRegister(i, type);
             var movOp = GetMoveOpForType(type);
             Emit(movOp, argReg, arg);
         }
         Emit(new Call(call.Label));
         if (!call.IsVoid)
         {
-            var isFloat = call.ResultType == PyType.Float || call.ResultType == PyType.Double;
-            var retReg = Registers.GetRetRegister(isFloat);
+            var retReg = Registers.GetRetRegister(call.ResultType!.Value);
             var movOp = GetMoveOpForType(call.ResultType!.Value);
             Emit(movOp, call.Result!, retReg);
         }

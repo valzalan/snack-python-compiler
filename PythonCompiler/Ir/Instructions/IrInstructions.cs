@@ -122,10 +122,20 @@ public class Fmult : IrInstruction
     }
 }
 
-public class Umult : IrInstruction
+public class Rmult : IrInstruction
 {
-    public Umult(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Umult, op1, op2, result)
+    public Rmult(IRegister result, IOperand op1, PyType type1, IOperand op2, PyType type2) : base(IrOp.Rmult, op1, op2, result)
     {
+        Type1 = type1;
+        Type2 = type2;
+    }
+
+    public PyType Type1;
+    public PyType Type2;
+
+    public override string ToString()
+    {
+        return $"{Result} = rmult {Operand1} ({Type1}), {Operand2} ({Type2})";
     }
 }
 

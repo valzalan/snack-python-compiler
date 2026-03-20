@@ -24,7 +24,7 @@ public enum IrOp
 
     Mult,
     Fmult,
-    Umult,
+    Rmult,
 
     Div,
     Fdiv,

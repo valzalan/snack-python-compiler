@@ -31,7 +31,10 @@ public static class ExternLabels
     public static Label SubPyObjFloat = new("_sub_pyObj_float");
     public static Label SubFloatPyObj = new("_sub_float_pyObj");
 
-    public static Label Mult = new("_pyObj_mult");
+    public static Label Mult = new("_mult_pyObj");
+    public static Label MultInt = new("_mult_pyObj_int");
+    public static Label MultFloat = new("_mult_pyObj_float");
+
     public static Label Div = new("_pyObj_div");
     public static Label Mod = new("_pyObj_mod");
 
