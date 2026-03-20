@@ -46,6 +46,21 @@ public class Ret : IrInstruction
 //     }
 // }
 
+public class Box : IrInstruction
+{
+    public Box(IRegister result, IOperand op1, PyType type) : base(IrOp.Box, op1, result)
+    {
+        Type = type;
+    }
+
+    public PyType Type;
+
+    public override string ToString()
+    {
+        return $"{Result} = box {Operand1} ({Type})";
+    }
+}
+
 public class Add : IrInstruction
 {
     public Add(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Add, op1, op2, result)
@@ -62,20 +77,27 @@ public class Fadd : IrInstruction
 
 public class Radd : IrInstruction
 {
-    public Radd(IRegister result, IOperand op1, PyType type1, IOperand op2, PyType type2) : base(IrOp.Radd, op1, op2, result)
+    public Radd(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Radd, op1, op2, result)
     {
-        Type1 = type1;
-        Type2 = type2;
-    }
-
-    public PyType Type1;
-    public PyType Type2;
-
-    public override string ToString()
-    {
-        return $"{Result} = radd {Operand1} ({Type1}), {Operand2} ({Type2})";
     }
 }
+
+// public class Radd : IrInstruction
+// {
+//     public Radd(IRegister result, IOperand op1, PyType type1, IOperand op2, PyType type2) : base(IrOp.Radd, op1, op2, result)
+//     {
+//         Type1 = type1;
+//         Type2 = type2;
+//     }
+//
+//     public PyType Type1;
+//     public PyType Type2;
+//
+//     public override string ToString()
+//     {
+//         return $"{Result} = radd {Operand1} ({Type1}), {Operand2} ({Type2})";
+//     }
+// }
 
 public class Sub : IrInstruction
 {
@@ -93,20 +115,27 @@ public class Fsub : IrInstruction
 
 public class Rsub : IrInstruction
 {
-    public Rsub(IRegister result, IOperand op1, PyType type1, IOperand op2, PyType type2) : base(IrOp.Rsub, op1, op2, result)
+    public Rsub(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Rsub, op1, op2, result)
     {
-        Type1 = type1;
-        Type2 = type2;
-    }
-
-    public PyType Type1;
-    public PyType Type2;
-
-    public override string ToString()
-    {
-        return $"{Result} = rsub {Operand1} ({Type1}), {Operand2} ({Type2})";
     }
 }
+
+// public class Rsub : IrInstruction
+// {
+//     public Rsub(IRegister result, IOperand op1, PyType type1, IOperand op2, PyType type2) : base(IrOp.Rsub, op1, op2, result)
+//     {
+//         Type1 = type1;
+//         Type2 = type2;
+//     }
+//
+//     public PyType Type1;
+//     public PyType Type2;
+//
+//     public override string ToString()
+//     {
+//         return $"{Result} = rsub {Operand1} ({Type1}), {Operand2} ({Type2})";
+//     }
+// }
 
 public class Mult : IrInstruction
 {
@@ -124,20 +153,27 @@ public class Fmult : IrInstruction
 
 public class Rmult : IrInstruction
 {
-    public Rmult(IRegister result, IOperand op1, PyType type1, IOperand op2, PyType type2) : base(IrOp.Rmult, op1, op2, result)
+    public Rmult(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Rmult, op1, op2, result)
     {
-        Type1 = type1;
-        Type2 = type2;
-    }
-
-    public PyType Type1;
-    public PyType Type2;
-
-    public override string ToString()
-    {
-        return $"{Result} = rmult {Operand1} ({Type1}), {Operand2} ({Type2})";
     }
 }
+
+// public class Rmult : IrInstruction
+// {
+//     public Rmult(IRegister result, IOperand op1, PyType type1, IOperand op2, PyType type2) : base(IrOp.Rmult, op1, op2, result)
+//     {
+//         Type1 = type1;
+//         Type2 = type2;
+//     }
+//
+//     public PyType Type1;
+//     public PyType Type2;
+//
+//     public override string ToString()
+//     {
+//         return $"{Result} = rmult {Operand1} ({Type1}), {Operand2} ({Type2})";
+//     }
+// }
 
 public class Div : IrInstruction
 {
@@ -153,9 +189,9 @@ public class Fdiv : IrInstruction
     }
 }
 
-public class Udiv : IrInstruction
+public class Rdiv : IrInstruction
 {
-    public Udiv(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Udiv, op1, op2, result)
+    public Rdiv(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Rdiv, op1, op2, result)
     {
     }
 }

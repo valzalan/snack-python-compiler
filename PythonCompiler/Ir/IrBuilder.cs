@@ -83,15 +83,15 @@ public class IrBuilder
         _currentBlock.Emit(instruction);
     }
 
-    public void Emit(IrOp op)
-    {
-        var instr = new IrInstruction(op);
-        Emit(instr);
-    }
+    // public void Emit(IrOp op)
+    // {
+    //     var instr = Extensions.CreateIrInstruction(op);
+    //     Emit(instr);
+    // }
 
-    public void Emit(IrOp op, IOperand operand)
+    public void Emit(IrOp op, IRegister result, IOperand operand1, IOperand operand2)
     {
-        var instr = new IrInstruction(op, operand);
+        var instr = Extensions.CreateIrInstruction(op, result, operand1, operand2);
         Emit(instr);
     }
 
@@ -830,12 +830,26 @@ public class IrBuilder
             rightType = PyType.Float;
         }
 
+        if (isUnknown && leftType != PyType.Unknown)
+        {
+            var reg = new VirtualRegister();
+            Emit(new Box(reg, leftReg, leftType));
+            leftReg = reg;
+        }
+
+        if (isUnknown && rightType != PyType.Unknown)
+        {
+            var reg = new VirtualRegister();
+            Emit(new Box(reg, rightReg, rightType));
+            rightReg = reg;
+        }
+
         switch (binOp)
         {
             case BinaryOperators.Add:
                 if (isUnknown)
                 {
-                    Emit(new Radd(result, leftReg, leftType, rightReg, rightType));
+                    Emit(new Radd(result, leftReg, rightReg));
                 }
                 else if (isFloat)
                 {
@@ -849,7 +863,7 @@ public class IrBuilder
             case BinaryOperators.Sub:
                 if (isUnknown)
                 {
-                    Emit(new Rsub(result, leftReg, leftType, rightReg, rightType));
+                    Emit(new Rsub(result, leftReg, rightReg));
                 }
                 else if (isFloat)
                 {
@@ -863,7 +877,7 @@ public class IrBuilder
             case BinaryOperators.Mult:
                 if (isUnknown)
                 {
-                    Emit(new Rmult(result, leftReg, leftType, rightReg, rightType));
+                    Emit(new Rmult(result, leftReg, rightReg));
                 }
                 else if (isFloat)
                 {
@@ -874,14 +888,15 @@ public class IrBuilder
                     Emit(new Mult(result, leftReg, rightReg));
                 }
                 break;
-            //TODO: Is div ALWAYS going to be an fdiv? Division of integers results in a float...
+
             case BinaryOperators.Div:
                 if (isUnknown)
                 {
-                    Emit(new Udiv(result, leftReg, rightReg));
+                    Emit(new Rdiv(result, leftReg, rightReg));
                 }
                 else
                 {
+                    //TODO: Is div ALWAYS going to be an fdiv? Division of integers results in a float...
                     Emit(new Fdiv(result, leftReg, rightReg));
                 }
                 break;

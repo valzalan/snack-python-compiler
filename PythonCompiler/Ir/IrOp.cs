@@ -11,6 +11,7 @@ public enum IrOp
     Load,
     Store,
     Call,
+    Box,
 
     Add,
     Fadd,
@@ -28,7 +29,7 @@ public enum IrOp
 
     Div,
     Fdiv,
-    Udiv,
+    Rdiv,
 
     Mod,
     Fmod,

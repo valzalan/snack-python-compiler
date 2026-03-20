@@ -5,7 +5,7 @@ namespace PythonCompiler.Codegen;
 
 public static class Extensions
 {
-    public static Instruction CreateInstruction(this AsmOp op, IOperand? operand1 = null, IOperand? operand2 = null)
+    public static Instruction CreateInstruction(AsmOp op, IOperand? operand1 = null, IOperand? operand2 = null)
     {
         switch (op)
         {
