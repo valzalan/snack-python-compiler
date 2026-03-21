@@ -304,7 +304,7 @@ public class IrBuilder
     {
         var type = node.GetNodeType(Scope);
         var name = node.Target.GetName();
-        var reg = new VirtualRegister(type == PyType.Float);
+        var reg = new VirtualRegister(type);
         
         LoadBinOp(node.Operation, node.Target, node.Value, type, reg);
         
@@ -363,28 +363,28 @@ public class IrBuilder
         SetCurrentBlock(nextLoopBlock);
 
         var loopReg = Load(loopVarName);
-        var vr = new VirtualRegister();
+        var vr = new VirtualRegister(loopVar.Type);
         Emit(new Add(vr, loopReg, incReg));
         Emit(new Store(loopVar, vr, loopVar.Type));
         Emit(new Br(testBlock));
         CloseCurrentBlock();
 
         SetCurrentBlock(testBlock);
-        var res = new VirtualRegister();
+        var res = new VirtualRegister(PyType.Boolean);
         Emit(new Cmp(Condition.Less, res, incReg, new ImmOperand<int>(0)));
         Emit(new Brif(res, decBlock, incBlock));
         CloseCurrentBlock();
 
         //TODO: Get next item addr, check if its 0? if not, nextloop?
         SetCurrentBlock(incBlock);
-        var res2 = new VirtualRegister();
+        var res2 = new VirtualRegister(PyType.Boolean);
         var loopReg2 = Load(loopVarName);
         Emit(new Cmp(Condition.Less, res2, loopReg2, endReg));
         Emit(new Brif(res2, bodyBlock, endBlock));
         CloseCurrentBlock();
 
         SetCurrentBlock(decBlock);
-        var res3 = new VirtualRegister();
+        var res3 = new VirtualRegister(PyType.Boolean);
         var loopReg3 = Load(loopVarName);
         Emit(new Cmp(Condition.Greater, res3, loopReg3, endReg));
         Emit(new Brif(res3, bodyBlock, endBlock));
@@ -471,7 +471,7 @@ public class IrBuilder
     //TODO: Handle multiple comparisons
     public IRegister BuildCompare(Compare compare, IRegister? result = null)
     {
-        result ??= new VirtualRegister();
+        result ??= new VirtualRegister(PyType.Boolean);
 
         var leftReg = LoadNode(compare.Left);
         var rightReg = LoadNode(compare.Comparators[0]);
@@ -601,7 +601,7 @@ public class IrBuilder
     {
         var type = node.GetNodeType(Scope);
 
-        if (destination == null) destination = new VirtualRegister(type == PyType.Float);
+        if (destination == null) destination = new VirtualRegister(type);
 
         //TODO: Itt kéne csereberélni VAGY eldönteni hogy na akkor milyen destination. a type alapján
         
@@ -724,7 +724,7 @@ public class IrBuilder
         // All other values are interpreted as true.
         var resultType = boolOp.GetNodeType(Scope);
 
-        if (result == null) result = new VirtualRegister(resultType == PyType.Float);
+        if (result == null) result = new VirtualRegister(resultType);
 
         var reg1 = LoadNode(boolOp.Values[0]);
         for (var i = 1; i < boolOp.Values.Count; i++)
@@ -752,7 +752,7 @@ public class IrBuilder
     {
         var type = unaryOp.Operand.GetNodeType(Scope);
 
-        if (result == null) result = new VirtualRegister(type == PyType.Float);
+        if (result == null) result = new VirtualRegister(type);
 
         var value = LoadNode(unaryOp.Operand);
         
@@ -797,7 +797,7 @@ public class IrBuilder
     {
         if (result == null)
         {
-            result = new VirtualRegister(toType == PyType.Float || toType == PyType.Double);
+            result = new VirtualRegister(toType);
         }
 
         Emit(new Convert(result, toType, value, fromType));
@@ -813,7 +813,7 @@ public class IrBuilder
         var rightType = rightNode.GetNodeType(Scope);
         var isDiv = binOp is BinaryOperators.Div;
 
-        if (result == null) result = new VirtualRegister(resultType == PyType.Float);
+        if (result == null) result = new VirtualRegister(resultType);
 
         var leftReg = LoadNode(leftNode);
         // For division, we convert any int values to floats
@@ -832,14 +832,14 @@ public class IrBuilder
 
         if (isUnknown && leftType != PyType.Unknown)
         {
-            var reg = new VirtualRegister();
+            var reg = new VirtualRegister(PyType.Unknown);
             Emit(new Box(reg, leftReg, leftType));
             leftReg = reg;
         }
 
         if (isUnknown && rightType != PyType.Unknown)
         {
-            var reg = new VirtualRegister();
+            var reg = new VirtualRegister(PyType.Unknown);
             Emit(new Box(reg, rightReg, rightType));
             rightReg = reg;
         }
@@ -927,7 +927,7 @@ public class IrBuilder
             case BinaryOperators.Pow:
                 leftReg = Convert(leftReg, leftType, PyType.Double);
                 rightReg = Convert(rightReg, rightType, PyType.Double);
-                result = new VirtualRegister(true);
+                result = new VirtualRegister(PyType.Double);
                 Emit(new Call(ExternLabels.Pow, result, PyType.Double, [leftReg, rightReg], [PyType.Double, PyType.Double]));
                 result = Convert(result, PyType.Double, resultType);
                 break;
@@ -950,7 +950,7 @@ public class IrBuilder
                 Emit(new Lshift(result, leftReg, rightReg));
                 break;
             default:
-                throw new ArgumentOutOfRangeException(nameof(binOp));
+                throw new NotImplementedException();
         }
 
         return result;
@@ -959,7 +959,7 @@ public class IrBuilder
     public VirtualRegister Load(string name)
     {
         var variable = Scope.GetVariable(name);
-        var register = new VirtualRegister(variable.Type == PyType.Float);
+        var register = new VirtualRegister(variable.Type);
         Emit(new Load(register, variable, variable.Type));
         return register;
     }
@@ -976,7 +976,7 @@ public class IrBuilder
         else if(node.TryGetNameValue(out var sourceName))
         {
             var sourceVar = Scope.GetVariable(sourceName);
-            var reg = new VirtualRegister(type == PyType.Float);
+            var reg = new VirtualRegister(type);
             Emit(new Load(reg, sourceVar, sourceVar.Type));
             Emit(new Store(variable, reg, sourceVar.Type));
             //TODO: Handle if type changes

@@ -38,9 +38,22 @@ public class MachineBasicBlock : IOperand
         Instructions.Add(instr);
     }
 
-    public void Insert(Instruction instr, int atIndex)
+    public void Emit(AsmOp op, IOperand? operand1 = null, IOperand? operand2 = null)
     {
-        Instructions.Insert(atIndex, instr);
+        var instr = Extensions.CreateInstruction(op, operand1, operand2);
+        Emit(instr);
+    }
+
+    public void Insert(int index, Instruction instr)
+    {
+        Instructions.Insert(index, instr);
+    }
+
+    //TODO: Might be a bit confusing from call site perspective
+    public void Insert(int index, AsmOp op, IOperand? operand1 = null, IOperand? operand2 = null)
+    {
+        var instr = Extensions.CreateInstruction(op, operand1, operand2);
+        Insert(index, instr);
     }
 
     public void CalculateDefsAndUses()

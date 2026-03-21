@@ -182,6 +182,25 @@ public static class Extensions
         }
     }
 
+    public static AsmOp GetMoveOp(PyType type)
+    {
+        switch (type)
+        {
+            case PyType.Int:
+            case PyType.Boolean:
+            case PyType.String:
+            case PyType.List:
+            case PyType.Unknown:
+                return AsmOp.Mov;
+            case PyType.Float:
+                return AsmOp.Movss;
+            case PyType.Double:
+                return AsmOp.Movsd;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(type), type, null);
+        }
+    }
+
     // NOTE: Should only contain cases where there is an EXACT one-to-one mapping, and semantically the same too
     public static AsmOp ToAsmOp(this IrOp op, bool isFloat = false)
     {

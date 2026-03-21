@@ -1,4 +1,5 @@
 using PythonCompiler.Assembly;
+using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
 
@@ -24,19 +25,24 @@ public class VirtualRegister : IRegister
     //TODO: Okay for the time being, but maybe shouldn't be global, but function local?
     private static int _virtualRegisterCount;
 
-    public VirtualRegister(bool isFloat = false)
+    public VirtualRegister(PyType type)
     {
         Id = _virtualRegisterCount++;
-        IsFloat = isFloat;
-        RegisterClass = isFloat ? RegisterClass.Xmm : RegisterClass.Gpr;
+        Type = type;
+        if (Type == PyType.Float || Type == PyType.Double)
+        {
+            RegisterClass = RegisterClass.Xmm;
+        }
+        else
+        {
+            RegisterClass = RegisterClass.Gpr;
+        }
         Name = $"v{Id}";
     }
 
     public readonly int Id;
 
-    //TODO: Remove?
-    public bool IsFloat;
-
+    public PyType Type;
     public RegisterClass RegisterClass;
     public string Name { get; }
     public int Size { get; set; } = 8;

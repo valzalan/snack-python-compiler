@@ -263,16 +263,18 @@ public class RegisterAllocator
                         if (instr.Defs.Contains(vreg1.Id) && !_stackFrame.HasSpillSlot(vreg1.Id))
                         {
                             var slot = _stackFrame.CreateSpill(vreg1.Id, vreg1.Size);
-                            var storeInstr = (Instruction) (vreg1.IsFloat ? new Movss(slot, vreg1) : new Mov(slot, vreg1));
-                            block.Insert(storeInstr, i + 1);
+                            var moveOp = Extensions.GetMoveOp(vreg1.Type);
+                            var storeInstr = Extensions.CreateInstruction(moveOp, slot, vreg1);
+                            block.Insert(i + 1, storeInstr);
                             i++;
                         }
                         else
                         {
                             var slot = _stackFrame.GetSpillSlot(vreg1.Id);
-                            var temp = new VirtualRegister(vreg1.IsFloat);
-                            var loadInstr = (Instruction) (vreg1.IsFloat ? new Movss(temp, slot) : new Mov(temp, slot));
-                            block.Insert(loadInstr, i);
+                            var temp = new VirtualRegister(vreg1.Type);
+                            var moveOp = Extensions.GetMoveOp(vreg1.Type);
+                            var loadInstr = Extensions.CreateInstruction(moveOp, temp, slot);
+                            block.Insert(i, loadInstr);
                             instr.Operand1 = temp;
                             i++;
                         }
@@ -286,16 +288,18 @@ public class RegisterAllocator
                         if (instr.Defs.Contains(vreg2.Id) && !_stackFrame.HasSpillSlot(vreg2.Id))
                         {
                             var slot = _stackFrame.CreateSpill(vreg2.Id, vreg2.Size);
-                            var storeInstr = (Instruction) (vreg2.IsFloat ? new Movss(slot, vreg2) : new Mov(slot, vreg2));
-                            block.Insert(storeInstr, i + 1);
+                            var moveOp = Extensions.GetMoveOp(vreg2.Type);
+                            var storeInstr = Extensions.CreateInstruction(moveOp, slot, vreg2);
+                            block.Insert(i + 1, storeInstr);
                             i++;
                         }
                         else
                         {
                             var slot = _stackFrame.GetSpillSlot(vreg2.Id);
-                            var temp = new VirtualRegister(vreg2.IsFloat);
-                            var loadInstr = (Instruction) (vreg2.IsFloat ? new Movss(temp, slot) : new Mov(temp, slot));
-                            block.Insert(loadInstr, i);
+                            var temp = new VirtualRegister(vreg2.Type);
+                            var moveOp = Extensions.GetMoveOp(vreg2.Type);
+                            var loadInstr = Extensions.CreateInstruction(moveOp, temp, slot);
+                            block.Insert(i, loadInstr);
                             instr.Operand2 = temp;
                             i++;
                         }

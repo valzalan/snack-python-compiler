@@ -452,7 +452,7 @@ public class CodeGenerator
     private void GenFneg(FNeg fneg)
     {
         //TODO: Revert to older version, using a STORED sign bit mask, and XORPS-ing in place is actually more efficient.
-        var reg = new VirtualRegister();
+        var reg = new VirtualRegister(PyType.Double);
         Emit(new Movd(reg, fneg.Operand1));
         Emit(new Xor(reg, AssemblyEmitter.SignBitMask32));
         Emit(new Movd(fneg.Result, reg));
@@ -465,14 +465,14 @@ public class CodeGenerator
             var arg = call.Arguments[i];
             var type = call.ArgumentTypes[i];
             var argReg = Registers.GetArgRegister(i, type);
-            var movOp = GetMoveOpForType(type);
+            var movOp = Extensions.GetMoveOp(type);
             Emit(movOp, argReg, arg);
         }
         Emit(new Call(call.Label));
         if (!call.IsVoid)
         {
             var retReg = Registers.GetRetRegister(call.ResultType!.Value);
-            var movOp = GetMoveOpForType(call.ResultType!.Value);
+            var movOp = Extensions.GetMoveOp(call.ResultType!.Value);
             Emit(movOp, call.Result!, retReg);
         }
     }
@@ -581,7 +581,7 @@ public class CodeGenerator
         else if (load.Operand1 is Variable variable)
         {
             var slot = StackFrame.GetLocalSlot(variable.Name);
-            var movOp = GetMoveOpForType(load.Type);
+            var movOp = Extensions.GetMoveOp(load.Type);
             Emit(movOp, reg, slot);
         }
         else
@@ -629,25 +629,6 @@ public class CodeGenerator
 
             // var movOp = GetMoveOpForType(store.Type);
             // Emit(movOp, slot, store.Operand1);
-        }
-    }
-
-    private AsmOp GetMoveOpForType(PyType type)
-    {
-        switch (type)
-        {
-            case PyType.Int:
-            case PyType.Boolean:
-            case PyType.String:
-            case PyType.List:
-            case PyType.Unknown:
-                return AsmOp.Mov;
-            case PyType.Float:
-                return AsmOp.Movss;
-            case PyType.Double:
-                return AsmOp.Movsd;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(type), type, null);
         }
     }
 }
