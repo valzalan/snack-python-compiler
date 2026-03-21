@@ -28,6 +28,11 @@ public static class ExternLabels
     public static Label FloorDiv = new("_floorDiv_pyObj");
     public static Label Mod = new("_mod_pyObj");
     public static Label Pow = new("_pow_pyObj");
+    public static Label BitAnd = new("_bitAnd_pyObj");
+    public static Label BitOr = new("_bitOr_pyObj");
+    public static Label BitXor = new("_bitXor_pyObj");
+    public static Label Lshift = new("_lshift_pyObj");
+    public static Label Rshift = new("_rshift_pyObj");
 
     public static Label PrintPyObject = new("_printPyObject");
 

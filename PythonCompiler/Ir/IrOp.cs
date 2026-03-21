@@ -13,6 +13,7 @@ public enum IrOp
     Call,
     Box,
 
+    //TODO: Maybe add type info and just have regular bin ops?
     Add,
     Fadd,
     // TODO: Find a better name?
@@ -39,10 +40,21 @@ public enum IrOp
     Pow,
 
     BitAnd,
+    //TODO: Unbox instead? but we do have to throw error if its not valid type
+    RBitAnd,
+
     BitOr,
+    RBitOr,
+
     BitXor,
+    RBitXor,
+
     Lshift,
+    RLshift,
+
     Rshift,
+    RRshift,
+
     And,
     Or,
     Neg,

@@ -238,9 +238,23 @@ public class BitAnd : IrInstruction
     }
 }
 
+public class RBitAnd : IrInstruction
+{
+    public RBitAnd(IRegister result, IOperand op1, IOperand op2) : base(IrOp.RBitAnd, op1, op2, result)
+    {
+    }
+}
+
 public class BitOr : IrInstruction
 {
     public BitOr(IRegister result, IOperand op1, IOperand op2) : base(IrOp.BitOr, op1, op2, result)
+    {
+    }
+}
+
+public class RBitOr : IrInstruction
+{
+    public RBitOr(IRegister result, IOperand op1, IOperand op2) : base(IrOp.RBitOr, op1, op2, result)
     {
     }
 }
@@ -252,6 +266,13 @@ public class BitXor : IrInstruction
     }
 }
 
+public class RBitXor : IrInstruction
+{
+    public RBitXor(IRegister result, IOperand op1, IOperand op2) : base(IrOp.RBitXor, op1, op2, result)
+    {
+    }
+}
+
 public class Lshift : IrInstruction
 {
     public Lshift(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Lshift, op1, op2, result)
@@ -259,9 +280,23 @@ public class Lshift : IrInstruction
     }
 }
 
+public class RLshift : IrInstruction
+{
+    public RLshift(IRegister result, IOperand op1, IOperand op2) : base(IrOp.RLshift, op1, op2, result)
+    {
+    }
+}
+
 public class Rshift : IrInstruction
 {
     public Rshift(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Rshift, op1, op2, result)
+    {
+    }
+}
+
+public class RRshift : IrInstruction
+{
+    public RRshift(IRegister result, IOperand op1, IOperand op2) : base(IrOp.RRshift, op1, op2, result)
     {
     }
 }

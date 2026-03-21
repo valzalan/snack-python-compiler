@@ -930,20 +930,55 @@ public class IrBuilder
             case BinaryOperators.MatMult:
                 throw new NotImplementedException();
                 break;
-            case BinaryOperators.RShift:
-                Emit(new Rshift(result, leftReg, rightReg));
-                break;
             case BinaryOperators.BitAnd:
-                Emit(new BitAnd(result, leftReg, rightReg));
+                if (isUnknown)
+                {
+                    Emit(new RBitAnd(result, leftReg, rightReg));
+                }
+                else
+                {
+                    Emit(new BitAnd(result, leftReg, rightReg));
+                }
                 break;
             case BinaryOperators.BitOr:
-                Emit(new BitOr(result, leftReg, rightReg));
+                if (isUnknown)
+                {
+                    Emit(new RBitOr(result, leftReg, rightReg));
+                }
+                else
+                {
+                    Emit(new BitOr(result, leftReg, rightReg));
+                }
                 break;
             case BinaryOperators.BitXor:
-                Emit(new BitXor(result, leftReg, rightReg));
+                if (isUnknown)
+                {
+                    Emit(new RBitXor(result, leftReg, rightReg));
+                }
+                else
+                {
+                    Emit(new BitXor(result, leftReg, rightReg));
+                }
                 break;
             case BinaryOperators.LShift:
-                Emit(new Lshift(result, leftReg, rightReg));
+                if (isUnknown)
+                {
+                    Emit(new RLshift(result, leftReg, rightReg));
+                }
+                else
+                {
+                    Emit(new Lshift(result, leftReg, rightReg));
+                }
+                break;
+            case BinaryOperators.RShift:
+                if (isUnknown)
+                {
+                    Emit(new RRshift(result, leftReg, rightReg));
+                }
+                else
+                {
+                    Emit(new Rshift(result, leftReg, rightReg));
+                }
                 break;
             default:
                 throw new NotImplementedException();

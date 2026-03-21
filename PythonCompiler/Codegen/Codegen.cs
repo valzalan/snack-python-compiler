@@ -195,17 +195,50 @@ public class CodeGenerator
             case IrOp.BitAnd:
                 GenBitAnd((BitAnd) ir);
                 break;
+            case IrOp.RBitAnd:
+                GenRBitAnd((RBitAnd) ir);
+                break;
             case IrOp.BitOr:
                 GenBitOr((BitOr) ir);
                 break;
+            case IrOp.RBitOr:
+                GenRBitOr((RBitOr) ir);
+                break;
             case IrOp.BitXor:
                 GenBitXor((BitXor) ir);
+                break;
+            case IrOp.RBitXor:
+                GenRBitXor((RBitXor) ir);
+                break;
+            case IrOp.Lshift:
+                GenLshift((Lshift) ir);
+                break;
+            case IrOp.RLshift:
+                GenRLshift((RLshift) ir);
+                break;
+            case IrOp.Rshift:
+                GenRshift((Rshift) ir);
+                break;
+            case IrOp.RRshift:
+                GenRRshift((RRshift) ir);
                 break;
             case IrOp.And:
                 GenAnd((Ir.And) ir);
                 break;
             case IrOp.Or:
                 GenOr((Ir.Or) ir);
+                break;
+            case IrOp.Not:
+                GenNot((Ir.Not) ir);
+                break;
+            case IrOp.Invert:
+                GenInvert((Invert) ir);
+                break;
+            case IrOp.Neg:
+                GenNeg((Ir.Neg) ir);
+                break;
+            case IrOp.Fneg:
+                GenFneg((FNeg) ir);
                 break;
             case IrOp.Load:
                 GenLoad((Load) ir);
@@ -221,24 +254,6 @@ public class CodeGenerator
                 break;
             case IrOp.Call:
                 GenCall((Ir.Call) ir);
-                break;
-            case IrOp.Lshift:
-                GenLshift((Lshift) ir);
-                break;
-            case IrOp.Rshift:
-                GenRshift((Rshift) ir);
-                break;
-            case IrOp.Neg:
-                GenNeg((Ir.Neg) ir);
-                break;
-            case IrOp.Fneg:
-                GenFneg((FNeg) ir);
-                break;
-            case IrOp.Not:
-                GenNot((Ir.Not) ir);
-                break;
-            case IrOp.Invert:
-                GenInvert((Invert) ir);
                 break;
             case IrOp.Cmp:
                 GenCmp((Ir.Cmp) ir);
@@ -397,23 +412,46 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenOr(Ir.Or or)
+    private void GenBitAnd(BitAnd bitAnd)
     {
-        Emit(new Mov(or.Result, or.Operand1));
-        Emit(new Or(or.Result, or.Operand2));
+        Emit(new Mov(bitAnd.Result, bitAnd.Operand1));
+        Emit(new And(bitAnd.Result, bitAnd.Operand2));
     }
 
-    private void GenAnd(Ir.And and)
+    private void GenRBitAnd(RBitAnd ir)
     {
-        Emit(new Mov(and.Result, and.Operand1));
-        Emit(new And(and.Result, and.Operand2));
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Call(ExternLabels.BitAnd));
+        Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenRshift(Rshift rshift)
+    private void GenBitOr(BitOr bitOr)
     {
-        Emit(new Mov(Registers.RCX, rshift.Operand2));
-        Emit(new Mov(rshift.Result, rshift.Operand1));
-        Emit(new Sar(rshift.Result));
+        Emit(new Mov(bitOr.Result, bitOr.Operand1));
+        Emit(new Or(bitOr.Result, bitOr.Operand2));
+    }
+
+    private void GenRBitOr(RBitOr ir)
+    {
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Call(ExternLabels.BitOr));
+        Emit(new Mov(ir.Result, Registers.RAX));
+    }
+
+    private void GenBitXor(BitXor bitXor)
+    {
+        Emit(new Mov(bitXor.Result, bitXor.Operand1));
+        Emit(new Xor(bitXor.Result, bitXor.Operand2));
+    }
+
+    private void GenRBitXor(RBitXor ir)
+    {
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Call(ExternLabels.BitXor));
+        Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     private void GenLshift(Lshift lshift)
@@ -423,28 +461,39 @@ public class CodeGenerator
         Emit(new Sal(lshift.Result));
     }
 
-    private void GenBitXor(BitXor bitXor)
+    private void GenRLshift(RLshift ir)
     {
-        Emit(new Mov(bitXor.Result, bitXor.Operand1));
-        Emit(new Xor(bitXor.Result, bitXor.Operand2));
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Call(ExternLabels.Lshift));
+        Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenBitOr(BitOr bitOr)
+    private void GenRshift(Rshift rshift)
     {
-        Emit(new Mov(bitOr.Result, bitOr.Operand1));
-        Emit(new Or(bitOr.Result, bitOr.Operand2));
+        Emit(new Mov(Registers.RCX, rshift.Operand2));
+        Emit(new Mov(rshift.Result, rshift.Operand1));
+        Emit(new Sar(rshift.Result));
     }
 
-    private void GenBitAnd(BitAnd bitAnd)
+    private void GenRRshift(RRshift ir)
     {
-        Emit(new Mov(bitAnd.Result, bitAnd.Operand1));
-        Emit(new And(bitAnd.Result, bitAnd.Operand2));
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Call(ExternLabels.Rshift));
+        Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenInvert(Invert invert)
+    private void GenAnd(Ir.And and)
     {
-        Emit(new Mov(invert.Result, invert.Operand1));
-        Emit(new Not(invert.Result));
+        Emit(new Mov(and.Result, and.Operand1));
+        Emit(new And(and.Result, and.Operand2));
+    }
+
+    private void GenOr(Ir.Or or)
+    {
+        Emit(new Mov(or.Result, or.Operand1));
+        Emit(new Or(or.Result, or.Operand2));
     }
 
     private void GenNot(Ir.Not not)
@@ -452,6 +501,12 @@ public class CodeGenerator
         Emit(new Mov(not.Result, not.Operand1));
         // 1: Mask
         Emit(new Xor(not.Result, 1));
+    }
+
+    private void GenInvert(Invert invert)
+    {
+        Emit(new Mov(invert.Result, invert.Operand1));
+        Emit(new Not(invert.Result));
     }
 
     private void GenNeg(Ir.Neg neg)

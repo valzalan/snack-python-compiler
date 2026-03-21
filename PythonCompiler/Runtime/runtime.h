@@ -4,7 +4,7 @@
 
 #include "linked_list.h"
 
-#define DEBUG true
+#define DEBUG false
 #define debugPrint(...) if(DEBUG) printf(__VA_ARGS__);
 
 enum PyType {
@@ -44,6 +44,11 @@ PyObject* div_pyObj(PyObject* a, PyObject* b);
 PyObject* floorDiv_pyObj(PyObject* a, PyObject* b);
 PyObject* mod_pyObj(PyObject* a, PyObject* b);
 PyObject* pow_pyObj(PyObject* a, PyObject* b);
+PyObject* bitAnd_pyObj(PyObject* a, PyObject* b);
+PyObject* bitOr_pyObj(PyObject* a, PyObject* b);
+PyObject* bitXor_pyObj(PyObject* a, PyObject* b);
+PyObject* lshift_pyObj(PyObject* a, PyObject* b);
+PyObject* rshift_pyObj(PyObject* a, PyObject* b);
 
 PyObject* boxInt(int value);
 PyObject* boxFloat(float value);

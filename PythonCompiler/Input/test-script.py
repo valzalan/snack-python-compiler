@@ -1,7 +1,32 @@
-x = -5
-y = 0
-a = x ** y
-print(a)
+a = 7
+b = 9
+x = a & b
+print("bit and:")
+print(x)
+
+a = 345
+b = 7128
+x = a & b
+print("bit or:")
+print(x)
+
+a = 345
+b = 7128
+x = a ^ b
+print("bit xor:")
+print(x)
+
+a = 345
+b = 3
+x = a << b
+print("lshift:")
+print(x)
+
+a = 345
+b = 3
+x = a >> b
+print("rshift:")
+print(x)
 
 # 0.04
 

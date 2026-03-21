@@ -151,7 +151,7 @@ PyObject* div_pyObj(PyObject* a, PyObject* b) {
 
 __attribute__((force_align_arg_pointer))
 PyObject* floorDiv_pyObj(PyObject* a, PyObject* b) {
-    debugPrint("runtime.c:div_pyObj(a: %p, b: %p)\n", a, b);
+    debugPrint("runtime.c:floorDiv_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
 
     PyObject* result = malloc(sizeof(PyObject));
@@ -187,7 +187,7 @@ PyObject* mod_pyObj(PyObject* a, PyObject* b) {
     if (a->type == INT && b->type == INT) {
         result->type = INT;
         result->intValue = a->intValue % b->intValue;
-        debugPrint("result value: %f\n", result->floatValue);
+        debugPrint("result value: %d\n", result->intValue);
     }
     else if (a->type == FLOAT && b->type == FLOAT) {
         result->type = FLOAT;
@@ -210,7 +210,7 @@ PyObject* mod_pyObj(PyObject* a, PyObject* b) {
 
 __attribute__((force_align_arg_pointer))
 PyObject* pow_pyObj(PyObject* a, PyObject* b) {
-    debugPrint("runtime.c:mod_pyObj(a: %p, b: %p)\n", a, b);
+    debugPrint("runtime.c:pow_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
     PyObject* result = malloc(sizeof(PyObject));
     if (a->type == INT && b->type == INT) {
@@ -240,6 +240,86 @@ PyObject* pow_pyObj(PyObject* a, PyObject* b) {
         result->type = FLOAT;
         result->floatValue = pow(a->floatValue, b->intValue);
         debugPrint("result value: %f\n", result->floatValue);
+    }
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
+PyObject* bitAnd_pyObj(PyObject* a, PyObject* b) {
+    debugPrint("runtime.c:bitAnd_pyObj(a: %p, b: %p)\n", a, b);
+    debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
+    PyObject* result = malloc(sizeof(PyObject));
+    if (a->type == INT && b->type == INT) {
+        result->type = INT;
+        result->intValue = a->intValue & b->intValue;
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    else {
+        printf("RUNTIME ERROR: Both arguments must be ints.");
+    }
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
+PyObject* bitOr_pyObj(PyObject* a, PyObject* b) {
+    debugPrint("runtime.c:bitOr_pyObj(a: %p, b: %p)\n", a, b);
+    debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
+    PyObject* result = malloc(sizeof(PyObject));
+    if (a->type == INT && b->type == INT) {
+        result->type = INT;
+        result->intValue = a->intValue | b->intValue;
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    else {
+        printf("RUNTIME ERROR: Both arguments must be ints.");
+    }
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
+PyObject* bitXor_pyObj(PyObject* a, PyObject* b) {
+    debugPrint("runtime.c:bitXor_pyObj(a: %p, b: %p)\n", a, b);
+    debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
+    PyObject* result = malloc(sizeof(PyObject));
+    if (a->type == INT && b->type == INT) {
+        result->type = INT;
+        result->intValue = a->intValue ^ b->intValue;
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    else {
+        printf("RUNTIME ERROR: Both arguments must be ints.");
+    }
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
+PyObject* lshift_pyObj(PyObject* a, PyObject* b) {
+    debugPrint("runtime.c:lshift_pyObj(a: %p, b: %p)\n", a, b);
+    debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
+    PyObject* result = malloc(sizeof(PyObject));
+    if (a->type == INT && b->type == INT) {
+        result->type = INT;
+        result->intValue = a->intValue << b->intValue;
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    else {
+        printf("RUNTIME ERROR: Both arguments must be ints.");
+    }
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
+PyObject* rshift_pyObj(PyObject* a, PyObject* b) {
+    debugPrint("runtime.c:rshift_pyObj(a: %p, b: %p)\n", a, b);
+    debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
+    PyObject* result = malloc(sizeof(PyObject));
+    if (a->type == INT && b->type == INT) {
+        result->type = INT;
+        result->intValue = a->intValue >> b->intValue;
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    else {
+        printf("RUNTIME ERROR: Both arguments must be ints.");
     }
     debugPrint("result: %p\n", result);
     return result;
