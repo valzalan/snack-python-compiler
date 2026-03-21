@@ -17,6 +17,7 @@ print(z)
 print(x)
 
 # Arithmetic
+# TODO: Add constant variations as well!
 print("----- Binary operators -----")
 x = 1
 y = 2

@@ -166,6 +166,7 @@ __attribute__((force_align_arg_pointer))
 PyObject* boxInt(int value) {
     debugPrint("runtime.c:boxInt(value: %d)\n", value);
     PyObject* result = malloc(sizeof(PyObject));
+    result->type = INT;
     result->intValue = value;
     return result;
 }
@@ -174,6 +175,7 @@ __attribute__((force_align_arg_pointer))
 PyObject* boxFloat(float value) {
     debugPrint("runtime.c:boxInt(value: %f)\n", value);
     PyObject* result = malloc(sizeof(PyObject));
+    result->type = FLOAT;
     result->floatValue = value;
     return result;
 }

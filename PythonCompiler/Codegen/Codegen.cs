@@ -264,7 +264,7 @@ public class CodeGenerator
         }
         else if (ir.Type == PyType.Float)
         {
-            Emit(new Mov(Registers.Xmm0, ir.Operand1));
+            Emit(new Movss(Registers.Xmm0, ir.Operand1));
             Emit(new Call(ExternLabels.BoxFloat));
         }
 

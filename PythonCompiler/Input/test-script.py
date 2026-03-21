@@ -1,20 +1,25 @@
 # a = 2
 # b = 4
 # c = 3.3
-# x = a * b * 2 * c * 5.8 - 23 + 2.2
+# x = (a * b * 2 * c * 5.8 - c + 2.2) / b / 2
 # print(x)
 
-a = 2
-x = a + 3
-print(x)
+# 38.14249999999999
+
+
+# a = 2
+# x = a + 3
+# print(x)
 
 # 285.43999999999994
 
+# x = 1
 # y = 2
 # a = x + y
 # print("int add:")
 # print(a)
 #
+# x = 1.1
 # y = 2.2
 # a = x + y
 # print("float add:")
@@ -104,12 +109,6 @@ print(x)
 # print("float, int div:")
 # print(a)
 #
-# a = 10
-# b = 4
-# x = a % b
-# print("int mod:")
-# print(x)
-
 # a = 2
 # c = 4.7
 # d = 9
@@ -117,10 +116,10 @@ print(x)
 # print("d / a * c / d:")
 # print(x)
 
-# n = 4
-# x = (n * (n + 1) / 2) * (2 * n + 1) / 3
-# print("(n * (n + 1) / 2) * (2 * n + 1) / 3:")
-# print(x)
+n = 4
+x = (n * (n + 1) / 2) * (2 * n + 1) / 3
+print("(n * (n + 1) / 2) * (2 * n + 1) / 3:")
+print(x)
 
 
 # x = 10

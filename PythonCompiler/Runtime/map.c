@@ -3,8 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int getIndex(Map* map, int key)
-{
+int getIndex(Map* map, int key) {
     // debugPrint("map.c:getIndex(key: %d)\n", key);
     for (int i = 0; i < map->size; i++) {
         if (map->keys[i] == key) {
@@ -14,8 +13,7 @@ int getIndex(Map* map, int key)
     return -1;
 }
 
-void insert(Map* map, int key, PyObject* value)
-{
+void insert(Map* map, int key, PyObject* value) {
     // debugPrint("map.c:insert(key: %d)\n", key);
     int index = getIndex(map, key);
     if (index == -1) {
@@ -28,12 +26,11 @@ void insert(Map* map, int key, PyObject* value)
     }
 }
 
-PyObject* get(Map* map, int key)
-{
+PyObject* get(Map* map, int key) {
     // debugPrint("map.c:get(key: %d)\n", key);
     int index = getIndex(map, key);
     if (index == -1) {
-        printf("Key not found\n");
+        debugPrint("Key not found\n");
         return NULL;
     }
     else {
@@ -48,16 +45,14 @@ void freeMap(Map* map) {
     free(map);
 }
 
-void printMap(Map* map)
-{
+void printMap(Map* map) {
     printf("map.c:printMap\n");
     for (int i = 0; i < map->size; i++) {
         printf("%d: %p\n", map->keys[i], map->values[i]);
     }
 }
 
-void testMap()
-{
+void testMap() {
     printf("map.c:testMap\n");
     Map* map = malloc(sizeof(Map));
     map->size = 0;
