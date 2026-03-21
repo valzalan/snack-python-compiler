@@ -44,19 +44,21 @@ public static class Extensions
                 var rightType = augAssign.Value.GetNodeType(scope);
                 if (leftType == rightType) return leftType;
                 if (leftType == PyType.Float || rightType == PyType.Float) return PyType.Float;
-                throw new NotImplementedException();
+                //TODO: is this correct?
+                return PyType.Unknown;
             }
             case BinOp binOp:
             {
-                //TODO: int pow return type depends on exponent being negative or not. Should always return unknown then?
-                if (binOp.Operator is BinaryOperators.Div) return PyType.Float;
-
                 var leftType = binOp.Left.GetNodeType(scope);
                 var rightType = binOp.Right.GetNodeType(scope);
 
+                if (leftType == PyType.Unknown || rightType == PyType.Unknown) return PyType.Unknown;
+
+                //TODO: int pow return type depends on exponent being negative or not. Should always return unknown then?
+                if (binOp.Operator is BinaryOperators.Div) return PyType.Float;
                 if (leftType == rightType) return leftType;
                 if (leftType == PyType.Float || rightType == PyType.Float) return PyType.Float;
-                if (leftType == PyType.Unknown || rightType == PyType.Unknown) return PyType.Unknown;
+
                 throw new NotImplementedException();
             }
             case UnaryOp unaryOp:
