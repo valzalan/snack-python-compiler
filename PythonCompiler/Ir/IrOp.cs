@@ -34,7 +34,7 @@ public enum IrOp
 
     Mod,
     Fmod,
-    Umod,
+    Rmod,
 
     BitAnd,
     BitOr,

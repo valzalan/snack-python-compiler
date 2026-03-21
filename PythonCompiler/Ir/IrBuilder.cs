@@ -913,7 +913,7 @@ public class IrBuilder
             case BinaryOperators.Mod:
                 if (isUnknown)
                 {
-                    Emit(new Umod(result, leftReg, rightReg));
+                    Emit(new Rmod(result, leftReg, rightReg));
                 }
                 else if (isFloat)
                 {

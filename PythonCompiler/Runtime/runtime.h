@@ -42,7 +42,7 @@ PyObject* sub_pyObj(PyObject* a, PyObject* b);
 PyObject* mult_pyObj(PyObject* a, PyObject* b);
 PyObject* div_pyObj(PyObject* a, PyObject* b);
 PyObject* floorDiv_pyObj(PyObject* a, PyObject* b);
-PyObject* pyObj_mod(PyObject* a, PyObject* b);
+PyObject* mod_pyObj(PyObject* a, PyObject* b);
 
 PyObject* boxInt(int value);
 PyObject* boxFloat(float value);

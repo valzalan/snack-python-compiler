@@ -217,9 +217,9 @@ public class Fmod : IrInstruction
     }
 }
 
-public class Umod : IrInstruction
+public class Rmod : IrInstruction
 {
-    public Umod(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Umod, op1, op2, result)
+    public Rmod(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Rmod, op1, op2, result)
     {
     }
 }

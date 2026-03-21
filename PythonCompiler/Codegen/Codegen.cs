@@ -186,8 +186,8 @@ public class CodeGenerator
             case IrOp.Fmod:
                 GenFMod((Fmod) ir);
                 break;
-            case IrOp.Umod:
-                GenUMod((Umod) ir);
+            case IrOp.Rmod:
+                GenRMod((Rmod) ir);
                 break;
             case IrOp.BitAnd:
                 GenBitAnd((BitAnd) ir);
@@ -374,10 +374,11 @@ public class CodeGenerator
 
     private void GenFMod(Fmod irFmod)
     {
+        //TODO: Can implement using fmod() from math.h
         throw new NotImplementedException();
     }
 
-    private void GenUMod(Umod ir)
+    private void GenRMod(Rmod ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
