@@ -7,7 +7,6 @@ using Cmp = PythonCompiler.Assembly.Cmp;
 using Neg = PythonCompiler.Assembly.Neg;
 using Not = PythonCompiler.Assembly.Not;
 using Or = PythonCompiler.Assembly.Or;
-using Ret = PythonCompiler.Assembly.Ret;
 using Sub = PythonCompiler.Assembly.Sub;
 
 namespace PythonCompiler.Codegen;
@@ -176,7 +175,10 @@ public class CodeGenerator
                 GenFDiv((Fdiv) ir);
                 break;
             case IrOp.Rdiv:
-                GenRDiv((Rdiv)ir);
+                GenRDiv((Rdiv) ir);
+                break;
+            case IrOp.FloorDiv:
+                GenFloorDiv((FloorDiv) ir);
                 break;
             case IrOp.Mod:
                 GenMod((Mod) ir);
@@ -255,7 +257,15 @@ public class CodeGenerator
         }
     }
 
-    private void GenBox(Box ir)
+    public void GenFloorDiv(FloorDiv ir)
+    {
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Call(ExternLabels.FloorDiv));
+        Emit(new Mov(ir.Result, Registers.RAX));
+    }
+
+    public void GenBox(Box ir)
     {
         if (ir.Type == PyType.Int)
         {

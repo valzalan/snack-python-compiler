@@ -148,6 +148,36 @@ PyObject* div_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
+__attribute__((force_align_arg_pointer))
+PyObject* floorDiv_pyObj(PyObject* a, PyObject* b) {
+    debugPrint("runtime.c:div_pyObj(a: %p, b: %p)\n", a, b);
+    debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
+
+    PyObject* result = malloc(sizeof(PyObject));
+    if (a->type == INT && b->type == INT) {
+        result->type = INT;
+        result->intValue = a->intValue / b->intValue;
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    else if (a->type == FLOAT && b->type == FLOAT) {
+        result->type = FLOAT;
+        result->floatValue = (int) (a->floatValue / b->floatValue);
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    else if (a->type == INT && b->type == FLOAT) {
+        result->type = FLOAT;
+        result->floatValue = (int) (a->intValue / b->floatValue);
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    else if(a->type == FLOAT && b->type == INT) {
+        result->type = FLOAT;
+        result->floatValue = (int) (a->floatValue / b->intValue);
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
 // PyObject* bitAnd()
 
 //     BitAnd,

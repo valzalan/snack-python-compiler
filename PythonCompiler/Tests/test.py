@@ -18,6 +18,8 @@ print(x)
 
 # Arithmetic
 # TODO: Add constant variations as well!
+# TODO: FloorDiv missing!
+
 print("----- Binary operators -----")
 x = 1
 y = 2

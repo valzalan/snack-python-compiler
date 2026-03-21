@@ -900,9 +900,15 @@ public class IrBuilder
                     Emit(new Fdiv(result, leftReg, rightReg));
                 }
                 break;
-            //TODO: This is going to be the normal div?
             case BinaryOperators.FloorDiv:
-                Emit(new Div(result, leftReg, rightReg));
+                if (isUnknown)
+                {
+                    Emit(new FloorDiv(result, leftReg, rightReg));
+                }
+                else
+                {
+                    Emit(new Div(result, leftReg, rightReg));
+                }
                 break;
             case BinaryOperators.Mod:
                 if (isUnknown)

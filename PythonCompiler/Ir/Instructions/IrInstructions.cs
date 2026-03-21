@@ -196,6 +196,12 @@ public class Rdiv : IrInstruction
     }
 }
 
+public class FloorDiv : IrInstruction
+{
+    public FloorDiv(IRegister result, IOperand op1, IOperand op2) : base(IrOp.FloorDiv, op1, op2, result)
+    {
+    }
+}
 
 public class Mod : IrInstruction
 {

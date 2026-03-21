@@ -27,6 +27,7 @@ public static class ExternLabels
     public static Label Sub = new("_sub_pyObj");
     public static Label Mult = new("_mult_pyObj");
     public static Label Div = new("_div_pyObj");
+    public static Label FloorDiv = new("_floorDiv_pyObj");
 
     public static Label Mod = new("_pyObj_mod");
 
