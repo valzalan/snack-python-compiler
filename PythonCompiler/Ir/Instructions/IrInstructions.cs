@@ -224,6 +224,13 @@ public class Rmod : IrInstruction
     }
 }
 
+public class Pow : IrInstruction
+{
+    public Pow(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Pow, op1, op2, result)
+    {
+    }
+}
+
 public class BitAnd : IrInstruction
 {
     public BitAnd(IRegister result, IOperand op1, IOperand op2) : base(IrOp.BitAnd, op1, op2, result)

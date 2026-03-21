@@ -209,6 +209,43 @@ PyObject* mod_pyObj(PyObject* a, PyObject* b) {
 }
 
 __attribute__((force_align_arg_pointer))
+PyObject* pow_pyObj(PyObject* a, PyObject* b) {
+    debugPrint("runtime.c:mod_pyObj(a: %p, b: %p)\n", a, b);
+    debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
+    PyObject* result = malloc(sizeof(PyObject));
+    if (a->type == INT && b->type == INT) {
+        if (b->intValue < 0) {
+            result->type = FLOAT;
+            debugPrint("a value: %d, b value: %d\n", a->intValue, b->intValue);
+            result->floatValue = pow(a->intValue, b->intValue);
+            debugPrint("result value: %f\n", result->floatValue);
+        }
+        else {
+            result->type = INT;
+            result->intValue = pow(a->intValue, b->intValue);
+            debugPrint("result value: %d\n", result->intValue);
+        }
+    }
+    else if (a->type == FLOAT && b->type == FLOAT) {
+        result->type = FLOAT;
+        result->floatValue = pow(a->floatValue, b->floatValue);
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    else if (a->type == INT && b->type == FLOAT) {
+        result->type = FLOAT;
+        result->floatValue = pow(a->intValue, b->floatValue);
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    else if(a->type == FLOAT && b->type == INT) {
+        result->type = FLOAT;
+        result->floatValue = pow(a->floatValue, b->intValue);
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
+__attribute__((force_align_arg_pointer))
 PyObject* boxInt(int value) {
     debugPrint("runtime.c:boxInt(value: %d)\n", value);
     PyObject* result = malloc(sizeof(PyObject));

@@ -11,8 +11,6 @@ public static class ExternLabels
     public static Label PrintChar = new("printChar");
     public static Label PrintUnknown = new("printUnknown");
 
-    public static Label Pow = new("_pow");
-
     public static Label StartRuntime = new("_startRuntime");
     public static Label StopRuntime = new("_stopRuntime");
 
@@ -29,6 +27,7 @@ public static class ExternLabels
     public static Label Div = new("_div_pyObj");
     public static Label FloorDiv = new("_floorDiv_pyObj");
     public static Label Mod = new("_mod_pyObj");
+    public static Label Pow = new("_pow_pyObj");
 
     public static Label PrintPyObject = new("_printPyObject");
 

@@ -189,6 +189,9 @@ public class CodeGenerator
             case IrOp.Rmod:
                 GenRMod((Rmod) ir);
                 break;
+            case IrOp.Pow:
+                GenPow((Pow)ir);
+                break;
             case IrOp.BitAnd:
                 GenBitAnd((BitAnd) ir);
                 break;
@@ -255,14 +258,6 @@ public class CodeGenerator
             default:
                 throw new NotImplementedException();
         }
-    }
-
-    public void GenFloorDiv(FloorDiv ir)
-    {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.FloorDiv));
-        Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     public void GenBox(Box ir)
@@ -364,6 +359,14 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
+    public void GenFloorDiv(FloorDiv ir)
+    {
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Call(ExternLabels.FloorDiv));
+        Emit(new Mov(ir.Result, Registers.RAX));
+    }
+
     private void GenMod(Mod irMod)
     {
         Emit(new Mov(Registers.RAX, irMod.Operand1));
@@ -383,6 +386,14 @@ public class CodeGenerator
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
         Emit(new Call(ExternLabels.Mod));
+        Emit(new Mov(ir.Result, Registers.RAX));
+    }
+
+    private void GenPow(Pow ir)
+    {
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Call(ExternLabels.Pow));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 

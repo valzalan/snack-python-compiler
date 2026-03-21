@@ -925,11 +925,7 @@ public class IrBuilder
                 }
                 break;
             case BinaryOperators.Pow:
-                leftReg = Convert(leftReg, leftType, PyType.Double);
-                rightReg = Convert(rightReg, rightType, PyType.Double);
-                result = new VirtualRegister(PyType.Double);
-                Emit(new Call(ExternLabels.Pow, result, PyType.Double, [leftReg, rightReg], [PyType.Double, PyType.Double]));
-                result = Convert(result, PyType.Double, resultType);
+                Emit(new Pow(result, leftReg, rightReg));
                 break;
             case BinaryOperators.MatMult:
                 throw new NotImplementedException();
