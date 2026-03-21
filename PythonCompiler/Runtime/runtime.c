@@ -7,10 +7,9 @@
 
 Map* objectMap;
 
-// NOTE: It seems like this attribute is needed for functions that are called directly from asm.
-// Only needed when using GCC AND System V ABI?
-//TODO: Check at some point later if these are still needed?
-__attribute__((force_align_arg_pointer))
+// NOTE: It seems like this attribute is not needed anymore
+// __attribute__((force_align_arg_pointer))
+
 void startRuntime()
 {
     debugPrint("runtime.c:startRuntime\n");
@@ -19,7 +18,6 @@ void startRuntime()
     objectMap->size = 0;
 }
 
-__attribute__((force_align_arg_pointer))
 void stopRuntime()
 {
     debugPrint("runtime.c:stopRuntime\n");
@@ -31,7 +29,6 @@ void stopRuntime()
 //TODO: Should we free temp objects here?
 // What are temp objects? objects which does not have a valid id?
 // Should we just wait until we make a gc?
-__attribute__((force_align_arg_pointer))
 PyObject* add_pyObj(PyObject* a, PyObject* b) {
     debugPrint("runtime.c:add_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
@@ -60,7 +57,6 @@ PyObject* add_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-__attribute__((force_align_arg_pointer))
 PyObject* sub_pyObj(PyObject* a, PyObject* b) {
     debugPrint("runtime.c:sub_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
@@ -89,7 +85,6 @@ PyObject* sub_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-__attribute__((force_align_arg_pointer))
 PyObject* mult_pyObj(PyObject* a, PyObject* b) {
     debugPrint("runtime.c:mult_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
@@ -119,7 +114,6 @@ PyObject* mult_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-__attribute__((force_align_arg_pointer))
 PyObject* div_pyObj(PyObject* a, PyObject* b) {
     debugPrint("runtime.c:div_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
@@ -149,7 +143,6 @@ PyObject* div_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-__attribute__((force_align_arg_pointer))
 PyObject* floorDiv_pyObj(PyObject* a, PyObject* b) {
     debugPrint("runtime.c:floorDiv_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
@@ -179,7 +172,6 @@ PyObject* floorDiv_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-__attribute__((force_align_arg_pointer))
 PyObject* mod_pyObj(PyObject* a, PyObject* b) {
     debugPrint("runtime.c:mod_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
@@ -208,7 +200,6 @@ PyObject* mod_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-__attribute__((force_align_arg_pointer))
 PyObject* pow_pyObj(PyObject* a, PyObject* b) {
     debugPrint("runtime.c:pow_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
@@ -325,7 +316,6 @@ PyObject* rshift_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-__attribute__((force_align_arg_pointer))
 PyObject* boxInt(int value) {
     debugPrint("runtime.c:boxInt(value: %d)\n", value);
     PyObject* result = malloc(sizeof(PyObject));
@@ -334,7 +324,6 @@ PyObject* boxInt(int value) {
     return result;
 }
 
-__attribute__((force_align_arg_pointer))
 PyObject* boxFloat(float value) {
     debugPrint("runtime.c:boxInt(value: %f)\n", value);
     PyObject* result = malloc(sizeof(PyObject));
@@ -343,14 +332,12 @@ PyObject* boxFloat(float value) {
     return result;
 }
 
-__attribute__((force_align_arg_pointer))
 PyObject* createPyObject(int id) {
     PyObject* result = malloc(sizeof(PyObject));
     insert(objectMap, id, result);
     return result;
 }
 
-__attribute__((force_align_arg_pointer))
 PyObject* setPyObject_int(int id, int value) {
     debugPrint("runtime.c:setPyObject_int(id: %d, value: %d)\n", id, value);
     PyObject* obj = get(objectMap, id);
@@ -375,13 +362,11 @@ PyObject* setPyObject_float(int id, float value) {
     return obj;
 }
 
-__attribute__((force_align_arg_pointer))
 void storePyObject(PyObject* obj, int id) {
     debugPrint("runtime.c:storePyObject(obj: %p, id: %d)\n", obj, id);
     insert(objectMap, id, obj);
 }
 
-__attribute__((force_align_arg_pointer))
 void printPyObject(PyObject* obj) {
     debugPrint("runtime.c:printPyObject(obj: %p)\n", obj);
     switch (obj->type) {
