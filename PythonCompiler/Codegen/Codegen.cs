@@ -234,6 +234,9 @@ public class CodeGenerator
             case IrOp.Not:
                 GenNot((Ir.Not) ir);
                 break;
+            case IrOp.RNot:
+                GenRNot((RNot) ir);
+                break;
             case IrOp.Invert:
                 GenInvert((Invert) ir);
                 break;
@@ -292,6 +295,11 @@ public class CodeGenerator
         {
             Emit(new Movss(Registers.Xmm0, ir.Operand1));
             Emit(new Call(ExternLabels.BoxFloat));
+        }
+        else if (ir.Type == PyType.Boolean)
+        {
+            Emit(new Mov(Registers.RDI, ir.Operand1));
+            Emit(new Call(ExternLabels.BoxBool));
         }
 
         Emit(new Mov(ir.Result, Registers.RAX));
@@ -520,6 +528,13 @@ public class CodeGenerator
         Emit(new Xor(not.Result, 1));
     }
 
+    private void GenRNot(RNot ir)
+    {
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Call(ExternLabels.Not));
+        Emit(new Mov(ir.Result, Registers.RAX));
+    }
+
     private void GenInvert(Invert invert)
     {
         Emit(new Mov(invert.Result, invert.Operand1));
@@ -697,7 +712,12 @@ public class CodeGenerator
         }
         else if(store.Operand1 is ImmOperand<bool> boolImm)
         {
-            Emit(new Mov(slot, boolImm.Value ? 1 : 0));
+            Emit(new Mov(Registers.RDI, store.Variable.Id));
+            Emit(new Mov(Registers.RSI, boolImm.Value ? 1 : 0));
+            Emit(new Call(ExternLabels.SetPyObjectBool));
+            Emit(new Mov(slot, Registers.RAX));
+
+            // Emit(new Mov(slot, boolImm.Value ? 1 : 0));
         }
         else if (store.Type == PyType.Unknown)
         {

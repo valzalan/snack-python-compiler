@@ -59,6 +59,7 @@ public enum IrOp
     Fneg,
     Rneg,
     Not,
+    RNot,
     Invert,
     RInvert,
 

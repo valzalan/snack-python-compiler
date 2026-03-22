@@ -1,14 +1,13 @@
-a = 126
-x = ~a
+a = False
+x = not a
 print(x)
 
-a = -321
-x = ~a
+a = True
+x = not a
 print(x)
 
-a = 0
-x = ~a
-print(x)
+# b = not True
+# print(b)
 
 # -127
 # 320

@@ -343,6 +343,13 @@ public class Not : IrInstruction
     }
 }
 
+public class RNot : IrInstruction
+{
+    public RNot(IRegister result, IOperand op) : base(IrOp.RNot, op, result)
+    {
+    }
+}
+
 public class Invert : IrInstruction
 {
     public Invert(IRegister result, IOperand op) : base(IrOp.Invert, op, result)

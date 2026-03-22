@@ -246,7 +246,7 @@ PyObject* bitAnd_pyObj(PyObject* a, PyObject* b) {
         debugPrint("result value: %f\n", result->floatValue);
     }
     else {
-        printf("RUNTIME ERROR: Both arguments must be integers.");
+        printf("RUNTIME ERROR: Both arguments must be integers.\n");
     }
     debugPrint("result: %p\n", result);
     return result;
@@ -262,7 +262,7 @@ PyObject* bitOr_pyObj(PyObject* a, PyObject* b) {
         debugPrint("result value: %f\n", result->floatValue);
     }
     else {
-        printf("RUNTIME ERROR: Both arguments must be integers.");
+        printf("RUNTIME ERROR: Both arguments must be integers.\n");
     }
     debugPrint("result: %p\n", result);
     return result;
@@ -278,7 +278,7 @@ PyObject* bitXor_pyObj(PyObject* a, PyObject* b) {
         debugPrint("result value: %f\n", result->floatValue);
     }
     else {
-        printf("RUNTIME ERROR: Both arguments must be integers.");
+        printf("RUNTIME ERROR: Both arguments must be integers.\n");
     }
     debugPrint("result: %p\n", result);
     return result;
@@ -294,7 +294,7 @@ PyObject* lshift_pyObj(PyObject* a, PyObject* b) {
         debugPrint("result value: %f\n", result->floatValue);
     }
     else {
-        printf("RUNTIME ERROR: Both arguments must be integers.");
+        printf("RUNTIME ERROR: Both arguments must be integers.\n");
     }
     debugPrint("result: %p\n", result);
     return result;
@@ -310,7 +310,7 @@ PyObject* rshift_pyObj(PyObject* a, PyObject* b) {
         debugPrint("result value: %f\n", result->floatValue);
     }
     else {
-        printf("RUNTIME ERROR: Both arguments must be integers.");
+        printf("RUNTIME ERROR: Both arguments must be integers.\n");
     }
     debugPrint("result: %p\n", result);
     return result;
@@ -331,7 +331,7 @@ PyObject* neg_pyObj(PyObject* obj) {
         debugPrint("result value: %f\n", result->floatValue);
     }
     else {
-        printf("RUNTIME ERROR: Value must be a number.");
+        printf("RUNTIME ERROR: Value must be a number.\n");
     }
     debugPrint("result: %p\n", result);
     return result;
@@ -347,7 +347,23 @@ PyObject* invert_pyObj(PyObject* obj) {
         debugPrint("result value: %d\n", result->intValue);
     }
     else {
-        printf("RUNTIME ERROR: Value must be an integer.");
+        printf("RUNTIME ERROR: Value must be an integer.\n");
+    }
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
+PyObject* not_pyObj(PyObject* obj) {
+    debugPrint("runtime.c:not_pyObj(obj: %p)\n", obj);
+    debugPrint("obj type: %d\n", obj->type);
+    PyObject* result = malloc(sizeof(PyObject));
+    if (obj->type == BOOL) {
+        result->type = BOOL;
+        result->boolValue = !obj->boolValue;
+        debugPrint("result value: %d\n", result->intValue);
+    }
+    else {
+        //TODO: Add conversions!
     }
     debugPrint("result: %p\n", result);
     return result;
@@ -362,10 +378,18 @@ PyObject* boxInt(int value) {
 }
 
 PyObject* boxFloat(float value) {
-    debugPrint("runtime.c:boxInt(value: %f)\n", value);
+    debugPrint("runtime.c:boxFloat(value: %f)\n", value);
     PyObject* result = malloc(sizeof(PyObject));
     result->type = FLOAT;
     result->floatValue = value;
+    return result;
+}
+
+PyObject* boxBool(bool value) {
+    debugPrint("runtime.c:boxBool(value: %d)\n", value);
+    PyObject* result = malloc(sizeof(PyObject));
+    result->type = BOOL;
+    result->boolValue = value;
     return result;
 }
 
@@ -399,6 +423,18 @@ PyObject* setPyObject_float(int id, float value) {
     return obj;
 }
 
+PyObject* setPyObject_bool(int id, bool value) {
+    debugPrint("runtime.c:setPyObject_bool(id: %d, value: %d)\n", id, value);
+    PyObject* obj = get(objectMap, id);
+    if (obj == NULL) {
+        obj = createPyObject(id);
+    }
+    obj->boolValue = value;
+    obj->type = BOOL;
+    debugPrint("result: %p\n", obj);
+    return obj;
+}
+
 void storePyObject(PyObject* obj, int id) {
     debugPrint("runtime.c:storePyObject(obj: %p, id: %d)\n", obj, id);
     insert(objectMap, id, obj);
@@ -412,6 +448,14 @@ void printPyObject(PyObject* obj) {
             break;
         case FLOAT:
             printf("%f\n", obj->floatValue);
+            break;
+        case BOOL:
+            if (obj->boolValue) {
+                printf("True\n");
+            }
+            else {
+                printf("False\n");
+            }
             break;
         default:
             printf("Unknown type: %d\n", obj->type);

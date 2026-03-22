@@ -18,8 +18,10 @@ public static class ExternLabels
     public static Label StorePyObject = new("_storePyObject");
     public static Label SetPyObjectInt = new("_setPyObject_int");
     public static Label SetPyObjectFloat = new("_setPyObject_float");
+    public static Label SetPyObjectBool = new("_setPyObject_bool");
     public static Label BoxInt = new("_boxInt");
     public static Label BoxFloat = new("_boxFloat");
+    public static Label BoxBool = new("_boxBool");
 
     public static Label Add = new("_add_pyObj");
     public static Label Sub = new("_sub_pyObj");
@@ -36,6 +38,7 @@ public static class ExternLabels
 
     public static Label Neg = new("_neg_pyObj");
     public static Label Invert = new("_invert_pyObj");
+    public static Label Not = new("_not_pyObj");
 
     public static Label PrintPyObject = new("_printPyObject");
 

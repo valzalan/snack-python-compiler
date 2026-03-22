@@ -783,7 +783,14 @@ public class IrBuilder
             // not
             case UnaryOperators.Not:
             {
-                Emit(new Not(result, value));
+                if (type == PyType.Unknown)
+                {
+                    Emit(new RNot(result, value));
+                }
+                else
+                {
+                    Emit(new Not(result, value));
+                }
                 break;
             }
             // ~

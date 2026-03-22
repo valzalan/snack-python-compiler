@@ -19,7 +19,7 @@ typedef struct PyObject {
     enum PyType type;
     int intValue;
     float floatValue;
-    // int boolValue;
+    bool boolValue;
 } PyObject;
 
 //TODO: Try to do these:? Not priority rn
@@ -52,13 +52,16 @@ PyObject* rshift_pyObj(PyObject* a, PyObject* b);
 
 PyObject* neg_pyObj(PyObject* obj);
 PyObject* invert_pyObj(PyObject* obj);
+PyObject* not_pyObj(PyObject* obj);
 
 PyObject* boxInt(int value);
 PyObject* boxFloat(float value);
+PyObject* boxBool(bool value);
 
 PyObject* createPyObject(int id);
 PyObject* setPyObject_int(int id, int value);
 PyObject* setPyObject_float(int id, float value);
+PyObject* setPyObject_bool(int id, bool value);
 
 void storePyObject(PyObject* obj, int id);
 void printPyObject(PyObject* obj);
