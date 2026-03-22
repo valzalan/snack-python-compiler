@@ -1,34 +1,7 @@
-a = 7
-b = 9
-x = a & b
-print("bit and:")
+x = 1
+x *= 2
+print("int /=")
 print(x)
-
-a = 345
-b = 7128
-x = a & b
-print("bit or:")
-print(x)
-
-a = 345
-b = 7128
-x = a ^ b
-print("bit xor:")
-print(x)
-
-a = 345
-b = 3
-x = a << b
-print("lshift:")
-print(x)
-
-a = 345
-b = 3
-x = a >> b
-print("rshift:")
-print(x)
-
-# 0.04
 
 
 # a = 2
@@ -123,7 +96,7 @@ print(x)
 # a = x / y
 # print("int div:")
 # print(a)
-
+#
 #
 # x = 4.4
 # y = 2.2

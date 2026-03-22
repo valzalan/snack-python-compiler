@@ -26,6 +26,7 @@ public static class Extensions
             case Name name:
             {
                 return PyType.Unknown;
+                //TODO: Add this back later to allow more static type inferences
                 // var variable = scope.GetVariable(name.Id);
                 // return variable.Type;
             }
@@ -39,13 +40,17 @@ public static class Extensions
                 return assign.Value.GetNodeType(scope);
             case AugAssign augAssign:
             {
-                if (augAssign.Operation is BinaryOperators.Div) return PyType.Float;
                 var leftType = augAssign.Target.GetNodeType(scope);
                 var rightType = augAssign.Value.GetNodeType(scope);
+
+                if (leftType == PyType.Unknown || rightType == PyType.Unknown) return PyType.Unknown;
+
+                if (augAssign.Operation is BinaryOperators.Div) return PyType.Float;
+
                 if (leftType == rightType) return leftType;
                 if (leftType == PyType.Float || rightType == PyType.Float) return PyType.Float;
-                //TODO: is this correct?
-                return PyType.Unknown;
+
+                throw new NotImplementedException();
             }
             case BinOp binOp:
             {
