@@ -60,6 +60,7 @@ public enum IrOp
     Rneg,
     Not,
     Invert,
+    RInvert,
 
     And,
     Or,

@@ -246,7 +246,7 @@ PyObject* bitAnd_pyObj(PyObject* a, PyObject* b) {
         debugPrint("result value: %f\n", result->floatValue);
     }
     else {
-        printf("RUNTIME ERROR: Both arguments must be ints.");
+        printf("RUNTIME ERROR: Both arguments must be integers.");
     }
     debugPrint("result: %p\n", result);
     return result;
@@ -262,7 +262,7 @@ PyObject* bitOr_pyObj(PyObject* a, PyObject* b) {
         debugPrint("result value: %f\n", result->floatValue);
     }
     else {
-        printf("RUNTIME ERROR: Both arguments must be ints.");
+        printf("RUNTIME ERROR: Both arguments must be integers.");
     }
     debugPrint("result: %p\n", result);
     return result;
@@ -278,7 +278,7 @@ PyObject* bitXor_pyObj(PyObject* a, PyObject* b) {
         debugPrint("result value: %f\n", result->floatValue);
     }
     else {
-        printf("RUNTIME ERROR: Both arguments must be ints.");
+        printf("RUNTIME ERROR: Both arguments must be integers.");
     }
     debugPrint("result: %p\n", result);
     return result;
@@ -294,7 +294,7 @@ PyObject* lshift_pyObj(PyObject* a, PyObject* b) {
         debugPrint("result value: %f\n", result->floatValue);
     }
     else {
-        printf("RUNTIME ERROR: Both arguments must be ints.");
+        printf("RUNTIME ERROR: Both arguments must be integers.");
     }
     debugPrint("result: %p\n", result);
     return result;
@@ -310,7 +310,7 @@ PyObject* rshift_pyObj(PyObject* a, PyObject* b) {
         debugPrint("result value: %f\n", result->floatValue);
     }
     else {
-        printf("RUNTIME ERROR: Both arguments must be ints.");
+        printf("RUNTIME ERROR: Both arguments must be integers.");
     }
     debugPrint("result: %p\n", result);
     return result;
@@ -331,7 +331,23 @@ PyObject* neg_pyObj(PyObject* obj) {
         debugPrint("result value: %f\n", result->floatValue);
     }
     else {
-        printf("RUNTIME ERROR: Both arguments must be ints.");
+        printf("RUNTIME ERROR: Value must be a number.");
+    }
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
+PyObject* invert_pyObj(PyObject* obj) {
+    debugPrint("runtime.c:invert_pyObj(obj: %p)\n", obj);
+    debugPrint("obj type: %d\n", obj->type);
+    PyObject* result = malloc(sizeof(PyObject));
+    if (obj->type == INT) {
+        result->type = INT;
+        result->intValue = ~obj->intValue;
+        debugPrint("result value: %d\n", result->intValue);
+    }
+    else {
+        printf("RUNTIME ERROR: Value must be an integer.");
     }
     debugPrint("result: %p\n", result);
     return result;

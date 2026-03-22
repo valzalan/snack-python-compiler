@@ -1,22 +1,18 @@
-a = 9
-x = -a
-print("negate int:")
+a = 126
+x = ~a
 print(x)
 
-a = 7.9
-x = -a
-print("negate float:")
+a = -321
+x = ~a
 print(x)
 
-a = -9
-x = -a
-print("negate negative int:")
+a = 0
+x = ~a
 print(x)
 
-a = -7.9
-x = -a
-print("negate negative float:")
-print(x)
+# -127
+# 320
+# -1
 
 
 # a = 2

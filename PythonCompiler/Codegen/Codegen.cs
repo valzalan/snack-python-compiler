@@ -237,6 +237,9 @@ public class CodeGenerator
             case IrOp.Invert:
                 GenInvert((Invert) ir);
                 break;
+            case IrOp.RInvert:
+                GenRInvert((RInvert) ir);
+                break;
             case IrOp.And:
                 GenAnd((Ir.And) ir);
                 break;
@@ -521,6 +524,13 @@ public class CodeGenerator
     {
         Emit(new Mov(invert.Result, invert.Operand1));
         Emit(new Not(invert.Result));
+    }
+
+    private void GenRInvert(RInvert ir)
+    {
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Call(ExternLabels.Invert));
+        Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     private void GenAnd(Ir.And and)

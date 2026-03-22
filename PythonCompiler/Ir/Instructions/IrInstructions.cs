@@ -349,3 +349,10 @@ public class Invert : IrInstruction
     {
     }
 }
+
+public class RInvert : IrInstruction
+{
+    public RInvert(IRegister result, IOperand op) : base(IrOp.RInvert, op, result)
+    {
+    }
+}

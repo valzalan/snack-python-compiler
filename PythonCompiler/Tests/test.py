@@ -172,7 +172,17 @@ print(x)
 
 a = 126
 x = ~a
-print("bitwise invert:")
+print("invert:")
+print(x)
+
+a = -321
+x = ~a
+print("negative invert:")
+print(x)
+
+a = 0
+x = ~a
+print("zero invert:")
 print(x)
 
 a = 10

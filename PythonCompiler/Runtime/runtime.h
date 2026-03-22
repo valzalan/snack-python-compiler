@@ -51,6 +51,7 @@ PyObject* lshift_pyObj(PyObject* a, PyObject* b);
 PyObject* rshift_pyObj(PyObject* a, PyObject* b);
 
 PyObject* neg_pyObj(PyObject* obj);
+PyObject* invert_pyObj(PyObject* obj);
 
 PyObject* boxInt(int value);
 PyObject* boxFloat(float value);

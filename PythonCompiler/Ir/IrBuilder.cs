@@ -788,7 +788,14 @@ public class IrBuilder
             }
             // ~
             case UnaryOperators.Invert:
-                Emit(new Invert(result, value));
+                if (type == PyType.Unknown)
+                {
+                    Emit(new RInvert(result, value));
+                }
+                else
+                {
+                    Emit(new Invert(result, value));
+                }
                 break;
             default:
                 throw new NotImplementedException();
