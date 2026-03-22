@@ -222,11 +222,14 @@ public class CodeGenerator
             case IrOp.RRshift:
                 GenRRshift((RRshift) ir);
                 break;
-            case IrOp.And:
-                GenAnd((Ir.And) ir);
+            case IrOp.Neg:
+                GenNeg((Ir.Neg) ir);
                 break;
-            case IrOp.Or:
-                GenOr((Ir.Or) ir);
+            case IrOp.Fneg:
+                GenFneg((FNeg) ir);
+                break;
+            case IrOp.Rneg:
+                GenRNeg((RNeg) ir);
                 break;
             case IrOp.Not:
                 GenNot((Ir.Not) ir);
@@ -234,11 +237,11 @@ public class CodeGenerator
             case IrOp.Invert:
                 GenInvert((Invert) ir);
                 break;
-            case IrOp.Neg:
-                GenNeg((Ir.Neg) ir);
+            case IrOp.And:
+                GenAnd((Ir.And) ir);
                 break;
-            case IrOp.Fneg:
-                GenFneg((FNeg) ir);
+            case IrOp.Or:
+                GenOr((Ir.Or) ir);
                 break;
             case IrOp.Load:
                 GenLoad((Load) ir);
@@ -484,16 +487,27 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenAnd(Ir.And and)
+    private void GenNeg(Ir.Neg neg)
     {
-        Emit(new Mov(and.Result, and.Operand1));
-        Emit(new And(and.Result, and.Operand2));
+        Emit(new Mov(neg.Result, neg.Operand1));
+        //TODO: Or just sub value from 0?
+        Emit(new Neg(neg.Result));
     }
 
-    private void GenOr(Ir.Or or)
+    private void GenFneg(FNeg fneg)
     {
-        Emit(new Mov(or.Result, or.Operand1));
-        Emit(new Or(or.Result, or.Operand2));
+        //TODO: Revert to older version, using a STORED sign bit mask, and XORPS-ing in place is actually more efficient.
+        var reg = new VirtualRegister(PyType.Double);
+        Emit(new Movd(reg, fneg.Operand1));
+        Emit(new Xor(reg, AssemblyEmitter.SignBitMask32));
+        Emit(new Movd(fneg.Result, reg));
+    }
+
+    private void GenRNeg(RNeg ir)
+    {
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Call(ExternLabels.Neg));
+        Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     private void GenNot(Ir.Not not)
@@ -509,20 +523,16 @@ public class CodeGenerator
         Emit(new Not(invert.Result));
     }
 
-    private void GenNeg(Ir.Neg neg)
+    private void GenAnd(Ir.And and)
     {
-        Emit(new Mov(neg.Result, neg.Operand1));
-        //TODO: Or just sub value from 0?
-        Emit(new Neg(neg.Result));
+        Emit(new Mov(and.Result, and.Operand1));
+        Emit(new And(and.Result, and.Operand2));
     }
 
-    private void GenFneg(FNeg fneg)
+    private void GenOr(Ir.Or or)
     {
-        //TODO: Revert to older version, using a STORED sign bit mask, and XORPS-ing in place is actually more efficient.
-        var reg = new VirtualRegister(PyType.Double);
-        Emit(new Movd(reg, fneg.Operand1));
-        Emit(new Xor(reg, AssemblyEmitter.SignBitMask32));
-        Emit(new Movd(fneg.Result, reg));
+        Emit(new Mov(or.Result, or.Operand1));
+        Emit(new Or(or.Result, or.Operand2));
     }
 
     private void GenCall(Ir.Call call)

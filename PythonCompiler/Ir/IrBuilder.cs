@@ -761,7 +761,11 @@ public class IrBuilder
             // -
             case UnaryOperators.USub:
             {
-                if (type == PyType.Float)
+                if (type == PyType.Unknown)
+                {
+                    Emit(new RNeg(result, value));
+                }
+                else if (type == PyType.Float)
                 {
                     Emit(new FNeg(result, value));
                 }

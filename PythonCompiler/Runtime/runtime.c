@@ -316,6 +316,27 @@ PyObject* rshift_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
+PyObject* neg_pyObj(PyObject* obj) {
+    debugPrint("runtime.c:neg_pyObj(obj: %p)\n", obj);
+    debugPrint("obj type: %d\n", obj->type);
+    PyObject* result = malloc(sizeof(PyObject));
+    if (obj->type == INT) {
+        result->type = INT;
+        result->intValue = -obj->intValue;
+        debugPrint("result value: %d\n", result->intValue);
+    }
+    else if(obj->type == FLOAT) {
+        result->type = FLOAT;
+        result->floatValue = -obj->floatValue;
+        debugPrint("result value: %f\n", result->floatValue);
+    }
+    else {
+        printf("RUNTIME ERROR: Both arguments must be ints.");
+    }
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
 PyObject* boxInt(int value) {
     debugPrint("runtime.c:boxInt(value: %d)\n", value);
     PyObject* result = malloc(sizeof(PyObject));

@@ -55,12 +55,14 @@ public enum IrOp
     Rshift,
     RRshift,
 
-    And,
-    Or,
     Neg,
     Fneg,
+    Rneg,
     Not,
     Invert,
+
+    And,
+    Or,
 
     Br,
     Brif,

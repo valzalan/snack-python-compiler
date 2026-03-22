@@ -329,6 +329,13 @@ public class FNeg : IrInstruction
     }
 }
 
+public class RNeg : IrInstruction
+{
+    public RNeg(IRegister result, IOperand op) : base(IrOp.Rneg, op, result)
+    {
+    }
+}
+
 public class Not : IrInstruction
 {
     public Not(IRegister result, IOperand op) : base(IrOp.Not, op, result)

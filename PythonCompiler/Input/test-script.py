@@ -1,6 +1,21 @@
-x = 1
-x *= 2
-print("int /=")
+a = 9
+x = -a
+print("negate int:")
+print(x)
+
+a = 7.9
+x = -a
+print("negate float:")
+print(x)
+
+a = -9
+x = -a
+print("negate negative int:")
+print(x)
+
+a = -7.9
+x = -a
+print("negate negative float:")
 print(x)
 
 

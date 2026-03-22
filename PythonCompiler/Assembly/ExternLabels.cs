@@ -34,6 +34,8 @@ public static class ExternLabels
     public static Label Lshift = new("_lshift_pyObj");
     public static Label Rshift = new("_rshift_pyObj");
 
+    public static Label Neg = new("_neg_pyObj");
+
     public static Label PrintPyObject = new("_printPyObject");
 
     // public static Label CreateList = new("_createList");
