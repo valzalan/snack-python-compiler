@@ -8,6 +8,7 @@
 #define debugPrint(...) if(DEBUG) printf(__VA_ARGS__);
 
 enum PyType {
+    NONE,
     INT,    // 0
     FLOAT,  // 1
     BOOL,   // 2
@@ -53,6 +54,8 @@ PyObject* rshift_pyObj(PyObject* a, PyObject* b);
 PyObject* neg_pyObj(PyObject* obj);
 PyObject* invert_pyObj(PyObject* obj);
 PyObject* not_pyObj(PyObject* obj);
+PyObject* and_pyObj(PyObject* a, PyObject* b);
+PyObject* or_pyObj(PyObject* a, PyObject* b);
 
 PyObject* boxInt(int value);
 PyObject* boxFloat(float value);

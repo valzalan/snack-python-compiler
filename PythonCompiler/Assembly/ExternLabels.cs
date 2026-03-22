@@ -39,6 +39,8 @@ public static class ExternLabels
     public static Label Neg = new("_neg_pyObj");
     public static Label Invert = new("_invert_pyObj");
     public static Label Not = new("_not_pyObj");
+    public static Label And = new("_and_pyObj");
+    public static Label Or = new("_or_pyObj");
 
     public static Label PrintPyObject = new("_printPyObject");
 

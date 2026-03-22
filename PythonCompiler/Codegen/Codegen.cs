@@ -246,8 +246,14 @@ public class CodeGenerator
             case IrOp.And:
                 GenAnd((Ir.And) ir);
                 break;
+            case IrOp.Rand:
+                GenRAnd((Rand) ir);
+                break;
             case IrOp.Or:
                 GenOr((Ir.Or) ir);
+                break;
+            case IrOp.Ror:
+                GenROr((Ror) ir);
                 break;
             case IrOp.Load:
                 GenLoad((Load) ir);
@@ -554,10 +560,26 @@ public class CodeGenerator
         Emit(new And(and.Result, and.Operand2));
     }
 
+    private void GenRAnd(Rand ir)
+    {
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Call(ExternLabels.And));
+        Emit(new Mov(ir.Result, Registers.RAX));
+    }
+
     private void GenOr(Ir.Or or)
     {
         Emit(new Mov(or.Result, or.Operand1));
         Emit(new Or(or.Result, or.Operand2));
+    }
+
+    private void GenROr(Ror ir)
+    {
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Call(ExternLabels.Or));
+        Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     private void GenCall(Ir.Call call)

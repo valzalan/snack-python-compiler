@@ -276,6 +276,12 @@ a = x and y
 print("and:")
 print(a)
 
+# TODO: Add more like this!
+a = 2
+b = 3
+x = a and b
+print(x)
+
 x = True
 y = False
 a = x or y

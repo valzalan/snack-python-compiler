@@ -353,20 +353,40 @@ PyObject* invert_pyObj(PyObject* obj) {
     return result;
 }
 
+bool boolEval(PyObject* obj) {
+    debugPrint("runtime.c:boolEval(obj: %p)\n", obj);
+    debugPrint("obj type: %d\n", obj->type);
+    if (obj->type == BOOL) {
+        return obj->boolValue;
+    } else if(obj->type == INT) {
+        return obj->intValue != 0;
+    } else if(obj->type == FLOAT) {
+        return obj->floatValue != 0;
+    } else {
+        printf("TYPE NOT IMPLEMENTED!");
+    }
+}
+
 PyObject* not_pyObj(PyObject* obj) {
     debugPrint("runtime.c:not_pyObj(obj: %p)\n", obj);
     debugPrint("obj type: %d\n", obj->type);
     PyObject* result = malloc(sizeof(PyObject));
-    if (obj->type == BOOL) {
-        result->type = BOOL;
-        result->boolValue = !obj->boolValue;
-        debugPrint("result value: %d\n", result->intValue);
-    }
-    else {
-        //TODO: Add conversions!
-    }
+    result->type = BOOL;
+    result->boolValue = !boolEval(obj);
     debugPrint("result: %p\n", result);
     return result;
+}
+
+PyObject* and_pyObj(PyObject* a, PyObject* b) {
+    debugPrint("runtime.c:and_pyObj(a: %p, b: %p)\n", a, b);
+    debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
+    return boolEval(a) ? b : a;
+}
+
+PyObject* or_pyObj(PyObject* a, PyObject* b) {
+    debugPrint("runtime.c:and_pyObj(a: %p, b: %p)\n", a, b);
+    debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
+    return boolEval(a) ? a : b;
 }
 
 PyObject* boxInt(int value) {

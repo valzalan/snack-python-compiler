@@ -722,14 +722,17 @@ public class IrBuilder
         // the following values are interpreted as false: False, None, numeric zero of all types, and empty strings
         // and containers (including strings, tuples, lists, dictionaries, sets and frozensets).
         // All other values are interpreted as true.
+
+        //TODO: Note that neither and nor or restrict the value and type they return to False and True,
+        // but rather return the last evaluated argument.
         var resultType = boolOp.GetNodeType(Scope);
+        var isUnknown = resultType == PyType.Unknown;
 
         if (result == null) result = new VirtualRegister(resultType);
 
         var reg1 = LoadNode(boolOp.Values[0]);
         for (var i = 1; i < boolOp.Values.Count; i++)
         {
-            //TODO: Note that neither and nor or restrict the value and type they return to False and True, but rather return the last evaluated argument.
             // https://docs.python.org/3.13/reference/expressions.html#boolean-operations
             // return type
             // var reg2 = new VirtualRegister();
@@ -737,10 +740,24 @@ public class IrBuilder
             switch (boolOp.Operator)
             {
                 case BooleanOperators.And:
-                    Emit(new And(result, reg1, reg2));
+                    if (isUnknown)
+                    {
+                        Emit(new Rand(result, reg1, reg2));
+                    }
+                    else
+                    {
+                        Emit(new And(result, reg1, reg2));
+                    }
                     break;
                 case BooleanOperators.Or:
-                    Emit(new Or(result, reg1, reg2));
+                    if (isUnknown)
+                    {
+                        Emit(new Ror(result, reg1, reg2));
+                    }
+                    else
+                    {
+                        Emit(new Or(result, reg1, reg2));
+                    }
                     break;
             }
         }

@@ -64,7 +64,9 @@ public enum IrOp
     RInvert,
 
     And,
+    Rand,
     Or,
+    Ror,
 
     Br,
     Brif,

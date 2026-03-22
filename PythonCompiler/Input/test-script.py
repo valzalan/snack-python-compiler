@@ -1,10 +1,10 @@
-a = False
-x = not a
+# TODO:!!!
+a = 0
+b = 1.0
+x = a or b
 print(x)
 
-a = True
-x = not a
-print(x)
+
 
 # b = not True
 # print(b)

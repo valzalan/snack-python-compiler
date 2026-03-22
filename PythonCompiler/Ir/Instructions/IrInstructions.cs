@@ -308,9 +308,24 @@ public class And : IrInstruction
     }
 }
 
+// TODO: Might be confused with "random"
+public class Rand : IrInstruction
+{
+    public Rand(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Rand, op1, op2, result)
+    {
+    }
+}
+
 public class Or : IrInstruction
 {
     public Or(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Or, op1, op2, result)
+    {
+    }
+}
+
+public class Ror : IrInstruction
+{
+    public Ror(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Ror, op1, op2, result)
     {
     }
 }
