@@ -121,7 +121,7 @@ public static class AssemblyEmitter
         {
             NumberDecimalSeparator = "."
         };
-        var floatStr = value.ToString(formatInfo);
+        var floatStr = value.ToString("0.0########", formatInfo);
         return $"    {name}: dd {floatStr}\n";
     }
 
