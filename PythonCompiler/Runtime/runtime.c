@@ -364,7 +364,18 @@ bool boolEval(PyObject* obj) {
         return obj->floatValue != 0;
     } else {
         printf("TYPE NOT IMPLEMENTED!");
+        return false;
     }
+}
+
+PyObject* createCopy(PyObject* obj) {
+    debugPrint("runtime.c:createCopy(obj: %p)\n", obj);
+    PyObject* copy = malloc(sizeof(PyObject));
+    copy->type = obj->type;
+    copy->intValue = obj->intValue;
+    copy->floatValue = obj->floatValue;
+    copy->boolValue = obj->boolValue;
+    return copy;
 }
 
 PyObject* not_pyObj(PyObject* obj) {
@@ -380,13 +391,16 @@ PyObject* not_pyObj(PyObject* obj) {
 PyObject* and_pyObj(PyObject* a, PyObject* b) {
     debugPrint("runtime.c:and_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
-    return boolEval(a) ? b : a;
+    //TODO: Do we have to copy? Because pyObjects are actually variables??
+    // x = a and b would make x and a point to the same pyObj?
+    // That might not be a problem with primitives?
+    return boolEval(a) ? createCopy(b) : createCopy(a);
 }
 
 PyObject* or_pyObj(PyObject* a, PyObject* b) {
     debugPrint("runtime.c:and_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
-    return boolEval(a) ? a : b;
+    return boolEval(a) ? createCopy(a) : createCopy(b);
 }
 
 PyObject* boxInt(int value) {
