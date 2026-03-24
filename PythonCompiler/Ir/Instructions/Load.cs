@@ -14,7 +14,7 @@ public class Load : IrInstruction
     {
     }
 
-    public Load(IRegister result, float imm) : this(result, new ImmOperand<float>(imm), PyType.Float)
+    public Load(IRegister result, double imm) : this(result, new ImmOperand<double>(imm), PyType.Float)
     {
     }
 

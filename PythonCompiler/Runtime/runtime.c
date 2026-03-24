@@ -411,7 +411,7 @@ PyObject* boxInt(int value) {
     return result;
 }
 
-PyObject* boxFloat(float value) {
+PyObject* boxFloat(double value) {
     debugPrint("runtime.c:boxFloat(value: %f)\n", value);
     PyObject* result = malloc(sizeof(PyObject));
     result->type = FLOAT;
@@ -445,7 +445,7 @@ PyObject* setPyObject_int(int id, int value) {
     return obj;
 }
 
-PyObject* setPyObject_float(int id, float value) {
+PyObject* setPyObject_float(int id, double value) {
     debugPrint("runtime.c:setPyObject_float(id: %d, value: %f)\n", id, value);
     PyObject* obj = get(objectMap, id);
     if (obj == NULL) {

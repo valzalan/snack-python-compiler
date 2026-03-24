@@ -51,48 +51,21 @@ public enum AsmOp
     
     // Arithmetic
     // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
-    
-    // Register - Register
-    // Register - Memory
-    // Register - Immediate
-    // Memory - Register
-    // Memory - Immediate
     Add,
-    
-    // XmmRegister - XmmRegister
-    // XmmRegister - Memory
     Addss,
-    
-    // Register - Register
-    // Register - Memory
-    // Register - Immediate
-    // Memory - Register
-    // Memory - Immediate
-    // ...
+    Addsd,
     Sub,
-    
-    // XmmRegister - XmmRegister
-    // XmmRegister - Memory
     Subss,
-    
-    // Register - Register
-    // Register - Memory
-    // Register - Immediate
-    // ...
+    Subsd,
     Imul,
-    
-    // XmmRegister - XmmRegister
-    // XmmRegister - Memory
     Mulss,
-    
+    Mulsd,
     // NOTE:
     // Divides the (signed) value in the AX, DX:AX, or EDX:EAX (dividend) by the source operand (divisor)
     // and stores the result in the AX (AH:AL), DX:AX, or EDX:EAX registers.
     Idiv,
-    
-    // XmmRegister - XmmRegister
-    // XmmRegister - Memory
     Divss,
+    Divsd,
     
     // https://www.felixcloutier.com/x86/fprem
     // Computes the remainder obtained from dividing the value in the ST(0) register (the dividend) by the value in
@@ -101,23 +74,14 @@ public enum AsmOp
     
     // Compare
     // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
-    
-    // Register - Register
-    // Register - Memory
-    // Register - Immediate
-    // Memory - Register
-    // Memory - Immediate
     Cmp,
-    
-    // XmmRegister - XmmRegister
-    // XmmRegister - Memory
     Comiss,
-    
+    Comisd,
+
     // Jumps
     // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
     // NOTE: There are some very similarly-named instructions like JB (Jump if Below) and JL (Jump if Less),
     // and the difference is that JB is used for unsigned AND FLOATING POINT? comparisons, and JL is used for signed comparisons.
-
     Jmp,
     Je,
     Jne,

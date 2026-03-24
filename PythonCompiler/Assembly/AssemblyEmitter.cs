@@ -1,6 +1,5 @@
 using System.Globalization;
-using System.Reflection;
-using PyType = PythonCompiler.Codegen.PyType;
+using PyType = PythonCompiler.Ir.PyType;
 
 namespace PythonCompiler.Assembly;
 
@@ -64,8 +63,8 @@ public static class AssemblyEmitter
     private static Dictionary<string, StaticData<int>> _allStaticIntData = new();
     private static Dictionary<int, string> _declaredInts = new();
 
-    private static Dictionary<string, StaticData<float>> _allStaticFloatData = new();
-    private static Dictionary<float, string> _declaredFloats = new();
+    private static Dictionary<string, StaticData<double>> _allStaticFloatData = new();
+    private static Dictionary<double, string> _declaredFloats = new();
 
     private static Dictionary<string, StaticData<string>> _allStaticStringData = new();
     private static Dictionary<string, string> _declaredStrings = new();
@@ -84,7 +83,7 @@ public static class AssemblyEmitter
         return newData;
     }
 
-    public static StaticData<float> GetOrCreateStaticFloatData(float value)
+    public static StaticData<double> GetOrCreateStaticFloatData(double value)
     {
         if (_declaredFloats.TryGetValue(value, out var name))
         {
@@ -92,7 +91,7 @@ public static class AssemblyEmitter
         }
 
         var newName = $"f{_declaredFloats.Count}";
-        var newData = new StaticData<float>(newName, value, 4);
+        var newData = new StaticData<double>(newName, value, 4);
         _declaredFloats.Add(value, newName);
         _allStaticFloatData.Add(newName, newData);
         return newData;
@@ -115,7 +114,7 @@ public static class AssemblyEmitter
     // NOTE: '0': closing zero
     public static string GetDataDeclaration(string value, string name) => $"    {name}: db \"{value}\", 0\n";
 
-    public static string GetDataDeclaration(float value, string name)
+    public static string GetDataDeclaration(double value, string name)
     {
         var formatInfo = new NumberFormatInfo
         {

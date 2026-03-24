@@ -209,12 +209,11 @@ x = a ** b
 print("int pow 1 exp:")
 print(x)
 
-# TODO:
-# a = 8
-# b = -2
-# x = a ** b
-# print("int pow negative exp:")
-# print(x)
+a = 8
+b = -2
+x = a ** b
+print("int pow negative exp:")
+print(x)
 
 a = 2.2
 b = 4.4
@@ -300,23 +299,17 @@ a = (x or y) and (x and y)
 print("(x or y) and (x and y):")
 print(a)
 
+x = 9.9
+y = 2.2
+a = x % y
+print("float mod:")
+print(a)
 
-##############################################################
-##############################################################
-# TODO:!!
-# x = 9.9
-# y = 2.2
-# a = x % y
-# print("float mod:", a)
-
-# TODO:!!
-# x = 4.4
-# y = 2.2
-# a = x ** y
-# print("float pow:", a)
-##############################################################
-##############################################################
-
+x = 4.4
+y = 2.2
+a = x ** y
+print("float pow:")
+print(a)
 
 print("----- AugAssignment -----")
 

@@ -19,7 +19,7 @@ public class Store : IrInstruction
     {
     }
 
-    public Store(Variable var, float imm) : this(var, imm, PyType.Float)
+    public Store(Variable var, double imm) : this(var, imm, PyType.Float)
     {
     }
 

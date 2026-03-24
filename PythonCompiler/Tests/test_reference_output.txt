@@ -62,8 +62,12 @@ not True:
 False
 not False:
 True
-bitwise invert:
+invert:
 -127
+negative invert:
+320
+zero invert:
+-1
 int mod:
 2
 int pow:
@@ -72,6 +76,8 @@ int pow 0 exp:
 1
 int pow 1 exp:
 2
+int pow negative exp:
+0.015625
 float pow:
 32.111446
 float pow negative exp:
@@ -92,12 +98,17 @@ rshift:
 43
 and:
 False
+3
 or:
 True
 (x or y) and x:
 True
 (x or y) and (x and y):
 False
+float mod:
+1.099999
+float pow:
+26.037300
 ----- AugAssignment -----
 int +=
 2

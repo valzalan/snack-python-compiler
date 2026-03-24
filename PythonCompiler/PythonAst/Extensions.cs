@@ -133,7 +133,7 @@ public static class PythonAstExtensions
         return false;
     }
     
-    public static bool TryGetFloatValue(this Node node, out float value)
+    public static bool TryGetFloatValue(this Node node, out double value)
     {
         if (node is FloatConstant floatConstant)
         {

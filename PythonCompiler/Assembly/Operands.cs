@@ -1,5 +1,5 @@
 using System.Globalization;
-using PythonCompiler.Codegen;
+using PythonCompiler.Ir;
 
 namespace PythonCompiler.Assembly;
 
@@ -52,7 +52,7 @@ public class ImmOperand<T> : ImmOperand
     {
         if (Value is string) return $"\"{Value}\"";
 
-        if (Value is float fval)
+        if (Value is double fval)
         {
             var formatInfo = new NumberFormatInfo
             {

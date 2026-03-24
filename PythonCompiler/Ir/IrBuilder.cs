@@ -40,7 +40,7 @@ public class IrBuilder
     {
         if (_hasNonVoidReturn)
         {
-            var reg = Registers.GetRetRegister(_returnVar.Type);
+            var reg = Registers.GetRetRegister(_returnVar.Type.ToAsmType());
             _exitBlock.Emit(new Load(reg, _returnVar, _returnVar.Type));
         }
         _exitBlock.Emit(new Ret());
@@ -557,8 +557,6 @@ public class IrBuilder
     public void BuildPrint(Node node)
     {
         var type = node.GetNodeType(Scope);
-        //TODO: This wont work either when type is unknown. Well unless we convert the float into a regular register. We do it right now.
-        var vreg = Registers.GetArgRegister(0, type);
         
         if (type != PyType.Unknown)
         {

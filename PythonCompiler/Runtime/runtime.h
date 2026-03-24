@@ -19,7 +19,7 @@ enum PyType {
 typedef struct PyObject {
     enum PyType type;
     int intValue;
-    float floatValue;
+    double floatValue;
     bool boolValue;
 } PyObject;
 
@@ -58,12 +58,12 @@ PyObject* and_pyObj(PyObject* a, PyObject* b);
 PyObject* or_pyObj(PyObject* a, PyObject* b);
 
 PyObject* boxInt(int value);
-PyObject* boxFloat(float value);
+PyObject* boxFloat(double value);
 PyObject* boxBool(bool value);
 
 PyObject* createPyObject(int id);
 PyObject* setPyObject_int(int id, int value);
-PyObject* setPyObject_float(int id, float value);
+PyObject* setPyObject_float(int id, double value);
 PyObject* setPyObject_bool(int id, bool value);
 
 void storePyObject(PyObject* obj, int id);

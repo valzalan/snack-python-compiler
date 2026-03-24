@@ -1,5 +1,3 @@
-using PythonCompiler.Codegen;
-
 namespace PythonCompiler.Assembly;
 
 public enum RegisterClass
@@ -372,9 +370,9 @@ public static class Registers
         throw new ArgumentException();
     }
 
-    public static IRegister GetArgRegister(int pos, PyType type)
+    public static IRegister GetArgRegister(int pos, AsmType type)
     {
-        if (type == PyType.Float || type == PyType.Double)
+        if (type == AsmType.Single || type == AsmType.Double)
         {
             if (pos == 0) return Xmm0;
             if (pos == 1) return Xmm1;
@@ -398,9 +396,9 @@ public static class Registers
         throw new ArgumentException();
     }
 
-    public static IRegister GetRetRegister(PyType type)
+    public static IRegister GetRetRegister(AsmType type)
     {
-        if (type == PyType.Float || type == PyType.Double)
+        if (type == AsmType.Single || type == AsmType.Double)
         {
             return Xmm0;
         }

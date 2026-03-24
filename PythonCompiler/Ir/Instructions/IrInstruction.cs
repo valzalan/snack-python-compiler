@@ -96,7 +96,10 @@ public class IrInstruction
             case int intVal:
                 return new ImmOperand<int>(intVal);
             case float floatVal:
-                return new ImmOperand<float>(floatVal);
+                // There shouldn't be any floats used, but convert it to double just in case
+                return new ImmOperand<double>(floatVal);
+            case double doubleVal:
+                return new ImmOperand<double>(doubleVal);
             case bool boolVal:
                 return new ImmOperand<bool>(boolVal);
             // case string strVal:

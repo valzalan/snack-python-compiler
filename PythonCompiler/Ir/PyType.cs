@@ -1,8 +1,5 @@
-namespace PythonCompiler.Codegen;
+namespace PythonCompiler.Ir;
 
-//TODO: This enum is used for higher lvl python type logic, and lower lvl asm type logic too. Bit confusing.
-//TODO: Or is it actually just for low lvl asm logic? Def check later.
-// Might have to rename, there is no unknown python type? idk Figure out what it's actually used for and come up with a better name.
 public enum PyType
 {
     // C enum:
@@ -10,13 +7,13 @@ public enum PyType
     // FLOAT,  // 1
     // BOOL,   // 2
     // STRING  // 3
-    
-    Int = 0,
-    Float = 1,
-    Boolean = 2,
-    String = 3,
+    None,
+    Int,
+    Float,
+    Boolean,
+    String,
     //TODO: Double is not a PyType, but is required currently.
-    Double,
+    // Double,
     List,
 
 

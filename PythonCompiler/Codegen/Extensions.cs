@@ -57,24 +57,34 @@ public static class Extensions
                 return new Assembly.Add(operand1, operand2);
             case AsmOp.Addss:
                 return new Addss(operand1, operand2);
+            case AsmOp.Addsd:
+                return new Addsd(operand1, operand2);
             case AsmOp.Sub:
                 return new Assembly.Sub(operand1, operand2);
             case AsmOp.Subss:
                 return new Subss(operand1, operand2);
+            case AsmOp.Subsd:
+                return new Subsd(operand1, operand2);
             case AsmOp.Imul:
                 return new Imul(operand1, operand2);
             case AsmOp.Mulss:
                 return new Mulss(operand1, operand2);
+            case AsmOp.Mulsd:
+                return new Mulsd(operand1, operand2);
             case AsmOp.Idiv:
                 return new Idiv(operand1);
             case AsmOp.Divss:
                 return new Divss(operand1, operand2);
+            case AsmOp.Divsd:
+                return new Divsd(operand1, operand2);
             // case AsmOp.Fprem:
             //     break;
             case AsmOp.Cmp:
                 return new Assembly.Cmp(operand1, operand2);
             case AsmOp.Comiss:
                 return new Comiss(operand1, operand2);
+            case AsmOp.Comisd:
+                return new Comisd(operand1, operand2);
             case AsmOp.Jmp:
                 return new Jmp(operand1 as Label);
             case AsmOp.Je:
@@ -193,11 +203,9 @@ public static class Extensions
             case PyType.Unknown:
                 return AsmOp.Mov;
             case PyType.Float:
-                return AsmOp.Movss;
-            case PyType.Double:
                 return AsmOp.Movsd;
             default:
-                throw new ArgumentOutOfRangeException(nameof(type), type, null);
+                throw new NotImplementedException();
         }
     }
 

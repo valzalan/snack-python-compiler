@@ -299,7 +299,7 @@ public class CodeGenerator
         }
         else if (ir.Type == PyType.Float)
         {
-            Emit(new Movss(Registers.Xmm0, ir.Operand1));
+            Emit(new Movsd(Registers.Xmm0, ir.Operand1));
             Emit(new Call(ExternLabels.BoxFloat));
         }
         else if (ir.Type == PyType.Boolean)
@@ -319,8 +319,8 @@ public class CodeGenerator
 
     public void GenFAdd(Fadd fadd)
     {
-        Emit(new Movss(fadd.Result, fadd.Operand1));
-        Emit(new Addss(fadd.Result, fadd.Operand2));
+        Emit(new Movsd(fadd.Result, fadd.Operand1));
+        Emit(new Addsd(fadd.Result, fadd.Operand2));
     }
 
     public void GenRAdd(Radd ir)
@@ -339,8 +339,8 @@ public class CodeGenerator
 
     public void GenFSub(Fsub irFsub)
     {
-        Emit(new Movss(irFsub.Result, irFsub.Operand1));
-        Emit(new Subss(irFsub.Result, irFsub.Operand2));
+        Emit(new Movsd(irFsub.Result, irFsub.Operand1));
+        Emit(new Subsd(irFsub.Result, irFsub.Operand2));
     }
 
     public void GenRSub(Rsub ir)
@@ -359,8 +359,8 @@ public class CodeGenerator
 
     public void GenFMult(Fmult irFmult)
     {
-        Emit(new Movss(irFmult.Result, irFmult.Operand1));
-        Emit(new Mulss(irFmult.Result, irFmult.Operand2));
+        Emit(new Movsd(irFmult.Result, irFmult.Operand1));
+        Emit(new Mulsd(irFmult.Result, irFmult.Operand2));
     }
 
     public void GenRMult(Rmult ir)
@@ -382,8 +382,8 @@ public class CodeGenerator
 
     public void GenFDiv(Fdiv irFdiv)
     {
-        Emit(new Movss(irFdiv.Result, irFdiv.Operand1));
-        Emit(new Divss(irFdiv.Result, irFdiv.Operand2));
+        Emit(new Movsd(irFdiv.Result, irFdiv.Operand1));
+        Emit(new Divsd(irFdiv.Result, irFdiv.Operand2));
     }
 
     private void GenRDiv(Rdiv ir)
@@ -514,7 +514,7 @@ public class CodeGenerator
     private void GenFneg(FNeg fneg)
     {
         //TODO: Revert to older version, using a STORED sign bit mask, and XORPS-ing in place is actually more efficient.
-        var reg = new VirtualRegister(PyType.Double);
+        var reg = new VirtualRegister(PyType.Float);
         Emit(new Movd(reg, fneg.Operand1));
         Emit(new Xor(reg, AssemblyEmitter.SignBitMask32));
         Emit(new Movd(fneg.Result, reg));
@@ -588,14 +588,14 @@ public class CodeGenerator
         {
             var arg = call.Arguments[i];
             var type = call.ArgumentTypes[i];
-            var argReg = Registers.GetArgRegister(i, type);
+            var argReg = Registers.GetArgRegister(i, type.ToAsmType());
             var movOp = Extensions.GetMoveOp(type);
             Emit(movOp, argReg, arg);
         }
         Emit(new Call(call.Label));
         if (!call.IsVoid)
         {
-            var retReg = Registers.GetRetRegister(call.ResultType!.Value);
+            var retReg = Registers.GetRetRegister(call.ResultType!.Value.ToAsmType());
             var movOp = Extensions.GetMoveOp(call.ResultType!.Value);
             Emit(movOp, call.Result!, retReg);
         }
@@ -652,26 +652,26 @@ public class CodeGenerator
     private void GenFcmp(Fcmp fcmp)
     {
         // Emit a comparison that sets flags
-        Emit(new Comiss(fcmp.Operand1, fcmp.Operand2));
+        Emit(new Comisd(fcmp.Operand1, fcmp.Operand2));
         // Materialize a boolean value from those flags
         Emit(new Setcc(fcmp.Condition, fcmp.Result));
     }
 
     private void GenConvert(Ir.Convert convert)
     {
-        var op = GetConversionOp(convert.ResultType, convert.OperandType);
+        var op = GetConversionOp(convert.ResultType.ToAsmType(), convert.OperandType.ToAsmType());
         //TODO?::
         Emit(op, convert.Result, convert.Operand1);
     }
 
-    private AsmOp GetConversionOp(PyType toType, PyType fromType)
+    private AsmOp GetConversionOp(AsmType toType, AsmType fromType)
     {
-        if (fromType == PyType.Int && toType == PyType.Float) return AsmOp.Cvtsi2ss;
-        if (fromType == PyType.Int && toType == PyType.Double) return AsmOp.Cvtsi2sd;
-        if (fromType == PyType.Float && toType == PyType.Int) return AsmOp.Cvttss2si;
-        if (fromType == PyType.Float && toType == PyType.Double) return AsmOp.Cvtss2sd;
-        if (fromType == PyType.Double && toType == PyType.Int) return AsmOp.Cvtsd2si;
-        if (fromType == PyType.Double && toType == PyType.Float) return AsmOp.Cvtsd2ss;
+        if (fromType == AsmType.Int64 && toType == AsmType.Single) return AsmOp.Cvtsi2ss;
+        if (fromType == AsmType.Int64 && toType == AsmType.Double) return AsmOp.Cvtsi2sd;
+        if (fromType == AsmType.Single && toType == AsmType.Int64) return AsmOp.Cvttss2si;
+        if (fromType == AsmType.Single && toType == AsmType.Double) return AsmOp.Cvtss2sd;
+        if (fromType == AsmType.Double && toType == AsmType.Int64) return AsmOp.Cvtsd2si;
+        if (fromType == AsmType.Double && toType == AsmType.Single) return AsmOp.Cvtsd2ss;
         throw new NotImplementedException();
     }
 
@@ -687,9 +687,9 @@ public class CodeGenerator
                 case ImmOperand<int> immInt:
                     Emit(new Mov(reg, immInt.Value));
                     break;
-                case ImmOperand<float> floatImm:
+                case ImmOperand<double> floatImm:
                     var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
-                    Emit(new Movss(reg, floatData));
+                    Emit(new Movsd(reg, floatData));
                     break;
                 case ImmOperand<bool> boolImm:
                     Emit(new Mov(reg, boolImm.Value ? 1 : 0));
@@ -719,11 +719,11 @@ public class CodeGenerator
         var name = store.Variable.Name;
         //TODO: Store size in variable?
         var slot = StackFrame.GetOrCreateLocal(name, 8);
-        if (store.Operand1 is ImmOperand<float> floatImm)
+        if (store.Operand1 is ImmOperand<double> floatImm)
         {
             Emit(new Mov(Registers.RDI, store.Variable.Id));
             var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
-            Emit(new Movss(Registers.Xmm0, floatData));
+            Emit(new Movsd(Registers.Xmm0, floatData));
             Emit(new Call(ExternLabels.SetPyObjectFloat));
             Emit(new Mov(slot, Registers.RAX));
 

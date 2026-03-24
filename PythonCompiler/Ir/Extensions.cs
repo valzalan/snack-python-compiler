@@ -6,6 +6,28 @@ namespace PythonCompiler.Ir;
 
 public static class Extensions
 {
+    public static AsmType ToAsmType(this PyType type)
+    {
+        switch (type)
+        {
+            case PyType.Int:
+            case PyType.Boolean:
+                return AsmType.Int64;
+            case PyType.Float:
+                //NOTE: Python's float numbers are implemented as doubles.
+                return AsmType.Double;
+            case PyType.String:
+            case PyType.Unknown:
+                return AsmType.Pointer;
+            // case PyType.List:
+            //     break;
+            // case PyType.None:
+            //     break;
+            default:
+                throw new NotImplementedException();
+        }
+    }
+
     //TODO: Rename to GetPyType? Or get result type? This is for getting the type that will represent the result?
     public static PyType GetNodeType(this Node node, Scope scope)
     {
@@ -25,10 +47,10 @@ public static class Extensions
             //TODO: add every node possible!!
             case Name name:
             {
-                return PyType.Unknown;
+                // return PyType.Unknown;
                 //TODO: Add this back later to allow more static type inferences
-                // var variable = scope.GetVariable(name.Id);
-                // return variable.Type;
+                var variable = scope.GetVariable(name.Id);
+                return variable.Type;
             }
             case Constant constant:
                 if (constant.Value is IntConstant) return PyType.Int;

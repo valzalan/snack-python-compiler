@@ -403,6 +403,28 @@ public class Addss : Instruction
     }
 }
 
+public class Addsd : Instruction
+{
+    public Addsd(IOperand op1, IOperand op2) : base(AsmOp.Addsd, op1, op2)
+    {
+    }
+
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
+    }
+}
+
 public class Sub : Instruction
 {
     public Sub(IOperand op1, IOperand op2) : base(AsmOp.Sub, op1, op2)
@@ -432,6 +454,28 @@ public class Sub : Instruction
 public class Subss : Instruction
 {
     public Subss(IOperand op1, IOperand op2) : base(AsmOp.Subss, op1, op2)
+    {
+    }
+
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
+    }
+}
+
+public class Subsd : Instruction
+{
+    public Subsd(IOperand op1, IOperand op2) : base(AsmOp.Subsd, op1, op2)
     {
     }
 
@@ -495,6 +539,28 @@ public class Mulss : Instruction
     }
 }
 
+public class Mulsd : Instruction
+{
+    public Mulsd(IOperand op1, IOperand op2) : base(AsmOp.Mulsd, op1, op2)
+    {
+    }
+
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
+    }
+}
+
 public class Idiv : Instruction
 {
     public Idiv(IOperand op1) : base(AsmOp.Idiv, op1)
@@ -512,6 +578,28 @@ public class Idiv : Instruction
 public class Divss : Instruction
 {
     public Divss(IOperand op1, IOperand op2) : base(AsmOp.Divss, op1, op2)
+    {
+    }
+
+    [Defines]
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
+    }
+}
+
+public class Divsd : Instruction
+{
+    public Divsd(IOperand op1, IOperand op2) : base(AsmOp.Divsd, op1, op2)
     {
     }
 
@@ -555,6 +643,27 @@ public class Cmp : Instruction
 public class Comiss : Instruction
 {
     public Comiss(IOperand op1, IOperand op2) : base(AsmOp.Comiss, op1, op2)
+    {
+    }
+
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+
+    [Uses]
+    public override IOperand? Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
+    }
+}
+
+public class Comisd : Instruction
+{
+    public Comisd(IOperand op1, IOperand op2) : base(AsmOp.Comisd, op1, op2)
     {
     }
 
