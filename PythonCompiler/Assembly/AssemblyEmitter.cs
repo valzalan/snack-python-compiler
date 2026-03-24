@@ -63,6 +63,7 @@ public static class AssemblyEmitter
     private static Dictionary<string, StaticData<int>> _allStaticIntData = new();
     private static Dictionary<int, string> _declaredInts = new();
 
+    //TODO: Rename to double?
     private static Dictionary<string, StaticData<double>> _allStaticFloatData = new();
     private static Dictionary<double, string> _declaredFloats = new();
 
@@ -121,7 +122,7 @@ public static class AssemblyEmitter
             NumberDecimalSeparator = "."
         };
         var floatStr = value.ToString("0.0########", formatInfo);
-        return $"    {name}: dd {floatStr}\n";
+        return $"    {name}: dq {floatStr}\n";
     }
 
     public static string GetDataDeclaration(int value, string name) =>    $"    {name}: dd {value}\n";
