@@ -10,11 +10,6 @@ public class Constant : Node
         Value = ConvertPyObject(pyObject, "value");
     }
 
-    public Constant(int value)
-    {
-        Value = new IntConstant(value);
-    }
-
     public Node Value;
 }
 
@@ -24,17 +19,17 @@ public class IntConstant : Node
     public IntConstant(PyObject pyObject)
     {
         var pyInt = new PyInt(pyObject);
-        IntValue = pyInt.ToInt32();
+        Value = pyInt.ToInt32();
     }
 
     public IntConstant(int value)
     {
-        IntValue = value;
+        Value = value;
     }
 
-    public int IntValue;
+    public int Value;
 
-    public override string ToString() => IntValue.ToString();
+    public override string ToString() => Value.ToString();
 }
 
 // NOTE: Not officially defined.
@@ -43,30 +38,31 @@ public class FloatConstant : Node
     public FloatConstant(PyObject pyObject)
     {
         var pyFloat = new PyFloat(pyObject);
-        FloatValue = (float) pyFloat.ToDouble();
+        Value = pyFloat.ToDouble();
     }
 
-    public FloatConstant(int value)
+    public FloatConstant(double value)
     {
-        FloatValue = value;
+        Value = value;
     }
 
-    public float FloatValue;
+    public double Value;
 
-    public override string ToString() => FloatValue.ToString();
+    public override string ToString() => Value.ToString();
 }
+
 // NOTE: Not officially defined.
 public class StringConstant : Node
 {
     public StringConstant(PyObject pyObject)
     {
         var pyStr = new PyString(pyObject);
-        StringValue = pyStr.ToString();
+        Value = pyStr.ToString();
     }
 
-    public string StringValue;
+    public string Value;
 
-    public override string ToString() => StringValue;
+    public override string ToString() => Value;
 }
 
 // NOTE: Not officially defined.
@@ -74,12 +70,12 @@ public class BoolConstant : Node
 {
     public BoolConstant(PyObject pyObject)
     {
-        BoolValue = pyObject.As<bool>();
+        Value = pyObject.As<bool>();
     }
 
-    public bool BoolValue;
+    public bool Value;
 
-    public override string ToString() => BoolValue.ToString();
+    public override string ToString() => Value.ToString();
 }
 
 // NOTE: Not officially defined.

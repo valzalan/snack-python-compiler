@@ -45,7 +45,7 @@ public static class PythonAstExtensions
     {
         if (node is IntConstant intConstant)
         {
-            value = intConstant.IntValue;
+            value = intConstant.Value;
             return true;
         }
 
@@ -137,7 +137,7 @@ public static class PythonAstExtensions
     {
         if (node is FloatConstant floatConstant)
         {
-            value = floatConstant.FloatValue;
+            value = floatConstant.Value;
             return true;
         }
 
@@ -231,7 +231,7 @@ public static class PythonAstExtensions
     {
         if (node is StringConstant strConstant)
         {
-            str = strConstant.StringValue;
+            str = strConstant.Value;
             return true;
         }
 
@@ -271,7 +271,7 @@ public static class PythonAstExtensions
     {
         if (node is BoolConstant boolConstant)
         {
-            value = boolConstant.BoolValue;
+            value = boolConstant.Value;
             return true;
         }
         if (node is Constant constant)

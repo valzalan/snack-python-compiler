@@ -47,10 +47,10 @@ public static class Extensions
             //TODO: add every node possible!!
             case Name name:
             {
-                // return PyType.Unknown;
+                return PyType.Unknown;
                 //TODO: Add this back later to allow more static type inferences
-                var variable = scope.GetVariable(name.Id);
-                return variable.Type;
+                // var variable = scope.GetVariable(name.Id);
+                // return variable.Type;
             }
             case Constant constant:
                 if (constant.Value is IntConstant) return PyType.Int;

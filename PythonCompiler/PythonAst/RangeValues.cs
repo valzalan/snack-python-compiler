@@ -41,7 +41,7 @@ public class RangeValues
     //     Increment = new Constant(incr);
     // }
 
-    public Node Start = new Constant(0);
+    public Node Start = new IntConstant(0);
     public Node End;
-    public Node Increment = new Constant(1);
+    public Node Increment = new IntConstant(1);
 }
