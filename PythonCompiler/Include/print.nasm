@@ -65,7 +65,6 @@ printChar:
 printFloat:
     push rbp
     mov rbp, rsp
-    cvtss2sd xmm0, xmm0
     lea rdi, [printfFloatFormat]
     ; Tell printf to pick up one float arg in xmm0
     mov al, 1
