@@ -31,17 +31,6 @@ public static class Extensions
     //TODO: Rename to GetPyType? Or get result type? This is for getting the type that will represent the result?
     public static PyType GetNodeType(this Node node, Scope scope)
     {
-        // if (node is Constant constant)
-        // {
-        //     if (constant.Value is IntConstant) return PyType.Int;
-        //     if (constant.Value is FloatConstant) return PyType.Float;
-        //     if (constant.Value is StringConstant) return PyType.String;
-        //     if (constant.Value is BoolConstant) return PyType.Boolean;
-        // }
-        //
-        // // Everything is unknown?
-        // return PyType.Unknown;
-
         switch (node)
         {
             //TODO: add every node possible!!
@@ -53,11 +42,15 @@ public static class Extensions
                 // return variable.Type;
             }
             case Constant constant:
-                if (constant.Value is IntConstant) return PyType.Int;
-                if (constant.Value is FloatConstant) return PyType.Float;
-                if (constant.Value is StringConstant) return PyType.String;
-                if (constant.Value is BoolConstant) return PyType.Boolean;
-                throw new NotImplementedException();
+                return constant.Value.GetNodeType(scope);
+            case IntConstant:
+                return PyType.Int;
+            case FloatConstant:
+                return PyType.Float;
+            case StringConstant:
+                return PyType.String;
+            case BoolConstant:
+                return PyType.Boolean;
             case Assign assign:
                 return assign.Value.GetNodeType(scope);
             case AugAssign augAssign:
