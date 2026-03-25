@@ -267,6 +267,9 @@ public class CodeGenerator
             case IrOp.Unbox:
                 GenUnbox((Unbox) ir);
                 break;
+            case IrOp.Cast:
+                GenCast((Cast) ir);
+                break;
             case IrOp.Convert:
                 GenConvert((Ir.Convert) ir);
                 break;
@@ -318,6 +321,14 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Call(ExternLabels.Unbox));
+        Emit(new Mov(ir.Result, Registers.RAX));
+    }
+
+    private void GenCast(Cast ir)
+    {
+        //TODO: Add other types
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Call(ExternLabels.BoolCast));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 

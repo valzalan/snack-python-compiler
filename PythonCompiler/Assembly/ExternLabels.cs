@@ -23,6 +23,7 @@ public static class ExternLabels
     public static Label BoxFloat = new("_boxFloat");
     public static Label BoxBool = new("_boxBool");
     public static Label Unbox = new("_unbox");
+    public static Label BoolCast = new("_boolCast");
 
     public static Label Add = new("_add_pyObj");
     public static Label Sub = new("_sub_pyObj");

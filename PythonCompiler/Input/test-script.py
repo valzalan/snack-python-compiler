@@ -1,16 +1,18 @@
-# x = 1
-# if x:
-#     print("var true")
+x = -0.0
+if x:
+    print("var true")
+else:
+    print("var false")
 
-a = True
-x = not a
-print("not True:")
-print(x)
-
-a = False
-x = not a
-print("not False:")
-print(x)
+# a = True
+# x = not a
+# print("not True:")
+# print(x)
+#
+# a = False
+# x = not a
+# print("not False:")
+# print(x)
 
 
 # b = not True

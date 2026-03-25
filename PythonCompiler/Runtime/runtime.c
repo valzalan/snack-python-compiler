@@ -359,12 +359,12 @@ uint64_t unbox(PyObj* obj) {
     return obj->rawBits;
 }
 
-bool boolCast(PyObj* obj) {
-    debugPrint("runtime.c:boolCast(obj: %p)\n", obj);
-    debugPrint("obj type: %d\n", obj->type);
-    // NOTE: Currently every implemented type's truthy rule matches C's rules, no extra checking needed.
-    // This might change later for other types or edge cases? (if PyObj gets pointers, definitely)
-    return obj->rawBits;
+uint64_t boolCast(PyObj* obj) {
+    if (obj->type == FLOAT) {
+        //NOTE: -0.0 is considered false, but it has the sign bit set, so rawBits != 0 would fail
+        return obj->floatValue != 0.0;
+    }
+    return obj->rawBits != 0 ? 1 : 0;
 }
 
 PyObj* createCopy(PyObj* obj) {

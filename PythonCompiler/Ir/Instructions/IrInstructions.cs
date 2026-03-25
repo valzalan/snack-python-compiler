@@ -67,6 +67,16 @@ public class Unbox : IrInstruction
     }
 }
 
+public class Cast : IrInstruction
+{
+    public Cast(IRegister result, PyType type, IOperand op) : base(IrOp.Cast, op, result)
+    {
+        Type = type;
+    }
+
+    public PyType Type;
+}
+
 public class Add : IrInstruction
 {
     public Add(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Add, op1, op2, result)

@@ -436,10 +436,11 @@ public class IrBuilder
 
         var testType = node.Test.GetNodeType(Scope);
         var testReg = LoadNode(node.Test);
+
         if (testType == PyType.Unknown)
         {
             var reg = new VirtualRegister(testType);
-            Emit(new Unbox(reg, testReg));
+            Emit(new Cast(reg, PyType.Boolean, testReg));
             testReg = reg;
         }
 
