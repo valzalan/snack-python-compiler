@@ -14,14 +14,15 @@ public static class ExternLabels
     public static Label StartRuntime = new("_startRuntime");
     public static Label StopRuntime = new("_stopRuntime");
 
-    public static Label CreatePyObject = new("_createPyObject");
-    public static Label StorePyObject = new("_storePyObject");
-    public static Label SetPyObjectInt = new("_setPyObject_int");
-    public static Label SetPyObjectFloat = new("_setPyObject_float");
-    public static Label SetPyObjectBool = new("_setPyObject_bool");
+    public static Label CreatePyObject = new("_createPyObj");
+    public static Label StorePyObject = new("_storePyObj");
+    public static Label SetPyObjectInt = new("_setPyObj_int");
+    public static Label SetPyObjectFloat = new("_setPyObj_float");
+    public static Label SetPyObjectBool = new("_setPyObj_bool");
     public static Label BoxInt = new("_boxInt");
     public static Label BoxFloat = new("_boxFloat");
     public static Label BoxBool = new("_boxBool");
+    public static Label Unbox = new("_unbox");
 
     public static Label Add = new("_add_pyObj");
     public static Label Sub = new("_sub_pyObj");
@@ -42,7 +43,7 @@ public static class ExternLabels
     public static Label And = new("_and_pyObj");
     public static Label Or = new("_or_pyObj");
 
-    public static Label PrintPyObject = new("_printPyObject");
+    public static Label PrintPyObject = new("_printPyObj");
 
     // public static Label CreateList = new("_createList");
     //

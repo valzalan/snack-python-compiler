@@ -434,7 +434,14 @@ public class IrBuilder
             Label = Context.GetNewLocalLabel()
         };
 
+        var testType = node.Test.GetNodeType(Scope);
         var testReg = LoadNode(node.Test);
+        if (testType == PyType.Unknown)
+        {
+            var reg = new VirtualRegister(testType);
+            Emit(new Unbox(reg, testReg));
+            testReg = reg;
+        }
 
         SetCurrentBlock(bodyBlock);
         Build(node.Body);
@@ -592,9 +599,7 @@ public class IrBuilder
             // throw new NotImplementedException();
         }
     }
-    
-    // WHAT HAPPENS WHEN THE NODE WE HAVE TO LOAD IS A FLOAT BUT DESTINATION IS AN INT REGISTER?
-    // RegisterType could be an input. But is there a case where we WANT to specify an EXACT register? Could be optional.
+
     public IRegister LoadNode(Node node, IRegister? destination = null)
     {
         var type = node.GetNodeType(Scope);

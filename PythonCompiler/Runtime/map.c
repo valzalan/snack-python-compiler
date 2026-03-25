@@ -13,7 +13,7 @@ int getIndex(Map* map, int key) {
     return -1;
 }
 
-void insert(Map* map, int key, PyObject* value) {
+void insert(Map* map, int key, PyObj* value) {
     // debugPrint("map.c:insert(key: %d)\n", key);
     int index = getIndex(map, key);
     if (index == -1) {
@@ -26,7 +26,7 @@ void insert(Map* map, int key, PyObject* value) {
     }
 }
 
-PyObject* get(Map* map, int key) {
+PyObj* get(Map* map, int key) {
     // debugPrint("map.c:get(key: %d)\n", key);
     int index = getIndex(map, key);
     if (index == -1) {
@@ -57,15 +57,15 @@ void testMap() {
     Map* map = malloc(sizeof(Map));
     map->size = 0;
 
-    PyObject* obj1 = malloc(sizeof(PyObject));
+    PyObj* obj1 = malloc(sizeof(PyObj));
     obj1->intValue = 10;
     insert(map, 1, obj1);
 
-    PyObject* obj2 = malloc(sizeof(PyObject));
+    PyObj* obj2 = malloc(sizeof(PyObj));
     obj2->intValue = 11;
     insert(map, 2, obj2);
 
-    PyObject* obj3 = malloc(sizeof(PyObject));
+    PyObj* obj3 = malloc(sizeof(PyObj));
     obj3->intValue = 12;
     insert(map, 3, obj3);
 

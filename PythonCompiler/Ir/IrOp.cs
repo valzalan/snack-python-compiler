@@ -12,6 +12,7 @@ public enum IrOp
     Store,
     Call,
     Box,
+    Unbox,
 
     //TODO: Maybe add type info and just have regular bin ops?
     Add,

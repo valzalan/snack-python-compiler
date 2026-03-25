@@ -29,10 +29,10 @@ void stopRuntime()
 //TODO: Should we free temp objects here?
 // What are temp objects? objects which does not have a valid id?
 // Should we just wait until we make a gc?
-PyObject* add_pyObj(PyObject* a, PyObject* b) {
+PyObj* add_pyObj(PyObj* a, PyObj* b) {
     debugPrint("runtime.c:add_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     if (a->type == INT && b->type == INT) {
         result->type = INT;
         result->intValue = a->intValue + b->intValue;
@@ -57,10 +57,10 @@ PyObject* add_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-PyObject* sub_pyObj(PyObject* a, PyObject* b) {
+PyObj* sub_pyObj(PyObj* a, PyObj* b) {
     debugPrint("runtime.c:sub_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     if (a->type == INT && b->type == INT) {
         result->type = INT;
         result->intValue = a->intValue - b->intValue;
@@ -85,11 +85,11 @@ PyObject* sub_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-PyObject* mult_pyObj(PyObject* a, PyObject* b) {
+PyObj* mult_pyObj(PyObj* a, PyObj* b) {
     debugPrint("runtime.c:mult_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
 
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     if (a->type == INT && b->type == INT) {
         result->type = INT;
         result->intValue = a->intValue * b->intValue;
@@ -114,11 +114,11 @@ PyObject* mult_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-PyObject* div_pyObj(PyObject* a, PyObject* b) {
+PyObj* div_pyObj(PyObj* a, PyObj* b) {
     debugPrint("runtime.c:div_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
 
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     if (a->type == INT && b->type == INT) {
         result->type = FLOAT;
         result->floatValue = (float) a->intValue / (float) b->intValue;
@@ -143,11 +143,11 @@ PyObject* div_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-PyObject* floorDiv_pyObj(PyObject* a, PyObject* b) {
+PyObj* floorDiv_pyObj(PyObj* a, PyObj* b) {
     debugPrint("runtime.c:floorDiv_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
 
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     if (a->type == INT && b->type == INT) {
         result->type = INT;
         result->intValue = a->intValue / b->intValue;
@@ -172,10 +172,10 @@ PyObject* floorDiv_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-PyObject* mod_pyObj(PyObject* a, PyObject* b) {
+PyObj* mod_pyObj(PyObj* a, PyObj* b) {
     debugPrint("runtime.c:mod_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     if (a->type == INT && b->type == INT) {
         result->type = INT;
         result->intValue = a->intValue % b->intValue;
@@ -200,10 +200,10 @@ PyObject* mod_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-PyObject* pow_pyObj(PyObject* a, PyObject* b) {
+PyObj* pow_pyObj(PyObj* a, PyObj* b) {
     debugPrint("runtime.c:pow_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     if (a->type == INT && b->type == INT) {
         if (b->intValue < 0) {
             result->type = FLOAT;
@@ -236,10 +236,10 @@ PyObject* pow_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-PyObject* bitAnd_pyObj(PyObject* a, PyObject* b) {
+PyObj* bitAnd_pyObj(PyObj* a, PyObj* b) {
     debugPrint("runtime.c:bitAnd_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     if (a->type == INT && b->type == INT) {
         result->type = INT;
         result->intValue = a->intValue & b->intValue;
@@ -252,10 +252,10 @@ PyObject* bitAnd_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-PyObject* bitOr_pyObj(PyObject* a, PyObject* b) {
+PyObj* bitOr_pyObj(PyObj* a, PyObj* b) {
     debugPrint("runtime.c:bitOr_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     if (a->type == INT && b->type == INT) {
         result->type = INT;
         result->intValue = a->intValue | b->intValue;
@@ -268,10 +268,10 @@ PyObject* bitOr_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-PyObject* bitXor_pyObj(PyObject* a, PyObject* b) {
+PyObj* bitXor_pyObj(PyObj* a, PyObj* b) {
     debugPrint("runtime.c:bitXor_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     if (a->type == INT && b->type == INT) {
         result->type = INT;
         result->intValue = a->intValue ^ b->intValue;
@@ -284,10 +284,10 @@ PyObject* bitXor_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-PyObject* lshift_pyObj(PyObject* a, PyObject* b) {
+PyObj* lshift_pyObj(PyObj* a, PyObj* b) {
     debugPrint("runtime.c:lshift_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     if (a->type == INT && b->type == INT) {
         result->type = INT;
         result->intValue = a->intValue << b->intValue;
@@ -300,10 +300,10 @@ PyObject* lshift_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-PyObject* rshift_pyObj(PyObject* a, PyObject* b) {
+PyObj* rshift_pyObj(PyObj* a, PyObj* b) {
     debugPrint("runtime.c:rshift_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     if (a->type == INT && b->type == INT) {
         result->type = INT;
         result->intValue = a->intValue >> b->intValue;
@@ -316,10 +316,10 @@ PyObject* rshift_pyObj(PyObject* a, PyObject* b) {
     return result;
 }
 
-PyObject* neg_pyObj(PyObject* obj) {
+PyObj* neg_pyObj(PyObj* obj) {
     debugPrint("runtime.c:neg_pyObj(obj: %p)\n", obj);
     debugPrint("obj type: %d\n", obj->type);
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     if (obj->type == INT) {
         result->type = INT;
         result->intValue = -obj->intValue;
@@ -337,10 +337,10 @@ PyObject* neg_pyObj(PyObject* obj) {
     return result;
 }
 
-PyObject* invert_pyObj(PyObject* obj) {
+PyObj* invert_pyObj(PyObj* obj) {
     debugPrint("runtime.c:invert_pyObj(obj: %p)\n", obj);
     debugPrint("obj type: %d\n", obj->type);
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     if (obj->type == INT) {
         result->type = INT;
         result->intValue = ~obj->intValue;
@@ -353,91 +353,89 @@ PyObject* invert_pyObj(PyObject* obj) {
     return result;
 }
 
-bool boolEval(PyObject* obj) {
-    debugPrint("runtime.c:boolEval(obj: %p)\n", obj);
+uint64_t unbox(PyObj* obj) {
+    debugPrint("runtime.c:unbox(obj: %p)\n", obj);
     debugPrint("obj type: %d\n", obj->type);
-    if (obj->type == BOOL) {
-        return obj->boolValue;
-    } else if(obj->type == INT) {
-        return obj->intValue != 0;
-    } else if(obj->type == FLOAT) {
-        return obj->floatValue != 0;
-    } else {
-        printf("TYPE NOT IMPLEMENTED!");
-        return false;
-    }
+    return obj->rawBits;
 }
 
-PyObject* createCopy(PyObject* obj) {
+bool boolCast(PyObj* obj) {
+    debugPrint("runtime.c:boolCast(obj: %p)\n", obj);
+    debugPrint("obj type: %d\n", obj->type);
+    // NOTE: Currently every implemented type's truthy rule matches C's rules, no extra checking needed.
+    // This might change later for other types or edge cases? (if PyObj gets pointers, definitely)
+    return obj->rawBits;
+}
+
+PyObj* createCopy(PyObj* obj) {
     debugPrint("runtime.c:createCopy(obj: %p)\n", obj);
-    PyObject* copy = malloc(sizeof(PyObject));
+    PyObj* copy = malloc(sizeof(PyObj));
     copy->type = obj->type;
-    copy->intValue = obj->intValue;
-    copy->floatValue = obj->floatValue;
-    copy->boolValue = obj->boolValue;
+    copy->rawBits = obj->rawBits;
     return copy;
 }
 
-PyObject* not_pyObj(PyObject* obj) {
+PyObj* not_pyObj(PyObj* obj) {
     debugPrint("runtime.c:not_pyObj(obj: %p)\n", obj);
     debugPrint("obj type: %d\n", obj->type);
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     result->type = BOOL;
-    result->boolValue = !boolEval(obj);
+    result->boolValue = !boolCast(obj);
     debugPrint("result: %p\n", result);
     return result;
 }
 
-PyObject* and_pyObj(PyObject* a, PyObject* b) {
+PyObj* and_pyObj(PyObj* a, PyObj* b) {
     debugPrint("runtime.c:and_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
     //TODO: Do we have to copy? Because pyObjects are actually variables??
     // x = a and b would make x and a point to the same pyObj?
     // That might not be a problem with primitives?
-    return boolEval(a) ? createCopy(b) : createCopy(a);
+    return boolCast(a) ? createCopy(b) : createCopy(a);
 }
 
-PyObject* or_pyObj(PyObject* a, PyObject* b) {
+PyObj* or_pyObj(PyObj* a, PyObj* b) {
     debugPrint("runtime.c:and_pyObj(a: %p, b: %p)\n", a, b);
     debugPrint("a type: %d, b: type: %d\n", a->type, b->type);
-    return boolEval(a) ? createCopy(a) : createCopy(b);
+    return boolCast(a) ? createCopy(a) : createCopy(b);
 }
 
-PyObject* boxInt(int value) {
+PyObj* boxInt(int value) {
     debugPrint("runtime.c:boxInt(value: %d)\n", value);
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     result->type = INT;
     result->intValue = value;
     return result;
 }
 
-PyObject* boxFloat(double value) {
+PyObj* boxFloat(double value) {
     debugPrint("runtime.c:boxFloat(value: %f)\n", value);
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     result->type = FLOAT;
     result->floatValue = value;
     return result;
 }
 
-PyObject* boxBool(bool value) {
+PyObj* boxBool(bool value) {
     debugPrint("runtime.c:boxBool(value: %d)\n", value);
-    PyObject* result = malloc(sizeof(PyObject));
+    PyObj* result = malloc(sizeof(PyObj));
     result->type = BOOL;
     result->boolValue = value;
     return result;
 }
 
-PyObject* createPyObject(int id) {
-    PyObject* result = malloc(sizeof(PyObject));
+PyObj* createPyObj(int id) {
+    debugPrint("runtime.c:createPyObj(id: %d)\n", id);
+    PyObj* result = malloc(sizeof(PyObj));
     insert(objectMap, id, result);
     return result;
 }
 
-PyObject* setPyObject_int(int id, int value) {
-    debugPrint("runtime.c:setPyObject_int(id: %d, value: %d)\n", id, value);
-    PyObject* obj = get(objectMap, id);
+PyObj* setPyObj_int(int id, int value) {
+    debugPrint("runtime.c:setPyObj_int(id: %d, value: %d)\n", id, value);
+    PyObj* obj = get(objectMap, id);
     if (obj == NULL) {
-        obj = createPyObject(id);
+        obj = createPyObj(id);
     }
     obj->intValue = value;
     obj->type = INT;
@@ -445,11 +443,11 @@ PyObject* setPyObject_int(int id, int value) {
     return obj;
 }
 
-PyObject* setPyObject_float(int id, double value) {
-    debugPrint("runtime.c:setPyObject_float(id: %d, value: %f)\n", id, value);
-    PyObject* obj = get(objectMap, id);
+PyObj* setPyObj_float(int id, double value) {
+    debugPrint("runtime.c:setPyObj_float(id: %d, value: %f)\n", id, value);
+    PyObj* obj = get(objectMap, id);
     if (obj == NULL) {
-        obj = createPyObject(id);
+        obj = createPyObj(id);
     }
     obj->floatValue = value;
     obj->type = FLOAT;
@@ -457,11 +455,11 @@ PyObject* setPyObject_float(int id, double value) {
     return obj;
 }
 
-PyObject* setPyObject_bool(int id, bool value) {
-    debugPrint("runtime.c:setPyObject_bool(id: %d, value: %d)\n", id, value);
-    PyObject* obj = get(objectMap, id);
+PyObj* setPyObj_bool(int id, bool value) {
+    debugPrint("runtime.c:setPyObj_bool(id: %d, value: %d)\n", id, value);
+    PyObj* obj = get(objectMap, id);
     if (obj == NULL) {
-        obj = createPyObject(id);
+        obj = createPyObj(id);
     }
     obj->boolValue = value;
     obj->type = BOOL;
@@ -469,13 +467,13 @@ PyObject* setPyObject_bool(int id, bool value) {
     return obj;
 }
 
-void storePyObject(PyObject* obj, int id) {
-    debugPrint("runtime.c:storePyObject(obj: %p, id: %d)\n", obj, id);
+void storePyObj(PyObj* obj, int id) {
+    debugPrint("runtime.c:storePyObj(obj: %p, id: %d)\n", obj, id);
     insert(objectMap, id, obj);
 }
 
-void printPyObject(PyObject* obj) {
-    debugPrint("runtime.c:printPyObject(obj: %p)\n", obj);
+void printPyObj(PyObj* obj) {
+    debugPrint("runtime.c:printPyObj(obj: %p)\n", obj);
     switch (obj->type) {
         case INT:
             printf("%d\n", obj->intValue);

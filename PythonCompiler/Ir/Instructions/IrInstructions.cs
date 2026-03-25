@@ -1,5 +1,4 @@
 using PythonCompiler.Assembly;
-using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
 
@@ -58,6 +57,13 @@ public class Box : IrInstruction
     public override string ToString()
     {
         return $"{Result} = box {Operand1} ({Type})";
+    }
+}
+
+public class Unbox : IrInstruction
+{
+    public Unbox(IRegister result, IRegister op) : base(IrOp.Unbox, op, result)
+    {
     }
 }
 

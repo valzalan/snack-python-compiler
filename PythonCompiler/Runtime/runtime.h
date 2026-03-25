@@ -1,6 +1,7 @@
 #ifndef RUNTIME_H
 #define RUNTIME_H
 #include <stdbool.h>
+#include <stdint.h>
 
 #include "linked_list.h"
 
@@ -15,15 +16,21 @@ enum PyType {
     STRING  // 3
 };
 
-//TODO: How do we make it into a "base" struct?
-typedef struct PyObject {
+//TODO: Maybe rename to PyLiteral or PyPrimitive?
+// I think this will only be used to just hold primitives. Or ptrs as well?
+typedef struct PyObj {
     enum PyType type;
-    int intValue;
-    double floatValue;
-    bool boolValue;
-} PyObject;
+    // The union means all these fields share the same 8 bytes of memory!
+    union {
+        int intValue;
+        double floatValue;
+        bool boolValue;
+        uint64_t rawBits; // Overlay to read the raw bits
+    };
+} PyObj;
 
-//TODO: Try to do these:? Not priority rn
+
+//TODO: Would this structure be better?
 // typedef struct PyIntObject {
 //     PyObject base;
 //     int value;
@@ -38,36 +45,38 @@ void startRuntime();
 void stopRuntime();
 
 //TODO: Maybe rename back to pyObj_add
-PyObject* add_pyObj(PyObject* a, PyObject* b);
-PyObject* sub_pyObj(PyObject* a, PyObject* b);
-PyObject* mult_pyObj(PyObject* a, PyObject* b);
-PyObject* div_pyObj(PyObject* a, PyObject* b);
-PyObject* floorDiv_pyObj(PyObject* a, PyObject* b);
-PyObject* mod_pyObj(PyObject* a, PyObject* b);
-PyObject* pow_pyObj(PyObject* a, PyObject* b);
-PyObject* bitAnd_pyObj(PyObject* a, PyObject* b);
-PyObject* bitOr_pyObj(PyObject* a, PyObject* b);
-PyObject* bitXor_pyObj(PyObject* a, PyObject* b);
-PyObject* lshift_pyObj(PyObject* a, PyObject* b);
-PyObject* rshift_pyObj(PyObject* a, PyObject* b);
+PyObj* add_pyObj(PyObj* a, PyObj* b);
+PyObj* sub_pyObj(PyObj* a, PyObj* b);
+PyObj* mult_pyObj(PyObj* a, PyObj* b);
+PyObj* div_pyObj(PyObj* a, PyObj* b);
+PyObj* floorDiv_pyObj(PyObj* a, PyObj* b);
+PyObj* mod_pyObj(PyObj* a, PyObj* b);
+PyObj* pow_pyObj(PyObj* a, PyObj* b);
+PyObj* bitAnd_pyObj(PyObj* a, PyObj* b);
+PyObj* bitOr_pyObj(PyObj* a, PyObj* b);
+PyObj* bitXor_pyObj(PyObj* a, PyObj* b);
+PyObj* lshift_pyObj(PyObj* a, PyObj* b);
+PyObj* rshift_pyObj(PyObj* a, PyObj* b);
 
-PyObject* neg_pyObj(PyObject* obj);
-PyObject* invert_pyObj(PyObject* obj);
-PyObject* not_pyObj(PyObject* obj);
-PyObject* and_pyObj(PyObject* a, PyObject* b);
-PyObject* or_pyObj(PyObject* a, PyObject* b);
+PyObj* neg_pyObj(PyObj* obj);
+PyObj* invert_pyObj(PyObj* obj);
+PyObj* not_pyObj(PyObj* obj);
+PyObj* and_pyObj(PyObj* a, PyObj* b);
+PyObj* or_pyObj(PyObj* a, PyObj* b);
 
-PyObject* boxInt(int value);
-PyObject* boxFloat(double value);
-PyObject* boxBool(bool value);
+PyObj* boxInt(int value);
+PyObj* boxFloat(double value);
+PyObj* boxBool(bool value);
+uint64_t unbox(PyObj* obj);
+bool boolCast(PyObj* obj);
 
-PyObject* createPyObject(int id);
-PyObject* setPyObject_int(int id, int value);
-PyObject* setPyObject_float(int id, double value);
-PyObject* setPyObject_bool(int id, bool value);
+PyObj* createPyObj(int id);
+PyObj* setPyObj_int(int id, int value);
+PyObj* setPyObj_float(int id, double value);
+PyObj* setPyObj_bool(int id, bool value);
 
-void storePyObject(PyObject* obj, int id);
-void printPyObject(PyObject* obj);
+void storePyObj(PyObj* obj, int id);
+void printPyObj(PyObj* obj);
 
 
 // List* createList(char* name);
