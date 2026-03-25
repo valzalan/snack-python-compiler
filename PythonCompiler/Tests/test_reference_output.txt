@@ -1,7 +1,11 @@
 ----- Printing -----
 hi
 1
+-1
 1.100000
+-1.100000
+1.000000
+0.001000
 True
 False
 10
@@ -79,13 +83,13 @@ int pow 1 exp:
 int pow negative exp:
 0.015625
 float pow:
-32.111446
+32.111441
 float pow negative exp:
 0.038406
 int, float pow:
 21.112127
 float, int pow:
-23.425602
+23.425600
 bit and:
 1
 bit or:
@@ -106,9 +110,9 @@ True
 (x or y) and (x and y):
 False
 float mod:
-1.099999
+1.100000
 float pow:
-26.037300
+26.037296
 ----- AugAssignment -----
 int +=
 2
@@ -123,7 +127,7 @@ float +=
 float -=
 1.200000
 float *=
-3.960001
+3.960000
 float /=
 1.800000
 var +=
