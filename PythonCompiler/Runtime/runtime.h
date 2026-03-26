@@ -8,12 +8,24 @@
 #define DEBUG false
 #define debugPrint(...) if(DEBUG) printf(__VA_ARGS__);
 
+//NOTE: Keep in sync with C# enum!
+enum Comparison
+{
+    EQ,
+    NOT_EQ,
+    LT,
+    LTE,
+    GT,
+    GTE,
+};
+
+//NOTE: Keep in sync with C# enum!
 enum PyType {
     NONE,
-    INT,    // 0
-    FLOAT,  // 1
-    BOOL,   // 2
-    STRING  // 3
+    INT,
+    FLOAT,
+    BOOL,
+    STRING
 };
 
 //TODO: Maybe rename to PyLiteral or PyPrimitive?
@@ -63,6 +75,8 @@ PyObj* invert_pyObj(PyObj* obj);
 PyObj* not_pyObj(PyObj* obj);
 PyObj* and_pyObj(PyObj* a, PyObj* b);
 PyObj* or_pyObj(PyObj* a, PyObj* b);
+
+uint64_t cmp_pyObj(enum Comparison cmp, PyObj* a, PyObj* b);
 
 PyObj* boxInt(int value);
 PyObj* boxFloat(double value);

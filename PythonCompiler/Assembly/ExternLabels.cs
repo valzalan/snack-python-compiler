@@ -44,6 +44,8 @@ public static class ExternLabels
     public static Label And = new("_and_pyObj");
     public static Label Or = new("_or_pyObj");
 
+    public static Label Compare = new("_cmp_pyObj");
+
     public static Label PrintPyObject = new("_printPyObj");
 
     // public static Label CreateList = new("_createList");

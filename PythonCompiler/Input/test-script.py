@@ -1,12 +1,19 @@
+x = 2
+y = 2
+if x >= y:
+    print("true")
+else:
+    print("false")
+
+
 # x = -0.0
 # if x:
 #     print("FAIL: -0.0 true")
 # else:
 #     print("-0.0 false")
 
-
-for i in range(10):
-    print(i)
+# for i in range(10):
+#     print(i)
 # a = True
 # x = not a
 # print("not True:")

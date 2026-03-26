@@ -282,6 +282,9 @@ public class CodeGenerator
             case IrOp.Fcmp:
                 GenFcmp((Fcmp) ir);
                 break;
+            case IrOp.Rcmp:
+                GenRcmp((Rcmp) ir);
+                break;
             case IrOp.Brif:
                 GenBrif((Brif) ir);
                 break;
@@ -678,6 +681,15 @@ public class CodeGenerator
         // Materialize a boolean value from those flags
         var condition = ir.Comparison.ToConditionCode(true, false);
         Emit(new Setcc(condition, ir.Result));
+    }
+
+    private void GenRcmp(Rcmp ir)
+    {
+        Emit(new Mov(Registers.RDI, (int) ir.Comparison));
+        Emit(new Mov(Registers.RSI, ir.Operand1));
+        Emit(new Mov(Registers.RDX, ir.Operand2));
+        Emit(new Call(ExternLabels.Compare));
+        Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     private void GenConvert(Ir.Convert convert)

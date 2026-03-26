@@ -75,7 +75,7 @@ public enum IrOp
 
     Cmp,
     Fcmp,
-    Ucmp,
+    Rcmp,
 
     Ret,
     Convert,

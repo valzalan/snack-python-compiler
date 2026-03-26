@@ -1,12 +1,8 @@
 namespace PythonCompiler.Ir;
 
+//NOTE: Keep in sync with runtime!
 public enum PyType
 {
-    // C enum:
-    // INT,    // 0
-    // FLOAT,  // 1
-    // BOOL,   // 2
-    // STRING  // 3
     None,
     Int,
     Float,

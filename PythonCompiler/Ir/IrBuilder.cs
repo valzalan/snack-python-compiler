@@ -501,9 +501,28 @@ public class IrBuilder
         }
 
         var isFloat = leftType == PyType.Float || rightType == PyType.Float;
+
+        var isUnknown = leftType == PyType.Unknown || rightType == PyType.Unknown;
+        if (isUnknown && leftType != PyType.Unknown)
+        {
+            var reg = new VirtualRegister(PyType.Unknown);
+            Emit(new Box(reg, leftReg, leftType));
+            leftReg = reg;
+        }
+        if (isUnknown && rightType != PyType.Unknown)
+        {
+            var reg = new VirtualRegister(PyType.Unknown);
+            Emit(new Box(reg, rightReg, rightType));
+            rightReg = reg;
+        }
+
         var cond = compare.Operators[0].ToComparison();
 
-        if (isFloat)
+        if (isUnknown)
+        {
+            Emit(new Rcmp(cond, result, leftReg, rightReg));
+        }
+        else if (isFloat)
         {
             Emit(new Fcmp(cond, result, leftReg, rightReg));
         }

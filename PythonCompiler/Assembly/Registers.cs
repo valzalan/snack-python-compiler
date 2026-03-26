@@ -129,7 +129,7 @@ public static class Registers
     // StackPointer: Points to the top of the current stack frame
     // %rsp %esp %sp %spl
     // public static Register RSP = new("rsp", 8);
-    public static Register RSP = new Register(GprRegisters.Rsp, Size.Qword);
+    public static Register RSP => new Register(GprRegisters.Rsp, Size.Qword);
 
     // public static Register ESP = new("esp", 4);
     // public static Register SP = new("sp", 2);
@@ -138,7 +138,7 @@ public static class Registers
     // Return
     // %rax %eax %ax %al
     // public static Register RAX = new("rax", 8, isVolatile: true);
-    public static Register RAX = new Register(GprRegisters.Rax, Size.Qword, true);
+    public static Register RAX => new Register(GprRegisters.Rax, Size.Qword, true);
 
     // public static Register EAX => new("eax", 4, isVolatile: true);
     // public static Register AX => new("ax", 2, isVolatile: true);

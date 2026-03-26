@@ -353,6 +353,96 @@ PyObj* invert_pyObj(PyObj* obj) {
     return result;
 }
 
+bool eq_pyObj(PyObj* a, PyObj* b) {
+    switch (a->type) {
+        case INT:
+            return a->intValue == b->intValue;
+        case FLOAT:
+            return a->floatValue == b->floatValue;
+        case BOOL:
+            return a->boolValue == b->boolValue;
+        default:
+            printf("RUNTIME ERROR: Not yet implemented!\n");
+            return false;
+    }
+}
+
+bool lt_pyObj(PyObj* a, PyObj* b) {
+    switch (a->type) {
+        case INT:
+            return a->intValue < b->intValue;
+        case FLOAT:
+            return a->floatValue < b->floatValue;
+        case BOOL:
+            return a->boolValue < b->boolValue;
+        default:
+            printf("RUNTIME ERROR: Not yet implemented!\n");
+        return false;
+    }
+}
+
+bool lte_pyObj(PyObj* a, PyObj* b) {
+    switch (a->type) {
+        case INT:
+            return a->intValue <= b->intValue;
+        case FLOAT:
+            return a->floatValue <= b->floatValue;
+        case BOOL:
+            return a->boolValue <= b->boolValue;
+        default:
+            printf("RUNTIME ERROR: Not yet implemented!\n");
+        return false;
+    }
+}
+
+bool gt_pyObj(PyObj* a, PyObj* b) {
+    switch (a->type) {
+        case INT:
+            return a->intValue > b->intValue;
+        case FLOAT:
+            return a->floatValue > b->floatValue;
+        case BOOL:
+            return a->boolValue > b->boolValue;
+        default:
+            printf("RUNTIME ERROR: Not yet implemented!\n");
+        return false;
+    }
+}
+
+bool gte_pyObj(PyObj* a, PyObj* b) {
+    switch (a->type) {
+        case INT:
+            return a->intValue >= b->intValue;
+        case FLOAT:
+            return a->floatValue >= b->floatValue;
+        case BOOL:
+            return a->boolValue >= b->boolValue;
+        default:
+            printf("RUNTIME ERROR: Not yet implemented!\n");
+        return false;
+    }
+}
+
+uint64_t cmp_pyObj(enum Comparison cmp, PyObj* a, PyObj* b) {
+    switch (cmp) {
+        case EQ:
+            return eq_pyObj(a, b);
+        case NOT_EQ:
+            return !eq_pyObj(a, b);
+        case LT:
+            return lt_pyObj(a, b);
+        case LTE:
+            return lte_pyObj(a, b);
+        case GT:
+            return gt_pyObj(a, b);
+        case GTE:
+            return gte_pyObj(a, b);
+        default:
+            printf("RUNTIME ERROR: Invalid Comparison value!\n");
+            return false;
+    }
+}
+
 uint64_t unbox(PyObj* obj) {
     debugPrint("runtime.c:unbox(obj: %p)\n", obj);
     debugPrint("obj type: %d\n", obj->type);
