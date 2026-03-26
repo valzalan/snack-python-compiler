@@ -4,16 +4,15 @@ namespace PythonCompiler.Ir;
 
 public class Fcmp : IrInstruction
 {
-    public Fcmp(Condition condition, IRegister result, IOperand operand1, IOperand operand2) : base(IrOp.Fcmp, operand1, operand2, result)
+    public Fcmp(Comparison comparison, IRegister result, IOperand operand1, IOperand operand2) : base(IrOp.Fcmp, operand1, operand2, result)
     {
-        Condition = condition;
+        Comparison = comparison;
     }
 
-    //TODO: Maybe shouldn't use asm condition code here, not every cc is applicable for this ir.
-    public Condition Condition;
+    public Comparison Comparison;
 
     public override string ToString()
     {
-        return $"{Result} = fcmp {Condition.ToString().ToLower()}, {Operand1}, {Operand2}";
+        return $"{Result} = fcmp {Comparison.ToString().ToLower()}, {Operand1}, {Operand2}";
     }
 }

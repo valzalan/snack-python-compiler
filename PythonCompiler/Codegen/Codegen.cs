@@ -58,25 +58,25 @@ public class CodeGenerator
     
     public void Emit(AsmOp op)
     {
-        var instr = Extensions.CreateInstruction(op);
+        var instr = Util.CreateInstruction(op);
         Emit(instr);
     }
 
     public void Emit(AsmOp op, IOperand operand)
     {
-        var instr = Extensions.CreateInstruction(op, operand);
+        var instr = Util.CreateInstruction(op, operand);
         Emit(instr);
     }
 
     public void Emit(AsmOp op, IOperand operand1, IOperand operand2)
     {
-        var instr = Extensions.CreateInstruction(op, operand1, operand2);
+        var instr = Util.CreateInstruction(op, operand1, operand2);
         Emit(instr);
     }
     
     public void Emit(AsmOp op, IOperand operand1, int imm)
     {
-        var instr = Extensions.CreateInstruction(op, operand1, new ImmOperand<int>(imm));
+        var instr = Util.CreateInstruction(op, operand1, new ImmOperand<int>(imm));
         Emit(instr);
     }
 
@@ -610,14 +610,14 @@ public class CodeGenerator
             var arg = call.Arguments[i];
             var type = call.ArgumentTypes[i];
             var argReg = Registers.GetArgRegister(i, type.ToAsmType());
-            var movOp = Extensions.GetMoveOp(type);
+            var movOp = Util.GetMoveOp(type);
             Emit(movOp, argReg, arg);
         }
         Emit(new Call(call.Label));
         if (!call.IsVoid)
         {
             var retReg = Registers.GetRetRegister(call.ResultType!.Value.ToAsmType());
-            var movOp = Extensions.GetMoveOp(call.ResultType!.Value);
+            var movOp = Util.GetMoveOp(call.ResultType!.Value);
             Emit(movOp, call.Result!, retReg);
         }
     }
@@ -662,20 +662,22 @@ public class CodeGenerator
     // movss   xmm0, DWORD PTR [rbp-16]
     // ucomiss xmm0, DWORD PTR [rbp-12]
     // je      .L4
-    private void GenCmp(Ir.Cmp irCmp)
+    private void GenCmp(Ir.Cmp ir)
     {
         // Emit a comparison that sets flags
-        Emit(new Cmp(irCmp.Operand1, irCmp.Operand2));
+        Emit(new Cmp(ir.Operand1, ir.Operand2));
         // Materialize a boolean value from those flags
-        Emit(new Setcc(irCmp.Condition, irCmp.Result));
+        var condition = ir.Comparison.ToConditionCode(false, false);
+        Emit(new Setcc(condition, ir.Result));
     }
 
-    private void GenFcmp(Fcmp fcmp)
+    private void GenFcmp(Fcmp ir)
     {
         // Emit a comparison that sets flags
-        Emit(new Comisd(fcmp.Operand1, fcmp.Operand2));
+        Emit(new Comisd(ir.Operand1, ir.Operand2));
         // Materialize a boolean value from those flags
-        Emit(new Setcc(fcmp.Condition, fcmp.Result));
+        var condition = ir.Comparison.ToConditionCode(true, false);
+        Emit(new Setcc(condition, ir.Result));
     }
 
     private void GenConvert(Ir.Convert convert)
@@ -726,7 +728,7 @@ public class CodeGenerator
         else if (load.Operand1 is Variable variable)
         {
             var slot = StackFrame.GetLocalSlot(variable.Name);
-            var movOp = Extensions.GetMoveOp(load.Type);
+            var movOp = Util.GetMoveOp(load.Type);
             Emit(movOp, reg, slot);
         }
         else

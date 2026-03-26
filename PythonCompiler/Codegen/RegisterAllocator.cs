@@ -263,8 +263,8 @@ public class RegisterAllocator
                         if (instr.Defs.Contains(vreg1.Id) && !_stackFrame.HasSpillSlot(vreg1.Id))
                         {
                             var slot = _stackFrame.CreateSpill(vreg1.Id, vreg1.Size);
-                            var moveOp = Extensions.GetMoveOp(vreg1.Type);
-                            var storeInstr = Extensions.CreateInstruction(moveOp, slot, vreg1);
+                            var moveOp = Util.GetMoveOp(vreg1.Type);
+                            var storeInstr = Util.CreateInstruction(moveOp, slot, vreg1);
                             block.Insert(i + 1, storeInstr);
                             i++;
                         }
@@ -272,8 +272,8 @@ public class RegisterAllocator
                         {
                             var slot = _stackFrame.GetSpillSlot(vreg1.Id);
                             var temp = new VirtualRegister(vreg1.Type);
-                            var moveOp = Extensions.GetMoveOp(vreg1.Type);
-                            var loadInstr = Extensions.CreateInstruction(moveOp, temp, slot);
+                            var moveOp = Util.GetMoveOp(vreg1.Type);
+                            var loadInstr = Util.CreateInstruction(moveOp, temp, slot);
                             block.Insert(i, loadInstr);
                             instr.Operand1 = temp;
                             i++;
@@ -288,8 +288,8 @@ public class RegisterAllocator
                         if (instr.Defs.Contains(vreg2.Id) && !_stackFrame.HasSpillSlot(vreg2.Id))
                         {
                             var slot = _stackFrame.CreateSpill(vreg2.Id, vreg2.Size);
-                            var moveOp = Extensions.GetMoveOp(vreg2.Type);
-                            var storeInstr = Extensions.CreateInstruction(moveOp, slot, vreg2);
+                            var moveOp = Util.GetMoveOp(vreg2.Type);
+                            var storeInstr = Util.CreateInstruction(moveOp, slot, vreg2);
                             block.Insert(i + 1, storeInstr);
                             i++;
                         }
@@ -297,8 +297,8 @@ public class RegisterAllocator
                         {
                             var slot = _stackFrame.GetSpillSlot(vreg2.Id);
                             var temp = new VirtualRegister(vreg2.Type);
-                            var moveOp = Extensions.GetMoveOp(vreg2.Type);
-                            var loadInstr = Extensions.CreateInstruction(moveOp, temp, slot);
+                            var moveOp = Util.GetMoveOp(vreg2.Type);
+                            var loadInstr = Util.CreateInstruction(moveOp, temp, slot);
                             block.Insert(i, loadInstr);
                             instr.Operand2 = temp;
                             i++;

@@ -4,16 +4,15 @@ namespace PythonCompiler.Ir;
 
 public class Cmp : IrInstruction
 {
-    public Cmp(Condition condition, IRegister result, IOperand operand1, IOperand operand2) : base(IrOp.Cmp, operand1, operand2, result)
+    public Cmp(Comparison comparison, IRegister result, IOperand operand1, IOperand operand2) : base(IrOp.Cmp, operand1, operand2, result)
     {
-        Condition = condition;
+        Comparison = comparison;
     }
 
-    //TODO: Maybe shouldn't use asm condition code here, not every cc is applicable for this ir.
-    public Condition Condition;
+    public Comparison Comparison;
 
     public override string ToString()
     {
-        return $"{Result} = cmp {Condition.ToString().ToLower()}, {Operand1}, {Operand2}";
+        return $"{Result} = cmp {Comparison.ToString().ToLower()}, {Operand1}, {Operand2}";
     }
 }

@@ -40,7 +40,7 @@ public class MachineBasicBlock : IOperand
 
     public void Emit(AsmOp op, IOperand? operand1 = null, IOperand? operand2 = null)
     {
-        var instr = Extensions.CreateInstruction(op, operand1, operand2);
+        var instr = Util.CreateInstruction(op, operand1, operand2);
         Emit(instr);
     }
 
@@ -52,7 +52,7 @@ public class MachineBasicBlock : IOperand
     //TODO: Might be a bit confusing from call site perspective
     public void Insert(int index, AsmOp op, IOperand? operand1 = null, IOperand? operand2 = null)
     {
-        var instr = Extensions.CreateInstruction(op, operand1, operand2);
+        var instr = Util.CreateInstruction(op, operand1, operand2);
         Insert(index, instr);
     }
 

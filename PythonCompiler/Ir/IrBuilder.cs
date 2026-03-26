@@ -91,7 +91,7 @@ public class IrBuilder
 
     public void Emit(IrOp op, IRegister result, IOperand operand1, IOperand operand2)
     {
-        var instr = Extensions.CreateIrInstruction(op, result, operand1, operand2);
+        var instr = Util.CreateIrInstruction(op, result, operand1, operand2);
         Emit(instr);
     }
 
@@ -371,7 +371,7 @@ public class IrBuilder
 
         SetCurrentBlock(testBlock);
         var res = new VirtualRegister(PyType.Boolean);
-        Emit(new Cmp(Condition.Less, res, incReg, new ImmOperand<int>(0)));
+        Emit(new Cmp(Comparison.Lt, res, incReg, new ImmOperand<int>(0)));
         Emit(new Brif(res, decBlock, incBlock));
         CloseCurrentBlock();
 
@@ -379,14 +379,14 @@ public class IrBuilder
         SetCurrentBlock(incBlock);
         var res2 = new VirtualRegister(PyType.Boolean);
         var loopReg2 = Load(loopVarName);
-        Emit(new Cmp(Condition.Less, res2, loopReg2, endReg));
+        Emit(new Cmp(Comparison.Lt, res2, loopReg2, endReg));
         Emit(new Brif(res2, bodyBlock, endBlock));
         CloseCurrentBlock();
 
         SetCurrentBlock(decBlock);
         var res3 = new VirtualRegister(PyType.Boolean);
         var loopReg3 = Load(loopVarName);
-        Emit(new Cmp(Condition.Greater, res3, loopReg3, endReg));
+        Emit(new Cmp(Comparison.Gt, res3, loopReg3, endReg));
         Emit(new Brif(res3, bodyBlock, endBlock));
         CloseCurrentBlock();
 
@@ -501,7 +501,7 @@ public class IrBuilder
         }
 
         var isFloat = leftType == PyType.Float || rightType == PyType.Float;
-        var cond = compare.Operators[0].ToConditionCode(isFloat, false);
+        var cond = compare.Operators[0].ToComparison();
 
         if (isFloat)
         {
