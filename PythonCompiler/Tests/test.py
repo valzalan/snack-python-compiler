@@ -370,6 +370,13 @@ x = True
 if x:
     print("var true")
 
+# TODO: Add more if tests like this with ints and floats and zeroes
+# x = -0.0
+# if x:
+#     print("FAIL: -0.0 true")
+# else:
+#     print("-0.0 false")
+
 x = False
 y = True
 if x:
