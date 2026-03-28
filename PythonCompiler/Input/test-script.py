@@ -1,10 +1,37 @@
-x = 2
-y = 2
-if x >= y:
-    print("true")
-else:
-    print("false")
 
+
+def func2(n1):
+    res = n1 + 1
+    return res
+
+def func3(n1, n2):
+    res = func2(n1) + n2
+    return res
+
+print("nested function calls to check proper stack frames:")
+print(func3(1, 1))
+
+
+
+# def func1(n1, n2, n3):
+#     return n1 + n2 + n3
+#
+# print("simple function:")
+# print(func1(1, 2, 3))
+
+
+# for i in range(-10, 0):
+#     print(i)
+
+# for i in range(10):
+#     print(i)
+
+# x = 2
+# y = 2
+# if x >= y:
+#     print("true")
+# else:
+#     print("false")
 
 # x = -0.0
 # if x:
@@ -12,8 +39,6 @@ else:
 # else:
 #     print("-0.0 false")
 
-# for i in range(10):
-#     print(i)
 # a = True
 # x = not a
 # print("not True:")

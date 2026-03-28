@@ -524,7 +524,10 @@ def factorial(num):
     f = 1
     for i in range(1, num + 1):
         f *= i
-    print("The factorial of", num, "is", f)
+    print("The factorial of")
+    print(num)
+    print("is")
+    print(f)
 
 factorial(6)
 
