@@ -2,12 +2,10 @@
 #define LINKED_LIST_H
 #include <stdbool.h>
 
+#include "runtime.h"
+
 typedef struct Node {
-    int pyType;
-    int intData;
-    float floatData;
-    int boolData;
-    // void* nonPrimitiveData?
+    PyObj* data;
     struct Node* next;
     struct Node* prev;
 } Node;
@@ -18,7 +16,7 @@ typedef struct List
     Node* head;
 } List;
 
-Node* createNode(int pyType, int intData, float floatData, int boolData);
+Node* createNode(PyObj* pyObj);
 Node* getItemAt(List* list, int index);
 
 void insertAtBeginning(List* list, Node* newNode);

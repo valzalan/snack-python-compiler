@@ -4,17 +4,11 @@
 
 #include "runtime.h"
 
-// TODO: use type enum and void pointers for data? Use struct with type enum AND void pointer?
-// Would void pointers work? why wouldnt it
-
-Node* createNode(int pyType, int intData, float floatData, int boolData)
+Node* createNode(PyObj* pyObj)
 {
-    debugPrint("linked_list.c:createNode(pyType: %d, intData: %d, floatData: %f, boolData: %d)\n", pyType, intData, floatData, boolData);
+    debugPrint("linked_list.c:createNode(pyObj: %p)\n", pyObj);
     Node* newNode = malloc(sizeof(Node));
-    newNode->pyType = pyType;
-    newNode->intData = intData;
-    newNode->floatData = floatData;
-    newNode->boolData = boolData;
+    newNode->data = pyObj;
     newNode->next = NULL;
     newNode->prev = NULL;
     return newNode;
@@ -196,7 +190,7 @@ void printLinkedList(Node* head)
     printf("linked_list.c:printList\n");
     Node* temp = head;
     while (temp != NULL) {
-        printf("(%d, %f), ", temp->intData, temp->floatData);
+        printf("(%p), ", temp->data);
         temp = temp->next;
     }
     printf("\n");
