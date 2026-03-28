@@ -301,20 +301,26 @@ public class CodeGenerator
 
     public void GenBox(Box ir)
     {
-        if (ir.Type == PyType.Int)
+        switch (ir.Type)
         {
-            Emit(new Mov(Registers.RDI, ir.Operand1));
-            Emit(new Call(ExternLabels.BoxInt));
-        }
-        else if (ir.Type == PyType.Float)
-        {
-            Emit(new Movsd(Registers.Xmm0, ir.Operand1));
-            Emit(new Call(ExternLabels.BoxFloat));
-        }
-        else if (ir.Type == PyType.Boolean)
-        {
-            Emit(new Mov(Registers.RDI, ir.Operand1));
-            Emit(new Call(ExternLabels.BoxBool));
+            case PyType.Int:
+                Emit(new Mov(Registers.RDI, ir.Operand1));
+                Emit(new Call(ExternLabels.BoxInt));
+                break;
+            case PyType.Float:
+                Emit(new Movsd(Registers.Xmm0, ir.Operand1));
+                Emit(new Call(ExternLabels.BoxFloat));
+                break;
+            case PyType.Boolean:
+                Emit(new Mov(Registers.RDI, ir.Operand1));
+                Emit(new Call(ExternLabels.BoxBool));
+                break;
+            case PyType.String:
+                Emit(new Mov(Registers.RDI, ir.Operand1));
+                Emit(new Call(ExternLabels.BoxString));
+                break;
+            default:
+                throw new NotImplementedException();
         }
 
         Emit(new Mov(ir.Result, Registers.RAX));
@@ -606,22 +612,33 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
+    private Dictionary<string, Label> _builtinFunctions = new()
+    {
+        {"print", ExternLabels.Print}
+    };
+
     private void GenCall(Ir.Call call)
     {
+        //TODO: Spill remaining
         for (var i = 0; i < call.Arguments.Count; i++)
         {
             var arg = call.Arguments[i];
-            var type = call.ArgumentTypes[i];
-            var argReg = Registers.GetArgRegister(i, type.ToAsmType());
-            var movOp = Util.GetMoveOp(type);
-            Emit(movOp, argReg, arg);
+            var argReg = Registers.GetArgRegister(i, AsmType.Pointer);
+            Emit(new Mov(argReg, arg));
         }
-        Emit(new Call(call.Label));
+
+        if (_builtinFunctions.ContainsKey(call.FunctionName))
+        {
+            Emit(new Call(_builtinFunctions[call.FunctionName]));
+        }
+        else
+        {
+            Emit(new Call(call.FunctionName));
+        }
+
         if (!call.IsVoid)
         {
-            var retReg = Registers.GetRetRegister(call.ResultType!.Value.ToAsmType());
-            var movOp = Util.GetMoveOp(call.ResultType!.Value);
-            Emit(movOp, call.Result!, retReg);
+            Emit(new Mov(call.Result!, Registers.RAX));
         }
     }
 
@@ -779,10 +796,10 @@ public class CodeGenerator
         else if (store.Type == PyType.Unknown)
         {
             Emit(new Mov(slot, store.Operand1));
-            Emit(new Mov(Registers.RDI, store.Operand1));
-            Emit(new Mov(Registers.RSI, store.Variable.Id));
-            //TODO: Is this really needed?
-            Emit(new Call(ExternLabels.StorePyObject));
+            // Emit(new Mov(Registers.RDI, store.Operand1));
+            // Emit(new Mov(Registers.RSI, store.Variable.Id));
+            //TODO: Is this really needed? probably
+            // Emit(new Call(ExternLabels.StorePyObject));
         }
         else
         {

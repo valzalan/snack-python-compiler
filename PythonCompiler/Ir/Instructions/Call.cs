@@ -1,64 +1,39 @@
 using PythonCompiler.Assembly;
-using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
 
 public class Call : IrInstruction
 {
-    public Call(Label label) : base(IrOp.Call)
+    public Call(string name) : base(IrOp.Call)
     {
         IsVoid = true;
-        Label = label;
+        FunctionName = name;
     }
 
-    public Call(Label label, List<IRegister> args, List<PyType> argTypes) : base(IrOp.Call)
+    public Call(string name, List<IRegister> args, IRegister? result) : base(IrOp.Call, result)
     {
-        IsVoid = true;
-        Label = label;
+        IsVoid = result == null;
+        FunctionName = name;
         Arguments.AddRange(args);
-        ArgumentTypes.AddRange(argTypes);
     }
 
-    //TODO: Maybe IOperand args?
-    public Call(Label label, IRegister result, PyType resultType, List<IRegister> args, List<PyType> argTypes) : base(IrOp.Call, result)
+    public Call(Label label) : this(label.Name)
     {
-        IsVoid = false;
-        ResultType = resultType;
-        Label = label;
-        Arguments.AddRange(args);
-        ArgumentTypes.AddRange(argTypes);
     }
 
-    public PyType? ResultType;
+    public Call(Label label, List<IRegister> args, IRegister? result) : this(label.Name, args, result)
+    {
+    }
 
     public bool IsVoid;
-    //TODO: Should it be a label?
-    // public string FunctionName;
-    public Label Label;
+    public string FunctionName;
     public List<IRegister> Arguments = [];
-    public List<PyType> ArgumentTypes = [];
 
     public override string ToString()
     {
-        var argStr = "(";
-        for (var i = 0; i < Arguments.Count; i++)
-        {
-            var type = ArgumentTypes[i];
-            var op = Arguments[i];
-            argStr += $"{type.ToString().ToLower()} {op}";
-            if (Arguments.Count > 1 && i != Arguments.Count - 1)
-            {
-                argStr += ", ";
-            }
-        }
-        argStr += ")";
-
-        if (IsVoid)
-        {
-            return $"call void {Label.Name}{argStr}";
-        }
-
-        var resType = ResultType.ToString()!.ToLower();
-        return $"{Result} = call {resType} {Label.Name}{argStr}";
+        var argStr = $"({string.Join(", ", Arguments)})";
+        return IsVoid ?
+            $"call {FunctionName}{argStr}" :
+            $"{Result} = call {FunctionName}{argStr}";
     }
 }

@@ -4,13 +4,6 @@ namespace PythonCompiler.Assembly;
 
 public static class ExternLabels
 {
-    public static Label Print = new("print");
-    public static Label PrintInt = new("printInt");
-    public static Label PrintBool = new("printBool");
-    public static Label PrintFloat = new("printFloat");
-    public static Label PrintChar = new("printChar");
-    public static Label PrintUnknown = new("printUnknown");
-
     public static Label StartRuntime = new("_startRuntime");
     public static Label StopRuntime = new("_stopRuntime");
 
@@ -22,6 +15,7 @@ public static class ExternLabels
     public static Label BoxInt = new("_boxInt");
     public static Label BoxFloat = new("_boxFloat");
     public static Label BoxBool = new("_boxBool");
+    public static Label BoxString = new("_boxString");
     public static Label Unbox = new("_unbox");
     public static Label BoolCast = new("_boolCast");
 
@@ -46,27 +40,7 @@ public static class ExternLabels
 
     public static Label Compare = new("_cmp_pyObj");
 
-    public static Label PrintPyObject = new("_printPyObj");
-
-    // public static Label CreateList = new("_createList");
-    //
-    // public static Label AppendListItem_int = new("_appendListItem_int");
-    // public static Label AppendListItem_float = new("_appendListItem_float");
-    // public static Label AppendListItem_bool = new("_appendListItem_bool");
-    //
-    // public static Label SetListItem_int = new("_setListItem_int");
-    // public static Label SetListItem_float = new("_setListItem_float");
-    // public static Label SetListItem_bool = new("_setListItem_bool");
-    //
-    // public static Label GetListItem_int = new("_getListItem_int");
-    // public static Label GetListItem_float = new("_getListItem_float");
-    // public static Label GetListItem_bool = new("_getListItem_bool");
-    // public static Label GetListItem_unknown = new("_getListItem_unknown");
-    //
-    // public static Label SetListItemType = new("_setListItemType");
-    // public static Label GetListItemType = new("_getListItemType");
-
-    public static Label CppTest = new("_myCppFunction");
+    public static Label Print = new("_printPyObj");
 
     public static List<Label> GetAllLabels()
     {

@@ -1,5 +1,4 @@
 using System.Globalization;
-using PyType = PythonCompiler.Ir.PyType;
 
 namespace PythonCompiler.Assembly;
 
@@ -126,25 +125,4 @@ public static class AssemblyEmitter
     }
 
     public static string GetDataDeclaration(int value, string name) =>    $"    {name}: dd {value}\n";
-
-    public static Label GetPrintLabelForType(PyType type)
-    {
-        switch (type)
-        {
-            case PyType.Int:
-                return ExternLabels.PrintInt;
-            case PyType.Float:
-                return ExternLabels.PrintFloat;
-            case PyType.Boolean:
-                return ExternLabels.PrintBool;
-            case PyType.String:
-                return ExternLabels.Print;
-            // case PyType.Double:
-            //     break;
-            // case PyType.List:
-            //     break;
-            default:
-                throw new NotImplementedException();
-        }
-    }
 }

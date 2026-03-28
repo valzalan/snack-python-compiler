@@ -37,6 +37,7 @@ typedef struct PyObj {
         int intValue;
         double floatValue;
         bool boolValue;
+        char* stringValue;
         uint64_t rawBits; // Overlay to read the raw bits
     };
 } PyObj;
@@ -81,6 +82,7 @@ uint64_t cmp_pyObj(enum Comparison cmp, PyObj* a, PyObj* b);
 PyObj* boxInt(int value);
 PyObj* boxFloat(double value);
 PyObj* boxBool(bool value);
+PyObj* boxString(char* value);
 uint64_t unbox(PyObj* obj);
 uint64_t boolCast(PyObj* obj);
 

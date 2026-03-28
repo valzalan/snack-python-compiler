@@ -1,5 +1,4 @@
 using PythonCompiler.Assembly;
-using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
 
@@ -315,8 +314,6 @@ public class IrBuilder
     //TODO: Float types?
     public void GenLoop(List<Node> body, string loopVarName, RangeValues range)
     {
-        //TODO: Decrement still not working! RangeValue needs a -1 in incr.
-
         var testBlock = new BasicBlock()
         {
             Label = Context.GetNewLocalLabel()
@@ -410,11 +407,11 @@ public class IrBuilder
         {
             var boxedEndReg = new VirtualRegister(endType);
             Emit(new Box(boxedEndReg, endReg, endType));
-            Emit(new Rcmp(Comparison.Lt, res3, loopReg3, boxedEndReg));
+            Emit(new Rcmp(Comparison.Gt, res3, loopReg3, boxedEndReg));
         }
         else
         {
-            Emit(new Rcmp(Comparison.Lt, res3, loopReg3, endReg));
+            Emit(new Rcmp(Comparison.Gt, res3, loopReg3, endReg));
         }
         Emit(new Brif(res3, bodyBlock, endBlock));
         CloseCurrentBlock();
@@ -553,93 +550,26 @@ public class IrBuilder
     
     public IRegister BuildCall(PythonAst.Call callNode, IRegister? result = null)
     {
-        if (callNode.Func is Name name)
+        var name = callNode.Func as Name;
+        var args = new List<IRegister>();
+        for (var i = 0; i < callNode.Args.Count; i++)
         {
-            switch (name.Id)
-            {
-                case "print":
-                {
-                    //TODO: Handle multiple args, but NOT with separate print calls. Should build an output string and print that once instead
-                    foreach (var node in callNode.Args)
-                    {
-                        BuildPrint(node);
-                    }
-                    break;
-                }
-                default:
-                {
-                    var args = new List<IRegister>();
-                    var argTypes = new List<PyType>();
-                    for (var i = 0; i < callNode.Args.Count; i++)
-                    {
-                        var argNode = callNode.Args[i];
-                        var reg = LoadNode(argNode);
-                        args.Add(reg);
-                        var type = argNode.GetNodeType(Scope);
-                        argTypes.Add(type);
-                    }
+            var argNode = callNode.Args[i];
+            var reg = LoadNode(argNode, null, true);
+            args.Add(reg);
+        }
 
-                    if (result == null)
-                    {
-                        Emit(new Call(new Label(name.Id), args, argTypes));
-                    }
-                    else
-                    {
-                        Emit(new Call(new Label(name.Id), result, PyType.Int, args, argTypes));
-                    }
-                    return result;
-                }
-            }
-        }
-        else
-        {
-            throw new NotImplementedException();
-        }
-        return null;
-    }
-    
-    public void BuildPrint(Node node)
-    {
-        var type = node.GetNodeType(Scope);
-        
-        if (type != PyType.Unknown)
-        {
-            var argReg = LoadNode(node);
-            var label = AssemblyEmitter.GetPrintLabelForType(type);
-            Emit(new Call(label, [argReg], [type]));
-        }
-        else if(node is Subscript subscript)
-        {
-            //TODO: Should store whole context in runtime too. Then have a print call, add variable name as argument, get type and print in runtime?
-            
-            // var name = subscript.Value.GetName();
-            //
-            // //TODO: Valszeg kell majd egy LoadNodeType, ami ezt csinálja minden node-ra
-            // LoadNode(subscript.Slice, Registers.GetArgRegister(1));
-            // Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
-            // // Emit(IrOp.Call, AssemblyEmitter.GetListItemTypeLabel);
-            //
-            // //TODO:
-            // // Emit(IrOp.Push, Registers.RAX);
-            //
-            // LoadNode(node, vreg);
-            //
-            // //TODO:
-            // // Emit(IrOp.Pop, Registers.GetArgRegister(1));
-            // Emit(IrOp.Call, ExternLabels.PrintUnknown);
-        }
-        else
-        {
-            var reg = LoadNode(node);
-            Emit(new Call(ExternLabels.PrintPyObject, [reg], [type]));
-            // Emit(new Call(AssemblyEmitter.PrintUnknownLabel));
-            // throw new NotImplementedException();
-        }
+        Emit(new Call(name.Id, args, result));
+        return result;
     }
 
     public IRegister LoadNode(Node node, IRegister? destination = null, bool boxValue = false)
     {
         var nodeType = node.GetNodeType(Scope);
+
+        // Skip boxing already boxed values
+        if (nodeType == PyType.Unknown) boxValue = false;
+
         var resultType = boxValue ? PyType.Unknown : nodeType;
         destination ??= new VirtualRegister(resultType);
         var loadReg = boxValue ? new VirtualRegister(nodeType) : destination;
