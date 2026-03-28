@@ -12,6 +12,7 @@ public static class ExternLabels
     public static Label SetPyObjectInt = new("_setPyObj_int");
     public static Label SetPyObjectFloat = new("_setPyObj_float");
     public static Label SetPyObjectBool = new("_setPyObj_bool");
+    public static Label SetPyObjectString = new("_setPyObj_str");
     public static Label BoxInt = new("_boxInt");
     public static Label BoxFloat = new("_boxFloat");
     public static Label BoxBool = new("_boxBool");

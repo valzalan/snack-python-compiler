@@ -737,14 +737,14 @@ public class CodeGenerator
             switch (imm)
             {
                 case ImmOperand<int> immInt:
-                    Emit(new Mov(reg, immInt.Value));
+                    Emit(new Mov(reg, immInt));
                     break;
                 case ImmOperand<double> floatImm:
                     var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
                     Emit(new Movsd(reg, floatData));
                     break;
                 case ImmOperand<bool> boolImm:
-                    Emit(new Mov(reg, boolImm.Value ? 1 : 0));
+                    Emit(new Mov(reg, boolImm));
                     break;
                 case ImmOperand<string> strImm:
                     var strData = AssemblyEmitter.GetOrCreateStaticStringData(strImm.Value);
@@ -771,45 +771,51 @@ public class CodeGenerator
         var name = store.Variable.Name;
         //TODO: Store size in variable?
         var slot = StackFrame.GetOrCreateLocal(name, 8);
-        if (store.Operand1 is ImmOperand<double> floatImm)
-        {
-            Emit(new Mov(Registers.RDI, store.Variable.Id));
-            var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
-            Emit(new Movsd(Registers.Xmm0, floatData));
-            Emit(new Call(ExternLabels.SetPyObjectFloat));
-            Emit(new Mov(slot, Registers.RAX));
 
-            // var reg = new VirtualRegister(true);
-            // var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
-            // Emit(new Movss(reg, floatData));
-            // Emit(new Movss(slot, reg));
-        }
-        else if(store.Operand1 is ImmOperand<bool> boolImm)
+        switch (store.Type)
         {
-            Emit(new Mov(Registers.RDI, store.Variable.Id));
-            Emit(new Mov(Registers.RSI, boolImm.Value ? 1 : 0));
-            Emit(new Call(ExternLabels.SetPyObjectBool));
-            Emit(new Mov(slot, Registers.RAX));
-
-            // Emit(new Mov(slot, boolImm.Value ? 1 : 0));
-        }
-        else if (store.Type == PyType.Unknown)
-        {
-            Emit(new Mov(slot, store.Operand1));
-            // Emit(new Mov(Registers.RDI, store.Operand1));
-            // Emit(new Mov(Registers.RSI, store.Variable.Id));
-            //TODO: Is this really needed? probably
-            // Emit(new Call(ExternLabels.StorePyObject));
-        }
-        else
-        {
-            Emit(new Mov(Registers.RDI, store.Variable.Id));
-            Emit(new Mov(Registers.RSI, store.Operand1));
-            Emit(new Call(ExternLabels.SetPyObjectInt));
-            Emit(new Mov(slot, Registers.RAX));
-
-            // var movOp = GetMoveOpForType(store.Type);
-            // Emit(movOp, slot, store.Operand1);
+            case PyType.Float:
+                if (store.Operand1 is ImmOperand<double> floatImm)
+                {
+                    var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
+                    Emit(new Movsd(Registers.Xmm0, floatData));
+                }
+                else
+                {
+                    Emit(new Movsd(Registers.Xmm0, store.Operand1));
+                }
+                Emit(new Mov(Registers.RDI, store.Variable.Id));
+                Emit(new Call(ExternLabels.SetPyObjectFloat));
+                Emit(new Mov(slot, Registers.RAX));
+                break;
+            case PyType.Boolean:
+                Emit(new Mov(Registers.RDI, store.Variable.Id));
+                Emit(new Mov(Registers.RSI, store.Operand1));
+                Emit(new Call(ExternLabels.SetPyObjectBool));
+                Emit(new Mov(slot, Registers.RAX));
+                break;
+            case PyType.String:
+                Emit(new Mov(Registers.RDI, store.Variable.Id));
+                Emit(new Mov(Registers.RSI, store.Operand1));
+                Emit(new Call(ExternLabels.SetPyObjectString));
+                Emit(new Mov(slot, Registers.RAX));
+                break;
+            case PyType.Unknown:
+                Emit(new Mov(slot, store.Operand1));
+                // Emit(new Mov(Registers.RDI, store.Operand1));
+                // Emit(new Mov(Registers.RSI, store.Variable.Id));
+                //TODO: Is this really needed? probably
+                // Emit(new Call(ExternLabels.StorePyObject));
+                break;
+            case PyType.Int:
+                Emit(new Mov(Registers.RDI, store.Variable.Id));
+                Emit(new Mov(Registers.RSI, store.Operand1));
+                Emit(new Call(ExternLabels.SetPyObjectInt));
+                Emit(new Mov(slot, Registers.RAX));
+                break;
+            case PyType.List:
+            default:
+                throw new NotImplementedException();
         }
     }
 }

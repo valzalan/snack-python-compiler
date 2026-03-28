@@ -516,10 +516,10 @@ PyObj* boxBool(bool value) {
 }
 
 PyObj* boxString(char* value) {
-    debugPrint("runtime.c:boxString(value: %p)\n", value);
+    debugPrint("runtime.c:boxString(value: %s)\n", value);
     PyObj* result = malloc(sizeof(PyObj));
     result->type = STRING;
-    result->stringValue = value;
+    result->strValue = value;
     return result;
 }
 
@@ -570,6 +570,18 @@ PyObj* setPyObj_bool(int id, bool value) {
     return obj;
 }
 
+PyObj* setPyObj_str(int id, char* value) {
+    debugPrint("runtime.c:setPyObj_str(id: %d, value: %s)\n", id, value);
+    PyObj* obj = get(objectMap, id);
+    if (obj == NULL) {
+        obj = createPyObj(id);
+    }
+    obj->strValue = value;
+    obj->type = STRING;
+    debugPrint("result: %p\n", obj);
+    return obj;
+}
+
 void storePyObj(PyObj* obj, int id) {
     debugPrint("runtime.c:storePyObj(obj: %p, id: %d)\n", obj, id);
     insert(objectMap, id, obj);
@@ -593,7 +605,7 @@ void printPyObj(PyObj* obj) {
             }
             break;
         case STRING:
-            printf("%s\n", obj->stringValue);
+            printf("%s\n", obj->strValue);
             break;
         default:
             printf("Unknown type: %d\n", obj->type);

@@ -37,7 +37,7 @@ typedef struct PyObj {
         int intValue;
         double floatValue;
         bool boolValue;
-        char* stringValue;
+        char* strValue;
         uint64_t rawBits; // Overlay to read the raw bits
     };
 } PyObj;
@@ -90,6 +90,7 @@ PyObj* createPyObj(int id);
 PyObj* setPyObj_int(int id, int value);
 PyObj* setPyObj_float(int id, double value);
 PyObj* setPyObj_bool(int id, bool value);
+PyObj* setPyObj_str(int id, char* value);
 
 void storePyObj(PyObj* obj, int id);
 void printPyObj(PyObj* obj);

@@ -1,30 +1,18 @@
+def func(n):
+    if n == 1:
+        return 9
+    if n == 2:
+        return 3.3
+    if n == 3:
+        return False
+    if n == 4:
+        return "func4"
 
+print(func(1))
+print(func(2))
+print(func(3))
+print(func(4))
 
-def func2(n1):
-    res = n1 + 1
-    return res
-
-def func3(n1, n2):
-    res = func2(n1) + n2
-    return res
-
-print("nested function calls to check proper stack frames:")
-print(func3(1, 1))
-
-
-
-# def func1(n1, n2, n3):
-#     return n1 + n2 + n3
-#
-# print("simple function:")
-# print(func1(1, 2, 3))
-
-
-# for i in range(-10, 0):
-#     print(i)
-
-# for i in range(10):
-#     print(i)
 
 # x = 2
 # y = 2

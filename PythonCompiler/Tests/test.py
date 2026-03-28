@@ -457,6 +457,21 @@ def func3(n1, n2):
 print("nested function calls to check proper stack frames:")
 print(func3(1, 1))
 
+print("multiple type return function:")
+def func(n):
+    if n == 1:
+        return 9
+    if n == 2:
+        return 3.3
+    if n == 3:
+        return True
+    if n == 4:
+        return "func4"
+
+print(func(1))
+print(func(2))
+print(func(3))
+print(func(4))
 
 ##############################################################
 ##############################################################

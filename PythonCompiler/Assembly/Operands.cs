@@ -51,7 +51,7 @@ public class ImmOperand<T> : ImmOperand
     public override string ToString()
     {
         if (Value is string) return $"\"{Value}\"";
-
+        if (Value is bool boolVal) return boolVal ? "1" : "0";
         if (Value is double fval)
         {
             var formatInfo = new NumberFormatInfo
