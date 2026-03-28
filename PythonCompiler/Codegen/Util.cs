@@ -105,29 +105,29 @@ public static class Util
             case AsmOp.Jmp:
                 return new Jmp(operand1 as Label);
             case AsmOp.Je:
-                return new Je(operand1 as Label);
+                return new Jmpcc(Condition.Equal, operand1 as Label);
             case AsmOp.Jne:
-                return new Jne(operand1 as Label);
+                return new Jmpcc(Condition.NotEqual, operand1 as Label);
             case AsmOp.Jg:
-                return new Jg(operand1 as Label);
+                return new Jmpcc(Condition.Greater, operand1 as Label);
             case AsmOp.Jge:
-                return new Jge(operand1 as Label);
+                return new Jmpcc(Condition.GreaterOrEqual, operand1 as Label);
             case AsmOp.Jl:
-                return new Jl(operand1 as Label);
+                return new Jmpcc(Condition.Less, operand1 as Label);
             case AsmOp.Jle:
-                return new Jle(operand1 as Label);
+                return new Jmpcc(Condition.LessOrEqual, operand1 as Label);
             case AsmOp.Jbe:
-                return new Jbe(operand1 as Label);
+                return new Jmpcc(Condition.BelowOrEqual, operand1 as Label);
             case AsmOp.Jb:
-                return new Jb(operand1 as Label);
+                return new Jmpcc(Condition.Below, operand1 as Label);
             case AsmOp.Ja:
-                return new Ja(operand1 as Label);
+                return new Jmpcc(Condition.Above, operand1 as Label);
             case AsmOp.Jae:
-                return new Jae(operand1 as Label);
+                return new Jmpcc(Condition.AboveOrEqual, operand1 as Label);
             case AsmOp.Jp:
-                return new Jp(operand1 as Label);
+                return new Jmpcc(Condition.Parity, operand1 as Label);
             case AsmOp.Jnp:
-                return new Jnp(operand1 as Label);
+                return new Jmpcc(Condition.NotParity, operand1 as Label);
             case AsmOp.And:
                 return new Assembly.And(operand1, operand2);
             case AsmOp.Or:

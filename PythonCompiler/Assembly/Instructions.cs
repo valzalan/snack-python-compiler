@@ -689,86 +689,9 @@ public class Jmp : Instruction
     }
 }
 
-public class Je : Instruction
+public class Jmpcc : Instruction
 {
-    public Je(Label label) : base(AsmOp.Je, label)
-    {
-    }
-}
-
-public class Jne : Instruction
-{
-    public Jne(Label label) : base(AsmOp.Jne, label)
-    {
-    }
-}
-
-public class Jg : Instruction
-{
-    public Jg(Label label) : base(AsmOp.Jg, label)
-    {
-    }
-}
-
-public class Jge : Instruction
-{
-    public Jge(Label label) : base(AsmOp.Jge, label)
-    {
-    }
-}
-
-public class Jl : Instruction
-{
-    public Jl(Label label) : base(AsmOp.Jl, label)
-    {
-    }
-}
-
-public class Jle : Instruction
-{
-    public Jle(Label label) : base(AsmOp.Jle, label)
-    {
-    }
-}
-
-public class Jbe : Instruction
-{
-    public Jbe(Label label) : base(AsmOp.Jbe, label)
-    {
-    }
-}
-
-public class Jb : Instruction
-{
-    public Jb(Label label) : base(AsmOp.Jb, label)
-    {
-    }
-}
-
-public class Ja : Instruction
-{
-    public Ja(Label label) : base(AsmOp.Ja, label)
-    {
-    }
-}
-
-public class Jae : Instruction
-{
-    public Jae(Label label) : base(AsmOp.Jae, label)
-    {
-    }
-}
-
-public class Jp : Instruction
-{
-    public Jp(Label label) : base(AsmOp.Jp, label)
-    {
-    }
-}
-
-public class Jnp : Instruction
-{
-    public Jnp(Label label) : base(AsmOp.Jnp, label)
+    public Jmpcc(Condition condition, Label label) : base(Util.GetAsmOpForJmpcc(condition), label)
     {
     }
 }

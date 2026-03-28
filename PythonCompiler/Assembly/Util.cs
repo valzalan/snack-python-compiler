@@ -41,6 +41,45 @@ public static class Util
         }
     }
 
+    public static AsmOp GetAsmOpForJmpcc(Condition condition)
+    {
+        switch (condition)
+        {
+            case Condition.Above: return AsmOp.Ja;
+            case Condition.AboveOrEqual: return AsmOp.Jae;
+            case Condition.Below: return AsmOp.Jb;
+            case Condition.BelowOrEqual: return AsmOp.Jbe;
+            // case Condition.Carry: return AsmOp.Jc;
+            case Condition.Equal: return AsmOp.Je;
+            case Condition.Greater: return AsmOp.Jg;
+            case Condition.GreaterOrEqual: return AsmOp.Jge;
+            case Condition.Less: return AsmOp.Jl;
+            case Condition.LessOrEqual: return AsmOp.Jle;
+            // case Condition.NotAbove: return AsmOp.Jna;
+            // case Condition.NotAboveOrEqual: return AsmOp.Jnae;
+            // case Condition.NotBelow: return AsmOp.Jnb;
+            // case Condition.NotBelowOrEqual: return AsmOp.Jnbe;
+            // case Condition.NotCarry: return AsmOp.Jnc;
+            case Condition.NotEqual: return AsmOp.Jne;
+            // case Condition.NotGreater: return AsmOp.Jng;
+            // case Condition.NotGreaterOrEqual: return AsmOp.Jnge;
+            // case Condition.NotLess: return AsmOp.Jnl;
+            // case Condition.NotLessOrEqual: return AsmOp.Jnle;
+            // case Condition.NotOverflow: return AsmOp.Jno;
+            case Condition.NotParity: return AsmOp.Jnp;
+            // case Condition.NotSign: return AsmOp.Jns;
+            // case Condition.NotZero: return AsmOp.Jnz;
+            // case Condition.Overflow: return AsmOp.Jo;
+            case Condition.Parity: return AsmOp.Jp;
+            // case Condition.ParityEven: return AsmOp.Jpe;
+            // case Condition.ParityOdd: return AsmOp.Jpo;
+            // case Condition.Sign: return AsmOp.Js;
+            // case Condition.Zero: return AsmOp.Jz;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(condition), condition, null);
+        }
+    }
+
     /*
      * %rax %eax %ax %al
        %rcx %ecx %cx %cl
