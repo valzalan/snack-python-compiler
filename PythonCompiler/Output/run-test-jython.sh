@@ -1,1 +1,0 @@
-jython /Users/zalan/Projects/python-compiler/PythonCompiler/Input/test-script.py

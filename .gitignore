@@ -11,10 +11,5 @@ riderModule.iml
 *.css
 pyproject.toml
 uv.lock
-PythonCompiler/Output/program
-PythonCompiler/Output/program.nasm
-PythonCompiler/Output/program_ir.txt
-PythonCompiler/Include/nasm
-PythonCompiler/Include/Python39
-PythonCompiler/Tests/test
-PythonCompiler/Tests/test.nasm
+PythonCompiler/Build/
+PythonCompiler/Include/Bin/

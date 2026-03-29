@@ -193,6 +193,11 @@ simple function:
 6
 nested function calls to check proper stack frames:
 3
+multiple type return function:
+9
+3.300000
+True
+func4
 ------ Example function tests -------
 factorial(6):
 The factorial of

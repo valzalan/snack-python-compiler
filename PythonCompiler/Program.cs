@@ -89,7 +89,7 @@ public static class Program
 
     private static void PrintAndWriteIr(IrFunction function)
     {
-        var irFilePath = "/Users/macintosh/Projects/python-compiler/PythonCompiler/Output/program_ir.txt";
+        var irFilePath = "/Users/macintosh/Projects/python-compiler/PythonCompiler/Build/program_ir.txt";
         var irFileContent = function.GetIrFileContent();
 
         function.Print();

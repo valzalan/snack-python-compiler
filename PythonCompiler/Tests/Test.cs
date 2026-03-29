@@ -11,8 +11,8 @@ public class Test
         Console.WriteLine("Running test");
 
         Program.Main([Path.Combine(ProjectDir, "Tests/test.py"),
-            Path.Combine(ProjectDir, "Tests/test.nasm"),
-            Path.Combine(ProjectDir, "Include/Python39")]);
+            Path.Combine(ProjectDir, "Build/program.nasm"),
+            Path.Combine(ProjectDir, "Include/Bin/Python39")]);
         
         AssembleTest();
 
@@ -22,7 +22,7 @@ public class Test
         
         var startInfo = new ProcessStartInfo
         {
-            FileName = Path.Combine(ProjectDir, "Tests/test"),
+            FileName = Path.Combine(ProjectDir, "Build/program"),
             WorkingDirectory = ProjectDir,
             UseShellExecute = false,
             RedirectStandardOutput = true,
@@ -78,7 +78,7 @@ public class Test
         Console.WriteLine("Start assemble");
         var startInfo = new ProcessStartInfo
         {
-            FileName = Path.Combine(ProjectDir, "Tests/assemble_test.sh"),
+            FileName = Path.Combine(ProjectDir, "assemble.sh"),
             WorkingDirectory = ProjectDir
         };
         var proc = new Process

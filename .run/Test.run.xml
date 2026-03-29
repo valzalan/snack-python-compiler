@@ -2,16 +2,13 @@
   <configuration default="false" name="Test" type="DotNetStaticMethod" factoryName=".NET Static Method">
     <option name="EXE_PATH" value="$APPLICATION_HOME_DIR$/lib/ReSharperHost/JetLauncherILc.exe" />
     <option name="PROGRAM_PARAMETERS" value="" />
-    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/PythonCompiler/bin/Debug/net10.0" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/PythonCompiler/bin/Debug/net9.0" />
     <option name="PASS_PARENT_ENVS" value="1" />
-    <option name="ENV_FILE_PATHS" value="" />
-    <option name="REDIRECT_INPUT_PATH" value="" />
-    <option name="MIXED_MODE_DEBUG" value="0" />
+    <option name="USE_EXTERNAL_CONSOLE" value="0" />
     <option name="USE_MONO" value="0" />
     <option name="RUNTIME_ARGUMENTS" value="" />
-    <option name="AUTO_ATTACH_CHILDREN" value="0" />
     <option name="PROJECT_PATH" value="$PROJECT_DIR$/PythonCompiler/PythonCompiler.csproj" />
-    <option name="PROJECT_TFM" value="net10.0" />
+    <option name="PROJECT_TFM" value="net9.0" />
     <option name="CLASS_NAME" value="PythonCompiler.Tests.Test" />
     <option name="METHOD_NAME" value="Run" />
     <method v="2">
