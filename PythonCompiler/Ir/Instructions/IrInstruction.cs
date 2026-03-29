@@ -8,35 +8,22 @@ namespace PythonCompiler.Ir;
 /// </summary>
 
 // Is this always in pure SSA?
-
 public class IrInstruction
 {
-    public IrInstruction(IrOp op)
+    public IrInstruction(IrOp op) : this(op, null, null, null)
     {
-        Op = op;
     }
 
-    public IrInstruction(IrOp op, IOperand operand1)
+    public IrInstruction(IrOp op, IOperand operand1) : this(op, operand1, null, null)
     {
-        Op = op;
-        Operand1 = operand1;
-        if (operand1 is VirtualRegister v1) Uses.Add(v1.Id);
     }
 
-    public IrInstruction(IrOp op, IRegister result)
+    public IrInstruction(IrOp op, IRegister result) : this(op, null, null, result)
     {
-        Op = op;
-        Result = result;
-        if (result is VirtualRegister vr) Def = vr.Id;
     }
 
-    public IrInstruction(IrOp op, IOperand operand1, IRegister result)
+    public IrInstruction(IrOp op, IOperand operand1, IRegister result) : this(op, operand1, null, result)
     {
-        Op = op;
-        Operand1 = operand1;
-        if (operand1 is VirtualRegister v1) Uses.Add(v1.Id);
-        Result = result;
-        if (result is VirtualRegister vr) Def = vr.Id;
     }
 
     public IrInstruction(IrOp op, IOperand operand1, IOperand operand2, IRegister result)

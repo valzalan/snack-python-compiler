@@ -50,12 +50,12 @@ public class Instruction
         get => _operand1;
         set
         {
-            var hasConstraint = HasAttribute<OperandConstraintAttribute>(nameof(Operand1));
+            var hasConstraint = HasAttribute<SizeConstraintAttribute>(nameof(Operand1));
             if (hasConstraint)
             {
-                var attr = GetAttribute<OperandConstraintAttribute>(nameof(Operand1));
-                if (value is VirtualRegister vreg) vreg.Size = (int) attr.SizeConstraint;
-                if (value is Register reg) reg.SetAlias((int) attr.SizeConstraint);
+                var attr = GetAttribute<SizeConstraintAttribute>(nameof(Operand1));
+                if (value is VirtualRegister vreg) vreg.Size = (int) attr.Value;
+                if (value is Register reg) reg.SetAlias((int) attr.Value);
             }
 
             _operand1 = value;
@@ -69,12 +69,12 @@ public class Instruction
         get => _operand2;
         set
         {
-            var hasConstraint = HasAttribute<OperandConstraintAttribute>(nameof(Operand2));
+            var hasConstraint = HasAttribute<SizeConstraintAttribute>(nameof(Operand2));
             if (hasConstraint)
             {
-                var attr = GetAttribute<OperandConstraintAttribute>(nameof(Operand2));
-                if (value is VirtualRegister vreg) vreg.Size = (int) attr.SizeConstraint;
-                if (value is Register reg) reg.SetAlias((int) attr.SizeConstraint);
+                var attr = GetAttribute<SizeConstraintAttribute>(nameof(Operand2));
+                if (value is VirtualRegister vreg) vreg.Size = (int) attr.Value;
+                if (value is Register reg) reg.SetAlias((int) attr.Value);
             }
 
             _operand2 = value;
@@ -127,6 +127,7 @@ public class Instruction
         return GetType().GetProperty(propertyName)!.GetCustomAttribute<T>()!;
     }
 
+    //TODO: Rename ToAsmString?
     public string ToLineString()
     {
         if (Op is AsmOp.Label)

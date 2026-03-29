@@ -146,7 +146,7 @@ public class Movd : Instruction
     }
 
     [Defines]
-    [OperandConstraint(Size.Dword)]
+    [SizeConstraint(Size.Dword)]
     public override IOperand? Operand1
     {
         get => base.Operand1!;
@@ -154,7 +154,7 @@ public class Movd : Instruction
     }
 
     [Uses]
-    [OperandConstraint(Size.Dword)]
+    [SizeConstraint(Size.Dword)]
     public override IOperand? Operand2
     {
         get => base.Operand2!;
@@ -871,9 +871,8 @@ public class Setcc : Instruction
     {
     }
 
-    // r/m8
-    [OperandConstraint(Size.Byte)]
     [Defines]
+    [SizeConstraint(Size.Byte)]
     public override IOperand Operand1
     {
         get => base.Operand1!;

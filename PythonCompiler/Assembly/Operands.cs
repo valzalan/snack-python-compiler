@@ -65,6 +65,7 @@ public class ImmOperand<T> : ImmOperand
     }
 }
 
+//TODO: Is this still useful?
 public class TypeOperand : IOperand
 {
     public TypeOperand(PyType type)

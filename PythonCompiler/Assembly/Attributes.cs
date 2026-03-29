@@ -1,14 +1,14 @@
 namespace PythonCompiler.Assembly;
 
 [AttributeUsage(AttributeTargets.Property)]
-public class OperandConstraintAttribute : Attribute
+public class SizeConstraintAttribute : Attribute
 {
-    public OperandConstraintAttribute(Size size)
+    public SizeConstraintAttribute(Size size)
     {
-        SizeConstraint = size;
+        Value = size;
     }
 
-    public Size SizeConstraint { get; }
+    public Size Value { get; }
 }
 
 [AttributeUsage(AttributeTargets.Property)]
