@@ -219,6 +219,7 @@ public class IrBuilder
                 Store(node.Value, name.Id);
                 break;
             case Tuple tuple:
+            {
                 if (node.Value is Tuple valueTuple)
                 {
                     for (var i = 0; i < tuple.Elements.Count; i++)
@@ -236,12 +237,15 @@ public class IrBuilder
                     }
                 }
                 break;
+            }
             case Subscript subscript:
-                var listReg = Load(subscript.Value.GetName());
-                var indexReg = LoadNode(subscript.Slice);
-                var itemReg = LoadNode(node.Value, null, true);
-                Emit(new Call(ExternLabels.SetListItem, [listReg, indexReg, itemReg]));
+            {
+                var list = Load(subscript.Value.GetName());
+                var index = LoadNode(subscript.Slice, null, true);
+                var item = LoadNode(node.Value, null, true);
+                Emit(new Call(ExternLabels.SetListItem, [list, index, item]));
                 break;
+            }
             default:
                 throw new NotImplementedException();
         }
@@ -606,9 +610,9 @@ public class IrBuilder
     {
         if (result == null) result = new VirtualRegister(PyType.Unknown);
 
-        var listReg = Load(subscript.Value.GetName());
-        var indexReg = LoadNode(subscript.Slice);
-        Emit(new Call(ExternLabels.GetListItem, [listReg, indexReg], result));
+        var list = Load(subscript.Value.GetName());
+        var index = LoadNode(subscript.Slice, null, true);
+        Emit(new Call(ExternLabels.GetListItem, [list, index], result));
 
         return result;
     }

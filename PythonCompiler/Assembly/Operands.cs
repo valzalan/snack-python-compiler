@@ -58,7 +58,7 @@ public class ImmOperand<T> : ImmOperand
             {
                 NumberDecimalSeparator = "."
             };
-            return fval.ToString(formatInfo);
+            return fval.ToString("0.0########", formatInfo);
         }
 
         return Value.ToString();

@@ -12,7 +12,7 @@ typedef struct PyList
 
 PyList* createPyList(int size, ...);
 void pyList_append(PyList* list, PyObj* obj);
-PyObj* pyList_getItem(PyList* list, int index);
-void pyList_setItem(PyList* list, int index, PyObj* item);
+PyObj* pyList_getItem(PyList* list, PyObj* index);
+void pyList_setItem(PyList* list, PyObj* index, PyObj* item);
 
 #endif //PY_LIST_H

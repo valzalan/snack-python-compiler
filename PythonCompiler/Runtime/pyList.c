@@ -23,7 +23,13 @@ void pyList_append(PyList* list, PyObj* item) {
     list->head[list->size - 1] = item;
 }
 
-void pyList_setItem(PyList* list, int index, PyObj* item) {
+void pyList_setItem(PyList* list, PyObj* indexObj, PyObj* item) {
+    if (indexObj->type != INT) {
+        printf("RUNTIME ERROR: Index must be an integer!\n");
+        panic();
+    }
+
+    int index = indexObj->intValue;
     if (index < 0) {
         index = list->size + index;
     }
@@ -31,10 +37,17 @@ void pyList_setItem(PyList* list, int index, PyObj* item) {
         printf("RUNTIME ERROR: Index %d is out of bounds.\n", index);
         panic();
     }
+
     list->head[index] = item;
 }
 
-PyObj* pyList_getItem(PyList* list, int index) {
+PyObj* pyList_getItem(PyList* list, PyObj* indexObj) {
+    if (indexObj->type != INT) {
+        printf("RUNTIME ERROR: Index must be an integer!\n");
+        panic();
+    }
+
+    int index = indexObj->intValue;
     if (index < 0) {
         index = list->size + index;
     }
