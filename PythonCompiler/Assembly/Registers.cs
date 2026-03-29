@@ -374,6 +374,18 @@ public static class Registers
     {
         if (type == AsmType.Single || type == AsmType.Double)
         {
+            return GetArgRegister(pos, RegisterClass.Xmm);
+        }
+        else
+        {
+            return GetArgRegister(pos, RegisterClass.Gpr);
+        }
+    }
+
+    public static IRegister GetArgRegister(int pos, RegisterClass registerClass)
+    {
+        if (registerClass == RegisterClass.Xmm)
+        {
             if (pos == 0) return Xmm0;
             if (pos == 1) return Xmm1;
             if (pos == 2) return Xmm2;

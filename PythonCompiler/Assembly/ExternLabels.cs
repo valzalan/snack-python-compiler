@@ -13,6 +13,7 @@ public static class ExternLabels
     public static Label SetPyObjectFloat = new("_setPyObj_float");
     public static Label SetPyObjectBool = new("_setPyObj_bool");
     public static Label SetPyObjectString = new("_setPyObj_str");
+
     public static Label BoxInt = new("_boxInt");
     public static Label BoxFloat = new("_boxFloat");
     public static Label BoxBool = new("_boxBool");
@@ -42,6 +43,10 @@ public static class ExternLabels
     public static Label Compare = new("_cmp_pyObj");
 
     public static Label Print = new("_printPyObj");
+
+    public static Label CreateList = new("_createPyList");
+    public static Label GetListItem = new("_pyList_getItem");
+    public static Label SetListItem = new("_pyList_setItem");
 
     public static List<Label> GetAllLabels()
     {

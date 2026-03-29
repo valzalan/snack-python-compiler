@@ -1,17 +1,29 @@
-def func(n):
-    if n == 1:
-        return 9
-    if n == 2:
-        return 3.3
-    if n == 3:
-        return False
-    if n == 4:
-        return "func4"
+arr = [1,2,3]
+print(arr[0])
+print(arr[1])
+print(arr[2])
 
-print(func(1))
-print(func(2))
-print(func(3))
-print(func(4))
+arr[0] = 99
+print(arr[0])
+arr[-1] = 55
+print(arr[2])
+print(arr[-1])
+print(arr[44])
+
+# def func(n):
+#     if n == 1:
+#         return 9
+#     if n == 2:
+#         return 3.3
+#     if n == 3:
+#         return False
+#     if n == 4:
+#         return "func4"
+#
+# print(func(1))
+# print(func(2))
+# print(func(3))
+# print(func(4))
 
 
 # x = 2

@@ -814,6 +814,11 @@ public class CodeGenerator
                 Emit(new Mov(slot, Registers.RAX));
                 break;
             case PyType.List:
+                Emit(new Mov(Registers.RDI, store.Variable.Id));
+                Emit(new Mov(Registers.RSI, store.Operand1));
+                Emit(new Call(ExternLabels.StorePyObject));
+                Emit(new Mov(slot, store.Operand1));
+                break;
             default:
                 throw new NotImplementedException();
         }

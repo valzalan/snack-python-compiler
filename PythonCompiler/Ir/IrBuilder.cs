@@ -237,62 +237,10 @@ public class IrBuilder
                 }
                 break;
             case Subscript subscript:
-                //TODO:
-                // var listName = subscript.Value.GetName();
-                // var type = node.GetNodeType(Scope);
-                //
-                // if (type == PyType.Int)
-                // {
-                //     LoadNode(node.Value, Registers.GetArgRegister(1, type));
-                //     LoadNode(subscript.Slice, Registers.GetArgRegister(2));
-                //     Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(listName), PyType.String));
-                //     // Emit(IrOp.Call, [AssemblyEmitter.SetListItem_int_Label]);
-                // }
-                // else if (type == PyType.Float)
-                // {
-                //     LoadNode(node.Value, Registers.GetArgRegister(0, true));
-                //     LoadNode(subscript.Slice, Registers.GetArgRegister(1));
-                //     Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(listName), PyType.String));
-                //     // Emit(IrOp.Call, [AssemblyEmitter.SetListItem_float_Label]);
-                // }
-                // else if(type == PyType.Boolean)
-                // {
-                //     LoadNode(node.Value, Registers.GetArgRegister(1));
-                //     LoadNode(subscript.Slice, Registers.GetArgRegister(2));
-                //     Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(listName), PyType.String));
-                //     // Emit(IrOp.Call, [AssemblyEmitter.SetListItem_bool_Label]);
-                // }
-                // else if (type == PyType.Unknown)
-                // {
-                //     throw new NotImplementedException();
-                // }
-                // else
-                // {
-                //     throw new NotImplementedException();
-                // }
-                //
-                // //TODO: KNOWN NEGATIVE INDEX!!!
-                // if (subscript.Slice.TryGetIntValue(out var index))
-                // {
-                //     var variable = Scope.GetVariable(listName);
-                //     var itemType = node.Value.GetNodeType(Scope);
-                //     // variable.ItemTypes[index] = itemType;
-                // }
-                // else
-                // {
-                //     var variable = Scope.GetVariable(listName);
-                //     // So sad :( one unknown index and the whole thing collapses, bye bye types.
-                //     // for (var i = 0; i < variable.ItemTypes.Count; i++)
-                //     // {
-                //     //     variable.ItemTypes[i] = PyType.Unknown;
-                //     // }
-                //
-                //     LoadNode(subscript.Slice, Registers.GetArgRegister(1));
-                //     Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(listName), PyType.String));
-                //     Emit(new Load(Registers.GetArgRegister(2), new ImmOperand<int>((int) type), PyType.Int));
-                //     // Emit(IrOp.Call, [AssemblyEmitter.SetListItemTypeLabel]);
-                // }
-                
+                var listReg = Load(subscript.Value.GetName());
+                var indexReg = LoadNode(subscript.Slice);
+                var itemReg = LoadNode(node.Value, null, true);
+                Emit(new Call(ExternLabels.SetListItem, [listReg, indexReg, itemReg]));
                 break;
             default:
                 throw new NotImplementedException();
@@ -613,15 +561,14 @@ public class IrBuilder
                 case Compare compare:
                     loadReg = BuildCompare(compare, loadReg);
                     break;
-                case PythonAst.Call call:
-                    BuildCall(call, loadReg);
-                    break;
                 case List list:
-                    throw new NotImplementedException();
-                    //TODO: Load list pointer?? What
+                    loadReg = LoadList(list, loadReg);
                     break;
                 case Subscript subscript:
-                    LoadSubscript(subscript, loadReg);
+                    loadReg = LoadSubscript(subscript, loadReg);
+                    break;
+                case PythonAst.Call call:
+                    BuildCall(call, loadReg);
                     break;
                 default:
                     throw new NotImplementedException();
@@ -636,53 +583,34 @@ public class IrBuilder
         return destination;
     }
 
-    private void LoadSubscript(Subscript subscript, IOperand register)
+    private IRegister LoadList(List listNode, IRegister? result = null)
     {
-        //TODO:
-        // var name = subscript.Value.GetName();
-        // var list = Scope.GetVariable(name);
-        // Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
-        // LoadNode(subscript.Slice, Registers.GetArgRegister(1));
+        if (result == null) result = new VirtualRegister(PyType.List);
 
-        // if (subscript.Slice.TryGetIntValue(out var index))
-        // {
-        //     var itemType = list.ItemTypes[index];
-        //     if (itemType == PyType.Int)
-        //     {
-        //         // Emit(IrOp.Call, [AssemblyEmitter.GetListItem_int_Label]);
-        //         // Emit(IrOp.Move, [register, Registers.RAX]);
-        //     }
-        //     else if (itemType == PyType.Float)
-        //     {
-        //         // Emit(IrOp.Call, [AssemblyEmitter.GetListItem_float_Label]);
-        //         // Emit(IrOp.Move, [register, Registers.Xmm0]);
-        //     }
-        //     else if(itemType == PyType.Boolean)
-        //     {
-        //         // Emit(IrOp.Call, [AssemblyEmitter.GetListItem_bool_Label]);
-        //         // Emit(IrOp.Move, [register, Registers.RAX]);
-        //     }
-        //     else if (itemType == PyType.Unknown)
-        //     {
-        //         //TODO: GetListItemType?
-        //         // Void pointerezni kéne?
-        //         // A void pointer legalább fix regular registerbe fér, nem kell aggódni itt
-        //         // Ez a register itt nagyon nem az igazi. DE MER ABBA VAN A CÍM. UNKNOWN TYPE == POINTER.
-        //         // CSAK VISSZAADJUK A POINTERT ÍGY SZÉPEN, DEREF RUNTIMEON BELÜL
-        //         // Emit(IrOp.Call, [AssemblyEmitter.GetListItem_unknown_Label]);
-        //         // Emit(IrOp.Move, [register, Registers.RAX]);
-        //     }
-        //     else
-        //     {
-        //         throw new NotImplementedException();
-        //     }
-        // }
-        // else
-        // {
-        //     throw new NotImplementedException();
-        // }
-        // Emit(Operation.Call, [Generator.GetListItemLabel]);
-        
+        var argRegs = new List<IRegister> {new VirtualRegister(PyType.Int)};
+        Emit(new Load(argRegs[0], listNode.Elements.Count));
+
+        for (var i = 0; i < listNode.Elements.Count; i++)
+        {
+            var itemNode = listNode.Elements[i];
+            var reg = LoadNode(itemNode, null, true);
+            argRegs.Add(reg);
+        }
+
+        Emit(new Call(ExternLabels.CreateList, argRegs, result));
+
+        return result;
+    }
+
+    private IRegister LoadSubscript(Subscript subscript, IRegister? result = null)
+    {
+        if (result == null) result = new VirtualRegister(PyType.Unknown);
+
+        var listReg = Load(subscript.Value.GetName());
+        var indexReg = LoadNode(subscript.Slice);
+        Emit(new Call(ExternLabels.GetListItem, [listReg, indexReg], result));
+
+        return result;
     }
 
     //TODO: Implement short-circuiting!!!!
@@ -1005,41 +933,6 @@ public class IrBuilder
             Emit(new Load(reg, sourceVar, sourceVar.Type));
             Emit(new Store(variable, reg, sourceVar.Type));
             //TODO: Handle if type changes
-        }
-        else if (node is List listNode)
-        {
-            //TODO:
-            // Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
-            // // Emit(IrOp.Call, [AssemblyEmitter.CreateListLabel]);
-            //
-            // foreach (var itemNode in listNode.Elements)
-            // {
-            //     var itemType = itemNode.GetNodeType(Scope);
-            //     // variable.ItemTypes.Add(itemType);
-            //
-            //     if (itemType == PyType.Int)
-            //     {
-            //         LoadNode(itemNode, Registers.GetArgRegister(1));
-            //         Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
-            //         // Emit(IrOp.Call, [AssemblyEmitter.AppendListItem_int_Label]);
-            //     }
-            //     else if (itemType == PyType.Float)
-            //     {
-            //         LoadNode(itemNode, Registers.GetArgRegister(0, true));
-            //         Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
-            //         // Emit(IrOp.Call, [AssemblyEmitter.AppendListItem_float_Label]);
-            //     }
-            //     else if (itemType == PyType.Boolean)
-            //     {
-            //         LoadNode(itemNode, Registers.GetArgRegister(1));
-            //         Emit(new Load(Registers.GetArgRegister(0), new ImmOperand<string>(name), PyType.String));
-            //         // Emit(IrOp.Call, [AssemblyEmitter.AppendListItem_bool_Label]);
-            //     }
-            //     else
-            //     {
-            //         throw new NotImplementedException();
-            //     }
-            // }
         }
         else
         {

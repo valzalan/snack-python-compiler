@@ -10,7 +10,7 @@ public class Call : IrInstruction
         FunctionName = name;
     }
 
-    public Call(string name, List<IRegister> args, IRegister? result) : base(IrOp.Call, result)
+    public Call(string name, List<IRegister> args, IRegister? result = null) : base(IrOp.Call, result)
     {
         IsVoid = result == null;
         FunctionName = name;
@@ -21,7 +21,7 @@ public class Call : IrInstruction
     {
     }
 
-    public Call(Label label, List<IRegister> args, IRegister? result) : this(label.Name, args, result)
+    public Call(Label label, List<IRegister> args, IRegister? result = null) : this(label.Name, args, result)
     {
     }
 

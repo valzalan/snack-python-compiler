@@ -9,6 +9,8 @@ add_executable(Runtime main.c
         runtime.h
         map.c
         map.h
-        linked_list.c
-        linked_list.h
+        pyList.c
+        pyList.h
+        pyObj.h
+        pyType.h
 )
