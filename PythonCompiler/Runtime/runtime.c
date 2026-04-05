@@ -452,8 +452,7 @@ uint64_t boolCast(PyObj* obj) {
         //NOTE: -0.0 is considered false, but it has the sign bit set, so rawBits != 0 would fail
         return obj->floatValue != 0.0;
     }
-    //NOTE: We can't just return the rawbits, backend expects true values to be exactly 1 (although maybe it shouldn't?)
-    return obj->rawBits != 0 ? 1 : 0;
+    return obj->rawBits;
 }
 
 PyObj* createCopy(PyObj* obj) {

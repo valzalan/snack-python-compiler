@@ -650,9 +650,9 @@ public class CodeGenerator
 
     private void GenBrif(Brif brif)
     {
-        Emit(AsmOp.Cmp, brif.Value, 1);
-        Emit(AsmOp.Je, brif.TrueBlock.Label);
-        Emit(AsmOp.Jmp, brif.FalseBlock.Label);
+        Emit(AsmOp.Cmp, brif.Value, 0);
+        Emit(AsmOp.Je, brif.FalseBlock.Label);
+        Emit(AsmOp.Jmp, brif.TrueBlock.Label);
     }
 
     private void GenReturn(Ir.Ret ret)
