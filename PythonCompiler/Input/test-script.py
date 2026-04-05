@@ -1,14 +1,25 @@
-arr = [1,2,3]
-print(arr[0])
-print(arr[1])
-print(arr[2])
 
-arr[0] = 99
-print(arr[0])
-arr[-1] = 55
-print(arr[2])
-print(arr[-1])
-print(arr[44])
+# TODO: add to tests?
+# arr = [1,2,3]
+# # x = arr[arr[1]]
+# # print(x)
+# # x = arr[arr[0]]
+# # print(x)
+#
+# i = 1
+# print(arr[i])
+# print(arr[2 + i])
+
+arr = [1,2]
+# print(arr[0])
+# print(arr[4])
+
+for i in arr:
+    print("yay?")
+
+
+# x = range(10)
+# print(x)
 
 # def func(n):
 #     if n == 1:

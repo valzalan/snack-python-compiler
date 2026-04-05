@@ -48,6 +48,9 @@ public static class ExternLabels
     public static Label GetListItem = new("_pyList_getItem");
     public static Label SetListItem = new("_pyList_setItem");
 
+    public static Label IterInit = new("_iter_init");
+    public static Label IterNext = new("_iter_next");
+
     public static List<Label> GetAllLabels()
     {
         return typeof(ExternLabels).GetFields(BindingFlags.Public | BindingFlags.Static)

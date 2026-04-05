@@ -20,9 +20,8 @@ void startRuntime()
 void stopRuntime()
 {
     debugPrint("runtime.c:stopRuntime\n");
-
-    //TODO: Free individual lists and their nodes. Do we have to? If program exits, everything is released no?
-    free(objectMap);
+    // NOTE: We don't have to free because everything is released on program exit automatically
+    // TODO: What to do here? something at some point maybe
 }
 
 //TODO: Should we free temp objects here?
