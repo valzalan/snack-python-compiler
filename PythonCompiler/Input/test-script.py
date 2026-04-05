@@ -10,12 +10,13 @@
 # print(arr[i])
 # print(arr[2 + i])
 
-arr = [1,2]
-# print(arr[0])
-# print(arr[4])
-
+arr = [1,2,3.3,True,5]
 for i in arr:
-    print("yay?")
+    print(i)
+
+# TODO:
+# for i in range(10):
+#     print(i)
 
 
 # x = range(10)

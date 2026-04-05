@@ -263,8 +263,7 @@ public class IrBuilder
         Emit(new Store(variable, reg, type));
     }
 
-    //TODO: Float types?
-    public void GenLoop(List<Node> body, string loopVarName, RangeValues range)
+    public void BuildForLoop(For forNode)
     {
         var testBlock = new BasicBlock()
         {
@@ -274,129 +273,37 @@ public class IrBuilder
         {
             Label = Context.GetNewLocalLabel()
         };
-        var endBlock = new BasicBlock()
-        {
-            Label = Context.GetNewLocalLabel()
-        };
-        var nextLoopBlock = new BasicBlock()
-        {
-            Label = Context.GetNewLocalLabel()
-        };
-        var decBlock = new BasicBlock()
-        {
-            Label = Context.GetNewLocalLabel()
-        };
-        var incBlock = new BasicBlock()
+        var endBLock = new BasicBlock()
         {
             Label = Context.GetNewLocalLabel()
         };
 
-        Context.CurrentLoopEndBlock = endBlock;
-        Context.CurrentNextLoopBlock = nextLoopBlock;
+        Context.CurrentLoopEndBlock = endBLock;
+        Context.CurrentNextLoopBlock = testBlock;
 
-        var loopVar = Store(range.Start, loopVarName);
-        var endReg = LoadNode(range.End);
-        var incReg = LoadNode(range.Increment);
-        var incType = range.Increment.GetNodeType(Scope);
-        var endType = range.End.GetNodeType(Scope);
+        var name = (forNode.Target as Name).Id;
+        var loopVar = Scope.SetVariable(name, PyType.Unknown);
+
+        var list = LoadNode(forNode.Iter);
+        var iter = new VirtualRegister(PyType.Unknown);
+        Emit(new Call(ExternLabels.IterInit, [list], iter));
 
         Emit(new Br(testBlock));
         CloseCurrentBlock();
 
         SetCurrentBlock(bodyBlock);
-        Build(body);
-        if (!_currentBlock.IsClosed)
-        {
-            Emit(new Br(nextLoopBlock));
-            CloseCurrentBlock();
-        }
-
-        SetCurrentBlock(nextLoopBlock);
-
-        var loopReg = Load(loopVarName);
-        var vr = new VirtualRegister(loopVar.Type);
-        if (incType != PyType.Unknown)
-        {
-            var boxedIncReg = new VirtualRegister(incType);
-            Emit(new Box(boxedIncReg, incReg, incType));
-            Emit(new Radd(vr, loopReg, boxedIncReg));
-        }
-        else
-        {
-            Emit(new Radd(vr, loopReg, incReg));
-        }
-        Emit(new Store(loopVar, vr, loopVar.Type));
+        Build(forNode.Body);
         Emit(new Br(testBlock));
         CloseCurrentBlock();
 
         SetCurrentBlock(testBlock);
-        var res = new VirtualRegister(PyType.Boolean);
-        Emit(new Cmp(Comparison.Lt, res, incReg, new ImmOperand<int>(0)));
-        Emit(new Brif(res, decBlock, incBlock));
+        var item = new VirtualRegister(PyType.Unknown);
+        Emit(new Call(ExternLabels.IterNext, [iter], item));
+        Emit(new Store(loopVar, item, PyType.Unknown));
+        Emit(new Brif(item, bodyBlock, endBLock));
         CloseCurrentBlock();
 
-        //TODO: Get next item addr, check if its 0? if not, nextloop?
-        SetCurrentBlock(incBlock);
-        var res2 = new VirtualRegister(PyType.Boolean);
-        var loopReg2 = Load(loopVarName);
-        if (endType != PyType.Unknown)
-        {
-            var boxedEndReg = new VirtualRegister(endType);
-            Emit(new Box(boxedEndReg, endReg, endType));
-            Emit(new Rcmp(Comparison.Lt, res2, loopReg2, boxedEndReg));
-        }
-        else
-        {
-            Emit(new Rcmp(Comparison.Lt, res2, loopReg2, endReg));
-        }
-        Emit(new Brif(res2, bodyBlock, endBlock));
-        CloseCurrentBlock();
-
-        SetCurrentBlock(decBlock);
-        var res3 = new VirtualRegister(PyType.Boolean);
-        var loopReg3 = Load(loopVarName);
-        if (endType != PyType.Unknown)
-        {
-            var boxedEndReg = new VirtualRegister(endType);
-            Emit(new Box(boxedEndReg, endReg, endType));
-            Emit(new Rcmp(Comparison.Gt, res3, loopReg3, boxedEndReg));
-        }
-        else
-        {
-            Emit(new Rcmp(Comparison.Gt, res3, loopReg3, endReg));
-        }
-        Emit(new Brif(res3, bodyBlock, endBlock));
-        CloseCurrentBlock();
-
-        SetCurrentBlock(endBlock);
-    }
-    
-    //TODO: List arguments
-    public void BuildForLoop(For forNode)
-    {
-        //TODO: Load iter node instead?
-        if (forNode.Iter is PythonAst.Call call)
-        {
-            if (call.Func is Name funcName)
-            {
-                if (funcName.Id == "range")
-                {
-                    var range = call.GetRangeValues();
-                    if (forNode.Target is Name name)
-                    {
-                        GenLoop(forNode.Body, name.Id, range);
-                    }
-                }
-            }
-            else
-            {
-                throw new NotImplementedException();
-            }
-        }
-        else
-        {
-            throw new NotImplementedException();
-        }
+        SetCurrentBlock(endBLock);
     }
 
     public void BuildIf(If node)
