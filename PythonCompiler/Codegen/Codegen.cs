@@ -83,6 +83,12 @@ public class CodeGenerator
     public void Lower(IrFunction function)
     {
         _irCfg = function.Cfg;
+
+        foreach (var name in function.Scope.GetAllBindingNames())
+        {
+            StackFrame.AllocateLocal(name, 8);
+        }
+
         var blocks = _irCfg.LayoutBlocks();
         _irBlocks.AddRange(blocks);
 

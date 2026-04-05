@@ -1,5 +1,3 @@
-using PythonCompiler.Codegen;
-
 namespace PythonCompiler.Ir;
 
 public class Scope
@@ -12,6 +10,11 @@ public class Scope
     public Scope? OuterScope;
 
     private Dictionary<string, Variable> _variableBindings = [];
+
+    public List<string> GetAllBindingNames()
+    {
+        return _variableBindings.Keys.ToList();
+    }
 
     public Variable GetVariable(string name)
     {

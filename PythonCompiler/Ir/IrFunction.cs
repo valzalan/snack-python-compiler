@@ -12,6 +12,7 @@ public class IrFunction
         Name = name;
         _astNodes = astNodes;
         _irBuilder = new IrBuilder(outerScope);
+        Scope = _irBuilder.Scope;
     }
 
     public IrFunction(FunctionDef functionDef, Scope? outerScope = null) : this(functionDef.Name, functionDef.Body, outerScope)
@@ -36,6 +37,8 @@ public class IrFunction
     private IrBuilder _irBuilder;
 
     public List<IrFunction> NestedFunctions = [];
+
+    public Scope Scope;
 
     public void Build()
     {
