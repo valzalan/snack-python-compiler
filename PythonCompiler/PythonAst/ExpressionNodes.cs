@@ -179,6 +179,16 @@ public class IfExp : Node
 
 public class Attribute : Node
 {
+    public Attribute(PyObject pyObject)
+    {
+        Value = ConvertPyObject(pyObject, "value");
+        Attr = ConvertPyObject<StringConstant>(pyObject, "attr");
+        Ctx = ConvertPyObject(pyObject, "ctx");
+    }
+
+    public Node Value;
+    public StringConstant Attr;
+    public Node Ctx;
 }
 
 public class NamedExpr : Node
