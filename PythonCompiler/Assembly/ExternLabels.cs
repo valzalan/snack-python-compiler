@@ -7,48 +7,47 @@ public static class ExternLabels
     public static Label StartRuntime = new("_startRuntime");
     public static Label StopRuntime = new("_stopRuntime");
 
-    public static Label CreatePyObject = new("_createPyObj");
-    public static Label StorePyObject = new("_storePyObj");
-    public static Label SetPyObjectInt = new("_setPyObj_int");
-    public static Label SetPyObjectFloat = new("_setPyObj_float");
-    public static Label SetPyObjectBool = new("_setPyObj_bool");
-    public static Label SetPyObjectString = new("_setPyObj_str");
+    public static Label StorePyObject = new("_storePyObject");
+    public static Label SetPyObjectInt = new("_setPyObject_int");
+    public static Label SetPyObjectFloat = new("_setPyObject_float");
+    public static Label SetPyObjectBool = new("_setPyObject_bool");
+    public static Label SetPyObjectString = new("_setPyObject_string");
 
-    public static Label BoxInt = new("_boxInt");
-    public static Label BoxFloat = new("_boxFloat");
-    public static Label BoxBool = new("_boxBool");
-    public static Label BoxString = new("_boxString");
+    public static Label BoxInt = new("_pyObject_create_int");
+    public static Label BoxFloat = new("_pyObject_create_float");
+    public static Label BoxBool = new("_pyObject_create_bool");
+    public static Label BoxString = new("_pyObject_create_string");
     public static Label Unbox = new("_unbox");
-    public static Label BoolCast = new("_boolCast");
+    public static Label BoolCast = new("_pyObject_cast_bool");
 
-    public static Label Add = new("_add_pyObj");
-    public static Label Sub = new("_sub_pyObj");
-    public static Label Mult = new("_mult_pyObj");
-    public static Label Div = new("_div_pyObj");
-    public static Label FloorDiv = new("_floorDiv_pyObj");
-    public static Label Mod = new("_mod_pyObj");
-    public static Label Pow = new("_pow_pyObj");
-    public static Label BitAnd = new("_bitAnd_pyObj");
-    public static Label BitOr = new("_bitOr_pyObj");
-    public static Label BitXor = new("_bitXor_pyObj");
-    public static Label Lshift = new("_lshift_pyObj");
-    public static Label Rshift = new("_rshift_pyObj");
+    public static Label Add = new("_pyObject_add");
+    public static Label Sub = new("_pyObject_sub");
+    public static Label Mult = new("_pyObject_mult");
+    public static Label Div = new("_pyObject_div");
+    public static Label FloorDiv = new("_pyObject_floorDiv");
+    public static Label Mod = new("_pyObject_mod");
+    public static Label Pow = new("_pyObject_pow");
+    public static Label BitAnd = new("_pyObject_bitAnd");
+    public static Label BitOr = new("_pyObject_bitOr");
+    public static Label BitXor = new("_pyObject_bitXor");
+    public static Label Lshift = new("_pyObject_lshift");
+    public static Label Rshift = new("_pyObject_rshift");
 
-    public static Label Neg = new("_neg_pyObj");
-    public static Label Invert = new("_invert_pyObj");
-    public static Label Not = new("_not_pyObj");
-    public static Label And = new("_and_pyObj");
-    public static Label Or = new("_or_pyObj");
+    public static Label Neg = new("_pyObject_neg");
+    public static Label Invert = new("_pyObject_invert");
+    public static Label Not = new("_pyObject_not");
+    public static Label And = new("_pyObject_and");
+    public static Label Or = new("_pyObject_or");
 
-    public static Label Compare = new("_cmp_pyObj");
+    public static Label Compare = new("_pyObject_cmp");
 
-    public static Label Print = new("_printPyObj");
+    public static Label Print = new("_printPyObject");
 
     public static Label Range = new("_range_create");
 
-    public static Label CreateList = new("_pyList_create");
-    public static Label GetListItem = new("_pyList_getItem");
-    public static Label SetListItem = new("_pyList_setItem");
+    public static Label CreateList = new("_list_create");
+    public static Label GetListItem = new("_list_getItem");
+    public static Label SetListItem = new("_list_setItem");
 
     public static Label IteratorCreate = new("_iterator_create");
     public static Label IteratorNext = new("_iterator_next");

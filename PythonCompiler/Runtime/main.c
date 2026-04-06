@@ -5,21 +5,22 @@
 #include <stdlib.h>
 
 #include "iterator.h"
-#include "pyList.h"
+#include "list.h"
 #include "range.h"
 
 int main(void)
 {
     startRuntime();
 
-    PyObj* n1 = boxInt(0);
-    PyObj* n2 = boxInt(10);
-    PyObj* n3 = boxInt(1);
-    PyList* list = pyList_create(2, n1, n2);
+    PyObject* n1 = pyObject_create_int(0);
+    PyObject* n2 = pyObject_create_int(10);
+    PyObject* n3 = pyObject_create_int(1);
+
+    PyList* list = list_create(2, n1, n2);
     Range* range = range_create(2, n1, n2);
     Iterator* iter = iterator_create(range);
 
-    PyObj* item = iterator_next(iter);
+    PyObject* item = iterator_next(iter);
     while(item) {
         printf("%d\n", item->intValue);
         item = iterator_next(iter);

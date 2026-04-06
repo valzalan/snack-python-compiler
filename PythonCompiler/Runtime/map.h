@@ -1,19 +1,19 @@
 #ifndef MAP_H
 #define MAP_H
 
-#include "runtime.h"
+#include "object.h"
 
 #define MAX_SIZE 100
 
 typedef struct Map {
     int size;
     int keys[MAX_SIZE];
-    PyObj* values[MAX_SIZE];
+    PyObject* values[MAX_SIZE];
 } Map;
 
 int getIndex(Map* map, int key);
-void insert(Map* map, int key, PyObj* obj);
-PyObj* get(Map* map, int key);
+void insert(Map* map, int key, PyObject* obj);
+PyObject* get(Map* map, int key);
 void printMap(Map* map);
 void testMap();
 

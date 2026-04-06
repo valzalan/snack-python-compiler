@@ -9,12 +9,15 @@ add_executable(Runtime main.c
         runtime.h
         map.c
         map.h
-        pyList.c
-        pyList.h
-        pyObj.h
+        list.c
+        list.h
+        object.h
         pyType.h
         iterator.c
         iterator.h
         range.c
         range.h
+        object.c
+        extern.h
+        comparison.h
 )

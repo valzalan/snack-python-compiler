@@ -1,10 +1,9 @@
-#include "map.h"
-#include "runtime.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include "map.h"
+#include "runtime.h"
 
 int getIndex(Map* map, int key) {
-    // debugPrint("map.c:getIndex(key: %d)\n", key);
     for (int i = 0; i < map->size; i++) {
         if (map->keys[i] == key) {
             return i;
@@ -13,8 +12,7 @@ int getIndex(Map* map, int key) {
     return -1;
 }
 
-void insert(Map* map, int key, PyObj* value) {
-    // debugPrint("map.c:insert(key: %d)\n", key);
+void insert(Map* map, int key, PyObject* value) {
     int index = getIndex(map, key);
     if (index == -1) {
         map->keys[map->size] = key;
@@ -26,16 +24,13 @@ void insert(Map* map, int key, PyObj* value) {
     }
 }
 
-PyObj* get(Map* map, int key) {
-    // debugPrint("map.c:get(key: %d)\n", key);
+PyObject* get(Map* map, int key) {
     int index = getIndex(map, key);
     if (index == -1) {
         debugPrint("Key not found\n");
         return NULL;
     }
-    else {
-        return map->values[index];
-    }
+    return map->values[index];
 }
 
 void freeMap(Map* map) {
@@ -57,15 +52,15 @@ void testMap() {
     Map* map = malloc(sizeof(Map));
     map->size = 0;
 
-    PyObj* obj1 = malloc(sizeof(PyObj));
+    PyObject* obj1 = malloc(sizeof(PyObject));
     obj1->intValue = 10;
     insert(map, 1, obj1);
 
-    PyObj* obj2 = malloc(sizeof(PyObj));
+    PyObject* obj2 = malloc(sizeof(PyObject));
     obj2->intValue = 11;
     insert(map, 2, obj2);
 
-    PyObj* obj3 = malloc(sizeof(PyObj));
+    PyObject* obj3 = malloc(sizeof(PyObject));
     obj3->intValue = 12;
     insert(map, 3, obj3);
 
