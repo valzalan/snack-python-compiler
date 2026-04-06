@@ -4,9 +4,11 @@ using Add = PythonCompiler.Assembly.Add;
 using And = PythonCompiler.Assembly.And;
 using Call = PythonCompiler.Assembly.Call;
 using Cmp = PythonCompiler.Assembly.Cmp;
+using Load = PythonCompiler.Ir.Load;
 using Neg = PythonCompiler.Assembly.Neg;
 using Not = PythonCompiler.Assembly.Not;
 using Or = PythonCompiler.Assembly.Or;
+using Store = PythonCompiler.Ir.Store;
 using Sub = PythonCompiler.Assembly.Sub;
 
 namespace PythonCompiler.Codegen;
@@ -618,33 +620,45 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private Dictionary<string, Label> _builtinFunctions = new()
+    private Dictionary<string, ExternFunction> _builtinFunctions = new()
     {
-        {"print", ExternLabels.Print}
+        //TODO: Print should be variadic as well.
+        {"print", new ExternFunction(ExternLabels.Print)},
+        {"range", new ExternFunction(ExternLabels.Range, true)}
     };
 
     private void GenCall(Ir.Call call)
     {
-        //TODO: Spill remaining
-        for (var i = 0; i < call.Arguments.Count; i++)
+        if (_builtinFunctions.TryGetValue(call.FunctionName, out var builtin))
         {
-            var arg = call.Arguments[i];
-            var argReg = Registers.GetArgRegister(i, AsmType.Pointer);
-            Emit(new Mov(argReg, arg));
-        }
-
-        if (_builtinFunctions.ContainsKey(call.FunctionName))
-        {
-            Emit(new Call(_builtinFunctions[call.FunctionName]));
+            var argc = call.Arguments.Count;
+            if (builtin.IsVariadic)
+            {
+                Emit(new Mov(Registers.RDI, argc));
+            }
+            LoadArguments(call.Arguments, builtin.IsVariadic ? 1 : 0);
+            Emit(new Call(builtin.Label));
         }
         else
         {
+            LoadArguments(call.Arguments);
             Emit(new Call(call.FunctionName));
         }
 
         if (!call.IsVoid)
         {
             Emit(new Mov(call.Result!, Registers.RAX));
+        }
+    }
+
+    private void LoadArguments(List<IRegister> args, int offset = 0)
+    {
+        //TODO: Spill remaining args
+        for (var i = 0; i < args.Count; i++)
+        {
+            var arg = args[i];
+            var argReg = Registers.GetArgRegister(i + offset, AsmType.Pointer);
+            Emit(new Mov(argReg, arg));
         }
     }
 

@@ -7,7 +7,10 @@ enum PyType {
     INT,
     FLOAT,
     BOOL,
-    STRING
+    STRING,
+    LIST,
+    //TODO:?????
+    RANGE,
 };
 
 #endif // PYTYPE_H

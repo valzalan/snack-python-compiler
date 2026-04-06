@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <math.h>
 
+#include "pyList.h"
+
 Map* objectMap;
 
 // NOTE: It seems like this attribute is not needed anymore
@@ -445,6 +447,18 @@ uint64_t unbox(PyObj* obj) {
     debugPrint("runtime.c:unbox(obj: %p)\n", obj);
     debugPrint("obj type: %d\n", obj->type);
     return obj->rawBits;
+}
+
+//TODO: Should there be a different int cast that truncates floats for example?
+int intCast(PyObj* obj) {
+    if(obj->type == BOOL) {
+        return obj->boolValue ? 1 : 0;
+    }
+    if(obj->type == INT) {
+        return obj->intValue;
+    }
+    printf("RUNTIME ERROR: Value can not be interpreted as an integer!\n");
+    panic();
 }
 
 uint64_t boolCast(PyObj* obj) {

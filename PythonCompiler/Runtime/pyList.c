@@ -4,8 +4,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-PyList* createPyList(int size, ...) {
+PyList* pyList_create(int size, ...) {
     PyList* list = malloc(sizeof(PyList));
+    list->base.type = LIST;
     list->head = malloc(sizeof(PyObj*) * size);
     list->size = size;
     va_list args;
@@ -56,4 +57,11 @@ PyObj* pyList_getItem(PyList* list, PyObj* indexObj) {
         panic();
     }
     return list->head[index];
+}
+
+PyObj* list_next(Iterator* iterator, PyList* list) {
+    if (iterator->location < list->size) {
+        return list->head[iterator->location++];
+    }
+    return NULL;
 }

@@ -10,8 +10,11 @@
 # print(arr[i])
 # print(arr[2 + i])
 
-arr = [1,2,3.3,True,5]
-for i in arr:
+
+# x = range(0, 10, 1)
+
+# arr = [1,2,3.3,True,5]
+for i in range(True):
     print(i)
 
 # TODO:

@@ -60,6 +60,7 @@ PyObj* boxBool(bool value);
 PyObj* boxString(char* value);
 uint64_t unbox(PyObj* obj);
 uint64_t boolCast(PyObj* obj);
+int intCast(PyObj* obj);
 
 PyObj* createPyObj(int id);
 PyObj* setPyObj_int(int id, int value);

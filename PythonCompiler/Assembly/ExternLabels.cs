@@ -44,12 +44,14 @@ public static class ExternLabels
 
     public static Label Print = new("_printPyObj");
 
-    public static Label CreateList = new("_createPyList");
+    public static Label Range = new("_range_create");
+
+    public static Label CreateList = new("_pyList_create");
     public static Label GetListItem = new("_pyList_getItem");
     public static Label SetListItem = new("_pyList_setItem");
 
-    public static Label IterInit = new("_iter_init");
-    public static Label IterNext = new("_iter_next");
+    public static Label IteratorCreate = new("_iterator_create");
+    public static Label IteratorNext = new("_iterator_next");
 
     public static List<Label> GetAllLabels()
     {
@@ -58,4 +60,16 @@ public static class ExternLabels
             .Select(f => (Label) f.GetValue(null))
             .ToList();
     }
+}
+
+public class ExternFunction
+{
+    public ExternFunction(Label label, bool isVariadic = false)
+    {
+        Label = label;
+        IsVariadic = isVariadic;
+    }
+
+    public Label Label;
+    public bool IsVariadic;
 }
