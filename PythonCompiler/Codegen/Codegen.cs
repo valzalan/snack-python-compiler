@@ -622,8 +622,7 @@ public class CodeGenerator
 
     private Dictionary<string, ExternFunction> _builtinFunctions = new()
     {
-        //TODO: Print should be variadic as well.
-        {"print", new ExternFunction(ExternLabels.Print)},
+        {"print", new ExternFunction(ExternLabels.Print, true)},
         {"range", new ExternFunction(ExternLabels.Range, true)}
     };
 

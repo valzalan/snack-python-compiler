@@ -17,5 +17,6 @@ PyObject* setPyObject_string(int id, char* value);
 uint64_t unbox(PyObject* obj);
 void storePyObject(int id, PyObject* obj);
 void printPyObject(PyObject* obj);
+void print(int argc, ...);
 
 #endif //RUNTIME_H

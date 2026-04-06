@@ -14,8 +14,10 @@
 # x = range(0, 10, 1)
 
 # arr = [1,2,3.3,True,5]
-for i in range(True):
-    print(i)
+# for i in range(True):
+#     print(i)
+
+print("string", 1, 2.2, False, True)
 
 # TODO:
 # for i in range(10):

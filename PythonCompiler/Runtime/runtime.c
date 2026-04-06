@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdarg.h>
 #include "runtime.h"
 #include "map.h"
 #include "extern.h"
@@ -72,25 +73,39 @@ void storePyObject(int id, PyObject* obj) {
 
 void printPyObject(PyObject* obj) {
     switch (obj->type) {
+        case NONE:
+            printf("None");
         case INT:
-            printf("%d\n", obj->intValue);
+            printf("%d", obj->intValue);
             break;
         case FLOAT:
-            printf("%f\n", obj->floatValue);
+            printf("%f", obj->floatValue);
             break;
         case BOOL:
             if (obj->boolValue) {
-                printf("True\n");
+                printf("True");
             }
             else {
-                printf("False\n");
+                printf("False");
             }
             break;
         case STRING:
-            printf("%s\n", obj->stringValue);
+            printf("%s", obj->stringValue);
             break;
         default:
             printf("RUNTIME ERROR: Printing not implemented for type: %d\n", obj->type);
             panic();
     }
+}
+
+void print(int argc, ...) {
+    va_list args;
+    va_start(args, argc);
+    for (int i = 0; i < argc; i++) {
+        if (i > 0 && i < argc) printf(" ");
+        PyObject* obj = va_arg(args, PyObject*);
+        printPyObject(obj);
+    }
+    va_end(args);
+    printf("\n");
 }

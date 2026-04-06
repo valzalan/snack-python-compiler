@@ -41,7 +41,7 @@ public static class ExternLabels
 
     public static Label Compare = new("_pyObject_cmp");
 
-    public static Label Print = new("_printPyObject");
+    public static Label Print = new("_print");
 
     public static Label Range = new("_range_create");
 
