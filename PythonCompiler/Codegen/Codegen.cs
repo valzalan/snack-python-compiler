@@ -623,7 +623,10 @@ public class CodeGenerator
     private Dictionary<string, ExternFunction> _builtinFunctions = new()
     {
         {"print", new ExternFunction(ExternLabels.Print, true)},
-        {"range", new ExternFunction(ExternLabels.Range, true)}
+        {"range", new ExternFunction(ExternLabels.Range, true)},
+        {"len", new ExternFunction(ExternLabels.Len)},
+
+        {"append", new ExternFunction(ExternLabels.ListAppend)},
     };
 
     private void GenCall(Ir.Call call)

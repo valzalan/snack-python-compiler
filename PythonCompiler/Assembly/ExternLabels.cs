@@ -44,10 +44,12 @@ public static class ExternLabels
     public static Label Print = new("_print");
 
     public static Label Range = new("_range_create");
+    public static Label Len = new("_len");
 
     public static Label CreateList = new("_list_create");
     public static Label GetListItem = new("_list_getItem");
     public static Label SetListItem = new("_list_setItem");
+    public static Label ListAppend = new("_list_append");
 
     public static Label IteratorCreate = new("_iterator_create");
     public static Label IteratorNext = new("_iterator_next");

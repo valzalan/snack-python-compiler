@@ -4,6 +4,7 @@
 #include "runtime.h"
 #include "map.h"
 #include "extern.h"
+#include "list.h"
 
 Map* objectMap;
 
@@ -108,4 +109,15 @@ void print(int argc, ...) {
     }
     va_end(args);
     printf("\n");
+}
+
+PyObject* len(PyObject* obj) {
+    switch (obj->type) {
+        case LIST:
+            PyList* list = (PyList*) obj;
+            return pyObject_create_int(list->size);
+        default:
+            printf("RUNTIME ERROR: len is not defined for type %d", obj->type);
+            panic();
+    }
 }

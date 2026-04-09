@@ -409,7 +409,6 @@ public class IrBuilder
     
     public IRegister BuildCall(PythonAst.Call callNode, IRegister? result = null)
     {
-        var name = callNode.Func as Name;
         var args = new List<IRegister>();
         for (var i = 0; i < callNode.Args.Count; i++)
         {
@@ -417,8 +416,17 @@ public class IrBuilder
             var reg = LoadNode(argNode, null, true);
             args.Add(reg);
         }
+        if (callNode.Func is Name name)
+        {
+            Emit(new Call(name.Id, args, result));
+        }
+        else if (callNode.Func is Attribute attr)
+        {
+            var target = LoadNode(attr.Value);
+            args.Insert(0, target);
+            Emit(new Call(attr.Attr.Value, args, result));
+        }
 
-        Emit(new Call(name.Id, args, result));
         return result;
     }
 
