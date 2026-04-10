@@ -2,6 +2,7 @@
 #define RUNTIME_H
 
 #include <stdbool.h>
+#include "list.h"
 #include "object.h"
 
 #define DEBUG false
@@ -19,5 +20,8 @@ void storePyObject(int id, PyObject* obj);
 void printPyObject(PyObject* obj);
 void print(int argc, ...);
 PyObject* len(PyObject* obj);
+
+// NOTE: This should return an iterator of a list?
+PyList* zip(int argc, ...);
 
 #endif //RUNTIME_H

@@ -1,12 +1,12 @@
-#include <stdio.h>
 #include <stdlib.h>
 #include "iterator.h"
-#include "extern.h"
-#include "runtime.h"
-#include "list.h"
-#include "range.h"
 
-Iterator* iterator_create(PyObject* iterable) {
+#include <stdio.h>
+
+#include "list.h"
+#include "runtime.h"
+
+Iterator* iterator_create(Iterable* iterable) {
     Iterator* iterator = malloc(sizeof(Iterator));
     iterator->iterable = iterable;
     iterator->location = 0;
@@ -14,13 +14,16 @@ Iterator* iterator_create(PyObject* iterable) {
 }
 
 PyObject* iterator_next(Iterator* iterator) {
-    switch (iterator->iterable->type) {
-        case LIST:
-            return list_next(iterator, (PyList*) iterator->iterable);
-        case RANGE:
-            return range_next(iterator, (Range*) iterator->iterable);
-        default:
-            printf("TYPE %d NOT IMPLEMENTED!", iterator->iterable->type);
-            panic();
+    return iterator->iterable->next(iterator);
+}
+
+void iterator_print(Iterator* iterator) {
+    printf("iterator: [");
+    PyObject* item = iterator_next(iterator);
+    while(item) {
+        if (iterator->location > 1) printf(", ");
+        printPyObject(item);
+        item = iterator_next(iterator);
     }
+    printf("]");
 }

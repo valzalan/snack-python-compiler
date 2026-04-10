@@ -5,6 +5,7 @@
 #include "map.h"
 #include "extern.h"
 #include "list.h"
+#include "tuple.h"
 
 Map* objectMap;
 
@@ -93,6 +94,12 @@ void printPyObject(PyObject* obj) {
         case STRING:
             printf("%s", obj->stringValue);
             break;
+        case LIST:
+            list_print((PyList*) obj);
+            break;
+        case TUPLE:
+            tuple_print((PyTuple*) obj);
+            break;
         default:
             printf("RUNTIME ERROR: Printing not implemented for type: %d\n", obj->type);
             panic();
@@ -113,11 +120,46 @@ void print(int argc, ...) {
 
 PyObject* len(PyObject* obj) {
     switch (obj->type) {
-        case LIST:
+        case LIST: {
             PyList* list = (PyList*) obj;
             return pyObject_create_int(list->size);
+        }
+        case TUPLE: {
+            PyTuple* tuple = (PyTuple*) obj;
+            return pyObject_create_int(tuple->size);
+        }
         default:
             printf("RUNTIME ERROR: len is not defined for type %d", obj->type);
             panic();
     }
+}
+
+PyList* zip(int argc, ...) {
+    Iterator* iterators[argc];
+    va_list args;
+    va_start(args, argc);
+    for (int i = 0; i < argc; i++) {
+        iterators[i] = iterator_create(va_arg(args, Iterable*));
+    }
+    va_end(args);
+
+    PyList* result = list_create(0);
+    bool hasNull = false;
+    while(!hasNull) {
+        PyTuple* tuple = tuple_create(0);
+        for(int i = 0; i < argc; i++) {
+            PyObject* item = iterator_next(iterators[i]);
+            if (item == NULL) {
+                hasNull = true;
+                break;
+            }
+            tuple_append(tuple, item);
+        }
+        if (!hasNull) {
+            list_append(result, (PyObject*) tuple);
+        }
+    }
+
+    return result;
+    // return iterator_create((Iterable*) result);
 }

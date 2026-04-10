@@ -1,14 +1,16 @@
 #ifndef ITERATOR_H
 #define ITERATOR_H
 
+#include "iterable.h"
 #include "object.h"
 
-typedef struct Iterator {
-    PyObject* iterable;
+struct Iterator {
+    Iterable* iterable;
     int location;
-} Iterator;
+};
 
-Iterator* iterator_create(PyObject* iterable);
+Iterator* iterator_create(Iterable* iterable);
 PyObject* iterator_next(Iterator* iterator);
+void iterator_print(Iterator* iterator);
 
 #endif //ITERATOR_H

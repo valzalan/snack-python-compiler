@@ -1,0 +1,20 @@
+#ifndef TUPLE_H
+#define TUPLE_H
+#include "iterable.h"
+#include "object.h"
+
+// NOTE: Currently an exact copy of PyList apart from Type
+
+typedef struct PyTuple
+{
+    Iterable base;
+    int size;
+    PyObject** head;
+} PyTuple;
+
+PyTuple* tuple_create(int size, ...);
+void tuple_append(PyTuple* tuple, PyObject* item);
+PyObject* tuple_next(Iterator* iterator);
+void tuple_print(PyTuple* tuple);
+
+#endif //TUPLE_H

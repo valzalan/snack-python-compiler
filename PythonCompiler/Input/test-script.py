@@ -1,3 +1,127 @@
+#
+# arr = []
+# print(len(arr))
+# arr.append(1)
+# print(arr[0])
+# print(len(arr))
+
+list1 = [0,1,2]
+list2 = [3,4,5]
+
+for i in zip(list1, list2):
+    print(i)
+
+# for i in zip(list1, list2):
+#     print(i)
+
+
+# /////////////////////////////////////////////////
+# def step(n, extra):
+#     if n % 2 == 0:
+#         return n // 2
+#     else:
+#         if extra:
+#             return (3 * n + 1) // 2
+#         else:
+#             return (3 * n + 1)
+#
+# def main():
+#     print("main")
+#     N = 10000000
+#     K = 17
+#     bmask = 2**K - 1
+#
+#     # Initialize lookup_multistep manually
+#     lookup_multistep = []
+#     for i in range(2**K):
+#         print("1. loop")
+#         lookup_multistep.append(i)
+#
+#     # REWRITTEN: Replacing "lookup_c = [0] * len(lookup_multistep)"
+#     lookup_c = []
+#     for i in range(len(lookup_multistep)):
+#         print("2. loop")
+#         lookup_c.append(0)
+#
+#     print("after rewrite")
+#
+#     # Perform K steps in one
+#     for k in range(K):
+#         print("3. loop")
+#         new_lookup_c = []
+#         for i in range(len(lookup_multistep)):
+#             print("4. loop")
+#             val_i = lookup_multistep[i]
+#             val_c = lookup_c[i]
+#             new_lookup_c.append(val_c + (val_i % 2))
+#         lookup_c = new_lookup_c
+#
+#         new_multistep = []
+#         for i in lookup_multistep:
+#             print("5. loop")
+#             new_multistep.append(step(i, True))
+#         lookup_multistep = new_multistep
+#
+#     lookup_pow = []
+#     for c in range(K + 1):
+#         print("6. loop")
+#         lookup_pow.append(3**c)
+#
+#     # REWRITTEN: Also replacing the other multiplication "lookup_tail = [0] * (2**K)"
+#     lookup_tail = []
+#     for _ in range(2**K):
+#         print("7. loop")
+#         lookup_tail.append(0)
+#
+#     for n in range(1, 2**K):
+#         print("8. loop")
+#         current_n = n
+#         steps = 0
+#         while current_n != 1:
+#             print("1. while loop")
+#             current_n = step(current_n, False)
+#             steps += 1
+#         lookup_tail[n] = steps
+#
+#     print('1 2')
+#
+#     delay_record = 0
+#     rest9 = 1
+#     for n in range(2, N):
+#         print("9. loop")
+#         rest9 += 1
+#         if rest9 == 9:
+#             rest9 = 0
+#
+#         if rest9 == 2 or rest9 == 4 or rest9 == 5 or rest9 == 8:
+#             continue
+#
+#         if n & 7 == 5:
+#             continue
+#
+#         orign = n
+#         current_val = n
+#         steps = 0
+#
+#         while current_val > bmask:
+#             print("2. while loop")
+#             a = current_val >> K
+#             b = current_val & bmask
+#
+#             c = lookup_c[b]
+#             d = lookup_multistep[b]
+#
+#             steps += 2*c + (K-c)
+#             current_val = a * lookup_pow[c] + d
+#
+#         steps += lookup_tail[current_val]
+#
+#         if steps > delay_record:
+#             delay_record = steps
+#             print(delay_record, orign)
+#
+# main()
+# /////////////////////////////////////////////////
 
 # TODO: add to tests?
 # arr = [1,2,3]
@@ -17,7 +141,7 @@
 # for i in range(True):
 #     print(i)
 
-print("string", 1, 2.2, False, True)
+# print("string", 1, 2.2, False, True)
 
 # TODO:
 # for i in range(10):

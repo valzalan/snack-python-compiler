@@ -625,6 +625,7 @@ public class CodeGenerator
         {"print", new ExternFunction(ExternLabels.Print, true)},
         {"range", new ExternFunction(ExternLabels.Range, true)},
         {"len", new ExternFunction(ExternLabels.Len)},
+        {"zip", new ExternFunction(ExternLabels.Zip, true)},
 
         {"append", new ExternFunction(ExternLabels.ListAppend)},
     };

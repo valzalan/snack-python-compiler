@@ -3,12 +3,14 @@
 #include <stdlib.h>
 #include "list.h"
 #include "extern.h"
+#include "runtime.h"
 
 PyList* list_create(int size, ...) {
     PyList* list = malloc(sizeof(PyList));
-    list->base.type = LIST;
-    list->head = malloc(sizeof(PyObject*) * size);
+    list->base.base.type = LIST;
     list->size = size;
+    list->base.next = list_next;
+    list->head = malloc(sizeof(PyObject*) * size);
     va_list args;
     va_start(args, size);
     for (int i = 0; i < size; i++) {
@@ -19,7 +21,7 @@ PyList* list_create(int size, ...) {
 }
 
 void list_append(PyList* list, PyObject* item) {
-    list->head = realloc(list->head, list->size + sizeof(PyObject*));
+    list->head = realloc(list->head, (list->size + 1) * sizeof(PyObject*));
     list->size++;
     list->head[list->size - 1] = item;
 }
@@ -50,9 +52,19 @@ PyObject* list_getItem(PyList* list, PyObject* indexObj) {
     return list->head[index];
 }
 
-PyObject* list_next(Iterator* iterator, PyList* list) {
+PyObject* list_next(Iterator* iterator) {
+    PyList* list = (PyList*) iterator->iterable;
     if (iterator->location < list->size) {
         return list->head[iterator->location++];
     }
     return NULL;
+}
+
+void list_print(PyList* list) {
+    printf("list: [");
+    for(int i = 0; i < list->size; i++) {
+        if (i > 0) printf(", ");
+        printPyObject(list->head[i]);
+    }
+    printf("]");
 }

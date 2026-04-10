@@ -41,10 +41,11 @@ public static class ExternLabels
 
     public static Label Compare = new("_pyObject_cmp");
 
+    // Builtins
     public static Label Print = new("_print");
-
     public static Label Range = new("_range_create");
     public static Label Len = new("_len");
+    public static Label Zip = new("_zip");
 
     public static Label CreateList = new("_list_create");
     public static Label GetListItem = new("_list_getItem");

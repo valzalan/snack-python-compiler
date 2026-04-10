@@ -4,7 +4,8 @@
 
 Range* range_create(int argc, ...) {
     Range* range = malloc(sizeof(Range));
-    range->base.type = RANGE;
+    range->base.base.type = RANGE;
+    range->base.next = range_next;
     va_list args;
     va_start(args, argc);
     if (argc == 1) {
@@ -26,7 +27,8 @@ Range* range_create(int argc, ...) {
     return range;
 }
 
-PyObject* range_next(Iterator* iterator, Range* range) {
+PyObject* range_next(Iterator* iterator) {
+    Range* range = iterator->iterable;
     int value = range->start + iterator->location * range->step;
     if (range->step > 0) {
         if (value < range->stop) {
