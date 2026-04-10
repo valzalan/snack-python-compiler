@@ -5,17 +5,28 @@
 # print(arr[0])
 # print(len(arr))
 
-list1 = [0,1,2]
-list2 = [3,4,5]
+x = list()
+x.append(7)
 
-for i in zip(list1, list2):
+# x = 5
+# print(5)
+
+# x = [1,2,3]
+for i in x:
     print(i)
+
+# list1 = [0,1,2]
+# list2 = [3,4,5]
+#
+# for i in zip(list1, list2):
+#     print(i)
 
 # for i in zip(list1, list2):
 #     print(i)
 
 
 # /////////////////////////////////////////////////
+
 # def step(n, extra):
 #     if n % 2 == 0:
 #         return n // 2
@@ -34,23 +45,23 @@ for i in zip(list1, list2):
 #     # Initialize lookup_multistep manually
 #     lookup_multistep = []
 #     for i in range(2**K):
-#         print("1. loop")
+#         # print("1. loop")
 #         lookup_multistep.append(i)
 #
 #     # REWRITTEN: Replacing "lookup_c = [0] * len(lookup_multistep)"
 #     lookup_c = []
 #     for i in range(len(lookup_multistep)):
-#         print("2. loop")
+#         # print("2. loop")
 #         lookup_c.append(0)
 #
 #     print("after rewrite")
 #
 #     # Perform K steps in one
 #     for k in range(K):
-#         print("3. loop")
+#         # print("3. loop")
 #         new_lookup_c = []
 #         for i in range(len(lookup_multistep)):
-#             print("4. loop")
+#             # print("4. loop")
 #             val_i = lookup_multistep[i]
 #             val_c = lookup_c[i]
 #             new_lookup_c.append(val_c + (val_i % 2))
@@ -58,27 +69,27 @@ for i in zip(list1, list2):
 #
 #         new_multistep = []
 #         for i in lookup_multistep:
-#             print("5. loop")
+#             # print("5. loop")
 #             new_multistep.append(step(i, True))
 #         lookup_multistep = new_multistep
 #
 #     lookup_pow = []
 #     for c in range(K + 1):
-#         print("6. loop")
+#         # print("6. loop")
 #         lookup_pow.append(3**c)
 #
 #     # REWRITTEN: Also replacing the other multiplication "lookup_tail = [0] * (2**K)"
 #     lookup_tail = []
 #     for _ in range(2**K):
-#         print("7. loop")
+#         # print("7. loop")
 #         lookup_tail.append(0)
 #
 #     for n in range(1, 2**K):
-#         print("8. loop")
+#         # print("8. loop")
 #         current_n = n
 #         steps = 0
 #         while current_n != 1:
-#             print("1. while loop")
+#             # print("1. while loop")
 #             current_n = step(current_n, False)
 #             steps += 1
 #         lookup_tail[n] = steps
@@ -121,6 +132,7 @@ for i in zip(list1, list2):
 #             print(delay_record, orign)
 #
 # main()
+
 # /////////////////////////////////////////////////
 
 # TODO: add to tests?

@@ -163,3 +163,18 @@ PyList* zip(int argc, ...) {
     return result;
     // return iterator_create((Iterable*) result);
 }
+
+PyList* list(Iterable* iterable) {
+    if (iterable == NULL) {
+        return list_create(0);
+    }
+
+    PyList* result = list_create(0);
+    Iterator* iterator = iterator_create(iterable);
+    PyObject* item = iterator_next(iterator);
+    while(item != NULL) {
+        list_append(result, item);
+        item = iterator_next(iterator);
+    }
+    return result;
+}

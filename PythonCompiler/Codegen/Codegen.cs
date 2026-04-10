@@ -624,22 +624,18 @@ public class CodeGenerator
     {
         {"print", new ExternFunction(ExternLabels.Print, true)},
         {"range", new ExternFunction(ExternLabels.Range, true)},
-        {"len", new ExternFunction(ExternLabels.Len)},
+        {"len", new ExternFunction(ExternLabels.Len, 1)},
         {"zip", new ExternFunction(ExternLabels.Zip, true)},
+        {"list", new ExternFunction(ExternLabels.List, 1)},
 
-        {"append", new ExternFunction(ExternLabels.ListAppend)},
+        {"append", new ExternFunction(ExternLabels.ListAppend, 2)},
     };
 
     private void GenCall(Ir.Call call)
     {
         if (_builtinFunctions.TryGetValue(call.FunctionName, out var builtin))
         {
-            var argc = call.Arguments.Count;
-            if (builtin.IsVariadic)
-            {
-                Emit(new Mov(Registers.RDI, argc));
-            }
-            LoadArguments(call.Arguments, builtin.IsVariadic ? 1 : 0);
+            LoadArguments(call.Arguments, builtin);
             Emit(new Call(builtin.Label));
         }
         else
@@ -654,13 +650,40 @@ public class CodeGenerator
         }
     }
 
+    //TODO: These load argument functions need refactoring
+
+    //TODO: Spill remaining args
+    private void LoadArguments(List<IRegister> args, ExternFunction func)
+    {
+        if (func.IsVariadic)
+        {
+            Emit(new Mov(Registers.RDI, args.Count));
+            LoadArguments(args, 1);
+            return;
+        }
+
+        for (var i = 0; i < func.ArgCount; i++)
+        {
+            var argReg = Registers.GetArgRegister(i, RegisterClass.Gpr);
+            if (args.Count > i)
+            {
+                Emit(new Mov(argReg, args[i]));
+            }
+            else
+            {
+                // NOTE: If no argument given, default to 0. (eg. to simulate NULL)
+                Emit(new Mov(argReg, 0));
+            }
+        }
+    }
+
+    //TODO: Spill remaining args
     private void LoadArguments(List<IRegister> args, int offset = 0)
     {
-        //TODO: Spill remaining args
         for (var i = 0; i < args.Count; i++)
         {
             var arg = args[i];
-            var argReg = Registers.GetArgRegister(i + offset, AsmType.Pointer);
+            var argReg = Registers.GetArgRegister(i + offset, RegisterClass.Gpr);
             Emit(new Mov(argReg, arg));
         }
     }

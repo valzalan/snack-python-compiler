@@ -20,7 +20,7 @@ void storePyObject(int id, PyObject* obj);
 void printPyObject(PyObject* obj);
 void print(int argc, ...);
 PyObject* len(PyObject* obj);
-
+PyList* list(Iterable* iterable);
 // NOTE: This should return an iterator of a list?
 PyList* zip(int argc, ...);
 

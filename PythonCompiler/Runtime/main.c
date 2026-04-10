@@ -30,17 +30,20 @@ int main(void)
 {
     startRuntime();
 
-    PyList* list1 = createIntList(3, 1, 2, 3);
-    list_print(list1);
-    printf("\n");
-
-    PyList* list2 = createIntList(3, 4, 5, 6);
-    list_print(list2);
-    printf("\n");
-
-    Iterator* res = zip(2, list1, list2);
-    iterator_print(res);
-    printf("\n");
+    PyList* list1 = list(0);
+    PyObject* n = pyObject_create_int(1);
+    list_append(list1, n);
+    // PyList* list1 = createIntList(3, 1, 2, 3);
+    // list_print(list1);
+    // printf("\n");
+    //
+    // PyList* list2 = createIntList(3, 4, 5, 6);
+    // list_print(list2);
+    // printf("\n");
+    //
+    // Iterator* res = zip(2, list1, list2);
+    // iterator_print(res);
+    // printf("\n");
 
     stopRuntime();
     return 0;
