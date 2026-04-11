@@ -206,3 +206,15 @@ PyObject* all(Iterable* iterable) {
     }
     return pyObject_create_bool(true);
 }
+
+PyObject* any(Iterable* iterable) {
+    Iterator* iterator = iterator_create(iterable);
+    PyObject* item = iterator_next(iterator);
+    while(item != NULL) {
+        if(pyObject_cast_bool(item)) {
+            return pyObject_create_bool(true);
+        }
+        item = iterator_next(iterator);
+    }
+    return pyObject_create_bool(false);
+}

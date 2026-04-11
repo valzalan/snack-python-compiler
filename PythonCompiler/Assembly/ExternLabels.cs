@@ -49,6 +49,7 @@ public static class ExternLabels
     public static Label List = new("_list");
     public static Label Abs = new("_py_abs");
     public static Label All = new("_all");
+    public static Label Any = new("_any");
 
     public static Label CreateList = new("_list_create");
     public static Label GetListItem = new("_list_getItem");

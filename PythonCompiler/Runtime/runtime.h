@@ -26,5 +26,6 @@ PyList* list(Iterable* iterable);
 PyList* zip(int argc, ...);
 PyObject* py_abs(PyObject* obj);
 PyObject* all(Iterable* iterable);
+PyObject* any(Iterable* iterable);
 
 #endif //RUNTIME_H

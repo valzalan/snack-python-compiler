@@ -5,7 +5,7 @@
 # print(arr[0])
 # print(len(arr))
 
-x = []
+x = [1]
 print(all(x))
 
 
