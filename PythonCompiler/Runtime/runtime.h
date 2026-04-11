@@ -25,5 +25,6 @@ PyList* list(Iterable* iterable);
 // NOTE: This should return an iterator of a list?
 PyList* zip(int argc, ...);
 PyObject* py_abs(PyObject* obj);
+PyObject* all(Iterable* iterable);
 
 #endif //RUNTIME_H

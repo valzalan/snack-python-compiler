@@ -5,9 +5,8 @@
 # print(arr[0])
 # print(len(arr))
 
-# TODO:!!!
-# x = [1,2,3,4,5,8]
-print(abs("asd"))
+x = []
+print(all(x))
 
 
 # x = "asd"

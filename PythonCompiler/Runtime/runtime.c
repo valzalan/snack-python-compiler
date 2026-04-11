@@ -194,3 +194,15 @@ PyObject* py_abs(PyObject* obj) {
     printf("RUNTIME ERROR: Value must be a number!\n");
     panic();
 }
+
+PyObject* all(Iterable* iterable) {
+    Iterator* iterator = iterator_create(iterable);
+    PyObject* item = iterator_next(iterator);
+    while(item != NULL) {
+        if(!pyObject_cast_bool(item)) {
+            return pyObject_create_bool(false);
+        }
+        item = iterator_next(iterator);
+    }
+    return pyObject_create_bool(true);
+}

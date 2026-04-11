@@ -30,10 +30,13 @@ int main(void)
 {
     startRuntime();
 
-    PyList* list1 = list(0);
-    PyObject* n = pyObject_create_int(1);
-    list_append(list1, n);
-    // PyList* list1 = createIntList(3, 1, 2, 3);
+    // PyList* list1 = list(0);
+    // PyObject* n = pyObject_create_int(1);
+    // list_append(list1, n);
+    PyList* list1 = createIntList(3, 1, 2, 3);
+
+    PyObject* x = all(list1);
+
     // list_print(list1);
     // printf("\n");
     //

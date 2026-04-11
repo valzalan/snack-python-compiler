@@ -446,6 +446,24 @@ print(abs(9))
 print(abs(True))
 print(abs(False))
 
+print("all:")
+# TODO: Maybe unnecessary to test bool casting edge cases here
+# TODO: Test bool casting edge cases separately!
+x = []
+print(all(x))
+x = [1,2,3,4]
+print(all(x))
+x = [1,2.2,3,4]
+print(all(x))
+x = [1,2,0,4]
+print(all(x))
+x = [1,2,0.0,4]
+print(all(x))
+x = [1,2,True,4]
+print(all(x))
+x = [1,2,False,4]
+print(all(x))
+
 # Functions
 print("----- Functions -----")
 
