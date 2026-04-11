@@ -5,15 +5,18 @@
 # print(arr[0])
 # print(len(arr))
 
-x = list()
-x.append(7)
+# TODO:!!!
+# x = [1,2,3,4,5,8]
+print(abs("asd"))
 
-# x = 5
-# print(5)
 
-# x = [1,2,3]
-for i in x:
-    print(i)
+# x = "asd"
+# y = abs(x)
+
+
+
+# for i in x:
+#     print(i)
 
 # list1 = [0,1,2]
 # list2 = [3,4,5]

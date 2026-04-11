@@ -437,6 +437,15 @@ while x >= 5:
     print(x)
     x = x - 1
 
+print("----- Builtin functions -----")
+print("abs:")
+print(abs(-5))
+print(abs(3))
+print(abs(-7.7))
+print(abs(9))
+print(abs(True))
+print(abs(False))
+
 # Functions
 print("----- Functions -----")
 

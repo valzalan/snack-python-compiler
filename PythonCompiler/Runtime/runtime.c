@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
+#include <math.h>
 #include "runtime.h"
 #include "map.h"
 #include "extern.h"
@@ -177,4 +178,19 @@ PyList* list(Iterable* iterable) {
         item = iterator_next(iterator);
     }
     return result;
+}
+
+PyObject* py_abs(PyObject* obj) {
+    if(obj->type == INT) {
+        return pyObject_create_int(abs(obj->intValue));
+    }
+    if(obj->type == FLOAT) {
+        return pyObject_create_float(fabs(obj->floatValue));
+    }
+    if(obj->type == BOOL) {
+        return pyObject_create_int(obj->boolValue);
+    }
+
+    printf("RUNTIME ERROR: Value must be a number!\n");
+    panic();
 }

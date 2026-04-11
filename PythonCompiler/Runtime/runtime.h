@@ -19,9 +19,11 @@ uint64_t unbox(PyObject* obj);
 void storePyObject(int id, PyObject* obj);
 void printPyObject(PyObject* obj);
 void print(int argc, ...);
+//TODO: Rename all builtins with "py_" prefix?
 PyObject* len(PyObject* obj);
 PyList* list(Iterable* iterable);
 // NOTE: This should return an iterator of a list?
 PyList* zip(int argc, ...);
+PyObject* py_abs(PyObject* obj);
 
 #endif //RUNTIME_H
