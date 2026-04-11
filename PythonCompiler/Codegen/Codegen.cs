@@ -627,6 +627,7 @@ public class CodeGenerator
         {"len", new ExternFunction(ExternLabels.Len, 1)},
         {"zip", new ExternFunction(ExternLabels.Zip, true)},
         {"list", new ExternFunction(ExternLabels.List, 1)},
+        {"abs", new ExternFunction(ExternLabels.Abs, 1)},
 
         {"append", new ExternFunction(ExternLabels.ListAppend, 2)},
     };
@@ -677,14 +678,20 @@ public class CodeGenerator
         }
     }
 
-    //TODO: Spill remaining args
     private void LoadArguments(List<IRegister> args, int offset = 0)
     {
-        for (var i = 0; i < args.Count; i++)
+        for (var i = 0; i < Math.Min(args.Count, 6); i++)
         {
             var arg = args[i];
             var argReg = Registers.GetArgRegister(i + offset, RegisterClass.Gpr);
             Emit(new Mov(argReg, arg));
+        }
+
+        //TODO: Not working correctly!
+        // Spilling in reverse order
+        for (var i = args.Count - 1; i > Math.Max(0, args.Count - 5); i--)
+        {
+            Emit(new Push(args[i]));
         }
     }
 
