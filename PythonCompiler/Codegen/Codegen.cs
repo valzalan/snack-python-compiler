@@ -33,10 +33,6 @@ public class CodeGenerator
     private List<BasicBlock> _irBlocks = [];
     private Dictionary<int, BasicBlock> _irBlockDict = new();
 
-    //TODO: Remove?
-    private BasicBlock _currentIrBlock;
-    private int _currentBlockIndex;
-
     private IrControlFlowGraph _irCfg;
     private MachineControlFlowGraph _machineCfg;
 
@@ -94,11 +90,9 @@ public class CodeGenerator
         var blocks = _irCfg.LayoutBlocks();
         _irBlocks.AddRange(blocks);
 
-        for (var i = 0; i < _irBlocks.Count; i++)
+        foreach (var bb in _irBlocks)
         {
-            var bb = _irBlocks[i];
             _irBlockDict.Add(bb.Id, bb);
-            _currentBlockIndex = i;
             Lower(bb);
         }
 
@@ -136,8 +130,6 @@ public class CodeGenerator
         _machineBlocks.Add(bb.Id, mbb);
         _currentMachineBlock = mbb;
 
-        _currentIrBlock = bb;
-
         foreach (var instr in bb.Instructions)
         {
             Lower(instr);
@@ -146,161 +138,160 @@ public class CodeGenerator
 
     public void Lower(IrInstruction ir)
     {
-        //TODO: Switch on type later?
-        switch (ir.Op)
+        switch (ir)
         {
-            case IrOp.Add:
-                GenAdd((Ir.Add) ir);
+            case Ir.Add add:
+                GenAdd(add);
                 break;
-            case IrOp.Fadd:
-                GenFAdd((Fadd) ir);
+            case Fadd fadd:
+                GenFAdd(fadd);
                 break;
-            case IrOp.Radd:
-                GenRAdd((Radd) ir);
+            case Radd radd:
+                GenRAdd(radd);
                 break;
-            case IrOp.Sub:
-                GenSub((Ir.Sub) ir);
+            case Ir.Sub sub:
+                GenSub(sub);
                 break;
-            case IrOp.Fsub:
-                GenFSub((Fsub) ir);
+            case Fsub fsub:
+                GenFSub(fsub);
                 break;
-            case IrOp.Rsub:
-                GenRSub((Rsub)ir);
+            case Rsub rsub:
+                GenRSub(rsub);
                 break;
-            case IrOp.Mult:
-                GenMult((Mult) ir);
+            case Mult mult:
+                GenMult(mult);
                 break;
-            case IrOp.Fmult:
-                GenFMult((Fmult) ir);
+            case Fmult fmult:
+                GenFMult(fmult);
                 break;
-            case IrOp.Rmult:
-                GenRMult((Rmult) ir);
+            case Rmult rmult:
+                GenRMult(rmult);
                 break;
-            case IrOp.Div:
-                GenDiv((Div) ir);
+            case Div div:
+                GenDiv(div);
                 break;
-            case IrOp.Fdiv:
-                GenFDiv((Fdiv) ir);
+            case Fdiv fdiv:
+                GenFDiv(fdiv);
                 break;
-            case IrOp.Rdiv:
-                GenRDiv((Rdiv) ir);
+            case Rdiv rdiv:
+                GenRDiv(rdiv);
                 break;
-            case IrOp.FloorDiv:
-                GenFloorDiv((FloorDiv) ir);
+            case FloorDiv floordiv:
+                GenFloorDiv(floordiv);
                 break;
-            case IrOp.Mod:
-                GenMod((Mod) ir);
+            case Mod mod:
+                GenMod(mod);
                 break;
-            case IrOp.Fmod:
-                GenFMod((Fmod) ir);
+            case Fmod fmod:
+                GenFMod(fmod);
                 break;
-            case IrOp.Rmod:
-                GenRMod((Rmod) ir);
+            case Rmod rmod:
+                GenRMod(rmod);
                 break;
-            case IrOp.Pow:
-                GenPow((Pow)ir);
+            case Pow pow:
+                GenPow(pow);
                 break;
-            case IrOp.BitAnd:
-                GenBitAnd((BitAnd) ir);
+            case BitAnd bitand:
+                GenBitAnd(bitand);
                 break;
-            case IrOp.RBitAnd:
-                GenRBitAnd((RBitAnd) ir);
+            case RBitAnd rbitand:
+                GenRBitAnd(rbitand);
                 break;
-            case IrOp.BitOr:
-                GenBitOr((BitOr) ir);
+            case BitOr bitor:
+                GenBitOr(bitor);
                 break;
-            case IrOp.RBitOr:
-                GenRBitOr((RBitOr) ir);
+            case RBitOr rbitor:
+                GenRBitOr(rbitor);
                 break;
-            case IrOp.BitXor:
-                GenBitXor((BitXor) ir);
+            case BitXor bitxor:
+                GenBitXor(bitxor);
                 break;
-            case IrOp.RBitXor:
-                GenRBitXor((RBitXor) ir);
+            case RBitXor rbitxor:
+                GenRBitXor(rbitxor);
                 break;
-            case IrOp.Lshift:
-                GenLshift((Lshift) ir);
+            case Lshift lshift:
+                GenLshift(lshift);
                 break;
-            case IrOp.RLshift:
-                GenRLshift((RLshift) ir);
+            case RLshift rlshift:
+                GenRLshift(rlshift);
                 break;
-            case IrOp.Rshift:
-                GenRshift((Rshift) ir);
+            case Rshift rshift:
+                GenRshift(rshift);
                 break;
-            case IrOp.RRshift:
-                GenRRshift((RRshift) ir);
+            case RRshift rrshift:
+                GenRRshift(rrshift);
                 break;
-            case IrOp.Neg:
-                GenNeg((Ir.Neg) ir);
+            case Ir.Neg neg:
+                GenNeg(neg);
                 break;
-            case IrOp.Fneg:
-                GenFneg((FNeg) ir);
+            case FNeg fneg:
+                GenFneg(fneg);
                 break;
-            case IrOp.Rneg:
-                GenRNeg((RNeg) ir);
+            case RNeg rneg:
+                GenRNeg(rneg);
                 break;
-            case IrOp.Not:
-                GenNot((Ir.Not) ir);
+            case Ir.Not not:
+                GenNot(not);
                 break;
-            case IrOp.RNot:
-                GenRNot((RNot) ir);
+            case RNot rnot:
+                GenRNot(rnot);
                 break;
-            case IrOp.Invert:
-                GenInvert((Invert) ir);
+            case Invert invert:
+                GenInvert(invert);
                 break;
-            case IrOp.RInvert:
-                GenRInvert((RInvert) ir);
+            case RInvert rinvert:
+                GenRInvert(rinvert);
                 break;
-            case IrOp.And:
-                GenAnd((Ir.And) ir);
+            case Ir.And and:
+                GenAnd(and);
                 break;
-            case IrOp.Rand:
-                GenRAnd((Rand) ir);
+            case Rand rand:
+                GenRAnd(rand);
                 break;
-            case IrOp.Or:
-                GenOr((Ir.Or) ir);
+            case Ir.Or or:
+                GenOr(or);
                 break;
-            case IrOp.Ror:
-                GenROr((Ror) ir);
+            case Ror ror:
+                GenROr(ror);
                 break;
-            case IrOp.Load:
-                GenLoad((Load) ir);
+            case Load load:
+                GenLoad(load);
                 break;
-            case IrOp.Store:
-                GenStore((Store) ir);
+            case Store store:
+                GenStore(store);
                 break;
-            case IrOp.Box:
-                GenBox((Box) ir);
+            case Box box:
+                GenBox(box);
                 break;
-            case IrOp.Unbox:
-                GenUnbox((Unbox) ir);
+            case Unbox unbox:
+                GenUnbox(unbox);
                 break;
-            case IrOp.Cast:
-                GenCast((Cast) ir);
+            case Cast cast:
+                GenCast(cast);
                 break;
-            case IrOp.Convert:
-                GenConvert((Ir.Convert) ir);
+            case Ir.Convert convert:
+                GenConvert(convert);
                 break;
-            case IrOp.Call:
-                GenCall((Ir.Call) ir);
+            case Ir.Call call:
+                GenCall(call);
                 break;
-            case IrOp.Cmp:
-                GenCmp((Ir.Cmp) ir);
+            case Ir.Cmp cmp:
+                GenCmp(cmp);
                 break;
-            case IrOp.Fcmp:
-                GenFcmp((Fcmp) ir);
+            case Fcmp fcmp:
+                GenFcmp(fcmp);
                 break;
-            case IrOp.Rcmp:
-                GenRcmp((Rcmp) ir);
+            case Rcmp rcmp:
+                GenRcmp(rcmp);
                 break;
-            case IrOp.Brif:
-                GenBrif((Brif) ir);
+            case Brif brif:
+                GenBrif(brif);
                 break;
-            case IrOp.Br:
-                GenBr((Br) ir);
+            case Br br:
+                GenBr(br);
                 break;
-            case IrOp.Ret:
-                GenReturn((Ir.Ret) ir);
+            case Ir.Ret ret:
+                GenReturn(ret);
                 break;
             default:
                 throw new NotImplementedException();
