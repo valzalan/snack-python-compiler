@@ -621,6 +621,7 @@ public class CodeGenerator
         {"abs", new ExternFunction(ExternLabels.Abs, 1)},
         {"all", new ExternFunction(ExternLabels.All, 1)},
         {"any", new ExternFunction(ExternLabels.Any, 1)},
+        {"sum", new ExternFunction(ExternLabels.Sum, 1)},
 
         {"append", new ExternFunction(ExternLabels.ListAppend, 2)},
     };

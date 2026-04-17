@@ -218,3 +218,19 @@ PyObject* any(Iterable* iterable) {
     }
     return pyObject_create_bool(false);
 }
+
+// PyObject* py_bool(PyObject* obj) {
+//
+// }
+
+//TODO: How to handle optional arguments? sum(iterable, start=0)?
+PyObject* sum(Iterable* iterable) {
+    Iterator* iterator = iterator_create(iterable);
+    PyObject* item = iterator_next(iterator);
+    PyObject* result = pyObject_create_int(0);
+    while(item != NULL) {
+        result = pyObject_add(result, item);
+        item = iterator_next(iterator);
+    }
+    return result;
+}

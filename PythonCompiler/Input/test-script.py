@@ -5,8 +5,21 @@
 # print(arr[0])
 # print(len(arr))
 
-x = [1]
-print(all(x))
+
+
+x = [1,2.2,True,4,5]
+y = sum(x)
+print(y)
+
+# TODO: segfaults: (works with 2 elements)
+# x = [1]
+# y = x[0]
+# print(x[0])
+#
+# TODO: This one also segfaults:
+# x = [1]
+# print(any(x))
+
 
 
 # x = "asd"

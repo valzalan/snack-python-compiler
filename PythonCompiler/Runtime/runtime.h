@@ -20,6 +20,7 @@ void storePyObject(int id, PyObject* obj);
 void printPyObject(PyObject* obj);
 void print(int argc, ...);
 //TODO: Rename all builtins with "py_" prefix?
+// Better yet, "builtin_" prefix?
 PyObject* len(PyObject* obj);
 PyList* list(Iterable* iterable);
 // NOTE: This should return an iterator of a list?
@@ -27,5 +28,7 @@ PyList* zip(int argc, ...);
 PyObject* py_abs(PyObject* obj);
 PyObject* all(Iterable* iterable);
 PyObject* any(Iterable* iterable);
+// PyObject* py_bool(PyObject* obj);
+PyObject* sum(Iterable* iterable);
 
 #endif //RUNTIME_H
