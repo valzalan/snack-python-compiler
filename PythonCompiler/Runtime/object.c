@@ -1,6 +1,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "object.h"
 #include "runtime.h"
 #include "comparison.h"
@@ -34,157 +35,98 @@ PyObject* pyObject_create_string(char* value) {
     return result;
 }
 
-PyObject* pyObject_add(PyObject* a, PyObject* b) {
+PyObject* pyObject_str_concat(PyObject* a, PyObject* b) {
+    if (a->type != STRING || b->type != STRING) {
+        printf("RUNTIME ERROR: String concatenation requires both types to be strings!");
+        panic();
+    }
     PyObject* result = malloc(sizeof(PyObject));
-    if (a->type == INT && b->type == INT) {
+    result->type = STRING;
+    result->stringValue = malloc(strlen(a->stringValue) + strlen(b->stringValue) + 1);
+    strcpy(result->stringValue, a->stringValue);
+    strcat(result->stringValue, b->stringValue);
+    return result;
+}
+
+PyObject* pyObject_add(PyObject* a, PyObject* b) {
+    if (a->type == STRING || b->type == STRING) {
+        return pyObject_str_concat(a, b);
+    }
+
+    PyObject* result = malloc(sizeof(PyObject));
+    bool hasFloat = a->type == FLOAT || b->type == FLOAT;
+    if (hasFloat) {
+        result->type = FLOAT;
+        result->floatValue = pyObject_cast_float(a) + pyObject_cast_float(b);
+    }
+    else {
         result->type = INT;
-        result->intValue = a->intValue + b->intValue;
+        result->intValue = pyObject_cast_int(a) + pyObject_cast_int(b);
     }
-    else if (a->type == FLOAT && b->type == FLOAT) {
-        result->type = FLOAT;
-        result->floatValue = a->floatValue + b->floatValue;
-    }
-    else if (a->type == INT && b->type == FLOAT) {
-        result->type = FLOAT;
-        result->floatValue = a->intValue + b->floatValue;
-    }
-    else if(a->type == FLOAT && b->type == INT) {
-        result->type = FLOAT;
-        result->floatValue = a->floatValue + b->intValue;
-    }
+
     return result;
 }
 
 PyObject* pyObject_sub(PyObject* a, PyObject* b) {
     PyObject* result = malloc(sizeof(PyObject));
-    if (a->type == INT && b->type == INT) {
+    bool hasFloat = a->type == FLOAT || b->type == FLOAT;
+    if (hasFloat) {
+        result->type = FLOAT;
+        result->floatValue = pyObject_cast_float(a) - pyObject_cast_float(b);
+    }
+    else {
         result->type = INT;
-        result->intValue = a->intValue - b->intValue;
-    }
-    else if (a->type == FLOAT && b->type == FLOAT) {
-        result->type = FLOAT;
-        result->floatValue = a->floatValue - b->floatValue;
-    }
-    else if (a->type == INT && b->type == FLOAT) {
-        result->type = FLOAT;
-        result->floatValue = a->intValue - b->floatValue;
-    }
-    else if(a->type == FLOAT && b->type == INT) {
-        result->type = FLOAT;
-        result->floatValue = a->floatValue - b->intValue;
+        result->intValue = pyObject_cast_int(a) - pyObject_cast_int(b);
     }
     return result;
 }
 
 PyObject* pyObject_mult(PyObject* a, PyObject* b) {
+    //TODO: Strings!
     PyObject* result = malloc(sizeof(PyObject));
-    if (a->type == INT && b->type == INT) {
+    bool hasFloat = a->type == FLOAT || b->type == FLOAT;
+    if (hasFloat) {
+        result->type = FLOAT;
+        result->floatValue = pyObject_cast_float(a) * pyObject_cast_float(b);
+    }
+    else {
         result->type = INT;
-        result->intValue = a->intValue * b->intValue;
-    }
-    else if (a->type == FLOAT && b->type == FLOAT) {
-        result->type = FLOAT;
-        result->floatValue = a->floatValue * b->floatValue;
-    }
-    else if (a->type == INT && b->type == FLOAT) {
-        result->type = FLOAT;
-        result->floatValue = a->intValue * b->floatValue;
-    }
-    else if(a->type == FLOAT && b->type == INT) {
-        result->type = FLOAT;
-        result->floatValue = a->floatValue * b->intValue;
+        result->intValue = pyObject_cast_int(a) * pyObject_cast_int(b);
     }
     return result;
 }
 
 PyObject* pyObject_div(PyObject* a, PyObject* b) {
-    PyObject* result = malloc(sizeof(PyObject));
-    if (a->type == INT && b->type == INT) {
-        result->type = FLOAT;
-        result->floatValue = (float) a->intValue / (float) b->intValue;
-    }
-    else if (a->type == FLOAT && b->type == FLOAT) {
-        result->type = FLOAT;
-        result->floatValue = a->floatValue / b->floatValue;
-    }
-    else if (a->type == INT && b->type == FLOAT) {
-        result->type = FLOAT;
-        result->floatValue = (float) a->intValue / b->floatValue;
-    }
-    else if(a->type == FLOAT && b->type == INT) {
-        result->type = FLOAT;
-        result->floatValue = a->floatValue / (float) b->intValue;
-    }
-    return result;
+    return pyObject_create_float(pyObject_cast_float(a) / pyObject_cast_float(b));
 }
 
 PyObject* pyObject_floorDiv(PyObject* a, PyObject* b) {
-    PyObject* result = malloc(sizeof(PyObject));
-    if (a->type == INT && b->type == INT) {
-        result->type = INT;
-        result->intValue = a->intValue / b->intValue;
+    bool hasFloat = a->type == FLOAT || b->type == FLOAT;
+    if (hasFloat) {
+        return pyObject_create_float(floor(pyObject_cast_float(a) / pyObject_cast_float(b)));
     }
-    else if (a->type == FLOAT && b->type == FLOAT) {
-        result->type = FLOAT;
-        result->floatValue = (int) (a->floatValue / b->floatValue);
-    }
-    else if (a->type == INT && b->type == FLOAT) {
-        result->type = FLOAT;
-        result->floatValue = (int) (a->intValue / b->floatValue);
-    }
-    else if(a->type == FLOAT && b->type == INT) {
-        result->type = FLOAT;
-        result->floatValue = (int) (a->floatValue / b->intValue);
-    }
-    return result;
+    return pyObject_create_int(pyObject_cast_int(a) / pyObject_cast_int(b));
 }
 
 PyObject* pyObject_mod(PyObject* a, PyObject* b) {
-    PyObject* result = malloc(sizeof(PyObject));
-    if (a->type == INT && b->type == INT) {
-        result->type = INT;
-        result->intValue = a->intValue % b->intValue;
+    bool hasFloat = a->type == FLOAT || b->type == FLOAT;
+    if (hasFloat) {
+        return pyObject_create_float(fmod(pyObject_cast_float(a), pyObject_cast_float(b)));
     }
-    else if (a->type == FLOAT && b->type == FLOAT) {
-        result->type = FLOAT;
-        result->floatValue = fmod(a->floatValue, b->floatValue);
-    }
-    else if (a->type == INT && b->type == FLOAT) {
-        result->type = FLOAT;
-        result->floatValue = fmod(a->intValue, b->floatValue);
-    }
-    else if(a->type == FLOAT && b->type == INT) {
-        result->type = FLOAT;
-        result->floatValue = fmod(a->floatValue, b->intValue);
-    }
-    return result;
+    return pyObject_create_int(pyObject_cast_int(a) % pyObject_cast_int(b));
 }
 
 PyObject* pyObject_pow(PyObject* a, PyObject* b) {
-    PyObject* result = malloc(sizeof(PyObject));
+    bool hasFloat = a->type == FLOAT || b->type == FLOAT;
+    if (hasFloat || (b->type == INT && b->intValue < 0)) {
+        return pyObject_create_float(pow(pyObject_cast_float(a), pyObject_cast_float(b)));
+    }
     if (a->type == INT && b->type == INT) {
-        if (b->intValue < 0) {
-            result->type = FLOAT;
-            result->floatValue = pow(a->intValue, b->intValue);
-        }
-        else {
-            result->type = INT;
-            result->intValue = pow(a->intValue, b->intValue);
-        }
+        return pyObject_create_int(pow(pyObject_cast_int(a), pyObject_cast_int(b)));
     }
-    else if (a->type == FLOAT && b->type == FLOAT) {
-        result->type = FLOAT;
-        result->floatValue = pow(a->floatValue, b->floatValue);
-    }
-    else if (a->type == INT && b->type == FLOAT) {
-        result->type = FLOAT;
-        result->floatValue = pow(a->intValue, b->floatValue);
-    }
-    else if(a->type == FLOAT && b->type == INT) {
-        result->type = FLOAT;
-        result->floatValue = pow(a->floatValue, b->intValue);
-    }
-    return result;
+
+    printf("RUNTIME ERROR: Power operator not defined for types.");
+    panic();
 }
 
 PyObject* pyObject_bitAnd(PyObject* a, PyObject* b) {
@@ -290,14 +232,29 @@ PyObject* pyObject_or(PyObject* a, PyObject* b) {
 
 //TODO: Should there be a different int cast that truncates floats for example?
 int pyObject_cast_int(PyObject* obj) {
-    if(obj->type == BOOL) {
-        return obj->boolValue ? 1 : 0;
+    switch (obj->type) {
+        case BOOL:
+            return obj->boolValue ? 1 : 0;
+        case INT:
+            return obj->intValue;
+        default:
+            printf("RUNTIME ERROR: Value can not be interpreted as an integer!\n");
+            panic();
     }
-    if(obj->type == INT) {
-        return obj->intValue;
+}
+
+double pyObject_cast_float(PyObject* obj) {
+    switch (obj->type) {
+        case BOOL:
+            return obj->boolValue ? 1 : 0;
+        case INT:
+            return obj->intValue;
+        case FLOAT:
+            return obj->floatValue;
+        default:
+            printf("RUNTIME ERROR: Value can not be interpreted as a float!\n");
+            panic();
     }
-    printf("RUNTIME ERROR: Value can not be interpreted as an integer!\n");
-    panic();
 }
 
 uint64_t pyObject_cast_bool(PyObject* obj) {

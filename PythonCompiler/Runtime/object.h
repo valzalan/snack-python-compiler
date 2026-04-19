@@ -46,7 +46,11 @@ PyObject* pyObject_or(PyObject* a, PyObject* b);
 uint64_t pyObject_cmp(enum Comparison cmp, PyObject* a, PyObject* b);
 
 int pyObject_cast_int(PyObject* obj);
+double pyObject_cast_float(PyObject* obj);
 uint64_t pyObject_cast_bool(PyObject* obj);
+
+PyObject* pyObject_str_concat(PyObject* a, PyObject* b);
+
 PyObject* pyObject_copy(PyObject* obj);
 
 #endif //OBJECT_H

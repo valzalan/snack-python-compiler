@@ -5,16 +5,20 @@
 # print(arr[0])
 # print(len(arr))
 
-n = 2.2 + False + True
-print(n)
+b1 = 1.0
+b2 = True
+x = b1 ** b2
+print(x)
 
-# n = 2.2 + True
-# print(n)
+# s1 = 1
+# s2 = "a"
+# x = s1 + s2
+# print(x)
 
 # TODO: Check this as well!
-# num = 2.2
+# num = 2.3
 # b = True
-# x = num + b
+# x = b + num
 # print(x)
 
 
