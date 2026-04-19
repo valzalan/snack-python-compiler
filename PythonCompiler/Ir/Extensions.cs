@@ -71,29 +71,13 @@ public static class Extensions
             {
                 var leftType = augAssign.Target.GetNodeType(scope);
                 var rightType = augAssign.Value.GetNodeType(scope);
-
-                if (leftType == PyType.Unknown || rightType == PyType.Unknown) return PyType.Unknown;
-
-                if (augAssign.Operation is BinaryOperators.Div) return PyType.Float;
-
-                if (leftType == rightType) return leftType;
-                if (leftType == PyType.Float || rightType == PyType.Float) return PyType.Float;
-
-                throw new NotImplementedException();
+                return GetBinOpResultType(augAssign.Operation, leftType, rightType);
             }
             case BinOp binOp:
             {
                 var leftType = binOp.Left.GetNodeType(scope);
                 var rightType = binOp.Right.GetNodeType(scope);
-
-                if (leftType == PyType.Unknown || rightType == PyType.Unknown) return PyType.Unknown;
-
-                //TODO: int pow return type depends on exponent being negative or not. Should always return unknown then?
-                if (binOp.Operator is BinaryOperators.Div) return PyType.Float;
-                if (leftType == rightType) return leftType;
-                if (leftType == PyType.Float || rightType == PyType.Float) return PyType.Float;
-
-                throw new NotImplementedException();
+                return GetBinOpResultType(binOp.Operator, leftType, rightType);
             }
             case UnaryOp unaryOp:
                 return unaryOp.Operand.GetNodeType(scope);
@@ -130,6 +114,21 @@ public static class Extensions
             default:
                 throw new NotImplementedException();
         }
+    }
+
+    //TODO: int pow return type depends on exponent being negative or not. Should always return unknown then?
+    private static PyType GetBinOpResultType(BinaryOperator op, PyType leftType, PyType rightType)
+    {
+        if (leftType == PyType.Unknown || rightType == PyType.Unknown) return PyType.Unknown;
+
+        if (op is BinaryOperators.Div) return PyType.Float;
+
+        if (leftType == rightType) return leftType;
+        if (leftType == PyType.Float || rightType == PyType.Float) return PyType.Float;
+
+        //TODO: I think this is correct. Bool ops require both to be bool, only option left at this point is numerical int ops,
+        // which always result in integers?
+        return PyType.Int;
     }
 
     public static IrOp ToIrOp(this BooleanOperator boolOp)

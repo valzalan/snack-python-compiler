@@ -50,7 +50,7 @@ public static class PythonAstExtensions
                 value = b.Value ? 1 : 0;
                 return coerce;
             case Constant c:
-                return c.Value.TryGetIntValue(out value);
+                return c.Value.TryGetIntValue(out value, coerce);
             case BinOp b:
                 var left = b.Left.TryGetIntValue(out var leftVal, true);
                 var right = b.Right.TryGetIntValue(out var rightVal, true);
