@@ -1,5 +1,3 @@
-using PythonCompiler.Assembly;
-using PythonCompiler.Codegen;
 using PythonCompiler.Ir;
 
 namespace PythonCompiler.PythonAst;
@@ -41,229 +39,111 @@ public static class PythonAstExtensions
         return false;
     }
     
-    public static bool TryGetIntValue(this Node node, out int value)
+    public static bool TryGetIntValue(this Node node, out int value, bool coerce = false)
     {
-        if (node is IntConstant intConstant)
+        switch (node)
         {
-            value = intConstant.Value;
-            return true;
-        }
-
-        if (node is Constant constant)
-        {
-            return constant.Value.TryGetIntValue(out value);
-        }
-
-        if (node is BinOp binOp)
-        {
-            var left = binOp.Left.TryGetIntValue(out var leftVal);
-            var right = binOp.Right.TryGetIntValue(out var rightVal);
-            if (left && right)
-            {
-                switch (binOp.Operator)
-                {
-                    case BinaryOperators.Add:
-                        value = leftVal + rightVal;
-                        break;
-                    case BinaryOperators.Sub:
-                        value = leftVal - rightVal;
-                        break;
-                    case BinaryOperators.Mult:
-                        value = leftVal * rightVal;
-                        break;
-                    case BinaryOperators.Div:
-                        value = leftVal / rightVal;
-                        break;
-                    case BinaryOperators.Mod:
-                        value = leftVal % rightVal;
-                        break;
-                    case BinaryOperators.Pow:
-                        value = (int) Math.Pow(leftVal, rightVal);
-                        break;
-                    case BinaryOperators.FloorDiv:
-                        value = leftVal / rightVal;
-                        break;
-                    // case BinaryOperators.MatMult:
-                    //     break;
-                    case BinaryOperators.BitAnd:
-                        value = leftVal & rightVal;
-                        break;
-                    case BinaryOperators.BitOr:
-                        value = leftVal | rightVal;
-                        break;
-                    case BinaryOperators.BitXor:
-                        value = leftVal ^ rightVal;
-                        break;
-                    case BinaryOperators.LShift:
-                        value = leftVal << rightVal;
-                        break;
-                    case BinaryOperators.RShift:
-                        value = leftVal >> rightVal;
-                        break;
-                    default:
-                        value = 0;
-                        throw new NotImplementedException();
-                }
+            case IntConstant i:
+                value = i.Value;
                 return true;
-            }
-        }
-
-        if (node is UnaryOp unaryOp)
-        {
-            if (unaryOp.Operand.TryGetIntValue(out var intVal))
-            {
-                // https://docs.python.org/3/reference/expressions.html#unary-arithmetic-and-bitwise-operations
-                switch (unaryOp.Operator)
+            case BoolConstant b:
+                value = b.Value ? 1 : 0;
+                return coerce;
+            case Constant c:
+                return c.Value.TryGetIntValue(out value);
+            case BinOp b:
+                var left = b.Left.TryGetIntValue(out var leftVal, true);
+                var right = b.Right.TryGetIntValue(out var rightVal, true);
+                if (left && right)
                 {
-                    case UnaryOperators.USub:
-                        value = intVal * -1;
-                        return true;
-                    case UnaryOperators.UAdd:
-                        value = Math.Abs(intVal);
-                        return true;
-                    // The bitwise inversion of x is defined as -(x+1).
-                    case UnaryOperators.Invert:
-                        value = -(intVal + 1);
-                        return true;
+                    value = ComputeIntBinOp(b.Operator, leftVal, rightVal);
+                    return true;
                 }
-            }
+                break;
+            case UnaryOp u:
+                if (u.Operand.TryGetIntValue(out var intVal))
+                {
+                    value = ComputeIntUnaryOp(u.Operator, intVal);
+                    return true;
+                }
+                break;
         }
 
         value = 0;
         return false;
     }
     
-    public static bool TryGetFloatValue(this Node node, out double value)
+    public static bool TryGetFloatValue(this Node node, out double value, bool coerce = false)
     {
-        if (node is FloatConstant floatConstant)
+        switch (node)
         {
-            value = floatConstant.Value;
-            return true;
-        }
-
-        if (node is Constant constant)
-        {
-            return constant.Value.TryGetFloatValue(out value);
-        }
-
-        if (node is BinOp binOp)
-        {
-            var left = binOp.Left.TryGetIntValue(out var leftVal);
-            var right = binOp.Right.TryGetIntValue(out var rightVal);
-            if (left && right)
-            {
-                switch (binOp.Operator)
-                {
-                    case BinaryOperators.Add:
-                        value = leftVal + rightVal;
-                        break;
-                    case BinaryOperators.Sub:
-                        value = leftVal - rightVal;
-                        break;
-                    case BinaryOperators.Mult:
-                        value = leftVal * rightVal;
-                        break;
-                    //TODO:
-                    case BinaryOperators.Div:
-                        value = leftVal / rightVal;
-                        break;
-                    case BinaryOperators.Mod:
-                        value = leftVal % rightVal;
-                        break;
-                    case BinaryOperators.Pow:
-                        value = (int) Math.Pow(leftVal, rightVal);
-                        break;
-                    //TODO:
-                    case BinaryOperators.FloorDiv:
-                        value = leftVal / rightVal;
-                        break;
-                    // case BinaryOperators.MatMult:
-                    //     break;
-                    case BinaryOperators.BitAnd:
-                        value = leftVal & rightVal;
-                        break;
-                    case BinaryOperators.BitOr:
-                        value = leftVal | rightVal;
-                        break;
-                    case BinaryOperators.BitXor:
-                        value = leftVal ^ rightVal;
-                        break;
-                    case BinaryOperators.LShift:
-                        value = leftVal << rightVal;
-                        break;
-                    case BinaryOperators.RShift:
-                        value = leftVal >> rightVal;
-                        break;
-                    default:
-                        value = 0;
-                        throw new NotImplementedException();
-                }
+            case FloatConstant f:
+                value = f.Value;
                 return true;
-            }
-        }
-
-        if (node is UnaryOp unaryOp)
-        {
-            if (unaryOp.Operand.TryGetFloatValue(out var floatVal))
-            {
-                // https://docs.python.org/3/reference/expressions.html#unary-arithmetic-and-bitwise-operations
-                switch (unaryOp.Operator)
+            case IntConstant i:
+                value = i.Value;
+                return coerce;
+            case BoolConstant b:
+                value = b.Value ? 1 : 0;
+                return coerce;
+            case Constant c:
+                return c.Value.TryGetFloatValue(out value, coerce);
+            case BinOp b:
+                var left = b.Left.TryGetFloatValue(out var leftVal, true);
+                var right = b.Right.TryGetFloatValue(out var rightVal, true);
+                if (left && right)
                 {
-                    case UnaryOperators.USub:
-                        value = floatVal * -1;
-                        return true;
-                    case UnaryOperators.UAdd:
-                        value = Math.Abs(floatVal);
-                        return true;
-                    // The bitwise inversion of x is defined as -(x+1).
-                    case UnaryOperators.Invert:
-                        value = -(floatVal + 1);
-                        return true;
+                    value = ComputeFloatBinOp(b.Operator, leftVal, rightVal);
+                    return true;
                 }
-            }
+                break;
+            case UnaryOp u:
+                if (u.Operand.TryGetFloatValue(out var floatVal))
+                {
+                    value = ComputeFloatUnaryOp(u.Operator, floatVal);
+                    return true;
+                }
+                break;
         }
 
         value = 0;
         return false;
     }
     
-    public static bool TryGetStringValue(this Node node, out string str)
+    public static bool TryGetStringValue(this Node node, out string value)
     {
-        if (node is StringConstant strConstant)
+        switch (node)
         {
-            str = strConstant.Value;
-            return true;
+            case StringConstant s:
+                value = s.Value;
+                return true;
+            case Constant c:
+                return c.Value.TryGetStringValue(out value);
+            case BinOp b:
+                var leftStr = b.Left.TryGetStringValue(out var leftStrVal);
+                var leftInt = b.Left.TryGetIntValue(out var leftIntVal);
+                var rightStr = b.Right.TryGetStringValue(out var rightStrVal);
+                var rightInt = b.Right.TryGetIntValue(out var rightIntVal);
+
+                if (leftStr && rightStr && b.Operator is BinaryOperators.Add)
+                {
+                    value = leftStrVal + rightStrVal;
+                    return true;
+                }
+                if (leftStr && rightInt && b.Operator is BinaryOperators.Mult)
+                {
+                    value = MultiplyStringConstant(leftStrVal, rightIntVal);
+                    return true;
+                }
+                if (leftInt && rightStr && b.Operator is BinaryOperators.Mult)
+                {
+                    value = MultiplyStringConstant(rightStrVal, leftIntVal);
+                    return true;
+                }
+                break;
         }
 
-        if (node is Constant constant)
-        {
-            return constant.Value.TryGetStringValue(out str);
-        }
-
-        if (node is BinOp binOp)
-        {
-            var leftStr = binOp.Left.TryGetStringValue(out var leftStrVal);
-            var leftInt = binOp.Left.TryGetIntValue(out var leftIntVal);
-            var rightStr = binOp.Right.TryGetStringValue(out var rightStrVal);
-            var rightInt = binOp.Right.TryGetIntValue(out var rightIntVal);
-
-            if (leftStr && rightStr && binOp.Operator is BinaryOperators.Add)
-            {
-                str = leftStrVal + rightStrVal;
-                return true;
-            }
-            if (leftStr && rightInt && binOp.Operator is BinaryOperators.Mult)
-            {
-                str = MultiplyStringConstant(leftStrVal, rightIntVal);
-                return true;
-            }
-            if (leftInt && rightStr && binOp.Operator is BinaryOperators.Mult)
-            {
-                str = MultiplyStringConstant(rightStrVal, leftIntVal);
-                return true;
-            }
-        }
-        str = null;
+        value = null;
         return false;
     }
     
@@ -327,6 +207,94 @@ public static class PythonAstExtensions
 
         value = false;
         return false;
+    }
+
+    private static int ComputeIntBinOp(BinaryOperator op, int a, int b)
+    {
+        switch (op)
+        {
+            case BinaryOperators.Add:
+                return a + b;
+            case BinaryOperators.Sub:
+                return a - b;
+            case BinaryOperators.Mult:
+                return a * b;
+            case BinaryOperators.Div:
+                return a / b;
+            case BinaryOperators.Mod:
+                return a % b;
+            case BinaryOperators.Pow:
+                return (int) Math.Pow(a, b);
+            case BinaryOperators.FloorDiv:
+                return a / b;
+            case BinaryOperators.BitAnd:
+                return a & b;
+            case BinaryOperators.BitOr:
+                return a | b;
+            case BinaryOperators.BitXor:
+                return a ^ b;
+            case BinaryOperators.LShift:
+                return a << b;
+            case BinaryOperators.RShift:
+                return a >> b;
+            default:
+                throw new Exception($"Binary operator {op} not defined for ints.");
+        }
+    }
+
+    private static double ComputeFloatBinOp(BinaryOperator op, double a, double b)
+    {
+        switch (op)
+        {
+            case BinaryOperators.Add:
+                return a + b;
+            case BinaryOperators.Sub:
+                return a - b;
+            case BinaryOperators.Mult:
+                return a * b;
+            //TODO:?
+            case BinaryOperators.Div:
+                return a / b;
+            case BinaryOperators.Mod:
+                return a % b;
+            case BinaryOperators.Pow:
+                return Math.Pow(a, b);
+            //TODO:?
+            case BinaryOperators.FloorDiv:
+                return a / b;
+            default:
+                throw new Exception($"Binary operator {op} not defined for floats.");
+        }
+    }
+
+    private static int ComputeIntUnaryOp(UnaryOperator op, int a)
+    {
+        switch (op)
+        {
+            case UnaryOperators.USub:
+                return a * -1;
+            case UnaryOperators.UAdd:
+                return Math.Abs(a);
+            case UnaryOperators.Invert:
+                return -(a + 1);
+            default:
+                throw new Exception($"Unary operator {op} not defined for integers.");
+        }
+    }
+
+    private static double ComputeFloatUnaryOp(UnaryOperator op, double a)
+    {
+        switch (op)
+        {
+            case UnaryOperators.USub:
+                return a * -1;
+            case UnaryOperators.UAdd:
+                return Math.Abs(a);
+            case UnaryOperators.Invert:
+                return -(a + 1);
+            default:
+                throw new Exception($"Unary operator {op} not defined for floats.");
+        }
     }
 
     //TODO: Remove, or expand rather?

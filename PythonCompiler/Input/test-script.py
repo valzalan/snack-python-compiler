@@ -5,11 +5,22 @@
 # print(arr[0])
 # print(len(arr))
 
+n = 2.2 + False + True
+print(n)
+
+# n = 2.2 + True
+# print(n)
+
+# TODO: Check this as well!
+# num = 2.2
+# b = True
+# x = num + b
+# print(x)
 
 
-x = [1,2.2,True,4,5]
-y = sum(x)
-print(y)
+# x = [1,2.2,True,4,5]
+# y = sum(x)
+# print(y)
 
 # TODO: segfaults: (works with 2 elements)
 # x = [1]

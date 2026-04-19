@@ -647,11 +647,7 @@ public class IrBuilder
 
     public IRegister Convert(IRegister value, PyType fromType, PyType toType, IRegister? result = null)
     {
-        if (result == null)
-        {
-            result = new VirtualRegister(toType);
-        }
-
+        result ??= new VirtualRegister(toType);
         Emit(new Convert(result, toType, value, fromType));
         return result;
     }
