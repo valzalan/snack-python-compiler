@@ -8,14 +8,12 @@ public enum PyType
     Float,
     Boolean,
     String,
-    //TODO: Double is not a PyType, but is required currently.
-    // Double,
     List,
-
 
     // Statically unknown type
     // This means it is handled (allocated and dereferenced) by runtime?
     //TODO: Rename to Pointer maybe? Well not really, there needs to be a regular unknown type for statically unknowns.
+    //TODO: Rename to PyObject maybe?
     //Maybe add a separate ptr type later when we need it
     Unknown,
 }

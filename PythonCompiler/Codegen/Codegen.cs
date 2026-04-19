@@ -843,7 +843,9 @@ public class CodeGenerator
                 break;
             case PyType.String:
                 Emit(new Mov(Registers.RDI, store.Variable.Id));
-                Emit(new Mov(Registers.RSI, store.Operand1));
+                var strOperand = store.Operand1 as ValueOperand<string>;
+                var strData = AssemblyEmitter.GetOrCreateStaticStringData(strOperand.Value);
+                Emit(new Lea(Registers.RSI, strData));
                 Emit(new Call(ExternLabels.SetPyObjectString));
                 Emit(new Mov(slot, Registers.RAX));
                 break;
