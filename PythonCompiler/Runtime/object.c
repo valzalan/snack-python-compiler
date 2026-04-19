@@ -48,6 +48,16 @@ PyObject* pyObject_str_concat(PyObject* a, PyObject* b) {
     return result;
 }
 
+PyObject* pyObject_str_multiply(PyObject* a, int n) {
+    PyObject* result = malloc(sizeof(PyObject));
+    result->type = STRING;
+    result->stringValue = malloc(strlen(a->stringValue) * n + 1);
+    for (int i = 0; i < n; i++) {
+        strcat(result->stringValue, a->stringValue);
+    }
+    return result;
+}
+
 PyObject* pyObject_add(PyObject* a, PyObject* b) {
     if (a->type == STRING || b->type == STRING) {
         return pyObject_str_concat(a, b);
@@ -82,7 +92,13 @@ PyObject* pyObject_sub(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_mult(PyObject* a, PyObject* b) {
-    //TODO: Strings!
+    if (a->type == STRING) {
+        return pyObject_str_multiply(a, pyObject_cast_int(b));
+    }
+    if (b->type == STRING) {
+        return pyObject_str_multiply(b, pyObject_cast_int(a));
+    }
+
     PyObject* result = malloc(sizeof(PyObject));
     bool hasFloat = a->type == FLOAT || b->type == FLOAT;
     if (hasFloat) {
@@ -221,6 +237,7 @@ PyObject* pyObject_not(PyObject* obj) {
 
 PyObject* pyObject_and(PyObject* a, PyObject* b) {
     //TODO: Do we have to copy? Because pyObjects are actually variables??
+    // Cpython has a PyVarObject thing. This distinction might become important. Regular PyObjects might actually just be simple values
     // x = a and b would make x and a point to the same pyObj?
     // That might not be a problem with primitives?
     return pyObject_cast_bool(a) ? pyObject_copy(b) : pyObject_copy(a);

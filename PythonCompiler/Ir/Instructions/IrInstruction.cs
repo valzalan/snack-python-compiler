@@ -90,7 +90,7 @@ public class IrInstruction
             case bool boolVal:
                 return new ImmOperand<bool>(boolVal);
             // case string strVal:
-            //     return new ImmediateOperand<string>(strVal);
+            //     return new ImmOperand<string>(strVal);
             case PyType type:
                 return new TypeOperand(type);
             case string:

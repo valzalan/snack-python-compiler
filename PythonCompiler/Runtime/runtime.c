@@ -224,6 +224,8 @@ PyObject* any(Iterable* iterable) {
 // }
 
 //TODO: How to handle optional arguments? sum(iterable, start=0)?
+// Probably with explicit other function
+
 PyObject* sum(Iterable* iterable) {
     Iterator* iterator = iterator_create(iterable);
     PyObject* item = iterator_next(iterator);
@@ -234,3 +236,7 @@ PyObject* sum(Iterable* iterable) {
     }
     return result;
 }
+
+// PyObject* sum_start(Iterable* iterable, int start) {
+//
+// }

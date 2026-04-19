@@ -37,6 +37,7 @@ public class Label : IOperand
     public override string ToString() => Name;
 }
 
+//TODO: Rename to ValueOperand? "Immediate" is used in asm context, there is no bool and str and stuff in asm land for imm values
 public abstract class ImmOperand : IOperand;
 
 public class ImmOperand<T> : ImmOperand

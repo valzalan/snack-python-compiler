@@ -50,6 +50,7 @@ double pyObject_cast_float(PyObject* obj);
 uint64_t pyObject_cast_bool(PyObject* obj);
 
 PyObject* pyObject_str_concat(PyObject* a, PyObject* b);
+PyObject* pyObject_str_multiply(PyObject* a, int n);
 
 PyObject* pyObject_copy(PyObject* obj);
 

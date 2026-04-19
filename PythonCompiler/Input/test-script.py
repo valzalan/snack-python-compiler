@@ -5,10 +5,10 @@
 # print(arr[0])
 # print(len(arr))
 
-b1 = 1.0
-b2 = True
-x = b1 ** b2
-print(x)
+b1 = "asd"
+# b2 = True
+# x = b1 * b2
+print(b1)
 
 # s1 = 1
 # s2 = "a"
