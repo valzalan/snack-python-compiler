@@ -33,7 +33,7 @@ public class Instruction
     {
         Op = op;
         Operand1 = operand1;
-        Operand2 = new ImmOperand<int>(imm);
+        Operand2 = new ValueOperand<int>(imm);
     }
 
     public Instruction(Label label)
@@ -148,7 +148,7 @@ public class Instruction
                 var size = Enum.GetName((Size) r1.Size)!.ToUpper();
                 result += $" {size} {Operand1}, {Operand2}";
             }
-            else if (Operand1 is MemoryLocation m && Operand2 is ImmOperand)
+            else if (Operand1 is MemoryLocation m && Operand2 is ValueOperand)
             {
                 var size = Enum.GetName((Size) m.Size)!.ToUpper();
                 result += $" {size} {Operand1}, {Operand2}";

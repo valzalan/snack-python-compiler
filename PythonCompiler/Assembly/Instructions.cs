@@ -112,11 +112,11 @@ public class Mov : Instruction
     {
     }
 
-    public Mov(IOperand op1, int imm) : this(op1, new ImmOperand<int>(imm))
+    public Mov(IOperand op1, int imm) : this(op1, new ValueOperand<int>(imm))
     {
     }
 
-    public Mov(IOperand op1, ImmOperand<bool> imm) : this(op1, imm.Value ? 1 : 0)
+    public Mov(IOperand op1, ValueOperand<bool> value) : this(op1, value.Value ? 1 : 0)
     {
     }
 

@@ -10,19 +10,19 @@ public class Load : IrInstruction
         Type = type;
     }
 
-    public Load(IRegister result, int imm) : this(result, new ImmOperand<int>(imm), PyType.Int)
+    public Load(IRegister result, int imm) : this(result, new ValueOperand<int>(imm), PyType.Int)
     {
     }
 
-    public Load(IRegister result, double imm) : this(result, new ImmOperand<double>(imm), PyType.Float)
+    public Load(IRegister result, double imm) : this(result, new ValueOperand<double>(imm), PyType.Float)
     {
     }
 
-    public Load(IRegister result, bool imm) : this(result, new ImmOperand<bool>(imm), PyType.Boolean)
+    public Load(IRegister result, bool imm) : this(result, new ValueOperand<bool>(imm), PyType.Boolean)
     {
     }
 
-    public Load(IRegister result, string imm) : this(result, new ImmOperand<string>(imm), PyType.String)
+    public Load(IRegister result, string imm) : this(result, new ValueOperand<string>(imm), PyType.String)
     {
     }
 

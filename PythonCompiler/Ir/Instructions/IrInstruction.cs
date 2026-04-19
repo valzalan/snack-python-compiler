@@ -81,20 +81,20 @@ public class IrInstruction
             case IOperand operand:
                 return operand;
             case int intVal:
-                return new ImmOperand<int>(intVal);
+                return new ValueOperand<int>(intVal);
             case float floatVal:
                 // There shouldn't be any floats used, but convert it to double just in case
-                return new ImmOperand<double>(floatVal);
+                return new ValueOperand<double>(floatVal);
             case double doubleVal:
-                return new ImmOperand<double>(doubleVal);
+                return new ValueOperand<double>(doubleVal);
             case bool boolVal:
-                return new ImmOperand<bool>(boolVal);
-            // case string strVal:
-            //     return new ImmOperand<string>(strVal);
+                return new ValueOperand<bool>(boolVal);
+            case string strVal:
+                return new ValueOperand<string>(strVal);
             case PyType type:
                 return new TypeOperand(type);
-            case string:
-                throw new Exception();
+            // case string:
+            //     throw new Exception();
             default:
                 throw new NotImplementedException();
         }

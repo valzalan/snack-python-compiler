@@ -74,7 +74,7 @@ public class CodeGenerator
     
     public void Emit(AsmOp op, IOperand operand1, int imm)
     {
-        var instr = Util.CreateInstruction(op, operand1, new ImmOperand<int>(imm));
+        var instr = Util.CreateInstruction(op, operand1, new ValueOperand<int>(imm));
         Emit(instr);
     }
 
@@ -779,21 +779,21 @@ public class CodeGenerator
     {
         var reg = load.Result;
 
-        if (load.Operand1 is ImmOperand imm)
+        if (load.Operand1 is ValueOperand imm)
         {
             switch (imm)
             {
-                case ImmOperand<int> immInt:
+                case ValueOperand<int> immInt:
                     Emit(new Mov(reg, immInt));
                     break;
-                case ImmOperand<double> floatImm:
+                case ValueOperand<double> floatImm:
                     var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
                     Emit(new Movsd(reg, floatData));
                     break;
-                case ImmOperand<bool> boolImm:
+                case ValueOperand<bool> boolImm:
                     Emit(new Mov(reg, boolImm));
                     break;
-                case ImmOperand<string> strImm:
+                case ValueOperand<string> strImm:
                     var strData = AssemblyEmitter.GetOrCreateStaticStringData(strImm.Value);
                     Emit(new Lea(reg, strData));
                     break;
@@ -822,7 +822,7 @@ public class CodeGenerator
         switch (store.Type)
         {
             case PyType.Float:
-                if (store.Operand1 is ImmOperand<double> floatImm)
+                if (store.Operand1 is ValueOperand<double> floatImm)
                 {
                     var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
                     Emit(new Movsd(Registers.Xmm0, floatData));
