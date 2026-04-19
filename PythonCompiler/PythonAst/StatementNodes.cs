@@ -7,8 +7,8 @@ public class Assign : Node
     // https://docs.python.org/3/library/ast.html#ast.Assign
     public Assign(PyObject pyObject)
     {
-        Targets = ConvertPyObjectList(pyObject, "targets");
-        Value = ConvertPyObject(pyObject, "value");
+        Targets = pyObject.GetAttr("targets").ToNodeList();
+        Value = pyObject.GetAttr("value").ToNode();
     }
 
     //TODO: Name nodes?
@@ -23,9 +23,9 @@ public class AnnAssign : Node
     // https://docs.python.org/3/library/ast.html#ast.AnnAssign
     public AnnAssign(PyObject pyObject)
     {
-        Target = ConvertPyObject(pyObject, "target");
-        Annotation = ConvertPyObject(pyObject, "annotation");
-        Value = ConvertPyObject(pyObject, "value");
+        Target = pyObject.GetAttr("target").ToNode();
+        Annotation = pyObject.GetAttr("annotation").ToNode();
+        Value = pyObject.GetAttr("value").ToNode();
         // Simple = ConvertPyObject(pyObject, "simple") == 0;
     }
 
@@ -48,9 +48,9 @@ public class AugAssign : Node
     // https://docs.python.org/3/library/ast.html#ast.AugAssign
     public AugAssign(PyObject pyObject)
     {
-        Target = ConvertPyObject(pyObject, "target");
-        Operation = ConvertPyObject<BinaryOperator>(pyObject, "op");
-        Value = ConvertPyObject(pyObject, "value");
+        Target = pyObject.GetAttr("target").ToNode();
+        Operation = pyObject.GetAttr("op").ToNode<BinaryOperator>();
+        Value = pyObject.GetAttr("value").ToNode();
     }
     
     // NOTE: The target attribute cannot be of class Tuple or List, unlike the targets of Assign.
@@ -64,8 +64,8 @@ public class Raise : Node
     // https://docs.python.org/3/library/ast.html#ast.Raise
     public Raise(PyObject pyObject)
     {
-        Exc = ConvertPyObject(pyObject, "exc");
-        Cause = ConvertPyObject(pyObject, "cause");
+        Exc = pyObject.GetAttr("exc").ToNode();
+        Cause = pyObject.GetAttr("cause").ToNode();
     }
 
     public Node Exc;
@@ -93,7 +93,7 @@ public class Return : Node
     // https://docs.python.org/3/library/ast.html#ast.Return
     public Return(PyObject pyObject)
     {
-        Value = ConvertPyObject(pyObject, "value");
+        Value = pyObject.GetAttr("value").ToNode();
     }
 
     public Node Value;

@@ -7,7 +7,7 @@ public class Constant : Node
     // https://docs.python.org/3/library/ast.html#ast.Constant
     public Constant(PyObject pyObject)
     {
-        Value = ConvertPyObject(pyObject, "value");
+        Value = pyObject.GetAttr("value").ToNode();
     }
 
     public Node Value;
@@ -95,7 +95,7 @@ public class List : Node
 {
     public List(PyObject pyObject)
     {
-        Elements = ConvertPyObjectList<Node>(pyObject, "elts");
+        Elements = pyObject.GetAttr("elts").ToNodeList();
     }
     
     public List<Node> Elements;
@@ -106,7 +106,7 @@ public class Tuple : Node
 {
     public Tuple(PyObject pyObject)
     {
-        Elements = ConvertPyObjectList(pyObject, "elts");
+        Elements = pyObject.GetAttr("elts").ToNodeList();
     }
 
     public List<Node> Elements;
@@ -118,4 +118,12 @@ public class Set : Node
 
 public class Dict : Node
 {
+    public Dict(PyObject pyObject)
+    {
+        Keys = pyObject.GetAttr("keys").ToNodeList();
+        Values = pyObject.GetAttr("values").ToNodeList();
+    }
+
+    public List<Node> Keys;
+    public List<Node> Values;
 }

@@ -7,8 +7,8 @@ public class Subscript : Node
 {
     public Subscript(PyObject pyObject)
     {
-        Value = ConvertPyObject(pyObject, "value");
-        Slice = ConvertPyObject(pyObject, "slice");
+        Value = pyObject.GetAttr("value").ToNode();
+        Slice = pyObject.GetAttr("slice").ToNode();
     }
 
     public Node Value;
@@ -30,8 +30,8 @@ public class Slice : Node
 {
     public Slice(PyObject pyObject)
     {
-        Lower = ConvertPyObject(pyObject, "lower");
-        Upper = ConvertPyObject(pyObject, "upper");
+        Lower = pyObject.GetAttr("lower").ToNode();
+        Upper = pyObject.GetAttr("upper").ToNode();
     }
 
     public Node Lower;

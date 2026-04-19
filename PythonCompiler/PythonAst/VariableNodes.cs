@@ -7,8 +7,8 @@ public class Name : Node
     // https://docs.python.org/3/library/ast.html#ast.Name
     public Name(PyObject pyObject)
     {
-        Id = pyObject.GetAttr("id").ToString();
-        Ctx = ConvertPyObject<ReferenceContext>(pyObject, "ctx");
+        Id = pyObject.GetAttr("id").ToNode().ToString();
+        Ctx = pyObject.GetAttr("ctx").ToNode<ReferenceContext>();
     }
 
     public string Id;

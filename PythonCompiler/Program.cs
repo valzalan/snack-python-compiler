@@ -137,6 +137,6 @@ astResult = ast.parse(content)";
                 pyObject = scope.Get<PyObject>("astResult");
             }
         }
-        return Node.ConvertPyObject(pyObject) as Module;
+        return pyObject.ToNode<Module>();
     }
 }

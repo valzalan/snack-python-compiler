@@ -1,94 +1,79 @@
 using Python.Runtime;
-using PythonCompiler.Assembly;
-using PythonCompiler.Ir;
 
 namespace PythonCompiler.PythonAst;
 
-// https://docs.python.org/3/library/ast.html
-
-public class Node
+public static class PyObjectExtensions
 {
-    public static List<T> ConvertPyObjectList<T>(PyObject pyListObject, string? attrName = null) where T : Node
+    public static List<T> ToNodeList<T>(this PyObject obj) where T : Node
     {
-        return ConvertPyObjectList(pyListObject, attrName).Cast<T>().ToList();
+        return obj.ToNodeList().Cast<T>().ToList();
     }
-    
-    public static List<Node> ConvertPyObjectList(PyObject pyListObject, string? attrName = null)
+
+    public static List<Node> ToNodeList(this PyObject obj)
     {
-        var targetObj = pyListObject;
-        if (attrName != null)
-        {
-            targetObj = pyListObject.GetAttr(attrName);
-        }
-        
         var result = new List<Node>();
-        for (var i = 0; i < targetObj.Length(); i++)
+        for (var i = 0; i < obj.Length(); i++)
         {
-            var pyItem = targetObj.GetItem(i);
-            var node = ConvertPyObject(pyItem);
-            result.Add(node);
+            var pyItem = obj.GetItem(i);
+            result.Add(pyItem.ToNode());
         }
         return result;
     }
 
-    public static T ConvertPyObject<T>(PyObject pyObject, string? attrName = null) where T : Node
+    public static T ToNode<T>(this PyObject obj) where T : Node
     {
-        return (T) ConvertPyObject(pyObject, attrName);
+        return (T) obj.ToNode();
     }
-    
-    public static Node ConvertPyObject(PyObject pyObject, string? attrName = null)
-    {
-        var targetObj = pyObject;
-        if (attrName != null)
-        {
-            targetObj = pyObject.GetAttr(attrName);
-        }
 
-        var typeName = targetObj.GetPythonType().Name;
+    public static Node ToNode(this PyObject pyObject)
+    {
+        var typeName = pyObject.GetPythonType().Name;
         switch (typeName)
         {
             // RootNodes
             case "Module":
-                return new Module(targetObj);
-            
+                return new Module(pyObject);
+
             // LiteralNodes
             case "Constant":
-                return new Constant(targetObj);
+                return new Constant(pyObject);
             case "int":
-                return new IntConstant(targetObj);
+                return new IntConstant(pyObject);
             case "float":
-                return new FloatConstant(targetObj);
+                return new FloatConstant(pyObject);
             case "str":
-                return new StringConstant(targetObj);
+                return new StringConstant(pyObject);
             case "bool":
-                return new BoolConstant(targetObj);
+                return new BoolConstant(pyObject);
             case "NoneType":
                 return new NoneConstant();
             case "List":
-                return new List(targetObj);
+                return new List(pyObject);
             case "Tuple":
-                return new Tuple(targetObj);
-            
+                return new Tuple(pyObject);
+            case "Dict":
+                return new Dict(pyObject);
+
             // VariableNodes
             case "Name":
-                return new Name(targetObj);
-            
+                return new Name(pyObject);
+
             case "Store":
                 return new Store();
             case "Load":
                 return new Load();
             case "Del":
                 return new Del();
-            
+
             // ExpressionNodes
             case "Expr":
-                return new Expr(targetObj);
+                return new Expr(pyObject);
             case "Call":
-                return new Call(targetObj);
+                return new Call(pyObject);
             case "Attribute":
-                return new Attribute(targetObj);
+                return new Attribute(pyObject);
             case "UnaryOp":
-                return new UnaryOp(targetObj);
+                return new UnaryOp(pyObject);
             case "UAdd":
                 return new UnaryOperators.UAdd();
             case "USub":
@@ -97,9 +82,9 @@ public class Node
                 return new UnaryOperators.Not();
             case "Invert":
                 return new UnaryOperators.Invert();
-            
+
             case "BinOp":
-                return new BinOp(targetObj);
+                return new BinOp(pyObject);
             case "Add":
                 return new BinaryOperators.Add();
             case "Sub":
@@ -126,16 +111,16 @@ public class Node
                 return new BinaryOperators.LShift();
             case "RShift":
                 return new BinaryOperators.RShift();
-            
+
             case "BoolOp":
-                return new BoolOp(targetObj);
+                return new BoolOp(pyObject);
             case "And":
                 return new BooleanOperators.And();
             case "Or":
                 return new BooleanOperators.Or();
-            
+
             case "Compare":
-                return new Compare(targetObj);
+                return new Compare(pyObject);
             case "Eq":
                 return new ComparisonOperators.Eq();
             case "NotEq":
@@ -148,49 +133,49 @@ public class Node
                 return new ComparisonOperators.Gt();
             case "GtE":
                 return new ComparisonOperators.GtE();
-            
+
             // SubscriptNodes
             case "Subscript":
-                return new Subscript(targetObj);
+                return new Subscript(pyObject);
             case "Slice":
-                return new Slice(targetObj);
-            
+                return new Slice(pyObject);
+
             // ComprehensionNodes
-            
+
             // StatementNodes
             case "Assign":
-                return new Assign(targetObj);
+                return new Assign(pyObject);
             case "AugAssign":
-                return new AugAssign(targetObj);
+                return new AugAssign(pyObject);
             case "Return":
-                return new Return(targetObj);
+                return new Return(pyObject);
             case "Break":
                 return new Break();
             case "Continue":
                 return new Continue();
-            
+
             // ImportNodes
-            
+
             // ControlFlowNodes
             case "If":
-                return new If(targetObj);
+                return new If(pyObject);
             case "For":
-                return new For(targetObj);
+                return new For(pyObject);
             case "While":
-                return new While(targetObj);
-            
+                return new While(pyObject);
+
             // PatternMatchingNodes
-            
+
             // TypeParameterNodes
-            
+
             // DefinitionNodes
             case "FunctionDef":
-                return new FunctionDef(targetObj);
+                return new FunctionDef(pyObject);
             case "arguments":
-                return new Arguments(targetObj);
+                return new Arguments(pyObject);
             case "arg":
-                return new Arg(targetObj);
-            
+                return new Arg(pyObject);
+
             default:
                 throw new NotImplementedException();
         }

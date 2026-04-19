@@ -10,9 +10,9 @@ public class If : Node
     // the orelse section of the previous one.
     public If(PyObject pyObject)
     {
-        Test = ConvertPyObject(pyObject, "test");
-        Body = ConvertPyObjectList(pyObject, "body");
-        OrElse = ConvertPyObjectList(pyObject, "orelse");
+        Test = pyObject.GetAttr("test").ToNode();
+        Body = pyObject.GetAttr("body").ToNodeList();
+        OrElse = pyObject.GetAttr("orelse").ToNodeList();
     }
 
     public Node Test;
@@ -25,10 +25,10 @@ public class For : Node
     // https://docs.python.org/3/library/ast.html#ast.For
     public For(PyObject pyObject)
     {
-        Target = ConvertPyObject(pyObject, "target");
-        Iter = ConvertPyObject(pyObject, "iter");
-        Body = ConvertPyObjectList(pyObject, "body");
-        OrElse = ConvertPyObjectList(pyObject, "orelse");
+        Target = pyObject.GetAttr("target").ToNode();
+        Iter = pyObject.GetAttr("iter").ToNode();
+        Body = pyObject.GetAttr("body").ToNodeList();
+        OrElse = pyObject.GetAttr("orelse").ToNodeList();
     }
 
     // Holds the variable(s) the loop assigns to
@@ -38,8 +38,6 @@ public class For : Node
     public List<Node> Body;
     // Executed if the loop finishes normally, rather than via a break statement.
     public List<Node> OrElse;
-    
-    // public string TypeComment;
 }
 
 public class While : Node
@@ -47,9 +45,9 @@ public class While : Node
     // https://docs.python.org/3/library/ast.html#ast.While
     public While(PyObject pyObject)
     {
-        Test = ConvertPyObject(pyObject, "test");
-        Body = ConvertPyObjectList(pyObject, "body");
-        OrElse = ConvertPyObjectList(pyObject, "orelse");
+        Test = pyObject.GetAttr("test").ToNode();
+        Body = pyObject.GetAttr("body").ToNodeList();
+        OrElse = pyObject.GetAttr("orelse").ToNodeList();
     }
     
     public Node Test;

@@ -9,7 +9,7 @@ public class Expr : Node
     // https://docs.python.org/3/library/ast.html#ast.Expr
     public Expr(PyObject pyObject)
     {
-        Value = ConvertPyObject(pyObject, "value");
+        Value = pyObject.GetAttr("value").ToNode();
     }
 
     public Node Value;
@@ -20,8 +20,8 @@ public class UnaryOp : Node
     // https://docs.python.org/3/library/ast.html#ast.UnaryOp
     public UnaryOp(PyObject pyObject)
     {
-        Operator = ConvertPyObject<UnaryOperator>(pyObject, "op");
-        Operand = ConvertPyObject(pyObject, "operand");
+        Operator = pyObject.GetAttr("op").ToNode<UnaryOperator>();
+        Operand = pyObject.GetAttr("operand").ToNode();
     }
 
     public UnaryOperator Operator;
@@ -47,9 +47,9 @@ public class BinOp : Node
     // https://docs.python.org/3/library/ast.html#ast.BinOp
     public BinOp(PyObject pyObject)
     {
-        Operator = ConvertPyObject<BinaryOperator>(pyObject, "op");
-        Left = ConvertPyObject(pyObject, "left");
-        Right = ConvertPyObject(pyObject, "right");
+        Operator = pyObject.GetAttr("op").ToNode<BinaryOperator>();
+        Left = pyObject.GetAttr("left").ToNode();
+        Right = pyObject.GetAttr("right").ToNode();
     }
 
     public BinaryOperator Operator;
@@ -87,8 +87,8 @@ public class BoolOp : Node
     // https://docs.python.org/3/library/ast.html#ast.BoolOp
     public BoolOp(PyObject pyObject)
     {
-        Operator = ConvertPyObject<BooleanOperator>(pyObject, "op");
-        Values = ConvertPyObjectList(pyObject, "values");
+        Operator = pyObject.GetAttr("op").ToNode<BooleanOperator>();
+        Values = pyObject.GetAttr("values").ToNodeList();
     }
 
     public BooleanOperator Operator;
@@ -112,9 +112,9 @@ public class Compare : Node
     // https://docs.python.org/3/library/ast.html#ast.Compare
     public Compare(PyObject pyObject)
     {
-        Left = ConvertPyObject(pyObject, "left");
-        Operators = ConvertPyObjectList<ComparisonOperator>(pyObject, "ops");
-        Comparators = ConvertPyObjectList(pyObject, "comparators");
+        Left = pyObject.GetAttr("left").ToNode();
+        Operators = pyObject.GetAttr("ops").ToNodeList<ComparisonOperator>();
+        Comparators = pyObject.GetAttr("comparators").ToNodeList();
     }
 
     // NOTE: First value in the comparison
@@ -151,9 +151,9 @@ public class Call : Node
     // https://docs.python.org/3/library/ast.html#ast.Call
     public Call(PyObject pyObject)
     {
-        Func = ConvertPyObject(pyObject, "func");
-        Args = ConvertPyObjectList(pyObject, "args");
-        Keywords = ConvertPyObjectList(pyObject, "keywords");
+        Func = pyObject.GetAttr("func").ToNode();
+        Args = pyObject.GetAttr("args").ToNodeList();
+        Keywords = pyObject.GetAttr("keywords").ToNodeList();
     }
     
     // NOTE: 'Name' or 'Attribute'
@@ -167,9 +167,9 @@ public class IfExp : Node
     // https://docs.python.org/3/library/ast.html#ast.IfExp
     public IfExp(PyObject pyObject)
     {
-        Test = ConvertPyObject(pyObject, "test");
-        Body = ConvertPyObject(pyObject, "body");
-        OrElse = ConvertPyObject(pyObject, "orelse");
+        Test = pyObject.GetAttr("test").ToNode();
+        Body = pyObject.GetAttr("body").ToNode();
+        OrElse = pyObject.GetAttr("orelse").ToNode();
     }
 
     public Node Test;
@@ -181,9 +181,9 @@ public class Attribute : Node
 {
     public Attribute(PyObject pyObject)
     {
-        Value = ConvertPyObject(pyObject, "value");
-        Attr = ConvertPyObject<StringConstant>(pyObject, "attr");
-        Ctx = ConvertPyObject(pyObject, "ctx");
+        Value = pyObject.GetAttr("value").ToNode();
+        Attr = pyObject.GetAttr("attr").ToNode<StringConstant>();
+        Ctx = pyObject.GetAttr("ctx").ToNode();
     }
 
     public Node Value;
