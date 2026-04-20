@@ -842,10 +842,16 @@ public class CodeGenerator
                 Emit(new Mov(slot, Registers.RAX));
                 break;
             case PyType.String:
+                if (store.Operand1 is ValueOperand<string> strImm)
+                {
+                    var strData = AssemblyEmitter.GetOrCreateStaticStringData(strImm.Value);
+                    Emit(new Lea(Registers.RSI, strData));
+                }
+                else
+                {
+                    Emit(new Mov(Registers.RSI, store.Operand1));
+                }
                 Emit(new Mov(Registers.RDI, store.Variable.Id));
-                var strOperand = store.Operand1 as ValueOperand<string>;
-                var strData = AssemblyEmitter.GetOrCreateStaticStringData(strOperand.Value);
-                Emit(new Lea(Registers.RSI, strData));
                 Emit(new Call(ExternLabels.SetPyObjectString));
                 Emit(new Mov(slot, Registers.RAX));
                 break;
