@@ -358,8 +358,11 @@ public class RegisterAllocator
                 var instr = block.Instructions[i];
                 if (instr.Op == AsmOp.Call)
                 {
+                    // Add live values at the instruction level
                     var liveValues = block.GetLiveValuesAt(i);
-                    liveValues.AddRange(block.LiveOut);
+                    // Add values that are live throughout the block from a prev block.
+                    liveValues.AddRange(block.LiveIn.Intersect(block.LiveOut));
+
                     foreach (var live in liveValues)
                     {
                         if (_coloring.TryGetValue(live, out var color))
