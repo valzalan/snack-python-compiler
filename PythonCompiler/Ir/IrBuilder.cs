@@ -483,6 +483,9 @@ public class IrBuilder
                 case List list:
                     loadReg = LoadList(list, loadReg);
                     break;
+                case Dict dict:
+                    loadReg = LoadDict(dict, loadReg);
+                    break;
                 case Subscript subscript:
                     loadReg = LoadSubscript(subscript, loadReg);
                     break;
@@ -521,13 +524,36 @@ public class IrBuilder
         return result;
     }
 
+    private IRegister LoadDict(Dict dictNode, IRegister? result = null)
+    {
+        if (result == null) result = new VirtualRegister(PyType.Dict);
+
+        var argRegs = new List<IRegister> {new VirtualRegister(PyType.Int)};
+        var size = dictNode.Keys.Count;
+        Emit(new Load(argRegs[0], size));
+
+        for (var i = 0; i < size; i++)
+        {
+            var keyNode = dictNode.Keys[i];
+            var keyReg = LoadNode(keyNode, null, true);
+            argRegs.Add(keyReg);
+            var valueNode = dictNode.Values[i];
+            var valueReg = LoadNode(valueNode, null, true);
+            argRegs.Add(valueReg);
+        }
+
+        Emit(new Call(ExternLabels.CreateDict, argRegs, result));
+
+        return result;
+    }
+
     private IRegister LoadSubscript(Subscript subscript, IRegister? result = null)
     {
         if (result == null) result = new VirtualRegister(PyType.Unknown);
 
         var list = Load(subscript.Value.GetName());
         var index = LoadNode(subscript.Slice, null, true);
-        Emit(new Call(ExternLabels.GetListItem, [list, index], result));
+        Emit(new Call(ExternLabels.GetItem, [list, index], result));
 
         return result;
     }

@@ -53,5 +53,6 @@ PyObject* pyObject_str_concat(PyObject* a, PyObject* b);
 PyObject* pyObject_str_multiply(PyObject* a, int n);
 
 PyObject* pyObject_copy(PyObject* obj);
+uint64_t pyObject_hash(PyObject* obj);
 
 #endif //OBJECT_H

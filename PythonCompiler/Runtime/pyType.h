@@ -10,6 +10,7 @@ enum PyType {
     STRING,
     LIST,
     TUPLE,
+    DICT,
     //TODO:?????
     RANGE,
 };

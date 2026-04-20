@@ -1,0 +1,40 @@
+#include <stdlib.h>
+#include <stdarg.h>
+#include "dict.h"
+
+#include <stdio.h>
+
+#include "extern.h"
+#include "runtime.h"
+
+PyDict* dict_create(int size, ...) {
+    PyDict* dict = malloc(sizeof(PyDict));
+    dict->base.base.type = DICT;
+    dict->size = size;
+    //TODO:
+    // dict->base.next = list_next;
+    dict->keys = malloc(sizeof(int) * size);
+    dict->values = malloc(sizeof(PyObject*) * size);
+    va_list args;
+    va_start(args, size);
+    for (int i = 0; i < size; i++) {
+        PyObject* key = va_arg(args, PyObject*);
+        dict->keys[i] = pyObject_hash(key);
+        dict->values[i] = va_arg(args, PyObject*);
+    }
+    va_end(args);
+    return dict;
+}
+
+PyObject* dict_getItem(PyDict* dict, PyObject* key) {
+    for (int i = 0; i < dict->size; i++) {
+        if (dict->keys[i] == pyObject_hash(key)) {
+            return dict->values[i];
+        }
+    }
+
+    printf("RUNTIME ERROR: Dictionary doesn't contain key: ");
+    printPyObject(key);
+    printf("\n");
+    panic();
+}

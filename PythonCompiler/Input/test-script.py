@@ -1,4 +1,14 @@
-#
+
+mydict = {
+    "brand": "Ford",
+    # "year": 1964,
+    # "fkey": 1.1,
+    # "bkey": True,
+}
+
+print(mydict["brand"])
+
+
 # arr = []
 # print(len(arr))
 # arr.append(1)

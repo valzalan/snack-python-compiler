@@ -3,6 +3,7 @@
 #include <stdarg.h>
 #include <math.h>
 #include "runtime.h"
+#include "dict.h"
 #include "map.h"
 #include "extern.h"
 #include "list.h"
@@ -72,6 +73,14 @@ PyObject* setPyObject_string(int id, char* value) {
 
 void storePyObject(int id, PyObject* obj) {
     insert(objectMap, id, obj);
+}
+
+PyObject* getItem(PyObject* container, PyObject* subscript) {
+    if (container->type == LIST) return list_getItem((PyList*) container, subscript);
+    if (container->type == DICT) return dict_getItem((PyDict*) container, subscript);
+
+    printf("RUNTIME ERROR: %d type does not support subscripting!", container->type);
+    panic();
 }
 
 void printPyObject(PyObject* obj) {

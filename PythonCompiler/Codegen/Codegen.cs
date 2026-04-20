@@ -862,7 +862,9 @@ public class CodeGenerator
                 Emit(new Call(ExternLabels.SetPyObjectInt));
                 Emit(new Mov(slot, Registers.RAX));
                 break;
+            case PyType.Dict:
             case PyType.List:
+                //TODO: Maybe this is actually the default case, but keep the exception for now so we can check
                 Emit(new Mov(Registers.RDI, store.Variable.Id));
                 Emit(new Mov(Registers.RSI, store.Operand1));
                 Emit(new Call(ExternLabels.StorePyObject));

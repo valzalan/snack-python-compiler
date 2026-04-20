@@ -9,6 +9,9 @@ public enum PyType
     Boolean,
     String,
     List,
+    Dict,
+    // TODO: ??
+    // Tuple,
 
     // Statically unknown type
     // This means it is handled (allocated and dereferenced) by runtime?

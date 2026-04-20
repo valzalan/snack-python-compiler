@@ -378,3 +378,30 @@ PyObject* pyObject_copy(PyObject* obj) {
     copy->rawBits = obj->rawBits;
     return copy;
 }
+
+unsigned long hash_string(char* str) {
+    unsigned long hash = 5381;
+    int c;
+
+    // Cast to unsigned char* to ensure character values are treated as positive integers
+    unsigned char *u_str = (unsigned char *) str;
+
+    while ((c = *u_str++)) {
+        hash = ((hash << 5) + hash) + c;
+    }
+    return hash;
+}
+
+uint64_t pyObject_hash(PyObject* obj) {
+    switch (obj->type) {
+        case STRING:
+            return hash_string(obj->stringValue);
+        case INT:
+        case FLOAT:
+        case BOOL:
+            return obj->rawBits;
+        default:
+            printf("RUNTIME ERROR: Hashing %d type is not supported!\n", obj->type);
+            panic();
+    }
+}

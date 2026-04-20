@@ -52,10 +52,14 @@ public static class ExternLabels
     public static Label Any = new("_any");
     public static Label Sum = new("_sum");
 
+    public static Label GetItem = new("_getItem");
+
     public static Label CreateList = new("_list_create");
     public static Label GetListItem = new("_list_getItem");
     public static Label SetListItem = new("_list_setItem");
     public static Label ListAppend = new("_list_append");
+
+    public static Label CreateDict = new("_dict_create");
 
     public static Label IteratorCreate = new("_iterator_create");
     public static Label IteratorNext = new("_iterator_next");

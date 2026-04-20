@@ -23,4 +23,6 @@ add_executable(Runtime main.c
         tuple.c
         tuple.h
         iterable.h
+        dict.c
+        dict.h
 )
