@@ -50,10 +50,8 @@ public class Instruction
         get => _operand1;
         set
         {
-            var hasConstraint = HasAttribute<SizeConstraintAttribute>(nameof(Operand1));
-            if (hasConstraint)
+            if (TryGetAttribute<SizeConstraintAttribute>(nameof(Operand1), out var attr))
             {
-                var attr = GetAttribute<SizeConstraintAttribute>(nameof(Operand1));
                 if (value is VirtualRegister vreg) vreg.Size = (int) attr.Value;
                 if (value is Register reg) reg.SetAlias((int) attr.Value);
             }
@@ -69,10 +67,8 @@ public class Instruction
         get => _operand2;
         set
         {
-            var hasConstraint = HasAttribute<SizeConstraintAttribute>(nameof(Operand2));
-            if (hasConstraint)
+            if (TryGetAttribute<SizeConstraintAttribute>(nameof(Operand2), out var attr))
             {
-                var attr = GetAttribute<SizeConstraintAttribute>(nameof(Operand2));
                 if (value is VirtualRegister vreg) vreg.Size = (int) attr.Value;
                 if (value is Register reg) reg.SetAlias((int) attr.Value);
             }
@@ -125,6 +121,12 @@ public class Instruction
     private T GetAttribute<T>(string propertyName) where T : Attribute
     {
         return GetType().GetProperty(propertyName)!.GetCustomAttribute<T>()!;
+    }
+
+    private bool TryGetAttribute<T>(string propertyName, out T attr) where T : Attribute
+    {
+        attr = GetAttribute<T>(propertyName);
+        return attr != null;
     }
 
     //TODO: Rename ToAsmString?
