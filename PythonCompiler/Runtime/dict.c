@@ -17,7 +17,7 @@ PyDict* dict_create(int argc, ...) {
     dict->size = size;
     //TODO:
     // dict->base.next = list_next;
-    dict->keys = malloc(sizeof(int) * size);
+    dict->keys = malloc(sizeof(uint64_t) * size);
     dict->values = malloc(sizeof(PyObject*) * size);
 
     va_list args;
