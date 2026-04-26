@@ -439,23 +439,24 @@ public class IrBuilder
 
         var resultType = boxValue ? PyType.Unknown : nodeType;
         destination ??= new VirtualRegister(resultType);
-        var loadReg = boxValue ? new VirtualRegister(nodeType) : destination;
+
+        var loadReg = destination;
 
         if (node.TryGetIntValue(out var intVal))
         {
-            Emit(new Load(loadReg, intVal));
+            Emit(new Box(loadReg, intVal));
         }
         else if (node.TryGetFloatValue(out var floatVal))
         {
-            Emit(new Load(loadReg, floatVal));
+            Emit(new Box(loadReg, floatVal));
         }
         else if (node.TryGetBoolValue(out var boolVal))
         {
-            Emit(new Load(loadReg, boolVal));
+            Emit(new Box(loadReg, boolVal));
         }
         else if(node.TryGetStringValue(out var str))
         {
-            Emit(new Load(loadReg, str));
+            Emit(new Box(loadReg, str));
         }
         else
         {
@@ -495,11 +496,6 @@ public class IrBuilder
                 default:
                     throw new NotImplementedException();
             }
-        }
-
-        if (boxValue)
-        {
-            Emit(new Box(destination, loadReg, nodeType));
         }
 
         return destination;

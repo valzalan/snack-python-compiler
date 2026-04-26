@@ -3,6 +3,8 @@ using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
 
+//TODO: In llvm ir the Load instruction is used to read from memory!
+// This is currently also used to just put values in registers, is this weird?
 public class Load : IrInstruction
 {
     public Load(IRegister result, IOperand operand, PyType type) : base(IrOp.Load, operand, result)

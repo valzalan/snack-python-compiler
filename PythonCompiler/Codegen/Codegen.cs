@@ -307,7 +307,15 @@ public class CodeGenerator
                 Emit(new Call(ExternLabels.BoxInt));
                 break;
             case PyType.Float:
-                Emit(new Movsd(Registers.Xmm0, ir.Operand1));
+                if (ir.Operand1 is ValueOperand<double> f)
+                {
+                    var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(f.Value);
+                    Emit(new Movsd(Registers.Xmm0, floatData));
+                }
+                else
+                {
+                    Emit(new Movsd(Registers.Xmm0, ir.Operand1));
+                }
                 Emit(new Call(ExternLabels.BoxFloat));
                 break;
             case PyType.Boolean:
@@ -315,7 +323,15 @@ public class CodeGenerator
                 Emit(new Call(ExternLabels.BoxBool));
                 break;
             case PyType.String:
-                Emit(new Mov(Registers.RDI, ir.Operand1));
+                if (ir.Operand1 is ValueOperand<string> str)
+                {
+                    var strData = AssemblyEmitter.GetOrCreateStaticStringData(str.Value);
+                    Emit(new Lea(Registers.RDI, strData));
+                }
+                else
+                {
+                    Emit(new Mov(Registers.RDI, ir.Operand1));
+                }
                 Emit(new Call(ExternLabels.BoxString));
                 break;
             default:

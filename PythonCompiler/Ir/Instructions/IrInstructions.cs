@@ -52,11 +52,31 @@ public class Box : IrInstruction
         Type = type;
     }
 
+    public Box(IRegister result, int imm) : base(IrOp.Box, new ValueOperand<int>(imm), result)
+    {
+        Type = PyType.Int;
+    }
+
+    public Box(IRegister result, double imm) : base(IrOp.Box, new ValueOperand<double>(imm), result)
+    {
+        Type = PyType.Float;
+    }
+
+    public Box(IRegister result, bool imm) : base(IrOp.Box, new ValueOperand<bool>(imm), result)
+    {
+        Type = PyType.Boolean;
+    }
+
+    public Box(IRegister result, string str) : base(IrOp.Box, new ValueOperand<string>(str), result)
+    {
+        Type = PyType.String;
+    }
+
     public PyType Type;
 
     public override string ToString()
     {
-        return $"{Result} = box {Operand1} ({Type})";
+        return $"{Result} = box {Type.ToString().ToLower()} {Operand1}";
     }
 }
 
