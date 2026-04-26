@@ -7,7 +7,11 @@
 #include "extern.h"
 #include "runtime.h"
 
-PyDict* dict_create(int size, ...) {
+PyDict* dict_create(int argc, ...) {
+    debugPrint("dict_create(argc: %d)\n", argc);
+
+    int size = argc / 2;
+
     PyDict* dict = malloc(sizeof(PyDict));
     dict->base.base.type = DICT;
     dict->size = size;
@@ -15,20 +19,27 @@ PyDict* dict_create(int size, ...) {
     // dict->base.next = list_next;
     dict->keys = malloc(sizeof(int) * size);
     dict->values = malloc(sizeof(PyObject*) * size);
+
     va_list args;
-    va_start(args, size);
+    va_start(args, argc);
     for (int i = 0; i < size; i++) {
         PyObject* key = va_arg(args, PyObject*);
+        debugPrint("key: %p\n", key);
         dict->keys[i] = pyObject_hash(key);
         dict->values[i] = va_arg(args, PyObject*);
+        debugPrint("value: %p\n", dict->values[i]);
     }
     va_end(args);
+
+    debugPrint("result: %p\n", dict);
     return dict;
 }
 
 PyObject* dict_getItem(PyDict* dict, PyObject* key) {
+    debugPrint("dict_getItem(dict: %p, key: %p)\n", dict, key);
     for (int i = 0; i < dict->size; i++) {
         if (dict->keys[i] == pyObject_hash(key)) {
+            debugPrint("return: %p\n", dict->values[i]);
             return dict->values[i];
         }
     }
