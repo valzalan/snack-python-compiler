@@ -26,6 +26,7 @@ PyDict* dict_create(int argc, ...) {
         PyObject* key = va_arg(args, PyObject*);
         debugPrint("key: %p\n", key);
         dict->keys[i] = pyObject_hash(key);
+        debugPrint("hashed key: %llu\n", dict->keys[i]);
         dict->values[i] = va_arg(args, PyObject*);
         debugPrint("value: %p\n", dict->values[i]);
     }
@@ -38,6 +39,7 @@ PyDict* dict_create(int argc, ...) {
 PyObject* dict_getItem(PyDict* dict, PyObject* key) {
     debugPrint("dict_getItem(dict: %p, key: %p)\n", dict, key);
     for (int i = 0; i < dict->size; i++) {
+        debugPrint("key: %llu, value: %p\n", dict->keys[i], dict->values[i]);
         if (dict->keys[i] == pyObject_hash(key)) {
             debugPrint("return: %p\n", dict->values[i]);
             return dict->values[i];

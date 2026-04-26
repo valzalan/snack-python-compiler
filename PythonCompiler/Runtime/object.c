@@ -399,7 +399,6 @@ unsigned long hash_string(char* str) {
 }
 
 uint64_t pyObject_hash(PyObject* obj) {
-    debugPrint("pyObject_hash(obj: %p)\n", obj);
     switch (obj->type) {
         case STRING:
             return hash_string(obj->stringValue);

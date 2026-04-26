@@ -1,22 +1,28 @@
 
 # x = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]
 
-x = [1,2,3,4,5,6,7,8,9,10,11,12]
-
-for i in x:
-    print(i)
-
-# mydict = {
-#     "key1" : 1,
-#     "key2" : 2,
-#     "key3" : 3,
-#     "key4" : 4,
-# }
+# def func(a,b,c,d,e,f,g,h,i,j):
+#     return a+b+c+d+e+f+g+h+i+j
 #
-# print(mydict["key1"])
-# print(mydict["key2"])
-# print(mydict["key3"])
-# print(mydict["key4"])
+# x = func(1,2,3,4,5,6,7,8,9,10)
+# print(x)
+
+# x = [1,2,3,4,5,6,7,8,9,10,11,12]
+#
+# for i in x:
+#     print(i)
+
+mydict = {
+    "key1" : 1,
+    "key2" : 2,
+    "key3" : 3,
+    "key4" : 4,
+}
+
+print(mydict["key1"])
+print(mydict["key2"])
+print(mydict["key3"])
+print(mydict["key4"])
 
 # arr = []
 # print(len(arr))

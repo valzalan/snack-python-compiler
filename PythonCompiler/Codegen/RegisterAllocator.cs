@@ -33,8 +33,15 @@ public class RegisterAllocator
 
         _cfg = cfg;
         _stackFrame = stackFrame;
+
         // Console.WriteLine($"Before allocation ({_registerClass}):");
         // DebugPrintBlocks();
+        if (_registerClass == RegisterClass.Gpr)
+        {
+            Console.WriteLine("Before allocation:");
+            DebugPrintBlocks();
+        }
+
         while (true)
         {
             // var prevSpills = new HashSet<int>(_spills);
@@ -66,10 +73,16 @@ public class RegisterAllocator
 
         Replace();
 
-        if (_registerClass == RegisterClass.Gpr) SaveVolatileRegs();
+        if (_registerClass == RegisterClass.Gpr)
+        {
+            Console.WriteLine($"Before saveVolatileRegs:");
+            DebugPrintBlocks();
 
-        // Console.WriteLine($"After allocation ({_registerClass}):");
-        // DebugPrintBlocks();
+            SaveVolatileRegs();
+
+            Console.WriteLine($"After saveVolatileRegs:");
+            DebugPrintBlocks();
+        }
     }
 
     //TODO: Traverse blocks backwards: more efficient apparently

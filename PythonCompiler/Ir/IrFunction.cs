@@ -42,11 +42,14 @@ public class IrFunction
 
     public void Build()
     {
+        //TODO: THIS IS FINE!
         for(var i = 0; i < Arguments.Count; i++)
         {
             var arg = Arguments[i];
             var variable = _irBuilder.Scope.SetVariable(arg.Name, arg.Type);
+            //TODO: THIS IS NOT FINE!
             var argReg = Registers.GetArgRegister(i, arg.Type.ToAsmType());
+
             _irBuilder.Emit(new Store(variable, argReg, arg.Type));
         }
 
