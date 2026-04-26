@@ -629,29 +629,29 @@ public class CodeGenerator
 
     private Dictionary<string, ExternFunction> _builtinFunctions = new()
     {
-        {"print", new ExternFunction(ExternLabels.Print, true)},
-        {"range", new ExternFunction(ExternLabels.Range, true)},
-        {"len", new ExternFunction(ExternLabels.Len, 1)},
-        {"zip", new ExternFunction(ExternLabels.Zip, true)},
-        {"list", new ExternFunction(ExternLabels.List, 1)},
-        {"abs", new ExternFunction(ExternLabels.Abs, 1)},
-        {"all", new ExternFunction(ExternLabels.All, 1)},
-        {"any", new ExternFunction(ExternLabels.Any, 1)},
-        {"sum", new ExternFunction(ExternLabels.Sum, 1)},
+        {"print", RuntimeFunctions.Print},
+        {"range", RuntimeFunctions.Range},
+        {"len", RuntimeFunctions.Len},
+        {"zip", RuntimeFunctions.Zip},
+        {"list", RuntimeFunctions.List},
+        {"abs", RuntimeFunctions.Abs},
+        {"all", RuntimeFunctions.All},
+        {"any", RuntimeFunctions.Any},
+        {"sum", RuntimeFunctions.Sum},
 
-        {"append", new ExternFunction(ExternLabels.ListAppend, 2)},
+        {"append", RuntimeFunctions.ListAppend},
     };
 
     private void GenCall(Ir.Call call)
     {
         if (_builtinFunctions.TryGetValue(call.FunctionName, out var builtin))
         {
-            LoadArguments(call.Arguments, builtin);
+            LoadArguments(call.Arguments, builtin.IsVariadic);
             Emit(new Call(builtin.Label));
         }
         else
         {
-            LoadArguments(call.Arguments);
+            LoadArguments(call.Arguments, call.IsVariadic);
             Emit(new Call(call.FunctionName));
         }
 
@@ -664,16 +664,16 @@ public class CodeGenerator
     //TODO: These load argument functions need refactoring
 
     //TODO: Spill remaining args
-    private void LoadArguments(List<IRegister> args, ExternFunction func)
+    private void LoadArguments(List<IRegister> args, bool isVariadic)
     {
-        if (func.IsVariadic)
+        if (isVariadic)
         {
             Emit(new Mov(Registers.RDI, args.Count));
             LoadArguments(args, 1);
             return;
         }
 
-        for (var i = 0; i < func.ArgCount; i++)
+        for (var i = 0; i < args.Count; i++)
         {
             var argReg = Registers.GetArgRegister(i, RegisterClass.Gpr);
             if (args.Count > i)
@@ -699,10 +699,10 @@ public class CodeGenerator
 
         //TODO: Not working correctly!
         // Spilling in reverse order
-        for (var i = args.Count - 1; i > Math.Max(0, args.Count - 5); i--)
-        {
-            Emit(new Push(args[i]));
-        }
+        // for (var i = args.Count - 1; i > Math.Max(0, args.Count - 5); i--)
+        // {
+        //     Emit(new Push(args[i]));
+        // }
     }
 
     private void GenBr(Br br)

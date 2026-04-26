@@ -4,29 +4,34 @@ namespace PythonCompiler.Ir;
 
 public class Call : IrInstruction
 {
-    public Call(string name) : base(IrOp.Call)
+    public Call(string name, List<IRegister> args, IRegister? result = null, bool isVariadic = false) : base(IrOp.Call, result)
     {
-        IsVoid = true;
         FunctionName = name;
-    }
-
-    public Call(string name, List<IRegister> args, IRegister? result = null) : base(IrOp.Call, result)
-    {
         IsVoid = result == null;
-        FunctionName = name;
+        IsVariadic = isVariadic;
         Arguments.AddRange(args);
     }
 
-    public Call(Label label) : this(label.Name)
+    public Call(Label label, List<IRegister> args, IRegister? result = null, bool isVariadic = false) : this(label.Name, args, result, isVariadic)
     {
     }
 
-    public Call(Label label, List<IRegister> args, IRegister? result = null) : this(label.Name, args, result)
+    public Call(string name) : this(name, [])
     {
     }
 
-    public bool IsVoid;
+    public Call(Label label) : this(label.Name, [])
+    {
+    }
+
+    public Call(ExternFunction func, List<IRegister> args, IRegister? result = null)
+        : this(func.Label.Name, args, result, func.IsVariadic)
+    {
+    }
+
     public string FunctionName;
+    public bool IsVoid;
+    public bool IsVariadic;
     public List<IRegister> Arguments = [];
 
     public override string ToString()

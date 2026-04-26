@@ -2,6 +2,25 @@ using System.Reflection;
 
 namespace PythonCompiler.Assembly;
 
+public static class RuntimeFunctions
+{
+    public static ExternFunction CreateList = new("_list_create", true);
+    public static ExternFunction CreateDict = new("_dict_create", true);
+
+    // Builtins
+    public static ExternFunction Print = new("_print", true);
+    public static ExternFunction Range = new("_range_create", true);
+    public static ExternFunction Len = new("_len", 1);
+    public static ExternFunction Zip = new("_zip", true);
+    public static ExternFunction List = new("_list", 1);
+    public static ExternFunction Abs = new("_py_abs", 1);
+    public static ExternFunction All = new("_all", 1);
+    public static ExternFunction Any = new("_any", 1);
+    public static ExternFunction Sum = new("_sum", 1);
+
+    public static ExternFunction ListAppend = new("_list_append", 2);
+}
+
 public static class ExternLabels
 {
     public static Label StartRuntime = new("_startRuntime");
@@ -81,11 +100,19 @@ public class ExternFunction
         IsVariadic = isVariadic;
     }
 
+    public ExternFunction(string name, bool isVariadic = false) : this(new Label(name), isVariadic)
+    {
+    }
+
     public ExternFunction(Label label, int argCount)
     {
         Label = label;
         ArgCount = argCount;
         IsVariadic = false;
+    }
+
+    public ExternFunction(string name, int argCount) : this(new Label(name), argCount)
+    {
     }
 
     public Label Label;

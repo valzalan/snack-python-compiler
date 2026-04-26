@@ -505,8 +505,7 @@ public class IrBuilder
     {
         if (result == null) result = new VirtualRegister(PyType.List);
 
-        var argRegs = new List<IRegister> {new VirtualRegister(PyType.Int)};
-        Emit(new Load(argRegs[0], listNode.Elements.Count));
+        var argRegs = new List<IRegister>();
 
         for (var i = 0; i < listNode.Elements.Count; i++)
         {
@@ -515,7 +514,7 @@ public class IrBuilder
             argRegs.Add(reg);
         }
 
-        Emit(new Call(ExternLabels.CreateList, argRegs, result));
+        Emit(new Call(RuntimeFunctions.CreateList, argRegs, result));
 
         return result;
     }
@@ -524,11 +523,9 @@ public class IrBuilder
     {
         if (result == null) result = new VirtualRegister(PyType.Dict);
 
-        var argRegs = new List<IRegister> {new VirtualRegister(PyType.Int)};
-        var size = dictNode.Keys.Count;
-        Emit(new Load(argRegs[0], size));
+        var argRegs = new List<IRegister>();
 
-        for (var i = 0; i < size; i++)
+        for (var i = 0; i < dictNode.Keys.Count; i++)
         {
             var keyNode = dictNode.Keys[i];
             var keyReg = LoadNode(keyNode, null, true);
@@ -538,7 +535,7 @@ public class IrBuilder
             argRegs.Add(valueReg);
         }
 
-        Emit(new Call(ExternLabels.CreateDict, argRegs, result));
+        Emit(new Call(RuntimeFunctions.CreateDict, argRegs, result));
 
         return result;
     }
