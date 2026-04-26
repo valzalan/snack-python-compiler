@@ -412,12 +412,13 @@ public class RegisterAllocator
         GprRegisters.R10,
 
         // Volatile, arg
-        GprRegisters.R9,
-        GprRegisters.R8,
-        GprRegisters.Rcx,
-        GprRegisters.Rdx,
-        GprRegisters.Rsi,
-        GprRegisters.Rdi,
+        //TODO: Arg registers need to be interfering at call instructions!
+        // GprRegisters.R9,
+        // GprRegisters.R8,
+        // GprRegisters.Rcx,
+        // GprRegisters.Rdx,
+        // GprRegisters.Rsi,
+        // GprRegisters.Rdi,
 
         // Non-volatile
         GprRegisters.Rbx,

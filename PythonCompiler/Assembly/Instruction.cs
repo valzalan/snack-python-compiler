@@ -145,17 +145,17 @@ public class Instruction
         }
         else
         {
-            if (Operand1 is MemoryLocation && Operand2 is Register r1)
+            if (Operand1 is IMemoryOperand && Operand2 is Register r1)
             {
                 var size = Enum.GetName((Size) r1.Size)!.ToUpper();
                 result += $" {size} {Operand1}, {Operand2}";
             }
-            else if (Operand1 is MemoryLocation m && Operand2 is ValueOperand)
+            else if (Operand1 is IMemoryOperand m && Operand2 is ValueOperand)
             {
                 var size = Enum.GetName((Size) m.Size)!.ToUpper();
                 result += $" {size} {Operand1}, {Operand2}";
             }
-            else if (Operand1 is Register r2 && Operand2 is MemoryLocation)
+            else if (Operand1 is Register r2 && Operand2 is IMemoryOperand)
             {
                 var size = Enum.GetName((Size) r2.Size)!.ToUpper();
                 result += $" {Operand1}, {size} {Operand2}";

@@ -16,6 +16,7 @@ PyList* list_create(int size, ...) {
     va_start(args, size);
     for (int i = 0; i < size; i++) {
         list->head[i] = va_arg(args, PyObject*);
+        debugPrint("va_arg: %p\n", list->head[i]);
     }
     va_end(args);
     debugPrint("result: %p\n", list);

@@ -15,14 +15,30 @@ public interface IRegister : IOperand
     public string Name { get; }
 }
 
-public abstract class MemoryLocation : IOperand
+public interface IMemoryOperand : IOperand
 {
-    protected MemoryLocation(int size)
+    public int Size { get; }
+}
+
+public class MemoryAddress : IMemoryOperand
+{
+    public MemoryAddress(Register register, int offset, int size)
     {
+        BaseRegister = register;
+        Offset = offset;
         Size = size;
     }
 
     public int Size { get; }
+    public Register BaseRegister { get; }
+    public int Offset { get; set; }
+
+    public override string ToString()
+    {
+        var sign = Offset < 0 ? "-" : "+";
+        var offsetStr = $" {sign} {Math.Abs(Offset)}";
+        return $"[{BaseRegister}{(Offset != 0 ? offsetStr : "")}]";
+    }
 }
 
 public class Label : IOperand

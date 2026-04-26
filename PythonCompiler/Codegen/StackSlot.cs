@@ -2,9 +2,11 @@ using PythonCompiler.Assembly;
 
 namespace PythonCompiler.Codegen;
 
-public class StackSlot : MemoryLocation
+//TODO: Add VirtualStackSlot maybe?
+// Virtuals would have ids and size, but real stack slot wouldn't have id? IsAssigned would also not be needed then.
+public class StackSlot : MemoryAddress
 {
-    public StackSlot(int id, int size) : base(size)
+    public StackSlot(int id, int size) : base(Registers.RBP, 0, size)
     {
         Id = id;
     }
@@ -12,19 +14,14 @@ public class StackSlot : MemoryLocation
     public int Id { get; }
     public bool IsAssigned { get; private set; }
 
-    private int _offset;
-    public int Offset
+    public void Assign(int offset)
     {
-        get => _offset;
-        set
-        {
-            _offset = value;
-            IsAssigned = true;
-        }
+        Offset = -offset;
+        IsAssigned = true;
     }
 
     public override string ToString()
     {
-        return IsAssigned ? $"[rbp - {Offset}]" : $"%{Id}";
+        return IsAssigned ? base.ToString() : $"%{Id}";
     }
 }

@@ -1,18 +1,22 @@
 
-x = [1,2,3,4]
+# x = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]
 
-for i in range(4):
-    print(x[i])
+x = [1,2,3,4,5,6,7,8,9,10,11,12]
+
+for i in x:
+    print(i)
 
 # mydict = {
-#     1 : False,
-#     2 : 2.3,
-#     # "fkey": 1.1,
-#     # "bkey": True,
+#     "key1" : 1,
+#     "key2" : 2,
+#     "key3" : 3,
+#     "key4" : 4,
 # }
-# #
-# print(mydict[1])
-# print(mydict[2])
+#
+# print(mydict["key1"])
+# print(mydict["key2"])
+# print(mydict["key3"])
+# print(mydict["key4"])
 
 # arr = []
 # print(len(arr))

@@ -97,7 +97,7 @@ public class StackFrame
         foreach (var slot in _allSlots)
         {
             currentOffset += slot.Size;
-            slot.Offset = currentOffset;
+            slot.Assign(currentOffset);
         }
     }
 

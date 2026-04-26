@@ -671,7 +671,9 @@ public class CodeGenerator
             Emit(new Mov(Registers.RDI, args.Count));
         }
 
-        for (var i = 0; i < Math.Min(argCount, 6); i++)
+        var regArgCount = Math.Min(argCount, 6 - offset);
+
+        for (var i = 0; i < regArgCount; i++)
         {
             var argReg = Registers.GetArgRegister(i + offset, RegisterClass.Gpr);
             if (args.Count >= i)
@@ -685,12 +687,20 @@ public class CodeGenerator
             }
         }
 
-        //TODO: Not working correctly!
-        // Spilling in reverse order
-        // for (var i = args.Count - 1; i > Math.Max(0, args.Count - 5); i--)
-        // {
-        //     Emit(new Push(args[i]));
-        // }
+        var spillCount = argCount - regArgCount;
+        for (var i = 0; i < spillCount; i++)
+        {
+            var slot = new MemoryAddress(Registers.RSP, i * 8, 8);
+            if (args.Count >= i)
+            {
+                Emit(new Mov(slot, args[i + regArgCount]));
+            }
+            else
+            {
+                // NOTE: If no argument given, default to 0. (eg. to simulate NULL)
+                Emit(new Mov(slot, 0));
+            }
+        }
     }
 
     private void GenBr(Br br)
