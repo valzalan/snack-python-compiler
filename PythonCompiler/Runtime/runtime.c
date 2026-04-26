@@ -72,6 +72,7 @@ PyObject* setPyObject_string(int id, char* value) {
 }
 
 void storePyObject(int id, PyObject* obj) {
+    debugPrint("storePyObject(id: %d, obj: %p)\n)", id, obj);
     insert(objectMap, id, obj);
 }
 

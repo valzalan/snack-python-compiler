@@ -8,9 +8,11 @@
 #include "extern.h"
 
 PyObject* pyObject_create_int(int value) {
+    debugPrint("pyObject_create_int(value: %d)\n", value);
     PyObject* result = malloc(sizeof(PyObject));
     result->type = INT;
     result->intValue = value;
+    debugPrint("result: %p\n", result);
     return result;
 }
 
@@ -29,9 +31,11 @@ PyObject* pyObject_create_bool(bool value) {
 }
 
 PyObject* pyObject_create_string(char* value) {
+    debugPrint("pyObject_create_string(value: %p)\n", value);
     PyObject* result = malloc(sizeof(PyObject));
     result->type = STRING;
     result->stringValue = value;
+    debugPrint("result: %p\n", result);
     return result;
 }
 
@@ -393,6 +397,7 @@ unsigned long hash_string(char* str) {
 }
 
 uint64_t pyObject_hash(PyObject* obj) {
+    debugPrint("pyObject_hash(obj: %p)\n", obj);
     switch (obj->type) {
         case STRING:
             return hash_string(obj->stringValue);

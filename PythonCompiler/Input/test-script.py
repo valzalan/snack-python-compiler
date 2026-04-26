@@ -1,13 +1,19 @@
 
+# x = [1,2,3,4]
+# print(x[1])
+
+# for i in range(-10, 0):
+#     print(i)
+
 mydict = {
-    "brand": "Ford",
-    # "year": 1964,
+    1 : False,
+    2 : 2.3,
     # "fkey": 1.1,
     # "bkey": True,
 }
-
-print(mydict["brand"])
-
+#
+print(mydict[1])
+print(mydict[2])
 
 # arr = []
 # print(len(arr))

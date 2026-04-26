@@ -6,6 +6,7 @@
 #include "runtime.h"
 
 PyList* list_create(int size, ...) {
+    debugPrint("list_create(size: %d)\n", size)
     PyList* list = malloc(sizeof(PyList));
     list->base.base.type = LIST;
     list->size = size;
@@ -17,10 +18,12 @@ PyList* list_create(int size, ...) {
         list->head[i] = va_arg(args, PyObject*);
     }
     va_end(args);
+    debugPrint("result: %p\n", list);
     return list;
 }
 
 void list_append(PyList* list, PyObject* item) {
+    debugPrint("list_append(list: %p, item: %p)\n", list, item);
     list->head = realloc(list->head, (list->size + 1) * sizeof(PyObject*));
     list->size++;
     list->head[list->size - 1] = item;
