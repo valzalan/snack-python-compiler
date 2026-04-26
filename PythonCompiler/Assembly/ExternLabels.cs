@@ -6,6 +6,8 @@ public static class RuntimeFunctions
 {
     public static ExternFunction CreateList = new("_list_create", true);
     public static ExternFunction CreateDict = new("_dict_create", true);
+    public static ExternFunction GetItem = new("_getItem", 2);
+    public static ExternFunction SetItem = new("_setItem", 3);
 
     // Builtins
     public static ExternFunction Print = new("_print", true);
@@ -61,34 +63,42 @@ public static class ExternLabels
     public static Label Compare = new("_pyObject_cmp");
 
     // Builtins
-    public static Label Print = new("_print");
-    public static Label Range = new("_range_create");
-    public static Label Len = new("_len");
-    public static Label Zip = new("_zip");
-    public static Label List = new("_list");
-    public static Label Abs = new("_py_abs");
-    public static Label All = new("_all");
-    public static Label Any = new("_any");
-    public static Label Sum = new("_sum");
+    // public static Label Print = new("_print");
+    // public static Label Range = new("_range_create");
+    // public static Label Len = new("_len");
+    // public static Label Zip = new("_zip");
+    // public static Label List = new("_list");
+    // public static Label Abs = new("_py_abs");
+    // public static Label All = new("_all");
+    // public static Label Any = new("_any");
+    // public static Label Sum = new("_sum");
 
-    public static Label GetItem = new("_getItem");
+    // public static Label GetItem = new("_getItem");
 
-    public static Label CreateList = new("_list_create");
-    public static Label GetListItem = new("_list_getItem");
-    public static Label SetListItem = new("_list_setItem");
-    public static Label ListAppend = new("_list_append");
+    // public static Label CreateList = new("_list_create");
+    // public static Label GetListItem = new("_list_getItem");
+    // public static Label SetListItem = new("_list_setItem");
+    // public static Label ListAppend = new("_list_append");
 
-    public static Label CreateDict = new("_dict_create");
+    // public static Label CreateDict = new("_dict_create");
 
     public static Label IteratorCreate = new("_iterator_create");
     public static Label IteratorNext = new("_iterator_next");
 
     public static List<Label> GetAllLabels()
     {
-        return typeof(ExternLabels).GetFields(BindingFlags.Public | BindingFlags.Static)
-            .Where(f => f.FieldType == typeof(Label))
-            .Select(f => (Label) f.GetValue(null))
+        //TODO: Concat temporary until refactor
+        var list1 = typeof(RuntimeFunctions).GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(f => f.FieldType == typeof(ExternFunction))
+            .Select(f => ((ExternFunction) f.GetValue(null)).Label)
             .ToList();
+
+        var list2 = typeof(ExternLabels).GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(f => f.FieldType == typeof(Label))
+            .Select<FieldInfo, Label>(f => (Label) f.GetValue(null))
+            .ToList();
+
+        return list1.Concat(list2).ToList();
     }
 }
 

@@ -240,10 +240,10 @@ public class IrBuilder
             }
             case Subscript subscript:
             {
-                var list = Load(subscript.Value.GetName());
+                var container = Load(subscript.Value.GetName());
                 var index = LoadNode(subscript.Slice, null, true);
                 var item = LoadNode(node.Value, null, true);
-                Emit(new Call(ExternLabels.SetListItem, [list, index, item]));
+                Emit(new Call(RuntimeFunctions.SetItem, [container, index, item]));
                 break;
             }
             default:
@@ -546,7 +546,7 @@ public class IrBuilder
 
         var list = Load(subscript.Value.GetName());
         var index = LoadNode(subscript.Slice, null, true);
-        Emit(new Call(ExternLabels.GetItem, [list, index], result));
+        Emit(new Call(RuntimeFunctions.GetItem, [list, index], result));
 
         return result;
     }

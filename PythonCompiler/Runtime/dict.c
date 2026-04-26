@@ -36,13 +36,11 @@ PyDict* dict_create(int argc, ...) {
     return dict;
 }
 
-PyObject* dict_getItem(PyDict* dict, PyObject* key) {
-    debugPrint("dict_getItem(dict: %p, key: %p)\n", dict, key);
+int getKeyIndex(PyDict* dict, PyObject* key) {
+    debugPrint("getKeyIndex(dict: %p, key: %p)\n", dict, key);
     for (int i = 0; i < dict->size; i++) {
-        debugPrint("key: %llu, value: %p\n", dict->keys[i], dict->values[i]);
         if (dict->keys[i] == pyObject_hash(key)) {
-            debugPrint("return: %p\n", dict->values[i]);
-            return dict->values[i];
+            return i;
         }
     }
 
@@ -50,4 +48,16 @@ PyObject* dict_getItem(PyDict* dict, PyObject* key) {
     printPyObject(key);
     printf("\n");
     panic();
+}
+
+PyObject* dict_getItem(PyDict* dict, PyObject* key) {
+    debugPrint("dict_getItem(dict: %p, key: %p)\n", dict, key);
+    int index = getKeyIndex(dict, key);
+    return dict->values[index];
+}
+
+void dict_setItem(PyDict* dict, PyObject* key, PyObject* value) {
+    debugPrint("dict_setItem(dict: %p, key: %p, value: %p)\n", dict, key, value);
+    int index = getKeyIndex(dict, key);
+    dict->values[index] = value;
 }

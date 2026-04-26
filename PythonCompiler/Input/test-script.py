@@ -18,11 +18,14 @@ mydict = {
     "key3" : 3,
     "key4" : 4,
 }
-
 print(mydict["key1"])
-print(mydict["key2"])
-print(mydict["key3"])
-print(mydict["key4"])
+mydict["key1"] = 11
+print(mydict["key1"])
+
+# print(mydict["key1"])
+# print(mydict["key2"])
+# print(mydict["key3"])
+# print(mydict["key4"])
 
 # arr = []
 # print(len(arr))

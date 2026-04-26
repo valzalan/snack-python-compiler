@@ -85,6 +85,15 @@ PyObject* getItem(PyObject* container, PyObject* subscript) {
     panic();
 }
 
+void setItem(PyObject* container, PyObject* subscript, PyObject* value) {
+    debugPrint("getItem(container: %p, subscript: %p)\n", container, subscript);
+    if (container->type == LIST) return list_setItem((PyList*) container, subscript, value);
+    if (container->type == DICT) return dict_setItem((PyDict*) container, subscript, value);
+
+    printf("RUNTIME ERROR: %d type does not support subscripting!", container->type);
+    panic();
+}
+
 void printPyObject(PyObject* obj) {
     debugPrint("printPyObject(obj: %p)\n", obj);
     switch (obj->type) {

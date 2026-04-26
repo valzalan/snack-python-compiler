@@ -11,4 +11,6 @@ typedef struct PyDict {
 
 PyDict* dict_create(int size, ...);
 PyObject* dict_getItem(PyDict* dict, PyObject* key);
+void dict_setItem(PyDict* dict, PyObject* key, PyObject* value);
+
 #endif //DICT_H
