@@ -10,6 +10,16 @@ public class Call : IrInstruction
         IsVoid = result == null;
         IsVariadic = isVariadic;
         Arguments.AddRange(args);
+        ExpectedArgCount = args.Count;
+    }
+
+    public Call(ExternFunction func, List<IRegister> args, IRegister? result = null) : base(IrOp.Call, result)
+    {
+        FunctionName = func.Label.Name;
+        IsVoid = result == null;
+        IsVariadic = func.IsVariadic;
+        Arguments.AddRange(args);
+        ExpectedArgCount = func.ArgCount;
     }
 
     public Call(Label label, List<IRegister> args, IRegister? result = null, bool isVariadic = false) : this(label.Name, args, result, isVariadic)
@@ -24,15 +34,11 @@ public class Call : IrInstruction
     {
     }
 
-    public Call(ExternFunction func, List<IRegister> args, IRegister? result = null)
-        : this(func.Label.Name, args, result, func.IsVariadic)
-    {
-    }
-
     public string FunctionName;
     public bool IsVoid;
     public bool IsVariadic;
     public List<IRegister> Arguments = [];
+    public int ExpectedArgCount;
 
     public override string ToString()
     {

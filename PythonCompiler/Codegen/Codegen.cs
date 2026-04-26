@@ -646,12 +646,12 @@ public class CodeGenerator
     {
         if (_builtinFunctions.TryGetValue(call.FunctionName, out var builtin))
         {
-            LoadArguments(call.Arguments, builtin.IsVariadic);
+            LoadArguments(call.Arguments, builtin.ArgCount, builtin.IsVariadic);
             Emit(new Call(builtin.Label));
         }
         else
         {
-            LoadArguments(call.Arguments, call.IsVariadic);
+            LoadArguments(call.Arguments, call.ExpectedArgCount, call.IsVariadic);
             Emit(new Call(call.FunctionName));
         }
 
@@ -661,22 +661,20 @@ public class CodeGenerator
         }
     }
 
-    //TODO: These load argument functions need refactoring
-
-    //TODO: Spill remaining args
-    private void LoadArguments(List<IRegister> args, bool isVariadic)
+    private void LoadArguments(List<IRegister> args, int argCount, bool isVariadic)
     {
+        var offset = isVariadic ? 1 : 0;
+
         if (isVariadic)
         {
+            argCount = args.Count;
             Emit(new Mov(Registers.RDI, args.Count));
-            LoadArguments(args, 1);
-            return;
         }
 
-        for (var i = 0; i < args.Count; i++)
+        for (var i = 0; i < Math.Min(argCount, 6); i++)
         {
-            var argReg = Registers.GetArgRegister(i, RegisterClass.Gpr);
-            if (args.Count > i)
+            var argReg = Registers.GetArgRegister(i + offset, RegisterClass.Gpr);
+            if (args.Count >= i)
             {
                 Emit(new Mov(argReg, args[i]));
             }
@@ -685,16 +683,6 @@ public class CodeGenerator
                 // NOTE: If no argument given, default to 0. (eg. to simulate NULL)
                 Emit(new Mov(argReg, 0));
             }
-        }
-    }
-
-    private void LoadArguments(List<IRegister> args, int offset = 0)
-    {
-        for (var i = 0; i < Math.Min(args.Count, 6); i++)
-        {
-            var arg = args[i];
-            var argReg = Registers.GetArgRegister(i + offset, RegisterClass.Gpr);
-            Emit(new Mov(argReg, arg));
         }
 
         //TODO: Not working correctly!

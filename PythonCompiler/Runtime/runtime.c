@@ -72,11 +72,12 @@ PyObject* setPyObject_string(int id, char* value) {
 }
 
 void storePyObject(int id, PyObject* obj) {
-    debugPrint("storePyObject(id: %d, obj: %p)\n)", id, obj);
+    debugPrint("storePyObject(id: %d, obj: %p)\n", id, obj);
     insert(objectMap, id, obj);
 }
 
 PyObject* getItem(PyObject* container, PyObject* subscript) {
+    debugPrint("getItem(container: %p, subscript: %p)\n", container, subscript);
     if (container->type == LIST) return list_getItem((PyList*) container, subscript);
     if (container->type == DICT) return dict_getItem((PyDict*) container, subscript);
 
@@ -85,6 +86,7 @@ PyObject* getItem(PyObject* container, PyObject* subscript) {
 }
 
 void printPyObject(PyObject* obj) {
+    debugPrint("printPyObject(obj: %p)\n", obj);
     switch (obj->type) {
         case NONE:
             printf("None");
@@ -118,6 +120,7 @@ void printPyObject(PyObject* obj) {
 }
 
 void print(int argc, ...) {
+    debugPrint("print(argc: %d)\n", argc);
     va_list args;
     va_start(args, argc);
     for (int i = 0; i < argc; i++) {

@@ -1,8 +1,11 @@
 #include <stdarg.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include "range.h"
+#include "runtime.h"
 
 Range* range_create(int argc, ...) {
+    debugPrint("range_create(argc: %d)\n", argc);
     Range* range = malloc(sizeof(Range));
     range->base.base.type = RANGE;
     range->base.next = range_next;
@@ -24,6 +27,7 @@ Range* range_create(int argc, ...) {
         range->step = pyObject_cast_int(va_arg(args, PyObject*));
     }
     va_end(args);
+    debugPrint("result: %p\n", range);
     return range;
 }
 

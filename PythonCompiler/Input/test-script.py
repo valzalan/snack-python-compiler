@@ -1,19 +1,18 @@
 
-# x = [1,2,3,4]
-# print(x[1])
+x = [1,2,3,4]
 
-# for i in range(-10, 0):
-#     print(i)
+for i in range(4):
+    print(x[i])
 
-mydict = {
-    1 : False,
-    2 : 2.3,
-    # "fkey": 1.1,
-    # "bkey": True,
-}
-#
-print(mydict[1])
-print(mydict[2])
+# mydict = {
+#     1 : False,
+#     2 : 2.3,
+#     # "fkey": 1.1,
+#     # "bkey": True,
+# }
+# #
+# print(mydict[1])
+# print(mydict[2])
 
 # arr = []
 # print(len(arr))

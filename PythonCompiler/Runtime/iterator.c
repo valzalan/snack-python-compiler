@@ -7,6 +7,7 @@
 #include "runtime.h"
 
 Iterator* iterator_create(Iterable* iterable) {
+    debugPrint("iterator_create(iterable: %p)\n", iterable);
     Iterator* iterator = malloc(sizeof(Iterator));
     iterator->iterable = iterable;
     iterator->location = 0;
@@ -14,6 +15,7 @@ Iterator* iterator_create(Iterable* iterable) {
 }
 
 PyObject* iterator_next(Iterator* iterator) {
+    debugPrint("iterator_next(iterator: %p)\n", iterator);
     return iterator->iterable->next(iterator);
 }
 

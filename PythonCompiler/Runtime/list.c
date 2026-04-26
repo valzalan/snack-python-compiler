@@ -30,6 +30,7 @@ void list_append(PyList* list, PyObject* item) {
 }
 
 int convertToIndex(PyObject* obj, int size) {
+    debugPrint("convertToIndex(obj: %p, size: %d)\n", obj, size)
     if (obj->type != INT) {
         printf("RUNTIME ERROR: Index must be an integer!\n");
         panic();
@@ -42,6 +43,7 @@ int convertToIndex(PyObject* obj, int size) {
         printf("RUNTIME ERROR: Index %d is out of bounds.\n", index);
         panic();
     }
+    debugPrint("result: %d\n", index);
     return index;
 }
 
@@ -51,11 +53,13 @@ void list_setItem(PyList* list, PyObject* indexObj, PyObject* item) {
 }
 
 PyObject* list_getItem(PyList* list, PyObject* indexObj) {
+    debugPrint("list_getItem(list: %p, indexObj: %p)\n", list, indexObj);
     int index = convertToIndex(indexObj, list->size);
     return list->head[index];
 }
 
 PyObject* list_next(Iterator* iterator) {
+    debugPrint("list_next(iterator: %p)\n", iterator);
     PyList* list = (PyList*) iterator->iterable;
     if (iterator->location < list->size) {
         return list->head[iterator->location++];
