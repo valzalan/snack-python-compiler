@@ -8,6 +8,7 @@ namespace PythonCompiler.Assembly;
 /// </summary>
 
 // TODO: FOR WHOLE PROJECT, avoid ToString overloads and create methods for each use case returning strings. ToLineString, ToOperandString?
+// Or maybe even better would be "ToAsmString", "ToIrString", and regular "ToString"? or "ToDebugString"?
 public interface IOperand;
 
 public interface IRegister : IOperand

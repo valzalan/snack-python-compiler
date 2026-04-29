@@ -4,11 +4,15 @@ namespace PythonCompiler.Assembly;
 
 public class Call : Instruction
 {
-    public Call(string label) : base(AsmOp.Call, new Label(label))
+    public Call(Label label) : base(AsmOp.Call, label)
     {
     }
 
-    public Call(Label label) : base(AsmOp.Call, label)
+    public Call(string label) : this(new Label(label))
+    {
+    }
+
+    public Call(ExternFunction externFunction) : this(externFunction.Label)
     {
     }
 }

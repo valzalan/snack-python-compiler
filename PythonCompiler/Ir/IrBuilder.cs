@@ -286,7 +286,7 @@ public class IrBuilder
 
         var iterable = LoadNode(forNode.Iter);
         var iterator = new VirtualRegister(PyType.Unknown);
-        Emit(new Call(ExternLabels.IteratorCreate, [iterable], iterator));
+        Emit(new Call(RuntimeFunctions.IteratorCreate, [iterable], iterator));
 
         Emit(new Br(testBlock));
         CloseCurrentBlock();
@@ -298,7 +298,7 @@ public class IrBuilder
 
         SetCurrentBlock(testBlock);
         var item = new VirtualRegister(PyType.Unknown);
-        Emit(new Call(ExternLabels.IteratorNext, [iterator], item));
+        Emit(new Call(RuntimeFunctions.IteratorNext, [iterator], item));
         Emit(new Store(loopVar, item, PyType.Unknown));
         Emit(new Brif(item, bodyBlock, endBLock));
         CloseCurrentBlock();

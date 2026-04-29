@@ -22,6 +22,10 @@ public class Call : IrInstruction
         ExpectedArgCount = func.ArgCount;
     }
 
+    public Call(ExternFunction externFunction) : this(externFunction, [])
+    {
+    }
+
     public Call(Label label, List<IRegister> args, IRegister? result = null, bool isVariadic = false) : this(label.Name, args, result, isVariadic)
     {
     }

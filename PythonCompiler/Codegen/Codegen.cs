@@ -304,7 +304,7 @@ public class CodeGenerator
         {
             case PyType.Int:
                 Emit(new Mov(Registers.RDI, ir.Operand1));
-                Emit(new Call(ExternLabels.BoxInt));
+                Emit(new Call(RuntimeFunctions.BoxInt));
                 break;
             case PyType.Float:
                 if (ir.Operand1 is ValueOperand<double> f)
@@ -316,11 +316,11 @@ public class CodeGenerator
                 {
                     Emit(new Movsd(Registers.Xmm0, ir.Operand1));
                 }
-                Emit(new Call(ExternLabels.BoxFloat));
+                Emit(new Call(RuntimeFunctions.BoxFloat));
                 break;
             case PyType.Boolean:
                 Emit(new Mov(Registers.RDI, ir.Operand1));
-                Emit(new Call(ExternLabels.BoxBool));
+                Emit(new Call(RuntimeFunctions.BoxBool));
                 break;
             case PyType.String:
                 if (ir.Operand1 is ValueOperand<string> str)
@@ -332,7 +332,7 @@ public class CodeGenerator
                 {
                     Emit(new Mov(Registers.RDI, ir.Operand1));
                 }
-                Emit(new Call(ExternLabels.BoxString));
+                Emit(new Call(RuntimeFunctions.BoxString));
                 break;
             default:
                 throw new NotImplementedException();
@@ -344,7 +344,7 @@ public class CodeGenerator
     private void GenUnbox(Unbox ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Call(ExternLabels.Unbox));
+        Emit(new Call(RuntimeFunctions.Unbox));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -352,7 +352,7 @@ public class CodeGenerator
     {
         //TODO: Add other types
         Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Call(ExternLabels.BoolCast));
+        Emit(new Call(RuntimeFunctions.BoolCast));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -372,7 +372,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.Add));
+        Emit(new Call(RuntimeFunctions.Add));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -392,7 +392,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.Sub));
+        Emit(new Call(RuntimeFunctions.Sub));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -412,7 +412,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.Mult));
+        Emit(new Call(RuntimeFunctions.Mult));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -435,7 +435,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.Div));
+        Emit(new Call(RuntimeFunctions.Div));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -443,7 +443,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.FloorDiv));
+        Emit(new Call(RuntimeFunctions.FloorDiv));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -465,7 +465,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.Mod));
+        Emit(new Call(RuntimeFunctions.Mod));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -473,7 +473,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.Pow));
+        Emit(new Call(RuntimeFunctions.Pow));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -487,7 +487,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.BitAnd));
+        Emit(new Call(RuntimeFunctions.BitAnd));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -501,7 +501,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.BitOr));
+        Emit(new Call(RuntimeFunctions.BitOr));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -515,7 +515,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.BitXor));
+        Emit(new Call(RuntimeFunctions.BitXor));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -530,7 +530,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.Lshift));
+        Emit(new Call(RuntimeFunctions.Lshift));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -545,7 +545,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.Rshift));
+        Emit(new Call(RuntimeFunctions.Rshift));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -568,7 +568,7 @@ public class CodeGenerator
     private void GenRNeg(RNeg ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Call(ExternLabels.Neg));
+        Emit(new Call(RuntimeFunctions.Neg));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -582,7 +582,7 @@ public class CodeGenerator
     private void GenRNot(RNot ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Call(ExternLabels.Not));
+        Emit(new Call(RuntimeFunctions.Not));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -595,7 +595,7 @@ public class CodeGenerator
     private void GenRInvert(RInvert ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Call(ExternLabels.Invert));
+        Emit(new Call(RuntimeFunctions.Invert));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -609,7 +609,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.And));
+        Emit(new Call(RuntimeFunctions.And));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -623,7 +623,7 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(ExternLabels.Or));
+        Emit(new Call(RuntimeFunctions.Or));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -766,7 +766,7 @@ public class CodeGenerator
         Emit(new Mov(Registers.RDI, (int) ir.Comparison));
         Emit(new Mov(Registers.RSI, ir.Operand1));
         Emit(new Mov(Registers.RDX, ir.Operand2));
-        Emit(new Call(ExternLabels.Compare));
+        Emit(new Call(RuntimeFunctions.Compare));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
@@ -846,13 +846,13 @@ public class CodeGenerator
                     Emit(new Movsd(Registers.Xmm0, store.Operand1));
                 }
                 Emit(new Mov(Registers.RDI, store.Variable.Id));
-                Emit(new Call(ExternLabels.SetPyObjectFloat));
+                Emit(new Call(RuntimeFunctions.SetPyObjectFloat));
                 Emit(new Mov(slot, Registers.RAX));
                 break;
             case PyType.Boolean:
                 Emit(new Mov(Registers.RDI, store.Variable.Id));
                 Emit(new Mov(Registers.RSI, store.Operand1));
-                Emit(new Call(ExternLabels.SetPyObjectBool));
+                Emit(new Call(RuntimeFunctions.SetPyObjectBool));
                 Emit(new Mov(slot, Registers.RAX));
                 break;
             case PyType.String:
@@ -866,7 +866,7 @@ public class CodeGenerator
                     Emit(new Mov(Registers.RSI, store.Operand1));
                 }
                 Emit(new Mov(Registers.RDI, store.Variable.Id));
-                Emit(new Call(ExternLabels.SetPyObjectString));
+                Emit(new Call(RuntimeFunctions.SetPyObjectString));
                 Emit(new Mov(slot, Registers.RAX));
                 break;
             case PyType.Unknown:
@@ -879,7 +879,7 @@ public class CodeGenerator
             case PyType.Int:
                 Emit(new Mov(Registers.RDI, store.Variable.Id));
                 Emit(new Mov(Registers.RSI, store.Operand1));
-                Emit(new Call(ExternLabels.SetPyObjectInt));
+                Emit(new Call(RuntimeFunctions.SetPyObjectInt));
                 Emit(new Mov(slot, Registers.RAX));
                 break;
             case PyType.Dict:
@@ -887,7 +887,7 @@ public class CodeGenerator
                 //TODO: Maybe this is actually the default case, but keep the exception for now so we can check
                 Emit(new Mov(Registers.RDI, store.Variable.Id));
                 Emit(new Mov(Registers.RSI, store.Operand1));
-                Emit(new Call(ExternLabels.StorePyObject));
+                Emit(new Call(RuntimeFunctions.StorePyObject));
                 Emit(new Mov(slot, store.Operand1));
                 break;
             default:

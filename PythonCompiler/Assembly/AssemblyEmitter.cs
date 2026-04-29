@@ -17,7 +17,7 @@ public static class AssemblyEmitter
         var result = $"global {mainSubroutine.Label.Name}\n\n";
 
         //TODO: Only add actually used labels
-        foreach (var label in ExternLabels.GetAllLabels())
+        foreach (var label in RuntimeFunctions.GetAllLabels())
         {
             result += $"extern {label.Name}\n";
         }
