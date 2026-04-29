@@ -72,7 +72,7 @@ void list_print(PyList* list) {
     printf("list: [");
     for(int i = 0; i < list->size; i++) {
         if (i > 0) printf(", ");
-        printPyObject(list->head[i]);
+        printPyObject(list->head[i], true);
     }
     printf("]");
 }

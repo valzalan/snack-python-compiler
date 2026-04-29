@@ -12,15 +12,29 @@
 # for i in x:
 #     print(i)
 
+# x = "strExample"
+# y = 2
+#
+# print(x, y)
+
 mydict = {
-    "key1" : 1,
+    "key1" : "strVal",
     "key2" : 2,
-    "key3" : 3,
-    "key4" : 4,
+    "key3" : 3.3,
+    "key4" : True,
 }
-print(mydict["key1"])
-mydict["key1"] = 11
-print(mydict["key1"])
+
+# {'key1': 'strVal', 'key2': 2, 'key3': 3.3, 'key4': True}
+print(mydict)
+
+
+# print(mydict["key1"])
+# mydict["key1"] = 11
+# print(mydict["key1"])
+#
+# x = [1]
+# y = x[0]
+# print(y)
 
 # print(mydict["key1"])
 # print(mydict["key2"])

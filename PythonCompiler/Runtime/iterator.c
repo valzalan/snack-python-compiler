@@ -24,7 +24,7 @@ void iterator_print(Iterator* iterator) {
     PyObject* item = iterator_next(iterator);
     while(item) {
         if (iterator->location > 1) printf(", ");
-        printPyObject(item);
+        printPyObject(item, true);
         item = iterator_next(iterator);
     }
     printf("]");

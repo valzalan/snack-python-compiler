@@ -94,8 +94,8 @@ void setItem(PyObject* container, PyObject* subscript, PyObject* value) {
     panic();
 }
 
-void printPyObject(PyObject* obj) {
-    debugPrint("printPyObject(obj: %p)\n", obj);
+void printPyObject(PyObject* obj, bool quoteStrings) {
+    debugPrint("printPyObject(obj: %p, quoteStrings: %d)\n", obj, quoteStrings);
     switch (obj->type) {
         case NONE:
             printf("None");
@@ -114,13 +114,21 @@ void printPyObject(PyObject* obj) {
             }
             break;
         case STRING:
-            printf("%s", obj->stringValue);
+            if (quoteStrings) {
+                printf("'%s'", obj->stringValue);
+            }
+            else {
+                printf("%s", obj->stringValue);
+            }
             break;
         case LIST:
             list_print((PyList*) obj);
             break;
         case TUPLE:
             tuple_print((PyTuple*) obj);
+            break;
+        case DICT:
+            dict_print((PyDict*) obj);
             break;
         default:
             printf("RUNTIME ERROR: Printing not implemented for type: %d\n", obj->type);
@@ -135,7 +143,7 @@ void print(int argc, ...) {
     for (int i = 0; i < argc; i++) {
         if (i > 0 && i < argc) printf(" ");
         PyObject* obj = va_arg(args, PyObject*);
-        printPyObject(obj);
+        printPyObject(obj, false);
     }
     va_end(args);
     printf("\n");

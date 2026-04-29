@@ -5,12 +5,16 @@
 typedef struct PyDict {
     Iterable base;
     int size;
-    uint64_t* keys;
+    //TODO: Storing the hash itself as well may be a better solution,
+    // otherwise there is an extra deref and hash func call on every access and check?
+    // uint64_t* key_hashes;
+    PyObject** keys;
     PyObject** values;
 } PyDict;
 
 PyDict* dict_create(int size, ...);
 PyObject* dict_getItem(PyDict* dict, PyObject* key);
 void dict_setItem(PyDict* dict, PyObject* key, PyObject* value);
+void dict_print(PyDict* dict);
 
 #endif //DICT_H

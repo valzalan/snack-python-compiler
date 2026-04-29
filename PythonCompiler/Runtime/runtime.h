@@ -19,7 +19,7 @@ uint64_t unbox(PyObject* obj);
 PyObject* getItem(PyObject* container, PyObject* subscript);
 void setItem(PyObject* container, PyObject* subscript, PyObject* value);
 void storePyObject(int id, PyObject* obj);
-void printPyObject(PyObject* obj);
+void printPyObject(PyObject* obj, bool quoteStrings);
 void print(int argc, ...);
 //TODO: Rename all builtins with "py_" prefix?
 // Better yet, "builtin_" prefix?

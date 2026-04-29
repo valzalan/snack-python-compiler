@@ -38,7 +38,7 @@ void tuple_print(PyTuple* tuple) {
     printf("(");
     for(int i = 0; i < tuple->size; i++) {
         if (i > 0) printf(", ");
-        printPyObject(tuple->head[i]);
+        printPyObject(tuple->head[i], true);
     }
     printf(")");
 }
