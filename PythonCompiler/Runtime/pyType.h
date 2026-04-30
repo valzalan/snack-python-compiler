@@ -11,6 +11,7 @@ enum PyType {
     LIST,
     TUPLE,
     DICT,
+    SET,
     //TODO:?????
     RANGE,
 };

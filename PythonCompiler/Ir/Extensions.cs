@@ -95,6 +95,8 @@ public static class Extensions
                 return PyType.List;
             case Dict:
                 return PyType.Dict;
+            case Set:
+                return PyType.Set;
             case Subscript subscript:
             {
                 return PyType.Unknown;

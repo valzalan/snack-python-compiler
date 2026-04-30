@@ -77,6 +77,9 @@ public static class RuntimeFunctions
     // Dict
     public static ExternFunction CreateDict = new("_dict_create", true);
 
+    // Set
+    public static ExternFunction CreateSet = new("_set_create", true);
+
     public static List<Label> GetAllLabels()
     {
         return typeof(RuntimeFunctions).GetFields(BindingFlags.Public | BindingFlags.Static)

@@ -10,6 +10,7 @@ public enum PyType
     String,
     List,
     Dict,
+    Set,
     // TODO: ??
     // Tuple,
 

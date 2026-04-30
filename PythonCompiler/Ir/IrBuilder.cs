@@ -487,6 +487,9 @@ public class IrBuilder
                 case Dict dict:
                     loadReg = LoadDict(dict, loadReg);
                     break;
+                case Set set:
+                    loadReg = LoadSet(set, loadReg);
+                    break;
                 case Subscript subscript:
                     loadReg = LoadSubscript(subscript, loadReg);
                     break;
@@ -536,6 +539,24 @@ public class IrBuilder
         }
 
         Emit(new Call(RuntimeFunctions.CreateDict, argRegs, result));
+
+        return result;
+    }
+
+    private IRegister LoadSet(Set setNode, IRegister? result = null)
+    {
+        if (result == null) result = new VirtualRegister(PyType.Set);
+
+        var argRegs = new List<IRegister>();
+
+        for (var i = 0; i < setNode.Elements.Count; i++)
+        {
+            var node = setNode.Elements[i];
+            var reg = LoadNode(node, null, true);
+            argRegs.Add(reg);
+        }
+
+        Emit(new Call(RuntimeFunctions.CreateSet, argRegs, result));
 
         return result;
     }

@@ -25,4 +25,8 @@ add_executable(Runtime main.c
         iterable.h
         dict.c
         dict.h
+        set.c
+        set.h
+        util.c
+        util.h
 )

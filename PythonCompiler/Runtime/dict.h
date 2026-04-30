@@ -12,7 +12,7 @@ typedef struct PyDict {
     PyObject** values;
 } PyDict;
 
-PyDict* dict_create(int size, ...);
+PyDict* dict_create(int argc, ...);
 PyObject* dict_getItem(PyDict* dict, PyObject* key);
 void dict_setItem(PyDict* dict, PyObject* key, PyObject* value);
 void dict_print(PyDict* dict);

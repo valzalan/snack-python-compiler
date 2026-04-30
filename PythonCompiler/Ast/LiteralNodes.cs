@@ -114,6 +114,12 @@ public class Tuple : Node
 
 public class Set : Node
 {
+    public Set(PyObject pyObject)
+    {
+        Elements = pyObject.GetAttr("elts").ToNodeList();
+    }
+
+    public List<Node> Elements;
 }
 
 public class Dict : Node

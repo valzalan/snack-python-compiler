@@ -53,6 +53,8 @@ public static class PyObjectExtensions
                 return new Tuple(pyObject);
             case "Dict":
                 return new Dict(pyObject);
+            case "Set":
+                return new Set(pyObject);
 
             // VariableNodes
             case "Name":

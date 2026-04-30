@@ -884,6 +884,7 @@ public class CodeGenerator
                 break;
             case PyType.Dict:
             case PyType.List:
+            case PyType.Set:
                 //TODO: Maybe this is actually the default case, but keep the exception for now so we can check
                 Emit(new Mov(Registers.RDI, store.Variable.Id));
                 Emit(new Mov(Registers.RSI, store.Operand1));

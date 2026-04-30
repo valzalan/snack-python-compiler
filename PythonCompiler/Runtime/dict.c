@@ -65,7 +65,7 @@ void dict_setItem(PyDict* dict, PyObject* key, PyObject* value) {
 }
 
 //TODO: Maybe these would be faster if we built the string into a buffer and then just call printf once. But then we need a dynamic buffer with realloc. Ehh
-//NOTE: eg.: {'key1': 'strVal', 'key2': 2, 'key3': 3.3, 'key4': True}
+//NOTE: eg.: {1: 1, 2: 2, 3: 3}
 void dict_print(PyDict* dict) {
     printf("{");
     for(int i = 0; i < dict->size; i++) {

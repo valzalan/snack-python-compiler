@@ -23,14 +23,11 @@
 # print(x)
 
 
-mydict = {
-    1 : 1,
-    1.0 : 2,
-    True: 3
-}
+myset = {3,2,1}
+print(myset)
 
-print(mydict)
-print(len(mydict))
+# mydict = {1:1,2:2,3:3}
+# print(mydict)
 
 # mydict.get()
 

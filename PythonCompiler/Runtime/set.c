@@ -1,0 +1,126 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdarg.h>
+#include "set.h"
+#include "extern.h"
+#include "runtime.h"
+#include "util.h"
+
+PySet* set_create(int argc, ...) {
+    debugPrint("set_create(argc: %d)\n", argc);
+    PySet* set = calloc(1, sizeof(PySet));
+    set->base.base.type = SET;
+    int size = max(8, argc * 2);
+    set->size = size;
+    set->buckets = calloc(size, sizeof(Node*));
+    //TODO:
+    // dict->base.next = list_next;
+
+    va_list args;
+    va_start(args, argc);
+    for (int i = 0; i < argc; i++) {
+        set_add(set, va_arg(args, PyObject*));
+    }
+    va_end(args);
+
+    debugPrint("result: %p\n", set);
+    return set;
+}
+
+bool set_contains(PySet* set, PyObject* item) {
+    debugPrint("set_contains(set: %p, item: %p)\n", set, item);
+    unsigned int index = pyObject_hash(item) % set->size;
+    Node* cursor = set->buckets[index];
+
+    while (cursor != NULL) {
+        if (pyObject_cmp(EQ, cursor->data, item)) {
+            return true;
+        }
+        cursor = cursor->next;
+    }
+
+    return false;
+}
+
+void set_resize(PySet* set) {
+    debugPrint("set_resize(set: %p)\n", set);
+    int new_size = set->size * 2;
+    Node** new_buckets = calloc(new_size, sizeof(Node*));
+
+    for (int i = 0; i < set->size; i++) {
+        Node *cursor = set->buckets[i];
+
+        while (cursor != NULL) {
+            Node* next_node = cursor->next;
+            unsigned int new_index = pyObject_hash(cursor->data) % new_size;
+            cursor->next = new_buckets[new_index];
+            new_buckets[new_index] = cursor;
+            cursor = next_node;
+        }
+    }
+
+    free(set->buckets);
+    set->buckets = new_buckets;
+    set->size = new_size;
+}
+
+void set_add(PySet* set, PyObject* item) {
+    debugPrint("set_add(set: %p, item: %p)\n", set, item);
+    if (set_contains(set, item)) {
+        return;
+    }
+
+    if ((float) set->count / (float) set->size > 0.7) {
+        set_resize(set);
+    }
+
+    unsigned int index = pyObject_hash(item) % set->size;
+    Node* new_node = malloc(sizeof(Node));
+    new_node->data = item;
+    new_node->next = set->buckets[index];
+    set->buckets[index] = new_node;
+    set->count++;
+}
+
+void set_remove(PySet* set, PyObject* item) {
+    debugPrint("set_remove(set: %p, item: %p)\n", set, item);
+    unsigned int index = pyObject_hash(item) % set->size;
+
+    Node *cursor = set->buckets[index];
+    Node *prev = NULL;
+
+    while (cursor != NULL) {
+        if (pyObject_cmp(EQ, cursor->data, item)) {
+            if (prev == NULL) {
+                set->buckets[index] = cursor->next;
+            } else {
+                prev->next = cursor->next;
+            }
+            set->count--;
+            return;
+        }
+        prev = cursor;
+        cursor = cursor->next;
+    }
+
+    printf("RUNTIME ERROR: Element is not contained in the set!");
+    panic();
+}
+
+//NOTE: eg.: {1, 2, 3}
+void set_print(PySet* set) {
+    int printed = 0;
+    printf("{");
+    for(int i = 0; i < set->size; i++) {
+        Node* cursor = set->buckets[i];
+        while(cursor != NULL) {
+            printPyObject(cursor->data, true);
+            printed++;
+            cursor = cursor->next;
+            if(cursor != NULL || printed < set->count - 1) {
+                printf(", ");
+            }
+        }
+    }
+    printf("}");
+}

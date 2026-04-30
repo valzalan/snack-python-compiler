@@ -7,6 +7,7 @@
 #include "map.h"
 #include "extern.h"
 #include "list.h"
+#include "set.h"
 #include "tuple.h"
 
 Map* objectMap;
@@ -128,6 +129,9 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             break;
         case DICT:
             dict_print((PyDict*) obj);
+            break;
+        case SET:
+            set_print((PySet*) obj);
             break;
         default:
             printf("RUNTIME ERROR: Printing not implemented for type: %d\n", obj->type);
