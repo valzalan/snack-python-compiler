@@ -160,6 +160,8 @@ PyObject* len(PyObject* obj) {
             return pyObject_create_int(((PyTuple*)obj)->size);
         case DICT:
             return pyObject_create_int(((PyDict*)obj)->size);
+        case SET:
+            return pyObject_create_int(((PySet*)obj)->count);
         default:
             printf("RUNTIME ERROR: len is not defined for type %d", obj->type);
             panic();

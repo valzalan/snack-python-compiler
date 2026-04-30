@@ -26,6 +26,8 @@
 myset = {3,2,1}
 print(myset)
 
+print(len(myset))
+
 # mydict = {1:1,2:2,3:3}
 # print(mydict)
 
