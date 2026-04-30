@@ -30,6 +30,7 @@ mydict = {
 }
 
 print(mydict)
+print(len(mydict))
 
 # mydict.get()
 

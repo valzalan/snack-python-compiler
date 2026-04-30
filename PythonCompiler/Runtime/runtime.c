@@ -150,14 +150,12 @@ void print(int argc, ...) {
 
 PyObject* len(PyObject* obj) {
     switch (obj->type) {
-        case LIST: {
-            PyList* list = (PyList*) obj;
-            return pyObject_create_int(list->size);
-        }
-        case TUPLE: {
-            PyTuple* tuple = (PyTuple*) obj;
-            return pyObject_create_int(tuple->size);
-        }
+        case LIST:
+            return pyObject_create_int(((PyList*)obj)->size);
+        case TUPLE:
+            return pyObject_create_int(((PyTuple*)obj)->size);
+        case DICT:
+            return pyObject_create_int(((PyDict*)obj)->size);
         default:
             printf("RUNTIME ERROR: len is not defined for type %d", obj->type);
             panic();
