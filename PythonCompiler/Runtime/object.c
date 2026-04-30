@@ -398,14 +398,28 @@ unsigned long hash_string(char* str) {
     return hash;
 }
 
+uint64_t hash_numeric(double canonicalValue) {
+    // Handle -0.0 vs 0.0 (they have different bits but are equal)
+    if (canonicalValue == 0.0) canonicalValue = 0.0;
+
+    uint64_t bits;
+    memcpy(&bits, &canonicalValue, sizeof(uint64_t));
+    return bits;
+}
+
+//TODO: Refine hashing to handle edge-cases
+// NOTE: Actual Python handles this by hashing numbers based on their value modulo a large prime (2^61 - 1 on 64-bit systems).
+// This ensures that 1, 1.0, and even complex numbers with zero imaginary parts result in the same hash.
 uint64_t pyObject_hash(PyObject* obj) {
     switch (obj->type) {
         case STRING:
             return hash_string(obj->stringValue);
         case INT:
+            return hash_numeric(obj->intValue);
         case FLOAT:
+            return hash_numeric(obj->floatValue);
         case BOOL:
-            return obj->rawBits;
+            return hash_numeric(obj->boolValue);
         default:
             printf("RUNTIME ERROR: Hashing %d type is not supported!\n", obj->type);
             panic();

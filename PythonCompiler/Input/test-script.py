@@ -22,15 +22,13 @@
 #
 # print(x)
 
+
 mydict = {
     1 : 1,
-    2 : 2,
+    1.0 : 2,
+    True: 3
 }
 
-print(mydict)
-mydict[3] = 3
-print(mydict)
-mydict[1] = 9
 print(mydict)
 
 # mydict.get()

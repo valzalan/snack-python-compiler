@@ -30,8 +30,19 @@ int main(void)
 {
     startRuntime();
 
-    PyObject* n = pyObject_create_int(4);
-    Range* range = range_create(1, n);
+    PyObject* n1 = pyObject_create_float(1.0);
+    PyObject* n2 = pyObject_create_float(1.2);
+    PyObject* n3 = pyObject_create_float(-0.0);
+    PyObject* n4 = pyObject_create_float(0.0);
+    PyObject* n5 = pyObject_create_bool(true);
+    PyObject* n6 = pyObject_create_int(1);
+
+    uint64_t r1 = pyObject_hash(n1);
+    uint64_t r2 = pyObject_hash(n2);
+    uint64_t r3 = pyObject_hash(n3);
+    uint64_t r4 = pyObject_hash(n4);
+    uint64_t r5 = pyObject_hash(n5);
+    uint64_t r6 = pyObject_hash(n6);
 
     // PyList* list1 = list(0);
     // PyObject* n = pyObject_create_int(1);
