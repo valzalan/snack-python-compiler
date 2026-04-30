@@ -17,15 +17,29 @@
 #
 # print(x, y)
 
+# x = [1,2]
+# x.append(3)
+#
+# print(x)
+
 mydict = {
-    "key1" : "strVal",
-    "key2" : 2,
-    "key3" : 3.3,
-    "key4" : True,
+    1 : 1,
+    2 : 2,
 }
 
-# {'key1': 'strVal', 'key2': 2, 'key3': 3.3, 'key4': True}
 print(mydict)
+mydict[3] = 3
+print(mydict)
+mydict[1] = 9
+print(mydict)
+
+# mydict.get()
+
+
+# mydict["key5"] = 9
+#
+# # {'key1': 'strVal', 'key2': 2, 'key3': 3.3, 'key4': True}
+# print(mydict)
 
 
 # print(mydict["key1"])

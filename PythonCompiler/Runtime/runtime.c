@@ -17,8 +17,7 @@ Map* objectMap;
 void startRuntime()
 {
     debugPrint("runtime.c:startRuntime\n");
-    objectMap = malloc(sizeof(Map));
-    objectMap->size = 0;
+    objectMap = calloc(1, sizeof(Map));
 }
 
 void stopRuntime()
