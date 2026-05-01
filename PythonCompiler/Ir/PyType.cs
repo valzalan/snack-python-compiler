@@ -11,8 +11,7 @@ public enum PyType
     List,
     Dict,
     Set,
-    // TODO: ??
-    // Tuple,
+    Tuple,
 
     // Statically unknown type
     // This means it is handled (allocated and dereferenced) by runtime?

@@ -2,6 +2,7 @@
 #define RUNTIME_H
 
 #include <stdbool.h>
+#include "dict.h"
 #include "list.h"
 #include "object.h"
 #include "set.h"
@@ -36,5 +37,6 @@ PyObject* any(Iterable* iterable);
 PyObject* sum(Iterable* iterable);
 PyTuple* tuple(Iterable* iterable);
 PySet* set(Iterable* iterable);
+PyDict* dict(Iterable* iterable);
 
 #endif //RUNTIME_H

@@ -68,12 +68,14 @@ public static class RuntimeFunctions
     public static ExternFunction List = new("_list", 1);
     public static ExternFunction Tuple = new("_tuple", 1);
     public static ExternFunction Set = new("_set", 1);
+    public static ExternFunction Dict = new("_dict", 1);
 
     // List
     public static ExternFunction CreateList = new("_list_create", true);
     public static ExternFunction ListAppend = new("_list_append", 2);
 
     // Tuple
+    public static ExternFunction CreateTuple = new("_tuple_create", true);
 
     // Dict
     public static ExternFunction CreateDict = new("_dict_create", true);

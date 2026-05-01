@@ -22,14 +22,9 @@
 #
 # print(x)
 
-
-l = list()
-print(l)
-t = tuple()
-print(t)
-mylist = [1,2,3]
-s = set(mylist)
-print(s)
+mylist = [[1,1],(2,2),(3,3),(3,4)]
+d = dict(mylist)
+print(d)
 
 # x = set(mylist)
 # print(x)

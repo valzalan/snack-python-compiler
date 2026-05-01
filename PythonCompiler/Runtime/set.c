@@ -133,7 +133,7 @@ void set_print(PySet* set) {
         printf("set()");
         return;
     }
-    
+
     int printed = 0;
     printf("{");
     for(int i = 0; i < set->size; i++) {

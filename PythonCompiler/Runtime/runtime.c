@@ -280,3 +280,17 @@ PySet* set(Iterable* iterable) {
     }
     return set;
 }
+
+PyDict* dict(Iterable* iterable) {
+    PyDict* dict = dict_create(0);
+    Iterator* iterator = iterator_create(iterable);
+    PyObject* item = iterator_next(iterator);
+    while(item != NULL) {
+        Iterator* subIterator = iterator_create((Iterable*) item);
+        PyObject* key = iterator_next(subIterator);
+        PyObject* value = iterator_next(subIterator);
+        dict_setItem(dict, key, value);
+        item = iterator_next(iterator);
+    }
+    return dict;
+}

@@ -93,6 +93,8 @@ public static class Extensions
                 return PyType.Unknown;
             case List:
                 return PyType.List;
+            case PythonAst.Tuple:
+                return PyType.Tuple;
             case Dict:
                 return PyType.Dict;
             case Set:

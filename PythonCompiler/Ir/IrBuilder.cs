@@ -484,6 +484,9 @@ public class IrBuilder
                 case List list:
                     loadReg = LoadList(list, loadReg);
                     break;
+                case Tuple tuple:
+                    loadReg = LoadTuple(tuple, loadReg);
+                    break;
                 case Dict dict:
                     loadReg = LoadDict(dict, loadReg);
                     break;
@@ -518,6 +521,24 @@ public class IrBuilder
         }
 
         Emit(new Call(RuntimeFunctions.CreateList, argRegs, result));
+
+        return result;
+    }
+
+    private IRegister LoadTuple(Tuple tupleNode, IRegister? result = null)
+    {
+        if (result == null) result = new VirtualRegister(PyType.Tuple);
+
+        var argRegs = new List<IRegister>();
+
+        for (var i = 0; i < tupleNode.Elements.Count; i++)
+        {
+            var itemNode = tupleNode.Elements[i];
+            var reg = LoadNode(itemNode, null, true);
+            argRegs.Add(reg);
+        }
+
+        Emit(new Call(RuntimeFunctions.CreateTuple, argRegs, result));
 
         return result;
     }
