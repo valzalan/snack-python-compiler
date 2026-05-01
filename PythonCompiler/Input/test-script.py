@@ -23,18 +23,10 @@
 # print(x)
 
 
-myset = {1,2,3}
-myset.add(4)
-myset.add(5)
-myset.add(6)
-myset.add(7)
-myset.add(8)
-myset.add(9)
-myset.add(10)
-myset.add(11)
-myset.add(12)
-myset.add(13)
+myset = {1,2,3,4}
+print(myset)
 
+myset.remove(4)
 print(myset)
 
 # print(len(myset))

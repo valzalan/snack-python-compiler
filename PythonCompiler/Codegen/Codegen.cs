@@ -641,6 +641,7 @@ public class CodeGenerator
 
         {"append", RuntimeFunctions.ListAppend},
         {"add", RuntimeFunctions.SetAdd},
+        {"remove", RuntimeFunctions.SetRemove},
     };
 
     private void GenCall(Ir.Call call)
