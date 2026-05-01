@@ -23,10 +23,21 @@
 # print(x)
 
 
-myset = {3,2,1}
+myset = {1,2,3}
+myset.add(4)
+myset.add(5)
+myset.add(6)
+myset.add(7)
+myset.add(8)
+myset.add(9)
+myset.add(10)
+myset.add(11)
+myset.add(12)
+myset.add(13)
+
 print(myset)
 
-print(len(myset))
+# print(len(myset))
 
 # mydict = {1:1,2:2,3:3}
 # print(mydict)

@@ -46,6 +46,18 @@ int main(void)
     // uint64_t r6 = pyObject_hash(n6);
 
     PySet* set = set_create(3, pyObject_create_int(1), pyObject_create_int(2), pyObject_create_int(3));
+    set_add(set, pyObject_create_int(4));
+    set_add(set, pyObject_create_int(5));
+    set_add(set, pyObject_create_int(6));
+    set_add(set, pyObject_create_int(7));
+    set_add(set, pyObject_create_int(8));
+    set_add(set, pyObject_create_int(9));
+    set_add(set, pyObject_create_int(10));
+    set_add(set, pyObject_create_int(11));
+    set_add(set, pyObject_create_int(12));
+    set_add(set, pyObject_create_int(13));
+    set_add(set, pyObject_create_int(14));
+
     set_print(set);
     // PyList* list1 = list(0);
     // PyObject* n = pyObject_create_int(1);

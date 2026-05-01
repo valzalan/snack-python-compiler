@@ -640,6 +640,7 @@ public class CodeGenerator
         {"sum", RuntimeFunctions.Sum},
 
         {"append", RuntimeFunctions.ListAppend},
+        {"add", RuntimeFunctions.SetAdd},
     };
 
     private void GenCall(Ir.Call call)

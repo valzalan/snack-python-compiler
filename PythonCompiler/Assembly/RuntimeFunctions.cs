@@ -79,6 +79,7 @@ public static class RuntimeFunctions
 
     // Set
     public static ExternFunction CreateSet = new("_set_create", true);
+    public static ExternFunction SetAdd = new("_set_add", 2);
 
     public static List<Label> GetAllLabels()
     {
