@@ -443,19 +443,19 @@ public class IrBuilder
 
         if (node.TryGetIntValue(out var intVal))
         {
-            Emit(new Box(loadReg, intVal));
+            Emit(boxValue ? new Box(loadReg, intVal) : new Load(loadReg, intVal));
         }
         else if (node.TryGetFloatValue(out var floatVal))
         {
-            Emit(new Box(loadReg, floatVal));
+            Emit(boxValue ? new Box(loadReg, floatVal) : new Load(loadReg, floatVal));
         }
         else if (node.TryGetBoolValue(out var boolVal))
         {
-            Emit(new Box(loadReg, boolVal));
+            Emit(boxValue ? new Box(loadReg, boolVal) : new Load(loadReg, boolVal));
         }
         else if(node.TryGetStringValue(out var str))
         {
-            Emit(new Box(loadReg, str));
+            Emit(boxValue ? new Box(loadReg, str) : new Load(loadReg, str));
         }
         else
         {
@@ -503,7 +503,7 @@ public class IrBuilder
             }
         }
 
-        return destination;
+        return loadReg;
     }
 
     private IRegister LoadList(List listNode, IRegister? result = null)
