@@ -106,20 +106,10 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             printf("%f", obj->floatValue);
             break;
         case BOOL:
-            if (obj->boolValue) {
-                printf("True");
-            }
-            else {
-                printf("False");
-            }
+            printf("%s", obj->boolValue ? "True" : "False");
             break;
         case STRING:
-            if (quoteStrings) {
-                printf("'%s'", obj->stringValue);
-            }
-            else {
-                printf("%s", obj->stringValue);
-            }
+            printf(quoteStrings ? "'%s'" : "%s", obj->stringValue);
             break;
         case LIST:
             list_print((PyList*) obj);
@@ -214,18 +204,17 @@ PyList* list(Iterable* iterable) {
 }
 
 PyObject* py_abs(PyObject* obj) {
-    if(obj->type == INT) {
-        return pyObject_create_int(abs(obj->intValue));
+    switch (obj->type) {
+        case INT:
+            return pyObject_create_int(abs(obj->intValue));
+        case FLOAT:
+            return pyObject_create_float(fabs(obj->floatValue));
+        case BOOL:
+            return pyObject_create_int(obj->boolValue);
+        default:
+            printf("RUNTIME ERROR: Value must be a number!\n");
+            panic();
     }
-    if(obj->type == FLOAT) {
-        return pyObject_create_float(fabs(obj->floatValue));
-    }
-    if(obj->type == BOOL) {
-        return pyObject_create_int(obj->boolValue);
-    }
-
-    printf("RUNTIME ERROR: Value must be a number!\n");
-    panic();
 }
 
 PyObject* all(Iterable* iterable) {

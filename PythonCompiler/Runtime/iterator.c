@@ -1,9 +1,6 @@
 #include <stdlib.h>
-#include "iterator.h"
-
 #include <stdio.h>
-
-#include "list.h"
+#include "iterator.h"
 #include "runtime.h"
 
 Iterator* iterator_create(Iterable* iterable) {

@@ -31,9 +31,7 @@
 # print(len(myset))
 
 mydict = {1:1,"k2":2,False:3}
-
-for i in mydict:
-    print(i)
+print(mydict)
 
 
 # print(mydict)
