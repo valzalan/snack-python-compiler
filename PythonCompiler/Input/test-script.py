@@ -24,10 +24,9 @@
 
 
 myset = {1,2,3,4}
-print(myset)
-
-myset.remove(4)
-print(myset)
+myset.add(5)
+for i in myset:
+    print(i)
 
 # print(len(myset))
 

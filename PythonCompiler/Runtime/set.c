@@ -10,11 +10,10 @@ PySet* set_create(int argc, ...) {
     debugPrint("set_create(argc: %d)\n", argc);
     PySet* set = calloc(1, sizeof(PySet));
     set->base.base.type = SET;
+    set->base.next = set_next;
     int size = max(8, argc * 2);
     set->size = size;
     set->buckets = calloc(size, sizeof(Node*));
-    //TODO:
-    // dict->base.next = list_next;
 
     va_list args;
     va_start(args, argc);
@@ -25,6 +24,25 @@ PySet* set_create(int argc, ...) {
 
     debugPrint("result: %p\n", set);
     return set;
+}
+
+//TODO: Optimize?
+PyObject* set_next(Iterator* iterator) {
+    debugPrint("set_next(iterator: %p)\n", iterator);
+    PySet* set = (PySet*) iterator->iterable;
+    int count = 0;
+    for(int i = 0; i < set->size; i++) {
+        Node* cursor = set->buckets[i];
+        while(cursor != NULL) {
+            if(count == iterator->location) {
+                iterator->location++;
+                return cursor->data;
+            }
+            cursor = cursor->next;
+            count++;
+        }
+    }
+    return NULL;
 }
 
 bool set_contains(PySet* set, PyObject* item) {
@@ -109,6 +127,7 @@ void set_remove(PySet* set, PyObject* item) {
 
 //NOTE: eg.: {1, 2, 3}
 void set_print(PySet* set) {
+    debugPrint("set_print(set: %p)\n", set);
     int printed = 0;
     printf("{");
     for(int i = 0; i < set->size; i++) {
