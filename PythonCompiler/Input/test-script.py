@@ -22,7 +22,10 @@
 #
 # print(x)
 
-#
+mylist = [1,2,3,4]
+x = tuple(mylist)
+print(x)
+
 # myset = {1,2,3,4}
 # myset.add(5)
 # for i in myset:
@@ -30,8 +33,8 @@
 
 # print(len(myset))
 
-mydict = {1:1,"k2":2,False:3}
-print(mydict)
+# mydict = {1:1,"k2":2,False:3}
+# print(mydict)
 
 
 # print(mydict)

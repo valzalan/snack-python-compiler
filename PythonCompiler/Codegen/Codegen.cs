@@ -638,6 +638,7 @@ public class CodeGenerator
         {"all", RuntimeFunctions.All},
         {"any", RuntimeFunctions.Any},
         {"sum", RuntimeFunctions.Sum},
+        {"tuple", RuntimeFunctions.Tuple},
 
         {"append", RuntimeFunctions.ListAppend},
         {"add", RuntimeFunctions.SetAdd},

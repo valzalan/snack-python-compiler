@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include "list.h"
 #include "object.h"
+#include "tuple.h"
 
 #define DEBUG false
 #define debugPrint(...) if(DEBUG) printf(__VA_ARGS__);
@@ -32,5 +33,6 @@ PyObject* all(Iterable* iterable);
 PyObject* any(Iterable* iterable);
 // PyObject* py_bool(PyObject* obj);
 PyObject* sum(Iterable* iterable);
+PyTuple* tuple(Iterable* iterable);
 
 #endif //RUNTIME_H

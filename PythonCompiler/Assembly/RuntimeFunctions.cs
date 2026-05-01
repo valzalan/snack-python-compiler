@@ -66,13 +66,13 @@ public static class RuntimeFunctions
     public static ExternFunction All = new("_all", 1);
     public static ExternFunction Any = new("_any", 1);
     public static ExternFunction Sum = new("_sum", 1);
+    public static ExternFunction Tuple = new("_tuple", 1);
 
     // List
     public static ExternFunction CreateList = new("_list_create", true);
     public static ExternFunction ListAppend = new("_list_append", 2);
 
     // Tuple
-    // TODO:
 
     // Dict
     public static ExternFunction CreateDict = new("_dict_create", true);

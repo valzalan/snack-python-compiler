@@ -262,3 +262,14 @@ PyObject* sum(Iterable* iterable) {
 // PyObject* sum_start(Iterable* iterable, int start) {
 //
 // }
+
+PyTuple* tuple(Iterable* iterable) {
+    PyTuple* result = tuple_create(0);
+    Iterator* iterator = iterator_create(iterable);
+    PyObject* item = iterator_next(iterator);
+    while(item != NULL) {
+        tuple_append(result, item);
+        item = iterator_next(iterator);
+    }
+    return result;
+}
