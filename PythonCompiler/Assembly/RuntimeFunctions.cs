@@ -61,12 +61,13 @@ public static class RuntimeFunctions
     public static ExternFunction Range = new("_range_create", true);
     public static ExternFunction Len = new("_len", 1);
     public static ExternFunction Zip = new("_zip", true);
-    public static ExternFunction List = new("_list", 1);
     public static ExternFunction Abs = new("_py_abs", 1);
     public static ExternFunction All = new("_all", 1);
     public static ExternFunction Any = new("_any", 1);
     public static ExternFunction Sum = new("_sum", 1);
+    public static ExternFunction List = new("_list", 1);
     public static ExternFunction Tuple = new("_tuple", 1);
+    public static ExternFunction Set = new("_set", 1);
 
     // List
     public static ExternFunction CreateList = new("_list_create", true);

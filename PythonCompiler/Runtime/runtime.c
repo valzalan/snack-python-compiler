@@ -188,21 +188,6 @@ PyList* zip(int argc, ...) {
     // return iterator_create((Iterable*) result);
 }
 
-PyList* list(Iterable* iterable) {
-    if (iterable == NULL) {
-        return list_create(0);
-    }
-
-    PyList* result = list_create(0);
-    Iterator* iterator = iterator_create(iterable);
-    PyObject* item = iterator_next(iterator);
-    while(item != NULL) {
-        list_append(result, item);
-        item = iterator_next(iterator);
-    }
-    return result;
-}
-
 PyObject* py_abs(PyObject* obj) {
     switch (obj->type) {
         case INT:
@@ -263,13 +248,35 @@ PyObject* sum(Iterable* iterable) {
 //
 // }
 
-PyTuple* tuple(Iterable* iterable) {
-    PyTuple* result = tuple_create(0);
+PyList* list(Iterable* iterable) {
+    PyList* list = list_create(0);
     Iterator* iterator = iterator_create(iterable);
     PyObject* item = iterator_next(iterator);
     while(item != NULL) {
-        tuple_append(result, item);
+        list_append(list, item);
         item = iterator_next(iterator);
     }
-    return result;
+    return list;
+}
+
+PyTuple* tuple(Iterable* iterable) {
+    PyTuple* tuple = tuple_create(0);
+    Iterator* iterator = iterator_create(iterable);
+    PyObject* item = iterator_next(iterator);
+    while(item != NULL) {
+        tuple_append(tuple, item);
+        item = iterator_next(iterator);
+    }
+    return tuple;
+}
+
+PySet* set(Iterable* iterable) {
+    PySet* set = set_create(0);
+    Iterator* iterator = iterator_create(iterable);
+    PyObject* item = iterator_next(iterator);
+    while(item != NULL) {
+        set_add(set, item);
+        item = iterator_next(iterator);
+    }
+    return set;
 }

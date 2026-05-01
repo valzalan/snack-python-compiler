@@ -639,6 +639,7 @@ public class CodeGenerator
         {"any", RuntimeFunctions.Any},
         {"sum", RuntimeFunctions.Sum},
         {"tuple", RuntimeFunctions.Tuple},
+        {"set", RuntimeFunctions.Set},
 
         {"append", RuntimeFunctions.ListAppend},
         {"add", RuntimeFunctions.SetAdd},
@@ -679,7 +680,8 @@ public class CodeGenerator
         for (var i = 0; i < regArgCount; i++)
         {
             var argReg = Registers.GetArgRegister(i + offset, RegisterClass.Gpr);
-            if (args.Count >= i)
+            //TODO: This might still not be correct
+            if (args.Count > i)
             {
                 Emit(new Mov(argReg, args[i]));
             }

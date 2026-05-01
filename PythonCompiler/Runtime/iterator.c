@@ -13,7 +13,7 @@ Iterator* iterator_create(Iterable* iterable) {
 
 PyObject* iterator_next(Iterator* iterator) {
     debugPrint("iterator_next(iterator: %p)\n", iterator);
-    return iterator->iterable->next(iterator);
+    return iterator->iterable != NULL ? iterator->iterable->next(iterator) : NULL;
 }
 
 void iterator_print(Iterator* iterator) {

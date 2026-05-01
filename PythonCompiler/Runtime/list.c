@@ -69,7 +69,7 @@ PyObject* list_next(Iterator* iterator) {
 }
 
 void list_print(PyList* list) {
-    printf("list: [");
+    printf("[");
     for(int i = 0; i < list->size; i++) {
         if (i > 0) printf(", ");
         printPyObject(list->head[i], true);

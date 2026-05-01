@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include "list.h"
 #include "object.h"
+#include "set.h"
 #include "tuple.h"
 
 #define DEBUG false
@@ -34,5 +35,6 @@ PyObject* any(Iterable* iterable);
 // PyObject* py_bool(PyObject* obj);
 PyObject* sum(Iterable* iterable);
 PyTuple* tuple(Iterable* iterable);
+PySet* set(Iterable* iterable);
 
 #endif //RUNTIME_H

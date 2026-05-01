@@ -128,6 +128,12 @@ void set_remove(PySet* set, PyObject* item) {
 //NOTE: eg.: {1, 2, 3}
 void set_print(PySet* set) {
     debugPrint("set_print(set: %p)\n", set);
+
+    if(set->count == 0) {
+        printf("set()");
+        return;
+    }
+    
     int printed = 0;
     printf("{");
     for(int i = 0; i < set->size; i++) {
