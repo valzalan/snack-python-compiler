@@ -22,9 +22,30 @@
 #
 # print(x)
 
-mylist = [[1,1],(2,2),(3,3),(3,4)]
-d = dict(mylist)
-print(d)
+def func(n):
+    if n == 1:
+        return 9
+    if n == 2:
+        return 3.3
+    if n == 3:
+        return True
+    if n == 4:
+        return "func4"
+
+print(func(1))
+print(func(2))
+print(func(3))
+print(func(4))
+
+# def func2():
+#     return 3.3
+#
+# print(func2())
+
+
+# mylist = [[1,1],(2,2),(3,3),(3,4)]
+# d = dict(mylist)
+# print(d)
 
 # x = set(mylist)
 # print(x)

@@ -166,9 +166,8 @@ public class IrBuilder
         if (ret.Value is not NoneConstant)
         {
             _hasNonVoidReturn = true;
-            var type = ret.Value.GetNodeType(Scope);
-            var value = LoadNode(ret.Value);
-            Emit(new Store(_returnVar, value, type));
+            var value = LoadNode(ret.Value, null, true);
+            Emit(new Store(_returnVar, value, PyType.Unknown));
         }
 
         Emit(new Br(_exitBlock));
