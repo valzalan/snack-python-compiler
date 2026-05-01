@@ -188,6 +188,22 @@ for i in range(0, 10) BREAK 3:
 7
 6
 5
+----- Builtin functions -----
+abs:
+5
+3
+7.700000
+9
+1
+0
+all:
+True
+True
+True
+False
+False
+True
+False
 ----- Functions -----
 simple function:
 6
@@ -236,4 +252,4 @@ fib(30):
 832040
 1346269
 compound_interest(10000, 10, 5):
-6105.100109
+6105.100000

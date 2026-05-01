@@ -22,20 +22,12 @@
 #
 # print(x)
 
-def func(n):
-    if n == 1:
-        return 9
-    if n == 2:
-        return 3.3
-    if n == 3:
-        return True
-    if n == 4:
-        return "func4"
 
-print(func(1))
-print(func(2))
-print(func(3))
-print(func(4))
+if False:
+    print("const false")
+else:
+    print("else const false")
+
 
 # def func2():
 #     return 3.3
