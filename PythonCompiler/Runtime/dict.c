@@ -9,8 +9,7 @@ PyDict* dict_create(int argc, ...) {
     debugPrint("dict_create(argc: %d)\n", argc);
     PyDict* dict = calloc(1, sizeof(PyDict));
     dict->base.base.type = DICT;
-    //TODO:
-    // dict->base.next = list_next;
+    dict->base.next = dict_next;
     // dict->key_hashes = malloc(sizeof(uint64_t) * size);
 
     va_list args;
@@ -23,6 +22,15 @@ PyDict* dict_create(int argc, ...) {
 
     debugPrint("result: %p\n", dict);
     return dict;
+}
+
+PyObject* dict_next(Iterator* iterator) {
+    debugPrint("dict_next(iterator: %p)\n", iterator);
+    PyDict* dict = (PyDict*) iterator->iterable;
+    if (iterator->location < dict->size) {
+        return dict->keys[iterator->location++];
+    }
+    return NULL;
 }
 
 int getKeyIndex(PyDict* dict, PyObject* key) {

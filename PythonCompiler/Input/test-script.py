@@ -22,15 +22,20 @@
 #
 # print(x)
 
-
-myset = {1,2,3,4}
-myset.add(5)
-for i in myset:
-    print(i)
+#
+# myset = {1,2,3,4}
+# myset.add(5)
+# for i in myset:
+#     print(i)
 
 # print(len(myset))
 
-# mydict = {1:1,2:2,3:3}
+mydict = {1:1,"k2":2,False:3}
+
+for i in mydict:
+    print(i)
+
+
 # print(mydict)
 
 # mydict.get()
