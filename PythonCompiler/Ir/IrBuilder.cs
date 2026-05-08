@@ -143,9 +143,39 @@ public class IrBuilder
                 func.FinalizeCfg();
                 NestedFunctions.Add(func);
                 break;
+            case ClassDef classDef:
+                BuildClassDef(classDef);
+                break;
             default:
                 throw new NotImplementedException();
         }
+    }
+
+    private void BuildClassDef(ClassDef classDef)
+    {
+        foreach (var node in classDef.Body)
+        {
+            switch (node)
+            {
+                case FunctionDef funcDef:
+                    BuildClassFunction(classDef.Name, funcDef);
+                    break;
+                default:
+                    throw new NotImplementedException();
+            }
+        }
+    }
+
+    public List<IrFunction> ClassFunctions = [];
+
+    //TODO: "Class method" is a specific kind of function defined on a class with the @classmethod decorator!!! Its not a generic term
+    private void BuildClassFunction(string className, FunctionDef funcDef)
+    {
+        var name = $"{className}_{funcDef.Name}";
+        var func = new IrFunction(name, funcDef.Args.Args, funcDef.Body, Scope);
+        func.Build();
+        func.FinalizeCfg();
+        ClassFunctions.Add(func);
     }
 
     public void BuildContinue()
@@ -244,6 +274,14 @@ public class IrBuilder
                 var index = LoadNode(subscript.Slice, null, true);
                 var item = LoadNode(node.Value, null, true);
                 Emit(new Call(RuntimeFunctions.SetItem, [container, index, item]));
+                break;
+            }
+            case Attribute attribute:
+            {
+                var target = Load(attribute.Value.GetName());
+                var attrName = LoadNode(attribute.Attr);
+                var value = LoadNode(node.Value);
+                Emit(new Call(RuntimeFunctions.SetAttribute, [target, attrName, value]));
                 break;
             }
             default:
