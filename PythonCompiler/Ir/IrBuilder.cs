@@ -1,8 +1,9 @@
 using PythonCompiler.Assembly;
+using PythonCompiler.Ast;
+using Attribute = PythonCompiler.Ast.Attribute;
+using Tuple = PythonCompiler.Ast.Tuple;
 
 namespace PythonCompiler.Ir;
-
-using PythonCompiler.PythonAst;
 
 /// <summary>
 /// Generates a list of IR instructions from a list of AST nodes.
@@ -130,7 +131,7 @@ public class IrBuilder
             case Continue:
                 BuildContinue();
                 break;
-            case PythonAst.Call call:
+            case Ast.Call call:
                 BuildCall(call);
                 break;
             case Return ret:
@@ -406,7 +407,7 @@ public class IrBuilder
         return result;
     }
     
-    public IRegister BuildCall(PythonAst.Call callNode, IRegister? result = null)
+    public IRegister BuildCall(Ast.Call callNode, IRegister? result = null)
     {
         var args = new List<IRegister>();
         for (var i = 0; i < callNode.Args.Count; i++)
@@ -495,7 +496,7 @@ public class IrBuilder
                 case Subscript subscript:
                     loadReg = LoadSubscript(subscript, loadReg);
                     break;
-                case PythonAst.Call call:
+                case Ast.Call call:
                     BuildCall(call, loadReg);
                     break;
                 default:

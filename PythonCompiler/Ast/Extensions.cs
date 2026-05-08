@@ -1,6 +1,6 @@
 using PythonCompiler.Ir;
 
-namespace PythonCompiler.PythonAst;
+namespace PythonCompiler.Ast;
 
 //TODO: Maybe these belong to IR actually
 public static class PythonAstExtensions

@@ -1,9 +1,8 @@
 ﻿using Python.Runtime;
 using PythonCompiler.Assembly;
+using PythonCompiler.Ast;
 using PythonCompiler.Codegen;
 using PythonCompiler.Ir;
-using PythonCompiler.PythonAst;
-using Call = PythonCompiler.Assembly.Call;
 
 namespace PythonCompiler;
 

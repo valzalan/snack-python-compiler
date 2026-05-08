@@ -1,6 +1,6 @@
 using Python.Runtime;
 
-namespace PythonCompiler.PythonAst;
+namespace PythonCompiler.Ast;
 
 // https://docs.python.org/3/library/ast.html#ast.Subscript
 public class Subscript : Node

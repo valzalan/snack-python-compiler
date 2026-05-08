@@ -1,6 +1,6 @@
 using Python.Runtime;
 
-namespace PythonCompiler.PythonAst;
+namespace PythonCompiler.Ast;
 
 public class Assign : Node
 {

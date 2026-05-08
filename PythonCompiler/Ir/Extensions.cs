@@ -1,5 +1,6 @@
 using PythonCompiler.Assembly;
-using PythonCompiler.PythonAst;
+using PythonCompiler.Ast;
+using Tuple = PythonCompiler.Ast.Tuple;
 
 namespace PythonCompiler.Ir;
 
@@ -89,11 +90,11 @@ public static class Extensions
             }
             case Compare:
                 return PyType.Boolean;
-            case PythonAst.Call:
+            case Ast.Call:
                 return PyType.Unknown;
             case List:
                 return PyType.List;
-            case PythonAst.Tuple:
+            case Tuple:
                 return PyType.Tuple;
             case Dict:
                 return PyType.Dict;

@@ -1,6 +1,6 @@
 using Python.Runtime;
 
-namespace PythonCompiler.PythonAst;
+namespace PythonCompiler.Ast;
 
 //TODO: Mark expression nodes with IExpr intf?
 
