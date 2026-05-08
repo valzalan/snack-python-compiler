@@ -69,6 +69,14 @@ public static class Program
             result.Add(subroutine);
             result.AddRange(GetAllSubroutines(func));
         }
+
+        foreach (var func in function.ClassFunctions)
+        {
+            var subroutine = GenerateSubroutine(func);
+            result.Add(subroutine);
+            result.AddRange(GetAllSubroutines(func));
+        }
+
         return result;
     }
 

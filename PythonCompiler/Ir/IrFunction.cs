@@ -6,21 +6,24 @@ namespace PythonCompiler.Ir;
 //TODO: From cranelift: When entering a function, the incoming function parameters are passed as arguments to the entry BB's parameters.
 public class IrFunction
 {
-    public IrFunction(string name, List<Node> astNodes, Scope? outerScope = null)
+    public IrFunction(string name, List<Ast.Arg> arguments, List<Node> body, Scope? outerScope = null)
     {
         Name = name;
-        _astNodes = astNodes;
+        foreach (var arg in arguments)
+        {
+            Arguments.Add(new Arg(arg.Name, PyType.Unknown));
+        }
+        _body = body;
         _irBuilder = new IrBuilder(outerScope);
         Scope = _irBuilder.Scope;
     }
 
-    public IrFunction(FunctionDef functionDef, Scope? outerScope = null) : this(functionDef.Name, functionDef.Body, outerScope)
+    public IrFunction(string name, List<Node> body, Scope? outerScope = null) : this(name, [], body, outerScope)
     {
-        for (var i = 0; i < functionDef.Args.Args.Count; i++)
-        {
-            var arg = functionDef.Args.Args[i];
-            Arguments.Add(new Arg(arg.Name, PyType.Unknown));
-        }
+    }
+
+    public IrFunction(FunctionDef functionDef, Scope? outerScope = null) : this(functionDef.Name, functionDef.Args.Args, functionDef.Body, outerScope)
+    {
     }
 
     public string Name;
@@ -29,13 +32,14 @@ public class IrFunction
 
     public IrControlFlowGraph Cfg;
 
-    private List<Node> _astNodes;
+    private List<Node> _body;
     // private List<Return> _returnNodes = [];
     // private List<PyType> _returnTypes = [];
 
     private IrBuilder _irBuilder;
 
     public List<IrFunction> NestedFunctions = [];
+    public List<IrFunction> ClassFunctions = [];
 
     public Scope Scope;
 
@@ -52,8 +56,10 @@ public class IrFunction
             _irBuilder.Emit(new Store(variable, argReg, arg.Type));
         }
 
-        _irBuilder.Build(_astNodes);
+        _irBuilder.Build(_body);
+
         NestedFunctions = _irBuilder.NestedFunctions;
+        ClassFunctions = _irBuilder.ClassFunctions;
     }
 
     //TODO: Rethink IrBuilder and IrFunction relations, this seems like a symptom of a problem
