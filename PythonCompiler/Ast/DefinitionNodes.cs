@@ -73,6 +73,14 @@ public class Lambda : Node
 
 public class ClassDef : Node
 {
+    public ClassDef(PyObject pyObject)
+    {
+        Name = pyObject.GetAttr("name").ToNode().ToString();
+        Body = pyObject.GetAttr("body").ToNodeList();
+    }
+
+    public string Name;
+    public List<Node> Body;
 }
 
 public class AsyncFunctionDef : Node

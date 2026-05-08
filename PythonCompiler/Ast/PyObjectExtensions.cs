@@ -177,6 +177,8 @@ public static class PyObjectExtensions
                 return new Arguments(pyObject);
             case "arg":
                 return new Arg(pyObject);
+            case "ClassDef":
+                return new ClassDef(pyObject);
 
             default:
                 throw new NotImplementedException();
