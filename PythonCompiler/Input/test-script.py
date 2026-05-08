@@ -22,12 +22,21 @@
 #
 # print(x)
 
+class MyClass:
+    # NOTE: These are class attributes!
+    # name = ""
 
-if False:
-    print("const false")
-else:
-    print("else const false")
+    def __init__(self):
+        # NOTE: This is an instance attribute!
+        self.x = 10
 
+    # def greet(self):
+    #     print("hello there")
+
+
+p1 = MyClass()
+print(type(p1))
+print(p1.x)
 
 # def func2():
 #     return 3.3

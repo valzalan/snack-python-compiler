@@ -3,6 +3,8 @@
 #include <stdarg.h>
 #include <math.h>
 #include "runtime.h"
+
+#include "class.h"
 #include "dict.h"
 #include "map.h"
 #include "extern.h"
@@ -92,6 +94,26 @@ void setItem(PyObject* container, PyObject* subscript, PyObject* value) {
 
     printf("RUNTIME ERROR: %d type does not support subscripting!", container->type);
     panic();
+}
+
+void setAttribute(PyObject* target, PyObject* attribute, PyObject* value) {
+    if (target->type == INSTANCE) {
+        instance_setAttribute((Instance*)target, attribute, value);
+    }
+    else {
+        printf("RUNTIME ERROR: NOT IMPLEMENTED!");
+        panic();
+    }
+}
+
+PyObject* getAttribute(PyObject* target, PyObject* attribute) {
+    if (target->type == INSTANCE) {
+        return instance_getAttribute((Instance*)target, attribute);
+    }
+    else {
+        printf("RUNTIME ERROR: NOT IMPLEMENTED!");
+        panic();
+    }
 }
 
 void printPyObject(PyObject* obj, bool quoteStrings) {

@@ -16,5 +16,6 @@ gcc -c Runtime/iterator.c -o Build/iterator.o &&
 gcc -c Runtime/range.c -o Build/range.o &&
 gcc -c Runtime/object.c -o Build/object.o &&
 gcc -c Runtime/util.c -o Build/util.o &&
+gcc -c Runtime/class.c -o Build/class.o &&
 
 gcc -ggdb -O0 -arch x86_64 -o Build/program Build/*.o

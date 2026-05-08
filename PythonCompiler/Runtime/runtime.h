@@ -14,16 +14,21 @@
 void startRuntime();
 void stopRuntime();
 
+void storePyObject(int id, PyObject* obj);
 PyObject* setPyObject_int(int id, int value);
 PyObject* setPyObject_float(int id, double value);
 PyObject* setPyObject_bool(int id, bool value);
 PyObject* setPyObject_string(int id, char* value);
 uint64_t unbox(PyObject* obj);
+
 PyObject* getItem(PyObject* container, PyObject* subscript);
 void setItem(PyObject* container, PyObject* subscript, PyObject* value);
-void storePyObject(int id, PyObject* obj);
+void setAttribute(PyObject* target, PyObject* attribute, PyObject* value);
+PyObject* getAttribute(PyObject* target, PyObject* attribute);
+
 void printPyObject(PyObject* obj, bool quoteStrings);
 void print(int argc, ...);
+
 //TODO: Rename all builtins with "py_" prefix?
 // Better yet, "builtin_" prefix?
 PyObject* len(PyObject* obj);

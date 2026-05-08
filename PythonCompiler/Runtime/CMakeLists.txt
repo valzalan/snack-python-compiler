@@ -29,4 +29,6 @@ add_executable(Runtime main.c
         set.h
         util.c
         util.h
+        class.c
+        class.h
 )

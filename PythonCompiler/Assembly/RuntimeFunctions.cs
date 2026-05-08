@@ -52,9 +52,11 @@ public static class RuntimeFunctions
     public static ExternFunction IteratorCreate = new("_iterator_create", 1);
     public static ExternFunction IteratorNext = new("_iterator_next", 1);
 
-    // Sequence related
+    // ?Dispatching operations?
     public static ExternFunction GetItem = new("_getItem", 2);
     public static ExternFunction SetItem = new("_setItem", 3);
+    public static ExternFunction SetAttribute = new("_setAttribute", 3);
+    public static ExternFunction GetAttribute = new("_getAttribute", 2);
 
     // Builtins
     public static ExternFunction Print = new("_print", true);
@@ -84,6 +86,10 @@ public static class RuntimeFunctions
     public static ExternFunction CreateSet = new("_set_create", true);
     public static ExternFunction SetAdd = new("_set_add", 2);
     public static ExternFunction SetRemove = new("_set_remove", 2);
+
+    // Classes
+    public static ExternFunction CreateClass = new("_class_create", 1);
+    public static ExternFunction CreateInstance = new("_instance_create", 1);
 
     public static List<Label> GetAllLabels()
     {
