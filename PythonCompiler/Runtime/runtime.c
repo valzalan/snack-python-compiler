@@ -3,11 +3,11 @@
 #include <stdarg.h>
 #include <math.h>
 #include "runtime.h"
-
 #include "class.h"
 #include "dict.h"
 #include "map.h"
 #include "extern.h"
+#include "instance.h"
 #include "list.h"
 #include "set.h"
 #include "tuple.h"
@@ -76,43 +76,60 @@ void storePyObject(int id, PyObject* obj) {
     insert(objectMap, id, obj);
 }
 
+//TODO: Maybe rename to subscriptContainer, getSubscript? smth similar?
 PyObject* getItem(PyObject* container, PyObject* subscript) {
     debugPrint("getItem(container: %p, subscript: %p)\n", container, subscript);
-    if (container->type == LIST) return list_getItem((PyList*) container, subscript);
-    if (container->type == DICT) return dict_getItem((PyDict*) container, subscript);
-
-    printf("RUNTIME ERROR: %d type does not support subscripting!", container->type);
-    panic();
+    switch (container->type) {
+        case LIST:
+            return list_getItem((PyList*) container, subscript);
+        case DICT:
+            return dict_getItem((PyDict*) container, subscript, true);
+        default:
+            printf("RUNTIME ERROR: %d type does not support subscripting!", container->type);
+            panic();
+    }
 }
 
 void setItem(PyObject* container, PyObject* subscript, PyObject* value) {
     debugPrint("getItem(container: %p, subscript: %p)\n", container, subscript);
-    if (container->type == LIST) return list_setItem((PyList*) container, subscript, value);
-    if (container->type == DICT) return dict_setItem((PyDict*) container, subscript, value);
-
-    printf("RUNTIME ERROR: %d type does not support subscripting!", container->type);
-    panic();
-}
-
-void setAttribute(PyObject* target, PyObject* attribute, PyObject* value) {
-    debugPrint("setAttribute(target: %p, attribute: %p, value: %p)\n", target, attribute, value);
-    if (target->type == INSTANCE) {
-        instance_setAttribute((Instance*)target, attribute, value);
-    }
-    else {
-        printf("RUNTIME ERROR: NOT IMPLEMENTED!");
-        panic();
+    switch (container->type) {
+        case LIST:
+            list_setItem((PyList*) container, subscript, value);
+            break;
+        case DICT:
+            dict_setItem((PyDict*) container, subscript, value);
+            break;
+        default:
+            printf("RUNTIME ERROR: %d type does not support subscripting!", container->type);
+            panic();
     }
 }
 
-PyObject* getAttribute(PyObject* target, PyObject* attribute) {
-    debugPrint("getAttribute(target: %p, attribute: %p)\n", target, attribute);
-    if (target->type == INSTANCE) {
-        return instance_getAttribute((Instance*)target, attribute);
+void setAttribute(PyObject* target, PyObject* attr, PyObject* value) {
+    debugPrint("setAttribute(target: %p, attribute: %p, value: %p)\n", target, attr, value);
+    switch (target->type) {
+        case CLASS:
+            class_setAttribute((Class*) target, attr, value);
+            break;
+        case INSTANCE:
+            instance_setAttribute((Instance*) target, attr, value);
+            break;
+        default:
+            printf("RUNTIME ERROR: NOT IMPLEMENTED!");
+            panic();
     }
-    else {
-        printf("RUNTIME ERROR: NOT IMPLEMENTED!");
-        panic();
+}
+
+PyObject* getAttribute(PyObject* target, PyObject* attr) {
+    debugPrint("getAttribute(target: %p, attribute: %p)\n", target, attr);
+    switch (target->type) {
+        case CLASS:
+            return class_getAttribute((Class*) target, attr);
+        case INSTANCE:
+            return instance_getAttribute((Instance*) target, attr);
+        default:
+            printf("RUNTIME ERROR: NOT IMPLEMENTED!");
+            panic();
     }
 }
 

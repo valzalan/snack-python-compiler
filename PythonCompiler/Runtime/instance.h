@@ -1,0 +1,17 @@
+#ifndef INSTANCE_H
+#define INSTANCE_H
+#include "class.h"
+#include "dict.h"
+
+typedef struct Instance {
+    PyObject base;
+    Class* class;
+    PyDict* attrs;
+} Instance;
+
+Instance* instance_create(Class* cls);
+//TODO: Maybe attr here can be a char*?
+void instance_setAttribute(Instance* self, PyObject* attr, PyObject* value);
+PyObject* instance_getAttribute(Instance* self, PyObject* attr);
+
+#endif //INSTANCE_H

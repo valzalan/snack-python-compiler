@@ -1,4 +1,23 @@
 
+class MyClass:
+    x = 9
+    # def __init__(self, value):
+    #     # NOTE: This is an instance attribute!
+    #     self.x = value
+    # def greet(self):
+    #     print("hello there")
+
+    # TODO!!!:
+    # def print(self):
+    #     print(self.x)
+
+
+p = MyClass()
+# TODO:!!!
+# p.print()
+print(p.x)
+
+
 # x = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]
 
 # def func(a,b,c,d,e,f,g,h,i,j):
@@ -22,26 +41,35 @@
 #
 # print(x)
 
-class MyClass:
-    # NOTE: These are class attributes!
-    # name = ""
+# /////////// Dynamic dispatch example ///////////
+# def func():
+#     p = MyClass(20)
+#     print("class!", p.x)
+#
+# class MyClass:
+#     # NOTE: These are class attributes!
+#     # name = ""
+#     def __init__(self, value):
+#         # NOTE: This is an instance attribute!
+#         self.x = value
+#
+#     # def greet(self):
+#     #     print("hello there")
+# def MyClass(n):
+#     print("func!", n)
+#     return n
+#
+# func()
+#
+# class MyClass:
+#
+#     def __init__(self, value):
+#         self.x = value / 2
+#
+# func()
 
-    def __init__(self, value):
-        # NOTE: This is an instance attribute!
-        self.x = value
+# ///////////////////////////////////////////////////
 
-    # def greet(self):
-    #     print("hello there")
-p1 = MyClass(20)
-print(p1.x)
-
-class MyClass:
-
-    def __init__(self, value):
-        self.x = value / 2
-
-p1 = MyClass(20)
-print(p1.x)
 
 # def func2():
 #     return 3.3

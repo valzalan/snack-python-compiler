@@ -43,17 +43,19 @@ int getKeyIndex(PyDict* dict, PyObject* key) {
     return -1;
 }
 
-PyObject* dict_getItem(PyDict* dict, PyObject* key) {
+PyObject* dict_getItem(PyDict* dict, PyObject* key, bool throwError) {
     debugPrint("dict_getItem(dict: %p, key: %p)\n", dict, key);
     int index = getKeyIndex(dict, key);
     if (index != -1) {
         return dict->values[index];
+    } else if (throwError) {
+        printf("RUNTIME ERROR: Dictionary doesn't contain key: ");
+        printPyObject(key, false);
+        printf("\n");
+        panic();
+    } else {
+        return NULL;
     }
-
-    printf("RUNTIME ERROR: Dictionary doesn't contain key: ");
-    printPyObject(key, false);
-    printf("\n");
-    panic();
 }
 
 void dict_setItem(PyDict* dict, PyObject* key, PyObject* value) {

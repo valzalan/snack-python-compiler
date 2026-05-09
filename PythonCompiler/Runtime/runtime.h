@@ -8,7 +8,7 @@
 #include "set.h"
 #include "tuple.h"
 
-#define DEBUG false
+#define DEBUG true
 #define debugPrint(...) if(DEBUG) printf(__VA_ARGS__);
 
 void startRuntime();
@@ -23,8 +23,8 @@ uint64_t unbox(PyObject* obj);
 
 PyObject* getItem(PyObject* container, PyObject* subscript);
 void setItem(PyObject* container, PyObject* subscript, PyObject* value);
-void setAttribute(PyObject* target, PyObject* attribute, PyObject* value);
-PyObject* getAttribute(PyObject* target, PyObject* attribute);
+void setAttribute(PyObject* target, PyObject* attr, PyObject* value);
+PyObject* getAttribute(PyObject* target, PyObject* attr);
 
 void printPyObject(PyObject* obj, bool quoteStrings);
 void print(int argc, ...);

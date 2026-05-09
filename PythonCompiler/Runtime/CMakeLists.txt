@@ -31,4 +31,6 @@ add_executable(Runtime main.c
         util.h
         class.c
         class.h
+        instance.c
+        instance.h
 )

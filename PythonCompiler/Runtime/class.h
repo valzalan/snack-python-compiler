@@ -8,16 +8,8 @@ typedef struct Class {
     PyDict* attrs;
 } Class;
 
-typedef struct Instance {
-    PyObject base;
-    Class* class;
-    PyDict* attrs;
-} Instance;
-
 Class* class_create(PyObject* name);
-Instance* instance_create(Class* class);
-//TODO: Maybe attr here can be a char*?
-void instance_setAttribute(Instance* self, PyObject* attr, PyObject* value);
-PyObject* instance_getAttribute(Instance* self, PyObject* attr);
+void class_setAttribute(Class* cls, PyObject* attr, PyObject* value);
+PyObject* class_getAttribute(Class* cls, PyObject* attr);
 
 #endif //CLASS_H

@@ -14,23 +14,12 @@ Class* class_create(PyObject* name) {
     return class;
 }
 
-Instance* instance_create(Class* class) {
-    debugPrint("instance_create(class: %p)\n", class);
-    Instance* instance = malloc(sizeof(Instance));
-    instance->base.type = INSTANCE;
-    instance->class = class;
-    instance->attrs = dict_create(0);
-    debugPrint("instance: %p\n", instance);
-    return instance;
+void class_setAttribute(Class* cls, PyObject* attr, PyObject* value) {
+    debugPrint("class_setAttribute(cls: %p, attr: %p, value: %p)\n", cls, attr, value);
+    dict_setItem(cls->attrs, attr, value);
 }
 
-void instance_setAttribute(Instance* self, PyObject* attr, PyObject* value) {
-    debugPrint("instance_setAttribute(self: %p, attr: %p, value: %p)\n", self, attr, value);
-    dict_setItem(self->attrs, attr, value);
-}
-
-PyObject* instance_getAttribute(Instance* self, PyObject* attr) {
-    debugPrint("instance_getAttribute(self: %p, attr: %p)\n", self, attr);
-    //TODO: Search class attributes as well.
-    return dict_getItem(self->attrs, attr);
+PyObject* class_getAttribute(Class* cls, PyObject* attr) {
+    debugPrint("class_getAttribute(cls: %p, attr: %p)\n", cls, attr);
+    return dict_getItem(cls->attrs, attr, true);
 }

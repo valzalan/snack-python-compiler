@@ -156,12 +156,12 @@ public class IrBuilder
     private void BuildClassDef(ClassDef classDef)
     {
         var name = new VirtualRegister(PyType.String);
-        var result = new VirtualRegister(PyType.Unknown);
+        var clsReg = new VirtualRegister(PyType.Unknown);
         Emit(new Box(name, classDef.Name));
-        Emit(new Call(RuntimeFunctions.CreateClass, [name], result));
+        Emit(new Call(RuntimeFunctions.CreateClass, [name], clsReg));
 
         var classVar = Scope.GetOrCreateVariable($"__class_{classDef.Name}");
-        Emit(new Store(classVar, result, PyType.Unknown));
+        Emit(new Store(classVar, clsReg, PyType.Unknown));
 
         var cls = new Class(classDef.Name, classVar, false);
         if (!_definedClasses.ContainsKey(classDef.Name))
@@ -179,6 +179,13 @@ public class IrBuilder
             {
                 case FunctionDef funcDef:
                     BuildClassFunction(cls, funcDef);
+                    break;
+                case Assign assign:
+                    var attrName = assign.Targets[0] as Name;
+                    var attr = new VirtualRegister(PyType.String);
+                    Emit(new Box(attr, attrName.Id));
+                    var value = LoadNode(assign.Value, null, true);
+                    Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
                     break;
                 default:
                     throw new NotImplementedException();
@@ -484,9 +491,12 @@ public class IrBuilder
 
     public IRegister BuildCall(Ast.Call callNode, IRegister? result = null)
     {
+        //TODO: Need a way here to check what the name refers to dynamically.
+        // Need to do some kind of dispatch?
         if (callNode.Func is Name name)
         {
             // Class constructor call
+            //TODO: THIS IS NOT OK! classes don't have priority! Last binded thing gets called with that name, be it a func or class
             if (_definedClasses.TryGetValue(name.Id, out var classList))
             {
                 var cls = classList.Last();
