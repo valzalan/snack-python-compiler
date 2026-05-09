@@ -12,4 +12,5 @@ public class Class
     public string Name;
     public Variable Variable;
     public bool HasInit;
+    public string InitFunctionName;
 }

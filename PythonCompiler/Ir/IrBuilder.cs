@@ -151,7 +151,7 @@ public class IrBuilder
         }
     }
 
-    private Dictionary<string, Class> _definedClasses = new();
+    private Dictionary<string, List<Class>> _definedClasses = new();
 
     private void BuildClassDef(ClassDef classDef)
     {
@@ -164,15 +164,21 @@ public class IrBuilder
         Emit(new Store(classVar, result, PyType.Unknown));
 
         var cls = new Class(classDef.Name, classVar, false);
-        _definedClasses.Add(classDef.Name, cls);
+        if (!_definedClasses.ContainsKey(classDef.Name))
+        {
+            _definedClasses[classDef.Name] = [cls];
+        }
+        else
+        {
+            _definedClasses[classDef.Name].Add(cls);
+        }
 
         foreach (var node in classDef.Body)
         {
             switch (node)
             {
                 case FunctionDef funcDef:
-                    BuildClassFunction(classDef.Name, funcDef);
-                    if (funcDef.Name == "__init__") cls.HasInit = true;
+                    BuildClassFunction(cls, funcDef);
                     break;
                 default:
                     throw new NotImplementedException();
@@ -183,9 +189,15 @@ public class IrBuilder
     public List<IrFunction> ClassFunctions = [];
 
     //TODO: "Class method" is a specific kind of function defined on a class with the @classmethod decorator!!! Its not a generic term
-    private void BuildClassFunction(string className, FunctionDef funcDef)
+    private void BuildClassFunction(Class cls, FunctionDef funcDef)
     {
-        var name = $"{className}_{funcDef.Name}";
+        var index = _definedClasses[cls.Name].Count - 1;
+        var name = $"{cls.Name}_{funcDef.Name}{index}";
+        if (funcDef.Name == "__init__")
+        {
+            cls.HasInit = true;
+            cls.InitFunctionName = name;
+        }
         var func = new IrFunction(name, funcDef.Args.Args, funcDef.Body, Scope);
         func.Build();
         func.FinalizeCfg();
@@ -311,7 +323,7 @@ public class IrBuilder
         
         LoadBinOp(node.Operation, node.Target, node.Value, type, reg);
         
-        var variable = Scope.SetVariable(name, type);
+        var variable = Scope.GetOrCreateVariable(name, type);
         Emit(new Store(variable, reg, type));
     }
 
@@ -475,15 +487,16 @@ public class IrBuilder
         if (callNode.Func is Name name)
         {
             // Class constructor call
-            if (_definedClasses.TryGetValue(name.Id, out var cls))
+            if (_definedClasses.TryGetValue(name.Id, out var classList))
             {
+                var cls = classList.Last();
                 var classReg = Load(cls.Variable.Name);
                 Emit(new Call(RuntimeFunctions.CreateInstance, [classReg], result));
                 if (cls.HasInit)
                 {
                     var args = new List<IRegister> { result };
                     args.AddRange(LoadNodes(callNode.Args, true));
-                    Emit(new Call($"{cls.Name}___init__", args));
+                    Emit(new Call(cls.InitFunctionName, args));
                 }
             }
             // Regular function call

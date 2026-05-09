@@ -32,7 +32,13 @@ class MyClass:
 
     # def greet(self):
     #     print("hello there")
+p1 = MyClass(20)
+print(p1.x)
 
+class MyClass:
+
+    def __init__(self, value):
+        self.x = value / 2
 
 p1 = MyClass(20)
 print(p1.x)
