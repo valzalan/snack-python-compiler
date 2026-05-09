@@ -160,7 +160,7 @@ public class IrBuilder
         Emit(new Box(name, classDef.Name));
         Emit(new Call(RuntimeFunctions.CreateClass, [name], result));
 
-        var classVar = Scope.AddNewVariable($"__class_{classDef.Name}", PyType.Unknown);
+        var classVar = Scope.GetOrCreateVariable($"__class_{classDef.Name}");
         Emit(new Store(classVar, result, PyType.Unknown));
 
         var cls = new Class(classDef.Name, classVar, false);
@@ -334,7 +334,7 @@ public class IrBuilder
         Context.CurrentNextLoopBlock = testBlock;
 
         var name = (forNode.Target as Name).Id;
-        var loopVar = Scope.SetVariable(name, PyType.Unknown);
+        var loopVar = Scope.GetOrCreateVariable(name);
 
         var iterable = LoadNode(forNode.Iter);
         var iterator = new VirtualRegister(PyType.Unknown);
@@ -982,7 +982,7 @@ public class IrBuilder
     public Variable Store(Node node, string name)
     {
         var type = node.GetNodeType(Scope);
-        var variable = Scope.SetVariable(name, type);
+        var variable = Scope.GetOrCreateVariable(name, type);
         
         if (node.TryComputeValue(out var value, out _))
         {

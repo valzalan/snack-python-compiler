@@ -49,7 +49,8 @@ public class Scope
         return variable;
     }
 
-    public Variable SetVariable(string name, PyType type)
+    //TODO: If it remains GetOrCreate, then we should remove the type argument?
+    public Variable GetOrCreateVariable(string name, PyType type = PyType.Unknown)
     {
         if (!_variableBindings.TryGetValue(name, out var existing))
         {

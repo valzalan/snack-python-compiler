@@ -50,7 +50,7 @@ public class IrFunction
         for(var i = 0; i < Arguments.Count; i++)
         {
             var arg = Arguments[i];
-            var variable = _irBuilder.Scope.SetVariable(arg.Name, arg.Type);
+            var variable = _irBuilder.Scope.GetOrCreateVariable(arg.Name, arg.Type);
             //TODO: THIS IS NOT FINE!
             var argReg = Registers.GetArgRegister(i, arg.Type.ToAsmType());
 
