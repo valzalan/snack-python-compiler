@@ -151,14 +151,28 @@ public class IrBuilder
         }
     }
 
+    private Dictionary<string, Class> _definedClasses = new();
+
     private void BuildClassDef(ClassDef classDef)
     {
+        var name = new VirtualRegister(PyType.String);
+        var result = new VirtualRegister(PyType.Unknown);
+        Emit(new Box(name, classDef.Name));
+        Emit(new Call(RuntimeFunctions.CreateClass, [name], result));
+
+        var classVar = Scope.AddNewVariable($"__class_{classDef.Name}", PyType.Unknown);
+        Emit(new Store(classVar, result, PyType.Unknown));
+
+        var cls = new Class(classDef.Name, classVar, false);
+        _definedClasses.Add(classDef.Name, cls);
+
         foreach (var node in classDef.Body)
         {
             switch (node)
             {
                 case FunctionDef funcDef:
                     BuildClassFunction(classDef.Name, funcDef);
+                    if (funcDef.Name == "__init__") cls.HasInit = true;
                     break;
                 default:
                     throw new NotImplementedException();
@@ -279,8 +293,8 @@ public class IrBuilder
             case Attribute attribute:
             {
                 var target = Load(attribute.Value.GetName());
-                var attrName = LoadNode(attribute.Attr);
-                var value = LoadNode(node.Value);
+                var attrName = LoadNode(attribute.Attr, null, true);
+                var value = LoadNode(node.Value, null, true);
                 Emit(new Call(RuntimeFunctions.SetAttribute, [target, attrName, value]));
                 break;
             }
@@ -444,24 +458,46 @@ public class IrBuilder
 
         return result;
     }
-    
+
+    private List<IRegister> LoadNodes(List<Node> nodes, bool boxValues)
+    {
+        var result = new List<IRegister>();
+        foreach (var node in nodes)
+        {
+            var reg = LoadNode(node, null, boxValues);
+            result.Add(reg);
+        }
+        return result;
+    }
+
     public IRegister BuildCall(Ast.Call callNode, IRegister? result = null)
     {
-        var args = new List<IRegister>();
-        for (var i = 0; i < callNode.Args.Count; i++)
-        {
-            var argNode = callNode.Args[i];
-            var reg = LoadNode(argNode, null, true);
-            args.Add(reg);
-        }
         if (callNode.Func is Name name)
         {
-            Emit(new Call(name.Id, args, result));
+            // Class constructor call
+            if (_definedClasses.TryGetValue(name.Id, out var cls))
+            {
+                var classReg = Load(cls.Variable.Name);
+                Emit(new Call(RuntimeFunctions.CreateInstance, [classReg], result));
+                if (cls.HasInit)
+                {
+                    var args = new List<IRegister> { result };
+                    args.AddRange(LoadNodes(callNode.Args, true));
+                    Emit(new Call($"{cls.Name}___init__", args));
+                }
+            }
+            // Regular function call
+            else
+            {
+                var args = LoadNodes(callNode.Args, true);
+                Emit(new Call(name.Id, args, result));
+            }
         }
+        // Method call
         else if (callNode.Func is Attribute attr)
         {
-            var target = LoadNode(attr.Value);
-            args.Insert(0, target);
+            var args = new List<IRegister>{ LoadNode(attr.Value) };
+            args.AddRange(LoadNodes(callNode.Args, true));
             Emit(new Call(attr.Attr.Value, args, result));
         }
 
@@ -537,6 +573,9 @@ public class IrBuilder
                 case Ast.Call call:
                     BuildCall(call, loadReg);
                     break;
+                case Attribute attr:
+                    loadReg = LoadAttribute(attr);
+                    break;
                 default:
                     throw new NotImplementedException();
             }
@@ -545,9 +584,18 @@ public class IrBuilder
         return loadReg;
     }
 
+    private IRegister LoadAttribute(Attribute attribute, IRegister? result = null)
+    {
+        result ??= new VirtualRegister(PyType.Unknown);
+        var target = LoadNode(attribute.Value);
+        var attrName = LoadNode(attribute.Attr, null, true);
+        Emit(new Call(RuntimeFunctions.GetAttribute, [target, attrName], result));
+        return result;
+    }
+
     private IRegister LoadList(List listNode, IRegister? result = null)
     {
-        if (result == null) result = new VirtualRegister(PyType.List);
+        result ??= new VirtualRegister(PyType.List);
 
         var argRegs = new List<IRegister>();
 
@@ -565,7 +613,7 @@ public class IrBuilder
 
     private IRegister LoadTuple(Tuple tupleNode, IRegister? result = null)
     {
-        if (result == null) result = new VirtualRegister(PyType.Tuple);
+        result ??= new VirtualRegister(PyType.Tuple);
 
         var argRegs = new List<IRegister>();
 
@@ -583,7 +631,7 @@ public class IrBuilder
 
     private IRegister LoadDict(Dict dictNode, IRegister? result = null)
     {
-        if (result == null) result = new VirtualRegister(PyType.Dict);
+        result ??= new VirtualRegister(PyType.Dict);
 
         var argRegs = new List<IRegister>();
 
@@ -604,7 +652,7 @@ public class IrBuilder
 
     private IRegister LoadSet(Set setNode, IRegister? result = null)
     {
-        if (result == null) result = new VirtualRegister(PyType.Set);
+        result ??= new VirtualRegister(PyType.Set);
 
         var argRegs = new List<IRegister>();
 
@@ -622,7 +670,7 @@ public class IrBuilder
 
     private IRegister LoadSubscript(Subscript subscript, IRegister? result = null)
     {
-        if (result == null) result = new VirtualRegister(PyType.Unknown);
+        result ??= new VirtualRegister(PyType.Unknown);
 
         var list = Load(subscript.Value.GetName());
         var index = LoadNode(subscript.Slice, null, true);
@@ -685,7 +733,7 @@ public class IrBuilder
     {
         var type = unaryOp.Operand.GetNodeType(Scope);
 
-        if (result == null) result = new VirtualRegister(type);
+        result ??= new VirtualRegister(type);
 
         var value = LoadNode(unaryOp.Operand);
         

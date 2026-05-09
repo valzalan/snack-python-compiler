@@ -14,7 +14,7 @@ typedef struct Instance {
     PyDict* attrs;
 } Instance;
 
-Class* class_create(char* name);
+Class* class_create(PyObject* name);
 Instance* instance_create(Class* class);
 //TODO: Maybe attr here can be a char*?
 void instance_setAttribute(Instance* self, PyObject* attr, PyObject* value);

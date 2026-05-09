@@ -17,14 +17,12 @@ Map* objectMap;
 // NOTE: It seems like this attribute is not needed anymore
 // __attribute__((force_align_arg_pointer))
 
-void startRuntime()
-{
+void startRuntime() {
     debugPrint("runtime.c:startRuntime\n");
     objectMap = calloc(1, sizeof(Map));
 }
 
-void stopRuntime()
-{
+void stopRuntime() {
     debugPrint("runtime.c:stopRuntime\n");
     // NOTE: We don't have to free because everything is released on program exit automatically
     // TODO: What to do here? something at some point maybe
@@ -97,6 +95,7 @@ void setItem(PyObject* container, PyObject* subscript, PyObject* value) {
 }
 
 void setAttribute(PyObject* target, PyObject* attribute, PyObject* value) {
+    debugPrint("setAttribute(target: %p, attribute: %p, value: %p)\n", target, attribute, value);
     if (target->type == INSTANCE) {
         instance_setAttribute((Instance*)target, attribute, value);
     }
@@ -107,6 +106,7 @@ void setAttribute(PyObject* target, PyObject* attribute, PyObject* value) {
 }
 
 PyObject* getAttribute(PyObject* target, PyObject* attribute) {
+    debugPrint("getAttribute(target: %p, attribute: %p)\n", target, attribute);
     if (target->type == INSTANCE) {
         return instance_getAttribute((Instance*)target, attribute);
     }

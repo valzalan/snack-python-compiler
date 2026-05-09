@@ -1,5 +1,6 @@
 using PythonCompiler.Assembly;
 using PythonCompiler.Ast;
+using Attribute = PythonCompiler.Ast.Attribute;
 using Tuple = PythonCompiler.Ast.Tuple;
 
 namespace PythonCompiler.Ir;
@@ -118,6 +119,8 @@ public static class Extensions
                 //     // throw new NotImplementedException();
                 // }
             }
+            case Attribute:
+                return PyType.Unknown;
             default:
                 throw new NotImplementedException();
         }

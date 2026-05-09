@@ -26,16 +26,15 @@ class MyClass:
     # NOTE: These are class attributes!
     # name = ""
 
-    def __init__(self):
+    def __init__(self, value):
         # NOTE: This is an instance attribute!
-        self.x = 10
+        self.x = value
 
     # def greet(self):
     #     print("hello there")
 
 
-p1 = MyClass()
-print(type(p1))
+p1 = MyClass(20)
 print(p1.x)
 
 # def func2():

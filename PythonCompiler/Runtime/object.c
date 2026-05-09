@@ -421,7 +421,7 @@ uint64_t pyObject_hash(PyObject* obj) {
         case BOOL:
             return hash_numeric(obj->boolValue);
         default:
-            printf("RUNTIME ERROR: Hashing %d type is not supported!\n", obj->type);
+            printf("RUNTIME ERROR: Hashing type %d is not supported!\n", obj->type);
             panic();
     }
 }

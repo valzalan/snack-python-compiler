@@ -30,6 +30,7 @@ public class IrFunction
     // public PyType ReturnType;
     public List<Arg> Arguments = [];
 
+    // We might not need an "IrControlFlowGraph" if the IrFunction would just contain the blocks directly.
     public IrControlFlowGraph Cfg;
 
     private List<Node> _body;
