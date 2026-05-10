@@ -293,9 +293,17 @@ public class CodeGenerator
             case Ir.Ret ret:
                 GenReturn(ret);
                 break;
+            case Address addr:
+                GenAddress(addr);
+                break;
             default:
                 throw new NotImplementedException();
         }
+    }
+
+    private void GenAddress(Address addr)
+    {
+        Emit(new Lea(addr.Result, addr.Operand1));
     }
 
     public void GenBox(Box ir)

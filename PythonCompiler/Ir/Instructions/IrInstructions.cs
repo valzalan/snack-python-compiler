@@ -2,6 +2,13 @@ using PythonCompiler.Assembly;
 
 namespace PythonCompiler.Ir;
 
+public class Address : IrInstruction
+{
+    public Address(IRegister result, IOperand op) : base(IrOp.Address, op, result)
+    {
+    }
+}
+
 public class Ret : IrInstruction
 {
     public Ret() : base(IrOp.Ret)
