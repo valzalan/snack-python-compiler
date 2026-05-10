@@ -108,7 +108,7 @@ public static class Registers
         R15b
     }
 
-
+    //TODO: Maybe registers should also be pass by value structs?
     #region SpecialPurpose
 
     // FramePointer: Points to the base of the current stack frame

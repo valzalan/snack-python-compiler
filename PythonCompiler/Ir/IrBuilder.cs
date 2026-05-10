@@ -153,6 +153,8 @@ public class IrBuilder
 
     private Dictionary<string, List<Class>> _definedClasses = new();
 
+    //TODO: Maybe add a classDef Ir instruction?
+    // that might make the whole thing too dynamic. we want to keep as much static as possible
     private void BuildClassDef(ClassDef classDef)
     {
         var name = new VirtualRegister(PyType.String);
@@ -178,15 +180,25 @@ public class IrBuilder
             switch (node)
             {
                 case FunctionDef funcDef:
+                {
                     BuildClassFunction(cls, funcDef);
+                    var funcName = cls.MethodNames[funcDef.Name];
+                    var funcReg = new VirtualRegister(PyType.Unknown);
+                    Emit(new Address(funcReg, new Label(funcName, true)));
+                    var funcNameReg = new VirtualRegister(PyType.Unknown);
+                    Emit(new Load(funcNameReg, funcDef.Name));
+                    Emit(new Call(RuntimeFunctions.ClassAddMethod, [clsReg, funcNameReg, funcReg]));
                     break;
+                }
                 case Assign assign:
+                {
                     var attrName = assign.Targets[0] as Name;
                     var attr = new VirtualRegister(PyType.String);
                     Emit(new Box(attr, attrName.Id));
                     var value = LoadNode(assign.Value, null, true);
                     Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
                     break;
+                }
                 default:
                     throw new NotImplementedException();
             }
@@ -195,11 +207,14 @@ public class IrBuilder
 
     public List<IrFunction> ClassFunctions = [];
 
-    //TODO: "Class method" is a specific kind of function defined on a class with the @classmethod decorator!!! Its not a generic term
+    //TODO: "Class method" is a specific kind of function defined on a class with the @classmethod decorator!!!
+    // Its not a generic term METHOD IS! IDE CALLS THEM METHODS
+    // NOOOO AGAIN!!!! THEY ARE CALLED METHODS!!! BUT INSTANCE METHODS???
     private void BuildClassFunction(Class cls, FunctionDef funcDef)
     {
         var index = _definedClasses[cls.Name].Count - 1;
         var name = $"{cls.Name}_{funcDef.Name}{index}";
+        cls.MethodNames.Add(funcDef.Name, name);
         if (funcDef.Name == "__init__")
         {
             cls.HasInit = true;
@@ -496,7 +511,7 @@ public class IrBuilder
         if (callNode.Func is Name name)
         {
             // Class constructor call
-            //TODO: THIS IS NOT OK! classes don't have priority! Last binded thing gets called with that name, be it a func or class
+            //TODO: THIS IS NOT OK! classes don't have priority! Last bound thing gets called with that name, be it a func or class
             if (_definedClasses.TryGetValue(name.Id, out var classList))
             {
                 var cls = classList.Last();
@@ -504,7 +519,7 @@ public class IrBuilder
                 Emit(new Call(RuntimeFunctions.CreateInstance, [classReg], result));
                 if (cls.HasInit)
                 {
-                    var args = new List<IRegister> { result };
+                    var args = new List<IRegister>{result};
                     args.AddRange(LoadNodes(callNode.Args, true));
                     Emit(new Call(cls.InitFunctionName, args));
                 }
@@ -519,9 +534,17 @@ public class IrBuilder
         // Method call
         else if (callNode.Func is Attribute attr)
         {
-            var args = new List<IRegister>{ LoadNode(attr.Value) };
+            var instance = LoadNode(attr.Value);
+            var attrName = new VirtualRegister(PyType.String);
+            Emit(new Load(attrName, attr.Attr.Value));
+            var funcReg = new VirtualRegister(PyType.Unknown);
+            Emit(new Call(RuntimeFunctions.InstanceGetMethod, [instance, attrName], funcReg));
+            var args = new List<IRegister>{instance};
             args.AddRange(LoadNodes(callNode.Args, true));
-            Emit(new Call(attr.Attr.Value, args, result));
+            Emit(new Call(funcReg, args));
+            // var args = new List<IRegister>{LoadNode(attr.Value)};
+            // args.AddRange(LoadNodes(callNode.Args, true));
+            // Emit(new Call(attr.Attr.Value, args, result));
         }
 
         return result;

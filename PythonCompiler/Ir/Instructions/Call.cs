@@ -38,12 +38,18 @@ public class Call : IrInstruction
     {
     }
 
-    public Call(IRegister functionPtr, IRegister? result = null) : base(IrOp.Call, result)
+    public Call(IRegister functionPtr, List<IRegister> args, IRegister? result = null) : base(IrOp.Call, result)
     {
         FunctionPtr = functionPtr;
         IsFunctionPointer = true;
         IsVoid = result == null;
         FunctionName = "";
+        Arguments.AddRange(args);
+        ExpectedArgCount = args.Count;
+    }
+
+    public Call(IRegister functionPtr, IRegister? result = null) : this(functionPtr, [], result)
+    {
     }
 
     public string FunctionName;

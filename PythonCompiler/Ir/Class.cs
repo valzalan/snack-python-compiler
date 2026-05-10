@@ -13,4 +13,5 @@ public class Class
     public Variable Variable;
     public bool HasInit;
     public string InitFunctionName;
+    public Dictionary<string, string> MethodNames = new();
 }

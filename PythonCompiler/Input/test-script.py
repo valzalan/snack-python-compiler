@@ -4,18 +4,20 @@ class MyClass:
     # def __init__(self, value):
     #     # NOTE: This is an instance attribute!
     #     self.x = value
-    # def greet(self):
-    #     print("hello there")
 
-    # TODO!!!:
-    # def print(self):
-    #     print(self.x)
+    def greet(self):
+        print("hello there")
+
+    def print(self):
+        print(self.x)
 
 
 p = MyClass()
-# TODO:!!!
+p.greet()
+p.print()
+
 # p.print()
-print(p.x)
+# print(p.x)
 
 
 # x = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]

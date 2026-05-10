@@ -1,6 +1,8 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "instance.h"
+#include "extern.h"
 #include "runtime.h"
 
 Instance* instance_create(Class* cls) {
@@ -23,4 +25,16 @@ PyObject* instance_getAttribute(Instance* self, PyObject* attr) {
     PyObject* instanceAttr = dict_getItem(self->attrs, attr, false);
     if (instanceAttr != NULL) return instanceAttr;
     return class_getAttribute(self->class, attr);
+}
+
+void* instance_getMethod(Instance* instance, char* attrName) {
+    debugPrint("instance_getMethod(instance: %p, attr: %s)\n", instance, attrName);
+    for (int i = 0; i < instance->class->methodCount; i++) {
+        if (strcmp(instance->class->methods[i].name, attrName) == 0) {
+            return instance->class->methods[i].methodPtr;
+        }
+    }
+
+    printf("RUNTIME ERROR: Method \"%s\" not found.\n", attrName);
+    panic();
 }

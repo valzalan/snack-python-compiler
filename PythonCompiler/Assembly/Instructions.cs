@@ -19,6 +19,13 @@ public class Call : Instruction
     public Call(IRegister register) : base(AsmOp.Call, register)
     {
     }
+
+    [Uses]
+    public override IOperand? Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
 }
 
 public class Push : Instruction
