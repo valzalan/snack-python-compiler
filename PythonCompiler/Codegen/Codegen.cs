@@ -665,7 +665,14 @@ public class CodeGenerator
         else
         {
             LoadArguments(call.Arguments, call.ExpectedArgCount, call.IsVariadic);
-            Emit(new Call(call.FunctionName));
+            if (call.IsFunctionPointer)
+            {
+                Emit(new Call(call.FunctionPtr));
+            }
+            else
+            {
+                Emit(new Call(call.FunctionName));
+            }
         }
 
         if (!call.IsVoid)

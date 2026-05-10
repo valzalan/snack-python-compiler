@@ -38,17 +38,26 @@ public class Call : IrInstruction
     {
     }
 
+    public Call(IRegister functionPtr, IRegister? result = null) : base(IrOp.Call, result)
+    {
+        FunctionPtr = functionPtr;
+        IsFunctionPointer = true;
+        IsVoid = result == null;
+        FunctionName = "";
+    }
+
     public string FunctionName;
     public bool IsVoid;
     public bool IsVariadic;
+    public bool IsFunctionPointer;
+    public IRegister FunctionPtr;
     public List<IRegister> Arguments = [];
     public int ExpectedArgCount;
 
     public override string ToString()
     {
         var argStr = $"({string.Join(", ", Arguments)})";
-        return IsVoid ?
-            $"call {FunctionName}{argStr}" :
-            $"{Result} = call {FunctionName}{argStr}";
+        var opStr = IsFunctionPointer ? $"{FunctionPtr}{argStr}" : $"{FunctionName}{argStr}";
+        return IsVoid ? $"call {opStr}" : $"{Result} = call {opStr}";
     }
 }

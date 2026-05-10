@@ -16,11 +16,15 @@ public interface IRegister : IOperand
     public string Name { get; }
 }
 
+//TODO: Memory operands are defined by the square brackets!
+// So memoryOperand should be a generic, that can hold registers, labels, or compound stuff and it's job is to just print the [] with the value?
 public interface IMemoryOperand : IOperand
 {
     public int Size { get; }
 }
 
+//TODO: Operands should be pass by value structs!
+// Maybe this should be called something else
 public class MemoryAddress : IMemoryOperand
 {
     public MemoryAddress(Register register, int offset, int size)
@@ -44,14 +48,17 @@ public class MemoryAddress : IMemoryOperand
 
 public class Label : IOperand
 {
-    public Label(string name)
+    public Label(string name, bool address = false)
     {
         Name = name;
+        Address = address;
     }
 
     public string Name;
+    //TODO: TEMP until we figure out a better operand structure maybe?
+    public bool Address;
     
-    public override string ToString() => Name;
+    public override string ToString() => Address ? $"[{Name}]" : Name;
 }
 
 public abstract class ValueOperand : IOperand;

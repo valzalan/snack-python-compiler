@@ -15,6 +15,10 @@ public class Call : Instruction
     public Call(ExternFunction externFunction) : this(externFunction.Label)
     {
     }
+
+    public Call(IRegister register) : base(AsmOp.Call, register)
+    {
+    }
 }
 
 public class Push : Instruction

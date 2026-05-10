@@ -14,6 +14,7 @@ public enum IrOp
     Box,
     Unbox,
     Cast,
+    Address,
 
     //TODO: Maybe add type info and just have regular bin ops?
     Add,
