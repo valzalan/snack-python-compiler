@@ -102,7 +102,8 @@ public class IrBuilder
             Build(node);
         }
     }
-    
+
+    //TODO: Rename to BuildStatement?
     public void Build(Node node)
     {
         var target = node;
@@ -161,7 +162,7 @@ public class IrBuilder
     private void BuildClassDef(ClassDef classDef)
     {
         var name = new VirtualRegister(PyType.String);
-        var clsReg = new VirtualRegister(PyType.Unknown);
+        var clsReg = new VirtualRegister();
         Emit(new Box(name, classDef.Name));
         Emit(new Call(RuntimeFunctions.CreateClass, [name], clsReg));
 
@@ -186,9 +187,9 @@ public class IrBuilder
                 {
                     BuildClassFunction(cls, funcDef);
                     var funcName = cls.MethodNames[funcDef.Name];
-                    var funcReg = new VirtualRegister(PyType.Unknown);
+                    var funcReg = new VirtualRegister();
                     Emit(new Address(funcReg, new Label(funcName, true)));
-                    var funcNameReg = new VirtualRegister(PyType.Unknown);
+                    var funcNameReg = new VirtualRegister();
                     Emit(new Load(funcNameReg, funcDef.Name));
                     Emit(new Call(RuntimeFunctions.ClassAddMethod, [clsReg, funcNameReg, funcReg]));
                     break;
@@ -374,7 +375,7 @@ public class IrBuilder
         var loopVar = Scope.GetOrCreateVariable(name);
 
         var iterable = LoadNode(forNode.Iter);
-        var iterator = new VirtualRegister(PyType.Unknown);
+        var iterator = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.IteratorCreate, [iterable], iterator));
 
         Emit(new Br(testBlock));
@@ -386,7 +387,7 @@ public class IrBuilder
         CloseCurrentBlock();
 
         SetCurrentBlock(testBlock);
-        var item = new VirtualRegister(PyType.Unknown);
+        var item = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.IteratorNext, [iterator], item));
         Emit(new Store(loopVar, item, PyType.Unknown));
         Emit(new Brif(item, bodyBlock, endBLock));
@@ -540,7 +541,7 @@ public class IrBuilder
             var instance = LoadNode(attr.Value);
             var attrName = new VirtualRegister(PyType.String);
             Emit(new Load(attrName, attr.Attr.Value));
-            var funcReg = new VirtualRegister(PyType.Unknown);
+            var funcReg = new VirtualRegister();
             Emit(new Call(RuntimeFunctions.InstanceGetMethod, [instance, attrName], funcReg));
             var args = new List<IRegister>{instance};
             args.AddRange(LoadNodes(callNode.Args, true));
@@ -634,7 +635,7 @@ public class IrBuilder
 
     private IRegister LoadAttribute(Attribute attribute, IRegister? result = null)
     {
-        result ??= new VirtualRegister(PyType.Unknown);
+        result ??= new VirtualRegister();
         var target = LoadNode(attribute.Value);
         var attrName = LoadNode(attribute.Attr, null, true);
         Emit(new Call(RuntimeFunctions.GetAttribute, [target, attrName], result));
@@ -718,7 +719,7 @@ public class IrBuilder
 
     private IRegister LoadSubscript(Subscript subscript, IRegister? result = null)
     {
-        result ??= new VirtualRegister(PyType.Unknown);
+        result ??= new VirtualRegister();
 
         var target = LoadNode(subscript.Value, null, true);
         var index = LoadNode(subscript.Slice, null, true);

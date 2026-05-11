@@ -25,19 +25,12 @@ public class VirtualRegister : IRegister
     //TODO: Okay for the time being, but maybe shouldn't be global, but function local?
     private static int _virtualRegisterCount;
 
-    //TODO: Maybe virtual registers should have AsmType on them instead?
-    public VirtualRegister(PyType type)
+    //TODO: Maybe virtual registers should have AsmType on them instead? This really only matters currently if its a float
+    public VirtualRegister(PyType type = PyType.Unknown)
     {
         Id = _virtualRegisterCount++;
         Type = type;
-        if (Type == PyType.Float)
-        {
-            RegisterClass = RegisterClass.Xmm;
-        }
-        else
-        {
-            RegisterClass = RegisterClass.Gpr;
-        }
+        RegisterClass = type == PyType.Float ? RegisterClass.Xmm : RegisterClass.Gpr;
         Name = $"v{Id}";
     }
 
