@@ -146,6 +146,9 @@ public class IrBuilder
             case ClassDef classDef:
                 BuildClassDef(classDef);
                 break;
+            case Constant:
+                // Constant statements are ignored
+                break;
             default:
                 throw new NotImplementedException();
         }
