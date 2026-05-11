@@ -136,6 +136,7 @@ var +=
 const true
 else const false
 var true
+-0.0 false
 var elif true
 7
 9
