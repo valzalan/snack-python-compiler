@@ -1,3 +1,16 @@
+# def func():
+#     print("lololol")
+#
+# x = [1,2]
+# x.__setattr__("append", func)
+# # x.append = func
+# x.append(3)
+# print(x)
+
+# TODO:!!!
+# x = [1,2]
+# x.append(3)
+# print(x)
 
 # class MyClass:
 #     x = 9
@@ -19,7 +32,6 @@
 # p.print()
 # print(p.x)
 
-
 # TODO:!!!
 # x = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]
 # for i in x:
@@ -32,18 +44,15 @@
 # x = func(1,2,3,4,5,6,7,8,9,10)
 # print(x)
 
-# TODO:!!!
-# x = [1,2]
-# x.append(3)
-# print(x)
-
 # TODO: !!!
 # a = "loop"
 # print(a[1])
-
+# str = "stringy"
 # TODO: !!!
+# a = 0
 # b = "stringystring"[0]
-# print(b)
+x = "stringy"[2]
+print(x)
 
 
 # /////////// !Late binding! example ///////////

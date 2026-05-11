@@ -321,7 +321,7 @@ public class IrBuilder
             }
             case Subscript subscript:
             {
-                var container = Load(subscript.Value.GetName());
+                var container = LoadVariable(subscript.Value.GetName());
                 var index = LoadNode(subscript.Slice, null, true);
                 var item = LoadNode(node.Value, null, true);
                 Emit(new Call(RuntimeFunctions.SetItem, [container, index, item]));
@@ -329,7 +329,7 @@ public class IrBuilder
             }
             case Attribute attribute:
             {
-                var target = Load(attribute.Value.GetName());
+                var target = LoadVariable(attribute.Value.GetName());
                 var attrName = LoadNode(attribute.Attr, null, true);
                 var value = LoadNode(node.Value, null, true);
                 Emit(new Call(RuntimeFunctions.SetAttribute, [target, attrName, value]));
@@ -518,7 +518,7 @@ public class IrBuilder
             if (_definedClasses.TryGetValue(name.Id, out var classList))
             {
                 var cls = classList.Last();
-                var classReg = Load(cls.Variable.Name);
+                var classReg = LoadVariable(cls.Variable.Name);
                 Emit(new Call(RuntimeFunctions.CreateInstance, [classReg], result));
                 if (cls.HasInit)
                 {
@@ -586,8 +586,7 @@ public class IrBuilder
             switch (node)
             {
                 case Name name:
-                    var variable = Scope.GetVariable(name.Id);
-                    Emit(new Load(loadReg, variable, variable.Type));
+                    loadReg = LoadVariable(name.Id, loadReg);
                     break;
                 case AugAssign augAssign:
                     loadReg = LoadBinOp(augAssign.Operation, augAssign.Target, augAssign.Value, nodeType, loadReg);
@@ -721,9 +720,9 @@ public class IrBuilder
     {
         result ??= new VirtualRegister(PyType.Unknown);
 
-        var list = Load(subscript.Value.GetName());
+        var target = LoadNode(subscript.Value, null, true);
         var index = LoadNode(subscript.Slice, null, true);
-        Emit(new Call(RuntimeFunctions.GetItem, [list, index], result));
+        Emit(new Call(RuntimeFunctions.GetItem, [target, index], result));
 
         return result;
     }
@@ -1020,12 +1019,12 @@ public class IrBuilder
         return result;
     }
     
-    public VirtualRegister Load(string name)
+    public IRegister LoadVariable(string name, IRegister? result = null)
     {
         var variable = Scope.GetVariable(name);
-        var register = new VirtualRegister(variable.Type);
-        Emit(new Load(register, variable, variable.Type));
-        return register;
+        result ??= new VirtualRegister(variable.Type);
+        Emit(new Load(result, variable, variable.Type));
+        return result;
     }
     
     public Variable Store(Node node, string name)
@@ -1039,10 +1038,8 @@ public class IrBuilder
         }
         else if(node.TryGetNameValue(out var sourceName))
         {
-            var sourceVar = Scope.GetVariable(sourceName);
-            var reg = new VirtualRegister(type);
-            Emit(new Load(reg, sourceVar, sourceVar.Type));
-            Emit(new Store(variable, reg, sourceVar.Type));
+            var source = LoadVariable(sourceName);
+            Emit(new Store(variable, source, PyType.Unknown));
             //TODO: Handle if type changes
         }
         else

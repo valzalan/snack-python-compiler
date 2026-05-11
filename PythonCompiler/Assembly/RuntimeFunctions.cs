@@ -53,6 +53,7 @@ public static class RuntimeFunctions
     public static ExternFunction IteratorNext = new("_iterator_next", 1);
 
     // ?Dispatching operations?
+    //TODO: Maybe rename to subscript?
     public static ExternFunction GetItem = new("_getItem", 2);
     public static ExternFunction SetItem = new("_setItem", 3);
     public static ExternFunction SetAttribute = new("_setAttribute", 3);

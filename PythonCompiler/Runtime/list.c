@@ -2,8 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "list.h"
-#include "extern.h"
 #include "runtime.h"
+#include "util.h"
 
 PyList* list_create(int size, ...) {
     debugPrint("list_create(size: %d)\n", size)
@@ -28,24 +28,6 @@ void list_append(PyList* list, PyObject* item) {
     list->head = realloc(list->head, (list->size + 1) * sizeof(PyObject*));
     list->size++;
     list->head[list->size - 1] = item;
-}
-
-int convertToIndex(PyObject* obj, int size) {
-    debugPrint("convertToIndex(obj: %p, size: %d)\n", obj, size)
-    if (obj->type != INT) {
-        printf("RUNTIME ERROR: Index must be an integer!\n");
-        panic();
-    }
-    int index = obj->intValue;
-    if (index < 0) {
-        index = size + index;
-    }
-    if (index < 0 || index >= size) {
-        printf("RUNTIME ERROR: Index %d is out of bounds.\n", index);
-        panic();
-    }
-    debugPrint("result: %d\n", index);
-    return index;
 }
 
 void list_setItem(PyList* list, PyObject* indexObj, PyObject* item) {

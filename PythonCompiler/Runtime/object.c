@@ -6,6 +6,7 @@
 #include "runtime.h"
 #include "comparison.h"
 #include "extern.h"
+#include "util.h"
 
 PyObject* pyObject_create_int(int value) {
     debugPrint("pyObject_create_int(value: %d)\n", value);
@@ -60,6 +61,14 @@ PyObject* pyObject_str_multiply(PyObject* a, int n) {
         strcat(result->stringValue, a->stringValue);
     }
     return result;
+}
+
+PyObject* pyObject_str_charAt(PyObject* strObj, PyObject* indexObj) {
+    int index = convertToIndex(indexObj, strlen(strObj->stringValue));
+    char* charStr = malloc(sizeof(char) * 2);
+    charStr[0] = strObj->stringValue[index];
+    charStr[1] = '\0';
+    return pyObject_create_string(charStr);
 }
 
 PyObject* pyObject_add(PyObject* a, PyObject* b) {
