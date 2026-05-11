@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 #include "comparison.h"
-#include "pyType.h"
+#include "pytype.h"
 
 typedef struct PyObject {
     enum PyType type;

@@ -12,7 +12,7 @@ add_executable(Runtime main.c
         list.c
         list.h
         object.h
-        pyType.h
+        pytype.h
         iterator.c
         iterator.h
         range.c
