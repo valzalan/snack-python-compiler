@@ -19,6 +19,7 @@ public static class RuntimeFunctions
     public static ExternFunction BoxFloat = new("_pyObject_create_float", 1);
     public static ExternFunction BoxBool = new("_pyObject_create_bool", 1);
     public static ExternFunction BoxString = new("_pyObject_create_string", 1);
+    public static ExternFunction BoxPtr = new("_pyObject_create_ptr", 1);
     public static ExternFunction Unbox = new("_unbox", 1);
 
     // PyObject
@@ -53,7 +54,6 @@ public static class RuntimeFunctions
     public static ExternFunction IteratorNext = new("_iterator_next", 1);
 
     // ?Dispatching operations?
-    //TODO: Maybe rename to subscript?
     public static ExternFunction GetItem = new("_getItem", 2);
     public static ExternFunction SetItem = new("_setItem", 3);
     public static ExternFunction SetAttribute = new("_setAttribute", 3);
@@ -90,10 +90,10 @@ public static class RuntimeFunctions
 
     // Classes
     public static ExternFunction CreateClass = new("_class_create", 1);
-    public static ExternFunction ClassAddMethod = new("_class_addMethod", 3);
+    // public static ExternFunction ClassAddMethod = new("_class_addMethod", 3);
 
     public static ExternFunction CreateInstance = new("_instance_create", 1);
-    public static ExternFunction InstanceGetMethod = new("_instance_getMethod", 2);
+    // public static ExternFunction InstanceGetMethod = new("_instance_getMethod", 2);
 
     public static List<Label> GetAllLabels()
     {

@@ -76,7 +76,6 @@ void storePyObject(int id, PyObject* obj) {
     insert(objectMap, id, obj);
 }
 
-//TODO: Maybe rename to subscriptContainer, getSubscript? smth similar?
 PyObject* getItem(PyObject* container, PyObject* subscript) {
     debugPrint("getItem(container: %p, subscript: %p)\n", container, subscript);
     switch (container->type) {

@@ -13,6 +13,13 @@ public enum PyType
     Set,
     Tuple,
 
+    //TODO:?
+    // Pointer,
+
+    //TODO:?
+    // Method,
+    Function,
+
     // Statically unknown type
     // This means it is handled (allocated and dereferenced) by runtime?
     //TODO: Rename to Pointer maybe? Well not really, there needs to be a regular unknown type for statically unknowns.

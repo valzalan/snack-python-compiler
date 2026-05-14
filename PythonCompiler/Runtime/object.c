@@ -40,6 +40,15 @@ PyObject* pyObject_create_string(char* value) {
     return result;
 }
 
+PyObject* pyObject_create_ptr(void* value) {
+    debugPrint("pyObject_create_ptr(value: %p)\n", value);
+    PyObject* result = malloc(sizeof(PyObject));
+    result->type = FUNCTION;
+    result->ptrValue = value;
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
 PyObject* pyObject_str_concat(PyObject* a, PyObject* b) {
     if (a->type != STRING || b->type != STRING) {
         printf("RUNTIME ERROR: String concatenation requires both types to be strings!");

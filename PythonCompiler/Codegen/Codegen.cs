@@ -342,6 +342,10 @@ public class CodeGenerator
                 }
                 Emit(new Call(RuntimeFunctions.BoxString));
                 break;
+            case PyType.Function:
+                Emit(new Mov(Registers.RDI, ir.Operand1));
+                Emit(new Call(RuntimeFunctions.BoxPtr));
+                break;
             default:
                 throw new NotImplementedException();
         }

@@ -27,14 +27,14 @@ PyObject* instance_getAttribute(Instance* self, PyObject* attr) {
     return class_getAttribute(self->class, attr);
 }
 
-void* instance_getMethod(Instance* instance, char* attrName) {
-    debugPrint("instance_getMethod(instance: %p, attr: %s)\n", instance, attrName);
-    for (int i = 0; i < instance->class->methodCount; i++) {
-        if (strcmp(instance->class->methods[i].name, attrName) == 0) {
-            return instance->class->methods[i].methodPtr;
-        }
-    }
-
-    printf("RUNTIME ERROR: Method \"%s\" not found.\n", attrName);
-    panic();
-}
+// void* instance_getMethod(Instance* instance, char* attrName) {
+//     debugPrint("instance_getMethod(instance: %p, attr: %s)\n", instance, attrName);
+//     for (int i = 0; i < instance->class->methodCount; i++) {
+//         if (strcmp(instance->class->methods[i].name, attrName) == 0) {
+//             return instance->class->methods[i].methodPtr;
+//         }
+//     }
+//
+//     printf("RUNTIME ERROR: Method \"%s\" not found.\n", attrName);
+//     panic();
+// }

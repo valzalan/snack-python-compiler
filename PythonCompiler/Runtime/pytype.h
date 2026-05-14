@@ -16,9 +16,13 @@ enum PyType {
     SET,
     RANGE,
 
+    //TODO: This could actually be "type" type. print(type(MyClass) returns "type?
     CLASS,
     //TODO?????? Maybe this does not make sense?
     INSTANCE,
+
+    METHOD,
+    FUNCTION
 };
 
 #endif // PYTYPE_H

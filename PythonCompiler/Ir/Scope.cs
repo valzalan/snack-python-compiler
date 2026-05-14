@@ -9,6 +9,7 @@ public class Scope
 
     public Scope? OuterScope;
 
+    //TODO: Store "name bindings" instead of "variables"?
     private Dictionary<string, Variable> _variableBindings = [];
 
     public List<string> GetAllBindingNames()

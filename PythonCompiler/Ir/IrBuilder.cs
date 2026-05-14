@@ -187,11 +187,17 @@ public class IrBuilder
                 {
                     BuildClassFunction(cls, funcDef);
                     var funcName = cls.MethodNames[funcDef.Name];
+
+                    var attr = new VirtualRegister();
+                    Emit(new Box(attr, funcDef.Name));
+
                     var funcReg = new VirtualRegister();
                     Emit(new Address(funcReg, new Label(funcName, true)));
-                    var funcNameReg = new VirtualRegister();
-                    Emit(new Load(funcNameReg, funcDef.Name));
-                    Emit(new Call(RuntimeFunctions.ClassAddMethod, [clsReg, funcNameReg, funcReg]));
+
+                    var value = new VirtualRegister();
+                    Emit(new Box(value, funcReg, PyType.Function));
+
+                    Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
                     break;
                 }
                 case Assign assign:
@@ -539,10 +545,13 @@ public class IrBuilder
         else if (callNode.Func is Attribute attr)
         {
             var instance = LoadNode(attr.Value);
-            var attrName = new VirtualRegister(PyType.String);
-            Emit(new Load(attrName, attr.Attr.Value));
+            var attrName = LoadNode(attr.Attr, null, true);
+            var obj = new VirtualRegister();
+            Emit(new Call(RuntimeFunctions.GetAttribute, [instance, attrName], obj));
+
             var funcReg = new VirtualRegister();
-            Emit(new Call(RuntimeFunctions.InstanceGetMethod, [instance, attrName], funcReg));
+            Emit(new Unbox(funcReg, obj));
+
             var args = new List<IRegister>{instance};
             args.AddRange(LoadNodes(callNode.Args, true));
             Emit(new Call(funcReg, args));
@@ -587,6 +596,7 @@ public class IrBuilder
             switch (node)
             {
                 case Name name:
+                    //TODO: Names are not always variables!! They can be functions for example!
                     loadReg = LoadVariable(name.Id, loadReg);
                     break;
                 case AugAssign augAssign:

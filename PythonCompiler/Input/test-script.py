@@ -12,21 +12,38 @@
 # x.append(3)
 # print(x)
 
-# class MyClass:
-#     x = 9
-#     # def __init__(self, value):
-#     #     # NOTE: This is an instance attribute!
-#     #     self.x = value
-#
-#     def greet(self):
-#         print("hello there")
-#
-#     def print(self):
-#         print(self.x)
-#
-#
-# p = MyClass()
+class MyClass:
+    x = 9
+    def __init__(self, value):
+        self.x = value
+
+    def greet(self):
+        print("hello there")
+        print(self.x)
+
+def newGreet():
+    print("new greet")
+
+
+p = MyClass(8)
+p.greet()
+
+# Instance method reassign
+# p.greet = newGreet
+# Class method reassign
+# MyClass.greet = newGreet
 # p.greet()
+
+# x = 9
+#
+# print(type(x))
+# print(type(p))
+# print(type(MyClass))
+# print(type(p.greet))
+# print(type(newGreet))
+
+
+
 # p.print()
 
 # p.print()
@@ -51,8 +68,8 @@
 # TODO: !!!
 # a = 0
 # b = "stringystring"[0]
-x = "stringy"[2]
-print(x)
+# x = "stringy"[2]
+# print(x)
 
 
 # /////////// !Late binding! example ///////////

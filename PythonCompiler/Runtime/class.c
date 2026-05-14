@@ -26,11 +26,11 @@ PyObject* class_getAttribute(Class* cls, PyObject* attr) {
     return dict_getItem(cls->attrs, attr, true);
 }
 
-void class_addMethod(Class* cls, char* name, void* func) {
-    debugPrint("class_addMethod(cls: %p, name: %s, func: %p)\n", cls, name, func);
-    int index = cls->methodCount;
-    cls->methodCount++;
-    cls->methods = realloc(cls->methods, sizeof(MethodEntry) * cls->methodCount);
-    cls->methods[index].name = strdup(name);
-    cls->methods[index].methodPtr = func;
-}
+// void class_addMethod(Class* cls, char* name, void* func) {
+//     debugPrint("class_addMethod(cls: %p, name: %s, func: %p)\n", cls, name, func);
+//     int index = cls->methodCount;
+//     cls->methodCount++;
+//     cls->methods = realloc(cls->methods, sizeof(MethodEntry) * cls->methodCount);
+//     cls->methods[index].name = strdup(name);
+//     cls->methods[index].methodPtr = func;
+// }
