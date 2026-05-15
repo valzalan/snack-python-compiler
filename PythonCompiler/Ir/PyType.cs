@@ -19,6 +19,10 @@ public enum PyType
     //TODO:?
     // Method,
     Function,
+    Class,
+    Instance,
+    //TODO: ??
+    // Object,
 
     // Statically unknown type
     // This means it is handled (allocated and dereferenced) by runtime?

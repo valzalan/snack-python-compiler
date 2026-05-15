@@ -13,23 +13,24 @@
 # print(x)
 
 class MyClass:
-    x = 9
-    def __init__(self, value):
-        self.x = value
+    # x = 9
+    # def __init__(self, value):
+    #     self.x = value
 
     def greet(self):
         print("hello there")
-        print(self.x)
+        # print(self.x)
 
 def newGreet():
     print("new greet")
 
-
-p = MyClass(8)
+p = MyClass()
+p.greet()
+# Instance method reassign
+p.greet = newGreet
 p.greet()
 
-# Instance method reassign
-# p.greet = newGreet
+
 # Class method reassign
 # MyClass.greet = newGreet
 # p.greet()

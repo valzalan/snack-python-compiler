@@ -90,10 +90,7 @@ public static class RuntimeFunctions
 
     // Classes
     public static ExternFunction CreateClass = new("_class_create", 1);
-    // public static ExternFunction ClassAddMethod = new("_class_addMethod", 3);
-
     public static ExternFunction CreateInstance = new("_instance_create", 1);
-    // public static ExternFunction InstanceGetMethod = new("_instance_getMethod", 2);
 
     public static List<Label> GetAllLabels()
     {

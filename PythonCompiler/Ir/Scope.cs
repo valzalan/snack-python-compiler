@@ -12,6 +12,9 @@ public class Scope
     //TODO: Store "name bindings" instead of "variables"?
     private Dictionary<string, Variable> _variableBindings = [];
 
+    //TODO: Maybe
+    // private Dictionary<string, NameBinding> _bindings = [];
+
     public List<string> GetAllBindingNames()
     {
         return _variableBindings.Keys.ToList();

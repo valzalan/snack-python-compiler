@@ -139,10 +139,7 @@ public class IrBuilder
                 BuildReturn(ret);
                 break;
             case FunctionDef funcDef:
-                var func = new IrFunction(funcDef, Scope);
-                func.Build();
-                func.FinalizeCfg();
-                NestedFunctions.Add(func);
+                BuildFunctionDef(funcDef);
                 break;
             case ClassDef classDef:
                 BuildClassDef(classDef);
@@ -153,6 +150,23 @@ public class IrBuilder
             default:
                 throw new NotImplementedException();
         }
+    }
+
+    private void BuildFunctionDef(FunctionDef funcDef)
+    {
+        var func = new IrFunction(funcDef, Scope);
+        func.Build();
+        func.FinalizeCfg();
+        NestedFunctions.Add(func);
+
+        var funcReg = new VirtualRegister();
+        Emit(new Address(funcReg, new Label(func.Name, true)));
+
+        var objReg = new VirtualRegister();
+        Emit(new Box(objReg, funcReg, PyType.Function));
+
+        var funcVar = Scope.AddNewVariable(func.Name, PyType.Function);
+        Emit(new Store(funcVar, objReg, PyType.Unknown));
     }
 
     private Dictionary<string, List<Class>> _definedClasses = new();
@@ -166,7 +180,7 @@ public class IrBuilder
         Emit(new Box(name, classDef.Name));
         Emit(new Call(RuntimeFunctions.CreateClass, [name], clsReg));
 
-        var classVar = Scope.GetOrCreateVariable($"__class_{classDef.Name}");
+        var classVar = Scope.GetOrCreateVariable(classDef.Name, PyType.Class);
         Emit(new Store(classVar, clsReg, PyType.Unknown));
 
         var cls = new Class(classDef.Name, classVar, false);
