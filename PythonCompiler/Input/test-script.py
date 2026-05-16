@@ -18,12 +18,17 @@
 
 class MyBaseClass:
     a = 8
+    def greet(self):
+        print("MyBaseClass greet")
     # def __init__(self):
         # super().__init__()
         # self.a = 1
 
 class MyClass(MyBaseClass):
-    b = 0
+    pass
+    # b = 0
+    # def greet(self):
+    #     print("MyClass greet")
     # a = 9
 #     # def __init__(self):
 #     #     super().__init__()
@@ -31,7 +36,9 @@ class MyClass(MyBaseClass):
 #
 
 p = MyClass()
-print(p.a)
+p.greet()
+
+# print(p.a)
 
 
 # print("hello")

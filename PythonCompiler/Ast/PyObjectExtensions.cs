@@ -155,6 +155,8 @@ public static class PyObjectExtensions
                 return new Break();
             case "Continue":
                 return new Continue();
+            case "Pass":
+                return new Pass();
 
             // ImportNodes
 

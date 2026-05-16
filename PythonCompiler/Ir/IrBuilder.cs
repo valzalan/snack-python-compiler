@@ -236,6 +236,9 @@ public class IrBuilder
                     Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
                     break;
                 }
+                case Pass:
+                    // Do nothing
+                    break;
                 default:
                     throw new NotImplementedException();
             }
