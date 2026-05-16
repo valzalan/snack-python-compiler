@@ -25,7 +25,7 @@ PyList* list_create(int size, ...) {
 }
 
 Class* list_initClass() {
-    Class* cls = class_create("list");
+    Class* cls = class_create("list", NULL);
 
     PyObject* appendName = pyObject_create_string("append");
     PyObject* appendPtr = pyObject_create_ptr(list_append);

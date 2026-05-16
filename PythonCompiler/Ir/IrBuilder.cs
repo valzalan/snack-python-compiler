@@ -175,15 +175,28 @@ public class IrBuilder
     // that might make the whole thing too dynamic. we want to keep as much static as possible
     private void BuildClassDef(ClassDef classDef)
     {
-        var clsReg = new VirtualRegister();
-        var name = new VirtualRegister(PyType.String);
-        Emit(new Load(name, classDef.Name));
-        Emit(new Call(RuntimeFunctions.CreateClass, [name], clsReg));
-
         var classVar = Scope.GetOrCreateVariable(classDef.Name, PyType.Class);
+
+        var bases = new List<Class>();
+        foreach (var node in classDef.Bases)
+        {
+            bases.Add(_definedClasses[node.Id].Last());
+        }
+        var cls = new Class(classDef.Name, bases, classVar);
+
+        var nameReg = new VirtualRegister(PyType.String);
+        Emit(new Load(nameReg, classDef.Name));
+        var args = new List<IRegister>{nameReg};
+        if (cls.Bases.Count > 0)
+        {
+            args.Add(LoadVariable(cls.Bases[0].Name));
+        }
+
+        var clsReg = new VirtualRegister();
+        Emit(new Call(RuntimeFunctions.CreateClass, args, clsReg));
+
         Emit(new Store(classVar, clsReg, PyType.Unknown));
 
-        var cls = new Class(classDef.Name, classVar, false);
         if (!_definedClasses.ContainsKey(classDef.Name))
         {
             _definedClasses[classDef.Name] = [cls];

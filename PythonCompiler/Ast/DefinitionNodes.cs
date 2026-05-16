@@ -76,10 +76,12 @@ public class ClassDef : Node
     public ClassDef(PyObject pyObject)
     {
         Name = pyObject.GetAttr("name").ToNode().ToString();
+        Bases = pyObject.GetAttr("bases").ToNodeList<Name>();
         Body = pyObject.GetAttr("body").ToNodeList();
     }
 
     public string Name;
+    public List<Name> Bases;
     public List<Node> Body;
 }
 

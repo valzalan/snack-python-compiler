@@ -16,12 +16,60 @@
 # x.append(3)
 # print(x)
 
-s = {1}
-print(s)
-s.add(2)
-print(s)
-s.remove(1)
-print(s)
+class MyBaseClass:
+    a = 8
+    # def __init__(self):
+        # super().__init__()
+        # self.a = 1
+
+class MyClass(MyBaseClass):
+    b = 0
+    # a = 9
+#     # def __init__(self):
+#     #     super().__init__()
+#         # self.a = 2
+#
+
+p = MyClass()
+print(p.a)
+
+
+# print("hello")
+# print(p.__dict__)
+
+
+# print(p.cBaseA)
+# print(p.ca)
+# print(p.baseA)
+# print(p.a)
+
+# Multiple inheritance example:
+# class MyBaseClass:
+#     def __init__(self):
+#         super().__init__()
+#         self.baseA = 1
+#
+# class MyBaseClass2:
+#     def __init__(self):
+#         super().__init__()
+#         self.baseB = 2
+#
+# class MyClass(MyBaseClass, MyBaseClass2):
+#     def __init__(self):
+#         super().__init__()
+#         self.a = 3
+#
+# p = MyClass()
+# print(p.baseA)
+# print(p.baseB)
+# print(p.a)
+
+# s = {1}
+# print(s)
+# s.add(2)
+# print(s)
+# s.remove(1)
+# print(s)
 
 # print(type(x))
 # print(type(list))

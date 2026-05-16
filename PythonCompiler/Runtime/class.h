@@ -7,9 +7,11 @@ typedef struct Class {
     PyObject base;
     char* name;
     PyDict* attrs;
+    //TODO: Multiple inheritance
+    struct Class* parent;
 } Class;
 
-Class* class_create(char* name);
+Class* class_create(char* name, Class* parent);
 void class_setAttribute(Class* cls, PyObject* attr, PyObject* value);
 PyObject* class_getAttribute(Class* cls, PyObject* attr);
 

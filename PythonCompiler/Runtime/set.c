@@ -27,7 +27,7 @@ PySet* set_create(int argc, ...) {
 }
 
 Class* set_initClass() {
-    Class* cls = class_create("set");
+    Class* cls = class_create("set", NULL);
 
     PyObject* addName = pyObject_create_string("add");
     PyObject* addPtr = pyObject_create_ptr(set_add);
