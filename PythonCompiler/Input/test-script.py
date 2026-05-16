@@ -7,32 +7,71 @@
 # x.append(3)
 # print(x)
 
-# TODO:!!!
+# def func():
+#     print("func")
+
+
 # x = [1,2]
+# print(x)
 # x.append(3)
 # print(x)
 
-class MyClass:
-    # x = 9
-    # def __init__(self, value):
-    #     self.x = value
+s = {1}
+print(s)
+s.add(2)
+print(s)
+s.remove(1)
+print(s)
 
-    def greet(self):
-        print("hello there")
-        # print(self.x)
-
-def newGreet():
-    print("new greet")
-
-p = MyClass()
-p.greet()
-# Instance method reassign
-p.greet = newGreet
-p.greet()
+# print(type(x))
+# print(type(list))
 
 
-# Class method reassign
+# print(list.__dict__)
+# print(x.__dict__)
+# x.myattr = func
+# x.myattr()
+
+
+
+# TODO:!!!
+# x = [1,2]
+# #This returns the builtin method
+# list.__getattribute__(x, "append")
+# #This one also returns the builtin method
+# x.__getattribute__("append")
+# #THIS ONE ALSO????
+# app = object.__getattribute__(x, "append")
+# app(3)
+# # x.append(3)
+# print(x)
+
+# class MyClass:
+#     # x = 9
+#     # def __init__(self, value):
+#     #     self.x = value
+#
+#     def greet(self):
+#         print("hello there")
+#         # print(self.x)
+#
+# def newGreet(self):
+#     print("new greet")
+#
+# n = 2
+# x = type(n)
+# print(x)
+# print(type(x))
+
+# p = MyClass()
+# p.greet()
+# # Class method reassign
 # MyClass.greet = newGreet
+# p.greet()
+
+
+# Instance method reassign
+# p.greet = newGreet
 # p.greet()
 
 # x = 9

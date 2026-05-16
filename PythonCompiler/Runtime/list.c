@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "list.h"
+#include "class.h"
 #include "runtime.h"
 #include "util.h"
 
@@ -21,6 +22,16 @@ PyList* list_create(int size, ...) {
     va_end(args);
     debugPrint("result: %p\n", list);
     return list;
+}
+
+Class* list_initClass() {
+    Class* cls = class_create("list");
+
+    PyObject* appendName = pyObject_create_string("append");
+    PyObject* appendPtr = pyObject_create_ptr(list_append);
+    class_setAttribute(cls, appendName, appendPtr);
+
+    return cls;
 }
 
 void list_append(PyList* list, PyObject* item) {

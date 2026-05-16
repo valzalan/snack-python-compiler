@@ -653,10 +653,6 @@ public class CodeGenerator
         {"tuple", RuntimeFunctions.Tuple},
         {"set", RuntimeFunctions.Set},
         {"dict", RuntimeFunctions.Dict},
-
-        {"append", RuntimeFunctions.ListAppend},
-        {"add", RuntimeFunctions.SetAdd},
-        {"remove", RuntimeFunctions.SetRemove},
     };
 
     private void GenCall(Ir.Call call)
@@ -669,7 +665,7 @@ public class CodeGenerator
         else
         {
             LoadArguments(call.Arguments, call.ExpectedArgCount, call.IsVariadic);
-            if (call.IsFunctionPointer)
+            if (call.IsFunctionPtr)
             {
                 Emit(new Call(call.FunctionPtr));
             }

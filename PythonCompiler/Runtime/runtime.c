@@ -14,12 +14,18 @@
 
 Map* objectMap;
 
+Class* listClass;
+Class* setClass;
+
 // NOTE: It seems like this attribute is not needed anymore
 // __attribute__((force_align_arg_pointer))
 
 void startRuntime() {
     debugPrint("runtime.c:startRuntime\n");
     objectMap = calloc(1, sizeof(Map));
+
+    listClass = list_initClass();
+    setClass = set_initClass();
 }
 
 void stopRuntime() {
@@ -128,6 +134,10 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
             return class_getAttribute((Class*) target, attr);
         case INSTANCE:
             return instance_getAttribute((Instance*) target, attr);
+        case LIST:
+            return class_getAttribute(listClass, attr);
+        case SET:
+            return class_getAttribute(setClass, attr);
         default:
             printf("RUNTIME ERROR: NOT IMPLEMENTED!");
             panic();

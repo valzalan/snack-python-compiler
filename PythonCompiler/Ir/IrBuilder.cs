@@ -175,9 +175,9 @@ public class IrBuilder
     // that might make the whole thing too dynamic. we want to keep as much static as possible
     private void BuildClassDef(ClassDef classDef)
     {
-        var name = new VirtualRegister(PyType.String);
         var clsReg = new VirtualRegister();
-        Emit(new Box(name, classDef.Name));
+        var name = new VirtualRegister(PyType.String);
+        Emit(new Load(name, classDef.Name));
         Emit(new Call(RuntimeFunctions.CreateClass, [name], clsReg));
 
         var classVar = Scope.GetOrCreateVariable(classDef.Name, PyType.Class);
@@ -530,6 +530,8 @@ public class IrBuilder
 
     public IRegister BuildCall(Ast.Call callNode, IRegister? result = null)
     {
+        result ??= new VirtualRegister();
+
         //TODO: Need a way here to check what the name refers to dynamically.
         // Need to do some kind of dispatch?
         if (callNode.Func is Name name)
@@ -569,9 +571,6 @@ public class IrBuilder
             var args = new List<IRegister>{instance};
             args.AddRange(LoadNodes(callNode.Args, true));
             Emit(new Call(funcReg, args));
-            // var args = new List<IRegister>{LoadNode(attr.Value)};
-            // args.AddRange(LoadNodes(callNode.Args, true));
-            // Emit(new Call(attr.Attr.Value, args, result));
         }
 
         return result;
@@ -644,7 +643,7 @@ public class IrBuilder
                     loadReg = LoadSubscript(subscript, loadReg);
                     break;
                 case Ast.Call call:
-                    BuildCall(call, loadReg);
+                    loadReg = BuildCall(call, loadReg);
                     break;
                 case Attribute attr:
                     loadReg = LoadAttribute(attr);

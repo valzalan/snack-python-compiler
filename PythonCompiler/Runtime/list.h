@@ -1,6 +1,7 @@
 #ifndef LIST_H
 #define LIST_H
 
+#include "class.h"
 #include "iterable.h"
 #include "iterator.h"
 #include "object.h"
@@ -13,6 +14,7 @@ typedef struct PyList
 } PyList;
 
 PyList* list_create(int size, ...);
+Class* list_initClass();
 void list_append(PyList* list, PyObject* obj);
 PyObject* list_getItem(PyList* list, PyObject* index);
 void list_setItem(PyList* list, PyObject* index, PyObject* item);

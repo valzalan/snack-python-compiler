@@ -26,6 +26,20 @@ PySet* set_create(int argc, ...) {
     return set;
 }
 
+Class* set_initClass() {
+    Class* cls = class_create("set");
+
+    PyObject* addName = pyObject_create_string("add");
+    PyObject* addPtr = pyObject_create_ptr(set_add);
+    class_setAttribute(cls, addName, addPtr);
+
+    PyObject* removeName = pyObject_create_string("remove");
+    PyObject* removePtr = pyObject_create_ptr(set_remove);
+    class_setAttribute(cls, removeName, removePtr);
+
+    return cls;
+}
+
 //TODO: Optimize?
 PyObject* set_next(Iterator* iterator) {
     debugPrint("set_next(iterator: %p)\n", iterator);
