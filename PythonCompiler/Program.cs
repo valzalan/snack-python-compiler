@@ -107,6 +107,12 @@ public static class Program
             irFileContent += fn.GetIrFileContent();
         }
 
+        foreach (var fn in function.ClassFunctions)
+        {
+            fn.Print();
+            irFileContent += fn.GetIrFileContent();
+        }
+
         File.WriteAllText(irFilePath, irFileContent);
     }
 
