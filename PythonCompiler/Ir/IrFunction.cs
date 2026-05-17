@@ -54,7 +54,7 @@ public class IrFunction
             //TODO: THIS IS NOT FINE!
             var argReg = Registers.GetArgRegister(i, arg.Type.ToAsmType());
 
-            _irBuilder.Emit(new Store(variable, argReg, arg.Type));
+            _irBuilder.Emit(new Store(variable.Name, argReg, arg.Type));
         }
 
         _irBuilder.Build(_body);

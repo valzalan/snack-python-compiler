@@ -8,11 +8,15 @@ public static class RuntimeFunctions
     public static ExternFunction StopRuntime = new("_stopRuntime");
 
     // Variables
+    //TODO: WHAT IS THE POINT OF THESE?
     public static ExternFunction StorePyObject = new("_storePyObject", 2);
     public static ExternFunction SetPyObjectInt = new("_setPyObject_int", 2);
     public static ExternFunction SetPyObjectFloat = new("_setPyObject_float", 2);
     public static ExternFunction SetPyObjectBool = new("_setPyObject_bool", 2);
     public static ExternFunction SetPyObjectString = new("_setPyObject_string", 2);
+
+    public static ExternFunction SetGlobal = new("_setGlobal", 2);
+    public static ExternFunction GetGlobal = new("_getGlobal", 1);
 
     // Value boxing
     public static ExternFunction BoxInt = new("_pyObject_create_int", 1);
@@ -72,6 +76,7 @@ public static class RuntimeFunctions
     public static ExternFunction Tuple = new("_tuple", 1);
     public static ExternFunction Set = new("_set", 1);
     public static ExternFunction Dict = new("_dict", 1);
+    public static ExternFunction Super = new("_super", 2);
 
     // List
     public static ExternFunction CreateList = new("_list_create", true);

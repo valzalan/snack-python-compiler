@@ -39,3 +39,18 @@ public class Load : IrInstruction
         return $"{Result} = load {Operand1}, {Type.ToString().ToLower()}";
     }
 }
+
+public class LoadGlobal : IrInstruction
+{
+    public LoadGlobal(IRegister result, string name) : base(IrOp.Load, result)
+    {
+        Name = name;
+    }
+
+    public string Name;
+
+    public override string ToString()
+    {
+        return $"{Result} = loadglobal ${Name}";
+    }
+}

@@ -257,8 +257,14 @@ public class CodeGenerator
             case Load load:
                 GenLoad(load);
                 break;
+            case LoadGlobal loadGlobal:
+                GenLoadGlobal(loadGlobal);
+                break;
             case Store store:
                 GenStore(store);
+                break;
+            case StoreGlobal storeGlobal:
+                GenStoreGlobal(storeGlobal);
                 break;
             case Box box:
                 GenBox(box);
@@ -848,9 +854,17 @@ public class CodeGenerator
         }
     }
 
+    public void GenLoadGlobal(LoadGlobal ir)
+    {
+        var nameStr = AssemblyEmitter.GetOrCreateStaticStringData(ir.Name);
+        Emit(new Lea(Registers.RDI, nameStr));
+        Emit(new Call(RuntimeFunctions.GetGlobal));
+        Emit(new Mov(ir.Result, Registers.RAX));
+    }
+
     public void GenStore(Store store)
     {
-        var name = store.Variable.Name;
+        var name = store.Name;
         //TODO: Store size in variable?
         var slot = StackFrame.GetOrCreateLocal(name, 8);
 
@@ -866,12 +880,12 @@ public class CodeGenerator
                 {
                     Emit(new Movsd(Registers.Xmm0, store.Operand1));
                 }
-                Emit(new Mov(Registers.RDI, store.Variable.Id));
+                // Emit(new Mov(Registers.RDI, store.Variable.Id));
                 Emit(new Call(RuntimeFunctions.SetPyObjectFloat));
                 Emit(new Mov(slot, Registers.RAX));
                 break;
             case PyType.Boolean:
-                Emit(new Mov(Registers.RDI, store.Variable.Id));
+                // Emit(new Mov(Registers.RDI, store.Variable.Id));
                 Emit(new Mov(Registers.RSI, store.Operand1));
                 Emit(new Call(RuntimeFunctions.SetPyObjectBool));
                 Emit(new Mov(slot, Registers.RAX));
@@ -886,7 +900,7 @@ public class CodeGenerator
                 {
                     Emit(new Mov(Registers.RSI, store.Operand1));
                 }
-                Emit(new Mov(Registers.RDI, store.Variable.Id));
+                // Emit(new Mov(Registers.RDI, store.Variable.Id));
                 Emit(new Call(RuntimeFunctions.SetPyObjectString));
                 Emit(new Mov(slot, Registers.RAX));
                 break;
@@ -898,7 +912,7 @@ public class CodeGenerator
                 // Emit(new Call(ExternLabels.StorePyObject));
                 break;
             case PyType.Int:
-                Emit(new Mov(Registers.RDI, store.Variable.Id));
+                // Emit(new Mov(Registers.RDI, store.Variable.Id));
                 Emit(new Mov(Registers.RSI, store.Operand1));
                 Emit(new Call(RuntimeFunctions.SetPyObjectInt));
                 Emit(new Mov(slot, Registers.RAX));
@@ -907,7 +921,7 @@ public class CodeGenerator
             case PyType.List:
             case PyType.Set:
                 //TODO: Maybe this is actually the default case, but keep the exception for now so we can check
-                Emit(new Mov(Registers.RDI, store.Variable.Id));
+                // Emit(new Mov(Registers.RDI, store.Variable.Id));
                 Emit(new Mov(Registers.RSI, store.Operand1));
                 Emit(new Call(RuntimeFunctions.StorePyObject));
                 Emit(new Mov(slot, store.Operand1));
@@ -915,5 +929,13 @@ public class CodeGenerator
             default:
                 throw new NotImplementedException();
         }
+    }
+
+    public void GenStoreGlobal(StoreGlobal ir)
+    {
+        var nameStr = AssemblyEmitter.GetOrCreateStaticStringData(ir.Name);
+        Emit(new Lea(Registers.RDI, nameStr));
+        Emit(new Mov(Registers.RSI, ir.Operand1));
+        Emit(new Call(RuntimeFunctions.SetGlobal));
     }
 }

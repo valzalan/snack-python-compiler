@@ -166,7 +166,8 @@ public class IrBuilder
         Emit(new Box(objReg, funcReg, PyType.Function));
 
         var funcVar = Scope.AddNewVariable(func.Name, PyType.Function);
-        Emit(new Store(funcVar, objReg, PyType.Unknown));
+        // Emit(new StoreGlobal(funcVar.Name, objReg));
+        Emit(new Store(funcVar.Name, objReg, PyType.Unknown));
     }
 
     private Dictionary<string, List<Class>> _definedClasses = new();
@@ -186,6 +187,7 @@ public class IrBuilder
 
         var nameReg = new VirtualRegister(PyType.String);
         Emit(new Load(nameReg, classDef.Name));
+
         var args = new List<IRegister>{nameReg};
         if (cls.Bases.Count > 0)
         {
@@ -195,7 +197,8 @@ public class IrBuilder
         var clsReg = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.CreateClass, args, clsReg));
 
-        Emit(new Store(classVar, clsReg, PyType.Unknown));
+        // Emit(new StoreGlobal(classVar.Name, clsReg));
+        Emit(new Store(classVar.Name, clsReg, PyType.Unknown));
 
         if (!_definedClasses.ContainsKey(classDef.Name))
         {
@@ -286,7 +289,7 @@ public class IrBuilder
         {
             _hasNonVoidReturn = true;
             var value = LoadNode(ret.Value, null, true);
-            Emit(new Store(_returnVar, value, PyType.Unknown));
+            Emit(new Store(_returnVar.Name, value, PyType.Unknown));
         }
 
         Emit(new Br(_exitBlock));
@@ -381,12 +384,12 @@ public class IrBuilder
     {
         var type = node.GetNodeType(Scope);
         var name = node.Target.GetName();
-        var reg = new VirtualRegister(type);
+
+        var reg = LoadBinOp(node.Operation, node.Target, node.Value, type);
         
-        LoadBinOp(node.Operation, node.Target, node.Value, type, reg);
-        
-        var variable = Scope.GetOrCreateVariable(name, type);
-        Emit(new Store(variable, reg, type));
+        Scope.GetOrCreateVariable(name, type);
+        Emit(new Store(name, reg, type));
+        // Emit(new StoreGlobal(name, reg));
     }
 
     public void BuildForLoop(For forNode)
@@ -425,7 +428,8 @@ public class IrBuilder
         SetCurrentBlock(testBlock);
         var item = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.IteratorNext, [iterator], item));
-        Emit(new Store(loopVar, item, PyType.Unknown));
+        Emit(new Store(loopVar.Name, item, PyType.Unknown));
+        // Emit(new StoreGlobal(loopVar.Name, item));
         Emit(new Brif(item, bodyBlock, endBLock));
         CloseCurrentBlock();
 
@@ -889,6 +893,8 @@ public class IrBuilder
 
     public IRegister LoadBinOp(BinaryOperator binOp, Node leftNode, Node rightNode, PyType resultType, IRegister? result = null)
     {
+        result ??= new VirtualRegister(resultType);
+
         var isUnknown = resultType == PyType.Unknown;
         var isFloat = resultType == PyType.Float;
 
@@ -898,8 +904,6 @@ public class IrBuilder
         var boxRight = isUnknown && rightType != PyType.Unknown;
 
         var isDiv = binOp is BinaryOperators.Div;
-
-        if (result == null) result = new VirtualRegister(resultType);
 
         var leftReg = LoadNode(leftNode, null, boxLeft);
         // For division, we convert any int values to floats
@@ -1062,7 +1066,8 @@ public class IrBuilder
     public IRegister LoadVariable(string name, IRegister? result = null)
     {
         var variable = Scope.GetVariable(name);
-        result ??= new VirtualRegister(variable.Type);
+        result ??= new VirtualRegister();
+        // Emit(new LoadGlobal(result, name));
         Emit(new Load(result, variable, variable.Type));
         return result;
     }
@@ -1072,20 +1077,26 @@ public class IrBuilder
         var type = node.GetNodeType(Scope);
         var variable = Scope.GetOrCreateVariable(name, type);
         
-        if (node.TryComputeValue(out var value, out _))
+        if (node.TryComputeValue(out var value, out type))
         {
-            Emit(new Store(variable, value, type));
+            // var reg = new VirtualRegister();
+            // Emit(new Box(reg, value, type));
+            // Emit(new StoreGlobal(variable.Name, reg));
+
+            Emit(new Store(variable.Name, value, type));
         }
         else if(node.TryGetNameValue(out var sourceName))
         {
             var source = LoadVariable(sourceName);
-            Emit(new Store(variable, source, PyType.Unknown));
+            // Emit(new StoreGlobal(variable.Name, source));
+            Emit(new Store(variable.Name, source, PyType.Unknown));
             //TODO: Handle if type changes
         }
         else
         {
             var dest = LoadNode(node);
-            Emit(new Store(variable, dest, type));
+            // Emit(new StoreGlobal(variable.Name, dest));
+            Emit(new Store(variable.Name, dest, type));
         }
 
         return variable;

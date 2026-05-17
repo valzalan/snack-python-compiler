@@ -16,27 +16,52 @@
 # x.append(3)
 # print(x)
 
-class MyBaseClass:
-    a = 8
-    def greet(self):
-        print("MyBaseClass greet")
-    # def __init__(self):
-        # super().__init__()
-        # self.a = 1
+def func():
+    print("func")
+    # print(globals())
+    # It has to be .data because we need the address here!
+    # Can it be stack walking? yes it can they can live on the stack,
+    # But if they live on the stack, how do we tell if it has a value or not and we need to crash?
+    # we can put 0 on the stack as well it doesn't need to be .data
+    # Storing them in .data might actually make sense, but do it on the stack now so we get some more xp points
 
-class MyClass(MyBaseClass):
-    pass
-    # b = 0
-    # def greet(self):
-    #     print("MyClass greet")
-    # a = 9
-#     # def __init__(self):
-#     #     super().__init__()
-#         # self.a = 2
+    # So we check if it's 0, and if it's 0 we emit a call to an error handler with this message maybe? NameError: name 'x' is not defined
+    # WHAT IF, we just go the lazy route now, and jest fetch them from the globals dict, call it a day, optimize it later?
+    # We already call a bunch of runtime functions for variables, shouldn't make much of a difference
+    print(x)
+
+print("main")
+# print(x)
+# func()
+x = 5
+func()
+
+x = 8
+func()
+# print(globals())
+
+
+# TODO: After we implement globals:
+# class MyBaseClass:
+#     def __init__(self):
+#         # super().__init__()
+#         self.a = 1
 #
-
-p = MyClass()
-p.greet()
+# class MyClass(MyBaseClass):
+#     def __init__(self):
+#         print("MyClass__init__")
+#         print(globals())
+#         print(locals())
+#         super(MyClass, self).__init__()
+#         self.b = 2
+#
+# p = MyClass()
+# print("top level script")
+# print(globals())
+# print(locals())
+#
+# print(p.a)
+# print(p.b)
 
 # print(p.a)
 

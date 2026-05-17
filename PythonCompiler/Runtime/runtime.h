@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include "dict.h"
+#include "instance.h"
 #include "list.h"
 #include "object.h"
 #include "set.h"
@@ -14,11 +15,17 @@
 void startRuntime();
 void stopRuntime();
 
+void setGlobal(char* name, PyObject* obj);
+PyObject* getGlobal(char* name);
+
+//TODO: Might remove
 void storePyObject(int id, PyObject* obj);
 PyObject* setPyObject_int(int id, int value);
 PyObject* setPyObject_float(int id, double value);
 PyObject* setPyObject_bool(int id, bool value);
 PyObject* setPyObject_string(int id, char* value);
+
+
 uint64_t unbox(PyObject* obj);
 
 PyObject* getItem(PyObject* container, PyObject* subscript);
@@ -43,5 +50,6 @@ PyObject* sum(Iterable* iterable);
 PyTuple* tuple(Iterable* iterable);
 PySet* set(Iterable* iterable);
 PyDict* dict(Iterable* iterable);
+Class* super(Class* cls, Instance* self);
 
 #endif //RUNTIME_H
