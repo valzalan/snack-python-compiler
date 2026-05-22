@@ -870,6 +870,11 @@ public class CodeGenerator
 
         switch (store.Type)
         {
+            case PyType.Int:
+                Emit(new Mov(Registers.RDI, store.Operand1));
+                Emit(new Call(RuntimeFunctions.BoxInt));
+                Emit(new Mov(slot, Registers.RAX));
+                break;
             case PyType.Float:
                 if (store.Operand1 is ValueOperand<double> floatImm)
                 {
@@ -880,50 +885,32 @@ public class CodeGenerator
                 {
                     Emit(new Movsd(Registers.Xmm0, store.Operand1));
                 }
-                // Emit(new Mov(Registers.RDI, store.Variable.Id));
-                Emit(new Call(RuntimeFunctions.SetPyObjectFloat));
+                Emit(new Call(RuntimeFunctions.BoxFloat));
                 Emit(new Mov(slot, Registers.RAX));
                 break;
             case PyType.Boolean:
-                // Emit(new Mov(Registers.RDI, store.Variable.Id));
-                Emit(new Mov(Registers.RSI, store.Operand1));
-                Emit(new Call(RuntimeFunctions.SetPyObjectBool));
+                Emit(new Mov(Registers.RDI, store.Operand1));
+                Emit(new Call(RuntimeFunctions.BoxBool));
                 Emit(new Mov(slot, Registers.RAX));
                 break;
             case PyType.String:
                 if (store.Operand1 is ValueOperand<string> strImm)
                 {
                     var strData = AssemblyEmitter.GetOrCreateStaticStringData(strImm.Value);
-                    Emit(new Lea(Registers.RSI, strData));
+                    Emit(new Lea(Registers.RDI, strData));
                 }
                 else
                 {
-                    Emit(new Mov(Registers.RSI, store.Operand1));
+                    Emit(new Mov(Registers.RDI, store.Operand1));
                 }
-                // Emit(new Mov(Registers.RDI, store.Variable.Id));
-                Emit(new Call(RuntimeFunctions.SetPyObjectString));
+                Emit(new Call(RuntimeFunctions.BoxString));
                 Emit(new Mov(slot, Registers.RAX));
                 break;
             case PyType.Unknown:
-                Emit(new Mov(slot, store.Operand1));
-                // Emit(new Mov(Registers.RDI, store.Operand1));
-                // Emit(new Mov(Registers.RSI, store.Variable.Id));
-                //TODO: Is this really needed? probably
-                // Emit(new Call(ExternLabels.StorePyObject));
-                break;
-            case PyType.Int:
-                // Emit(new Mov(Registers.RDI, store.Variable.Id));
-                Emit(new Mov(Registers.RSI, store.Operand1));
-                Emit(new Call(RuntimeFunctions.SetPyObjectInt));
-                Emit(new Mov(slot, Registers.RAX));
-                break;
             case PyType.Dict:
             case PyType.List:
             case PyType.Set:
                 //TODO: Maybe this is actually the default case, but keep the exception for now so we can check
-                // Emit(new Mov(Registers.RDI, store.Variable.Id));
-                Emit(new Mov(Registers.RSI, store.Operand1));
-                Emit(new Call(RuntimeFunctions.StorePyObject));
                 Emit(new Mov(slot, store.Operand1));
                 break;
             default:

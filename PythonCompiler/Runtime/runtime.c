@@ -13,6 +13,7 @@
 #include "tuple.h"
 
 //TODO: Was objectMap actually the globals dict all along? i think so, just with ids instead of names
+// Also this is not used currently.
 Map* objectMap;
 
 //TODO:?
@@ -56,50 +57,6 @@ void setGlobal(char* name, PyObject* obj) {
 PyObject* getGlobal(char* name) {
     PyObject* nameObj = pyObject_create_string(name);
     return dict_getItem(globals, nameObj, true);
-}
-
-PyObject* getOrCreatePyObject(int id) {
-    PyObject* obj = get(objectMap, id);
-    if (obj == NULL) {
-        obj = malloc(sizeof(PyObject));
-        insert(objectMap, id, obj);
-    }
-    return obj;
-}
-
-PyObject* setPyObject_int(int id, int value) {
-    PyObject* obj = getOrCreatePyObject(id);
-    obj->type = INT;
-    obj->intValue = value;
-    return obj;
-}
-
-PyObject* setPyObject_float(int id, double value) {
-    PyObject* obj = getOrCreatePyObject(id);
-    obj->type = FLOAT;
-    obj->floatValue = value;
-    return obj;
-}
-
-PyObject* setPyObject_bool(int id, bool value) {
-    PyObject* obj = getOrCreatePyObject(id);
-    obj->type = BOOL;
-    // Clearing, because setting boolValue only sets the lowest 1 byte
-    obj->rawBits = 0;
-    obj->boolValue = value;
-    return obj;
-}
-
-PyObject* setPyObject_string(int id, char* value) {
-    PyObject* obj = getOrCreatePyObject(id);
-    obj->type = STRING;
-    obj->stringValue = value;
-    return obj;
-}
-
-void storePyObject(int id, PyObject* obj) {
-    debugPrint("storePyObject(id: %d, obj: %p)\n", id, obj);
-    insert(objectMap, id, obj);
 }
 
 PyObject* getItem(PyObject* container, PyObject* subscript) {

@@ -7,14 +7,6 @@ public static class RuntimeFunctions
     public static ExternFunction StartRuntime = new("_startRuntime");
     public static ExternFunction StopRuntime = new("_stopRuntime");
 
-    // Variables
-    //TODO: WHAT IS THE POINT OF THESE?
-    public static ExternFunction StorePyObject = new("_storePyObject", 2);
-    public static ExternFunction SetPyObjectInt = new("_setPyObject_int", 2);
-    public static ExternFunction SetPyObjectFloat = new("_setPyObject_float", 2);
-    public static ExternFunction SetPyObjectBool = new("_setPyObject_bool", 2);
-    public static ExternFunction SetPyObjectString = new("_setPyObject_string", 2);
-
     public static ExternFunction SetGlobal = new("_setGlobal", 2);
     public static ExternFunction GetGlobal = new("_getGlobal", 1);
 
