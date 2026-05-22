@@ -4,20 +4,29 @@ namespace PythonCompiler.Assembly;
 
 public class Subroutine
 {
-    public Subroutine(string name, List<Instruction> instructions, StackFrame stackFrame)
+    public Subroutine(string name, List<Instruction> instructions, StackFrame stackFrame, bool isMain = false)
     {
         Label = new Label(name);
         _stackFrame = stackFrame;
+        Instructions = instructions;
+        IsMain = isMain;
+    }
 
+    public void BuildStackFrame()
+    {
         _stackFrame.CalculateOffsets();
 
-        Instructions.AddRange(CreatePrologue());
-        Instructions.AddRange(instructions);
-        Instructions.AddRange(CreateEpilogue());
+        var newInstructions = new List<Instruction>();
+        newInstructions.AddRange(CreatePrologue());
+        newInstructions.AddRange(Instructions);
+        newInstructions.AddRange(CreateEpilogue());
+
+        Instructions = newInstructions;
     }
 
     public Label Label;
-    public List<Instruction> Instructions = [];
+    public List<Instruction> Instructions;
+    public bool IsMain;
     private StackFrame _stackFrame;
 
     //TODO: This should be done in codegen instead?
@@ -39,6 +48,7 @@ public class Subroutine
     private List<Instruction> CreateEpilogue()
     {
         var result = new List<Instruction>();
+        if (IsMain) result.Add(new Mov(Registers.RAX, 0));
         if (_stackFrame.HasUsedCalleeSaveRegisters())
         {
             result.Add(new Add(Registers.RSP, _stackFrame.GetFrameSize()));

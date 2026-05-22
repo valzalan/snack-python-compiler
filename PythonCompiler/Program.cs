@@ -50,7 +50,10 @@ public static class Program
         // instructions.Insert(index, new Call(AssemblyEmitter.StopRuntimeLabel));
         // instructions.Insert(instructions.Count - 1, new Mov(Registers.RAX, 0));
 
-        var mainSubroutine = GenerateSubroutine(mainFunction);
+        var mainSubroutine = CreateSubroutine(mainFunction);
+        mainSubroutine.IsMain = true;
+        mainSubroutine.BuildStackFrame();
+
         var funcSubroutines = GetAllSubroutines(mainFunction);
 
         var assemblyFileContent = AssemblyEmitter.GenerateAssemblyFileContent(mainSubroutine, funcSubroutines);
@@ -65,14 +68,16 @@ public static class Program
         var result = new List<Subroutine>();
         foreach (var func in function.NestedFunctions)
         {
-            var subroutine = GenerateSubroutine(func);
+            var subroutine = CreateSubroutine(func);
+            subroutine.BuildStackFrame();
             result.Add(subroutine);
             result.AddRange(GetAllSubroutines(func));
         }
 
         foreach (var func in function.ClassFunctions)
         {
-            var subroutine = GenerateSubroutine(func);
+            var subroutine = CreateSubroutine(func);
+            subroutine.BuildStackFrame();
             result.Add(subroutine);
             result.AddRange(GetAllSubroutines(func));
         }
@@ -80,7 +85,7 @@ public static class Program
         return result;
     }
 
-    private static Subroutine GenerateSubroutine(IrFunction function)
+    private static Subroutine CreateSubroutine(IrFunction function)
     {
         var codegen = new CodeGenerator();
         codegen.Lower(function);
