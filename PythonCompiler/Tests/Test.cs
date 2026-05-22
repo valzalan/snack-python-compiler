@@ -32,45 +32,77 @@ public class Test
         {
             StartInfo = startInfo,
         };
+
         Console.WriteLine("Starting test process.");
         process.Start();
-        
+        process.WaitForExit();
+
+        var outputLines = new List<string>();
+
+        while (!process.StandardOutput.EndOfStream)
+        {
+            var line = process.StandardOutput.ReadLine();
+            if (line != null) outputLines.Add(line);
+        }
+
+        Console.WriteLine("Test process finished.");
+
         var testCount = referenceList.Length;
         var passed = 0;
         var failed = 0;
-        
-        var i = 0;
-        while (!process.StandardOutput.EndOfStream)
-        {
-            var result = process.StandardOutput.ReadLine();
-            if (result != null)
-            {
-                if (result != referenceList[i])
-                {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.WriteLine($"TEST FAILED: (Output: {result}, Reference: {referenceList[i]})");
-                    failed++;
-                }
-                else
-                {
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine($"TEST PASSED: (Output: {result}, Reference: {referenceList[i]})");
-                    passed++;
-                }
 
-                Console.ForegroundColor = ConsoleColor.White;
-                i++;
+        for (var i = 0; i < testCount; i++)
+        {
+            if (i >= outputLines.Count)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"TEST FAILED: Process terminated early. Expected: '{referenceList[i]}'");
+                failed++;
+                continue;
+            }
+
+            var result = outputLines[i];
+
+            if (result != referenceList[i])
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"TEST FAILED: (Output: {result}, Reference: {referenceList[i]})");
+                failed++;
+            }
+            else
+            {
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine($"TEST PASSED: (Output: {result}, Reference: {referenceList[i]})");
+                passed++;
             }
         }
-        process.WaitForExit();
-        Console.WriteLine("Test process finished.");
-        
-        failed += testCount - i;
+
+        Console.ForegroundColor = ConsoleColor.White;
         Console.WriteLine("------------------------------");
         Console.WriteLine($"Total number of tests: {testCount}");
         Console.WriteLine($"Passed: {passed}");
         Console.WriteLine($"Failed: {failed}");
         Console.WriteLine("------------------------------");
+
+        if (process.ExitCode != 0)
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+
+            Console.WriteLine($"CRASH: Process exited abnormally with Exit Code: {process.ExitCode}");
+
+            if (process.ExitCode == 139)
+            {
+                Console.WriteLine("139: Segmentation Fault (SIGSEGV)");
+            }
+            else if (process.ExitCode == 135)
+            {
+                Console.WriteLine("135: Bus Error (bad memory access) (SIGBUS)");
+            }
+            else if (process.ExitCode == 134)
+            {
+                Console.WriteLine("134: Process Aborted (SIGABRT)");
+            }
+        }
     }
 
     public static void AssembleTest()

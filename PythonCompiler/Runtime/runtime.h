@@ -9,7 +9,10 @@
 #include "set.h"
 #include "tuple.h"
 
+#ifndef DEBUG
 #define DEBUG false
+#endif
+
 #define debugPrint(...) if(DEBUG) printf(__VA_ARGS__);
 
 void startRuntime();

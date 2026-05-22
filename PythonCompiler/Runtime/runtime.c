@@ -26,6 +26,10 @@ Class* setClass;
 
 void startRuntime() {
     debugPrint("runtime.c:startRuntime\n");
+
+    // NOTE: This is only needed for running tests!
+    setvbuf(stdout, NULL, _IONBF, 0);
+
     // objectMap = calloc(1, sizeof(Map));
 
     globals = dict_create(0);
