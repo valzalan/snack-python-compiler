@@ -6,7 +6,7 @@ namespace PythonCompiler.Ir;
 //TODO: From cranelift: When entering a function, the incoming function parameters are passed as arguments to the entry BB's parameters.
 public class IrFunction
 {
-    public IrFunction(string name, List<Ast.Arg> arguments, List<Node> body, Scope? outerScope = null)
+    public IrFunction(string name, List<Ast.Arg> arguments, List<Node> body, Scope? enclosingScope = null)
     {
         Name = name;
         foreach (var arg in arguments)
@@ -14,11 +14,11 @@ public class IrFunction
             Arguments.Add(new Arg(arg.Name, PyType.Unknown));
         }
         _body = body;
-        _irBuilder = new IrBuilder(outerScope);
+        _irBuilder = new IrBuilder(enclosingScope);
         Scope = _irBuilder.Scope;
     }
 
-    public IrFunction(string name, List<Node> body, Scope? outerScope = null) : this(name, [], body, outerScope)
+    public IrFunction(string name, List<Node> body, Scope? enclosingScope = null) : this(name, [], body, enclosingScope)
     {
     }
 

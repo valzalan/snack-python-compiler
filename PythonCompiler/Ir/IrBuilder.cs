@@ -11,10 +11,10 @@ namespace PythonCompiler.Ir;
 
 public class IrBuilder
 {
-    public IrBuilder(Scope? outerScope = null)
+    public IrBuilder(Scope? enclosingScope = null)
     {
         Context = new IrContext();
-        Scope = new Scope(outerScope);
+        Scope = new Scope(enclosingScope);
 
         var entryBlock = new BasicBlock();
         _returnVar = Scope.CreateNewLocal("__ret", PyType.Int);
@@ -147,9 +147,10 @@ public class IrBuilder
             case Constant:
                 // Constant statements are ignored
                 break;
-            case Global global:
-                BuildGlobal(global);
-                break;
+            //TODO: We have to do this before IR gen
+            // case Global global:
+            //     BuildGlobal(global);
+            //     break;
             default:
                 throw new NotImplementedException();
         }
@@ -165,6 +166,7 @@ public class IrBuilder
         {
             //TODO: What if the global already exists???
             //TODO: What if we have a local with the same name? That would be returned in later calls!
+            //TODO: This just doesn't work at all rn
             Scope.CreateNewGlobal(name);
         }
     }

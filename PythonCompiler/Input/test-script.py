@@ -15,14 +15,12 @@
 # func()
 # print(x, y)
 
-# TODO: This does not work!
 x = 1
 y = 2
 def func():
-    # global x, y
+    global x, y
     x = 7
     y = 5
-
 
 print(x, y)
 func()
