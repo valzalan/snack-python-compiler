@@ -26,10 +26,10 @@ Class* setClass;
 // __attribute__((force_align_arg_pointer))
 
 void startRuntime() {
-    debugPrint("runtime.c:startRuntime\n");
-
     // NOTE: This is only needed for running tests!
     setvbuf(stdout, NULL, _IONBF, 0);
+
+    debugPrint("runtime.c:startRuntime\n");
 
     // objectMap = calloc(1, sizeof(Map));
 
@@ -49,11 +49,15 @@ uint64_t unbox(PyObject* obj) {
     return obj->rawBits;
 }
 
+//TODO: Use ids instead of strings!
+//TODO: Use an explicit int dict instead of PyDict?
 void setGlobal(char* name, PyObject* obj) {
     PyObject* nameObj = pyObject_create_string(name);
     dict_setItem(globals, nameObj, obj);
 }
 
+//TODO: Use ids instead of strings!
+//TODO: Use an explicit int dict instead of PyDict?
 PyObject* getGlobal(char* name) {
     PyObject* nameObj = pyObject_create_string(name);
     return dict_getItem(globals, nameObj, true);

@@ -50,11 +50,11 @@ public class IrFunction
         for(var i = 0; i < Arguments.Count; i++)
         {
             var arg = Arguments[i];
-            var variable = _irBuilder.Scope.GetOrCreateBinding(arg.Name, arg.Type);
-            //TODO: THIS IS NOT FINE!
+            var binding = _irBuilder.Scope.AddNewLocal(arg.Name, arg.Type);
+            //TODO: THIS IS NOT FINE?
             var argReg = Registers.GetArgRegister(i, arg.Type.ToAsmType());
 
-            _irBuilder.Emit(new Store(variable.Name, argReg, arg.Type));
+            _irBuilder.Emit(new Store(binding.Name, argReg, arg.Type));
         }
 
         _irBuilder.Build(_body);

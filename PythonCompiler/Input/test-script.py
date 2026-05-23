@@ -1,5 +1,3 @@
-x = 7
-
 # def func():
 #     print("lololol")
 #
@@ -20,29 +18,40 @@ x = 7
 
 # UNCOMMENT THIS SECTION FOR GLOBALS WORK
 # ////////////////////////////////////////
-# def func():
-#     print("func")
-#     # print(globals())
-#     # It has to be .data because we need the address here!
-#     # Can it be stack walking? yes it can they can live on the stack,
-#     # But if they live on the stack, how do we tell if it has a value or not and we need to crash?
-#     # we can put 0 on the stack as well it doesn't need to be .data
-#     # Storing them in .data might actually make sense, but do it on the stack now so we get some more xp points
-#
-#     # So we check if it's 0, and if it's 0 we emit a call to an error handler with this message maybe? NameError: name 'x' is not defined
-#     # WHAT IF, we just go the lazy route now, and jest fetch them from the globals dict, call it a day, optimize it later?
-#     # We already call a bunch of runtime functions for variables, shouldn't make much of a difference
-#     print(x)
-#
-# print("main")
-# # print(x)
-# # func()
-# x = 5
+def func():
+    print("func")
+    # print(globals())
+    # It has to be .data because we need the address here!
+    # Can it be stack walking? yes it can they can live on the stack,
+    # But if they live on the stack, how do we tell if it has a value or not and we need to crash?
+    # we can put 0 on the stack as well it doesn't need to be .data
+    # Storing them in .data might actually make sense, but do it on the stack now so we get some more xp points
+
+    # So we check if it's 0, and if it's 0 we emit a call to an error handler with this message maybe? NameError: name 'x' is not defined
+    # WHAT IF, we just go the lazy route now, and jest fetch them from the globals dict, call it a day, optimize it later?
+    # We already call a bunch of runtime functions for variables, shouldn't make much of a difference
+    # print(i)
+    # for i in range(10):
+    #     print(i)
+    print(globals())
+    print(i)
+    print(x)
+
+print("main")
+# print(x)
 # func()
-#
-# x = 8
-# func()
-# # print(globals())
+x = 5
+# i = 2
+for i in range(10):
+    print(i)
+
+print(globals())
+
+func()
+
+x = 8
+func()
+# print(globals())
 # ////////////////////////////////////////
 
 

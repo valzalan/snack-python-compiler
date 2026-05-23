@@ -166,8 +166,14 @@ public class IrBuilder
         Emit(new Box(objReg, funcReg, PyType.Function));
 
         var funcVar = Scope.AddNewLocal(func.Name, PyType.Function);
-        // Emit(new StoreGlobal(funcVar.Name, objReg));
-        Emit(new Store(funcVar.Name, objReg, PyType.Unknown));
+        if (funcVar.IsGlobal)
+        {
+            Emit(new StoreGlobal(funcVar.Name, objReg));
+        }
+        else
+        {
+            Emit(new Store(funcVar.Name, objReg, PyType.Unknown));
+        }
     }
 
     private Dictionary<string, List<Class>> _definedClasses = new();
@@ -384,12 +390,16 @@ public class IrBuilder
     {
         var type = node.GetNodeType(Scope);
         var name = node.Target.GetName();
-
         var reg = LoadBinOp(node.Operation, node.Target, node.Value, type);
-        
-        Scope.GetOrCreateBinding(name, type);
-        Emit(new Store(name, reg, type));
-        // Emit(new StoreGlobal(name, reg));
+        var binding = Scope.GetOrCreateBinding(name, type);
+        if (binding.IsGlobal)
+        {
+            Emit(new StoreGlobal(name, reg));
+        }
+        else
+        {
+            Emit(new Store(name, reg, type));
+        }
     }
 
     public void BuildForLoop(For forNode)
@@ -428,8 +438,14 @@ public class IrBuilder
         SetCurrentBlock(testBlock);
         var item = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.IteratorNext, [iterator], item));
-        Emit(new Store(loopVar.Name, item, PyType.Unknown));
-        // Emit(new StoreGlobal(loopVar.Name, item));
+        if (loopVar.IsGlobal)
+        {
+            Emit(new StoreGlobal(loopVar.Name, item));
+        }
+        else
+        {
+            Emit(new Store(loopVar.Name, item, PyType.Unknown));
+        }
         Emit(new Brif(item, bodyBlock, endBLock));
         CloseCurrentBlock();
 
@@ -1065,41 +1081,63 @@ public class IrBuilder
     
     public IRegister LoadVariable(string name, IRegister? result = null)
     {
-        var variable = Scope.GetBinding(name);
+        var binding = Scope.GetBinding(name);
         result ??= new VirtualRegister();
-        // Emit(new LoadGlobal(result, name));
-        Emit(new Load(result, variable, variable.Type));
+        if (binding.IsGlobal)
+        {
+            Emit(new LoadGlobal(result, name));
+        }
+        else
+        {
+            Emit(new Load(result, binding, binding.Type));
+        }
         return result;
     }
     
     public NameBinding Store(Node node, string name)
     {
         var type = node.GetNodeType(Scope);
-        var variable = Scope.GetOrCreateBinding(name, type);
-        
+        var binding = Scope.GetOrCreateBinding(name, type);
+
         if (node.TryComputeValue(out var value, out type))
         {
-            // var reg = new VirtualRegister();
-            // Emit(new Box(reg, value, type));
-            // Emit(new StoreGlobal(variable.Name, reg));
-
-            Emit(new Store(variable.Name, value, type));
+            if (binding.IsGlobal)
+            {
+                var reg = new VirtualRegister();
+                Emit(new Box(reg, value, type));
+                Emit(new StoreGlobal(binding.Name, reg));
+            }
+            else
+            {
+                Emit(new Store(binding.Name, value, type));
+            }
         }
         else if(node.TryGetNameValue(out var sourceName))
         {
             var source = LoadVariable(sourceName);
-            // Emit(new StoreGlobal(variable.Name, source));
-            Emit(new Store(variable.Name, source, PyType.Unknown));
-            //TODO: Handle if type changes
+            if (binding.IsGlobal)
+            {
+                Emit(new StoreGlobal(binding.Name, source));
+            }
+            else
+            {
+                Emit(new Store(binding.Name, source, PyType.Unknown));
+            }
         }
         else
         {
             var dest = LoadNode(node);
-            // Emit(new StoreGlobal(variable.Name, dest));
-            Emit(new Store(variable.Name, dest, type));
+            if (binding.IsGlobal)
+            {
+                Emit(new StoreGlobal(binding.Name, dest));
+            }
+            else
+            {
+                Emit(new Store(binding.Name, dest, type));
+            }
         }
 
-        return variable;
+        return binding;
     }
 
     public void PrintBlocks()

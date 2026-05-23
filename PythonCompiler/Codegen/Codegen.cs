@@ -82,7 +82,7 @@ public class CodeGenerator
     {
         _irCfg = function.Cfg;
 
-        foreach (var name in function.Scope.GetAllBindingNames())
+        foreach (var name in function.Scope.GetAllLocalBindingNames())
         {
             StackFrame.AllocateLocal(name, 8);
         }
@@ -842,9 +842,9 @@ public class CodeGenerator
                     throw new ArgumentOutOfRangeException();
             }
         }
-        else if (load.Operand1 is NameBinding variable)
+        else if (load.Operand1 is NameBinding binding)
         {
-            var slot = StackFrame.GetLocalSlot(variable.Name);
+            var slot = StackFrame.GetLocalSlot(binding.Name);
             var movOp = Util.GetMoveOp(load.Type);
             Emit(movOp, reg, slot);
         }
