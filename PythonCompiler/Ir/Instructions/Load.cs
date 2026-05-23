@@ -32,7 +32,7 @@ public class Load : IrInstruction
 
     public override string ToString()
     {
-        if (Operand1 is Variable)
+        if (Operand1 is NameBinding)
         {
             return $"{Result} = load ${Operand1}, {Type.ToString().ToLower()}";
         }

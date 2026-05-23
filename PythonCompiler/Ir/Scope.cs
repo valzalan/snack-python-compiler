@@ -2,63 +2,74 @@ namespace PythonCompiler.Ir;
 
 public class Scope
 {
-    public Scope(Scope? outer = null)
+    public Scope(Scope? enclosing = null)
     {
-        OuterScope = outer;
+        EnclosingScope = enclosing;
+        _isTopLevel = enclosing == null;
     }
 
-    public Scope? OuterScope;
+    public Scope? EnclosingScope;
 
-    //TODO: Store "name bindings" instead of "variables"?
-    private Dictionary<string, Variable> _variableBindings = [];
+    private bool _isTopLevel;
 
-    //TODO: Maybe
-    // private Dictionary<string, NameBinding> _bindings = [];
+    private static Dictionary<string, NameBinding> _globals = [];
+    private Dictionary<string, NameBinding> _locals = [];
+    //TODO: What is this exactly? This might not be needed, because it's essentially the EnclosingScope?
+    // private Dictionary<string, NameBinding> _nonLocals = [];
 
     public List<string> GetAllBindingNames()
     {
-        return _variableBindings.Keys.ToList();
+        return _locals.Keys.ToList();
     }
 
-    public Variable GetVariable(string name)
+    public NameBinding GetBinding(string name)
     {
-        if (_variableBindings.ContainsKey(name))
+        if (_locals.ContainsKey(name))
         {
-            return _variableBindings[name];
+            return _locals[name];
         }
 
-        if (OuterScope != null)
+        if (EnclosingScope != null)
         {
-            return OuterScope.GetVariable(name);
+            return EnclosingScope.GetBinding(name);
         }
+
+        if (_globals.ContainsKey(name))
+        {
+            return _globals[name];
+        }
+
+        //TODO: Builtins
 
         //NOTE: Compile time NameError
         throw new Exception();
     }
 
-    public bool VariableExists(string name)
+    public NameBinding AddNewLocal(string name, PyType type)
     {
-        if (_variableBindings.ContainsKey(name))
-        {
-            return true;
-        }
-
-        return OuterScope?.VariableExists(name) ?? false;
+        var binding = new NameBinding(name, type);
+        _locals.Add(name, binding);
+        return binding;
     }
 
-    public Variable AddNewVariable(string name, PyType type)
+    public NameBinding AddNewGlobal(string name, PyType type)
     {
-        var variable = new Variable(name, type);
-        _variableBindings.Add(name, variable);
-        return variable;
+        var binding = new NameBinding(name, type);
+        _globals.Add(name, binding);
+        return binding;
+    }
+
+    public NameBinding AddNewNonLocal(string name, PyType type)
+    {
+        return EnclosingScope!.AddNewLocal(name, type);
     }
 
     //TODO: If it remains GetOrCreate, then we should remove the type argument?
-    public Variable GetOrCreateVariable(string name, PyType type = PyType.Unknown)
+    public NameBinding GetOrCreateBinding(string name, PyType type = PyType.Unknown)
     {
-        if (!_variableBindings.TryGetValue(name, out var existing))
+        if (!_locals.TryGetValue(name, out var existing))
         {
-            return AddNewVariable(name, type);
+            return AddNewLocal(name, type);
         }
         else
         {

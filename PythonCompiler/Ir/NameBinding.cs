@@ -1,17 +1,16 @@
 using PythonCompiler.Assembly;
-using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
 
 /// <summary>
-/// Class representing a variable.
+/// Class representing a name binding.
 /// </summary>
 
-public class Variable : IOperand
+public class NameBinding : IOperand
 {
     private static int _idCounter;
 
-    public Variable(string name, PyType type)
+    public NameBinding(string name, PyType type)
     {
         Id = _idCounter++;
         Name = name;

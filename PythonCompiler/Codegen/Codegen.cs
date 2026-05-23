@@ -842,7 +842,7 @@ public class CodeGenerator
                     throw new ArgumentOutOfRangeException();
             }
         }
-        else if (load.Operand1 is Variable variable)
+        else if (load.Operand1 is NameBinding variable)
         {
             var slot = StackFrame.GetLocalSlot(variable.Name);
             var movOp = Util.GetMoveOp(load.Type);

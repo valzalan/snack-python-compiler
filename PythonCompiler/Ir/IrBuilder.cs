@@ -17,7 +17,7 @@ public class IrBuilder
         Scope = new Scope(outerScope);
 
         var entryBlock = new BasicBlock();
-        _returnVar = Scope.AddNewVariable("__ret", PyType.Int);
+        _returnVar = Scope.AddNewLocal("__ret", PyType.Int);
         _exitBlock = new BasicBlock()
         {
             Label = Context.GetNewLocalLabel()
@@ -31,7 +31,7 @@ public class IrBuilder
 
     public List<IrFunction> NestedFunctions = [];
 
-    private Variable _returnVar;
+    private NameBinding _returnVar;
     private IrControlFlowGraph _cfg;
     private BasicBlock _exitBlock;
     private BasicBlock _currentBlock;
@@ -165,7 +165,7 @@ public class IrBuilder
         var objReg = new VirtualRegister();
         Emit(new Box(objReg, funcReg, PyType.Function));
 
-        var funcVar = Scope.AddNewVariable(func.Name, PyType.Function);
+        var funcVar = Scope.AddNewLocal(func.Name, PyType.Function);
         // Emit(new StoreGlobal(funcVar.Name, objReg));
         Emit(new Store(funcVar.Name, objReg, PyType.Unknown));
     }
@@ -176,7 +176,7 @@ public class IrBuilder
     // that might make the whole thing too dynamic. we want to keep as much static as possible
     private void BuildClassDef(ClassDef classDef)
     {
-        var classVar = Scope.GetOrCreateVariable(classDef.Name, PyType.Class);
+        var classVar = Scope.GetOrCreateBinding(classDef.Name, PyType.Class);
 
         var bases = new List<Class>();
         foreach (var node in classDef.Bases)
@@ -387,7 +387,7 @@ public class IrBuilder
 
         var reg = LoadBinOp(node.Operation, node.Target, node.Value, type);
         
-        Scope.GetOrCreateVariable(name, type);
+        Scope.GetOrCreateBinding(name, type);
         Emit(new Store(name, reg, type));
         // Emit(new StoreGlobal(name, reg));
     }
@@ -411,7 +411,7 @@ public class IrBuilder
         Context.CurrentNextLoopBlock = testBlock;
 
         var name = (forNode.Target as Name).Id;
-        var loopVar = Scope.GetOrCreateVariable(name);
+        var loopVar = Scope.GetOrCreateBinding(name);
 
         var iterable = LoadNode(forNode.Iter);
         var iterator = new VirtualRegister();
@@ -561,7 +561,7 @@ public class IrBuilder
             if (_definedClasses.TryGetValue(name.Id, out var classList))
             {
                 var cls = classList.Last();
-                var classReg = LoadVariable(cls.Variable.Name);
+                var classReg = LoadVariable(cls.NameBinding.Name);
                 Emit(new Call(RuntimeFunctions.CreateInstance, [classReg], result));
                 if (cls.HasInit)
                 {
@@ -1065,17 +1065,17 @@ public class IrBuilder
     
     public IRegister LoadVariable(string name, IRegister? result = null)
     {
-        var variable = Scope.GetVariable(name);
+        var variable = Scope.GetBinding(name);
         result ??= new VirtualRegister();
         // Emit(new LoadGlobal(result, name));
         Emit(new Load(result, variable, variable.Type));
         return result;
     }
     
-    public Variable Store(Node node, string name)
+    public NameBinding Store(Node node, string name)
     {
         var type = node.GetNodeType(Scope);
-        var variable = Scope.GetOrCreateVariable(name, type);
+        var variable = Scope.GetOrCreateBinding(name, type);
         
         if (node.TryComputeValue(out var value, out type))
         {

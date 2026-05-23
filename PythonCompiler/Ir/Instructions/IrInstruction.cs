@@ -1,5 +1,4 @@
 using PythonCompiler.Assembly;
-using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
 
@@ -56,15 +55,6 @@ public class IrInstruction
         if (Operand1 is BasicBlock bb1) result.Add(bb1);
         if (Operand2 is BasicBlock bb2) result.Add(bb2);
         if (Operand3 is BasicBlock bb3) result.Add(bb3);
-        return result;
-    }
-
-    public List<Variable> GetVariableOperands()
-    {
-        var result = new List<Variable>();
-        if (Operand1 is Variable var1) result.Add(var1);
-        if (Operand2 is Variable var2) result.Add(var2);
-        if (Operand3 is Variable var3) result.Add(var3);
         return result;
     }
     
