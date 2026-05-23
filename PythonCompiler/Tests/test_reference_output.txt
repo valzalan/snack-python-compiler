@@ -215,6 +215,9 @@ multiple type return function:
 3.300000
 True
 func4
+------ locals, globals and nonlocals -------
+5
+8
 ------ Example function tests -------
 factorial(6):
 The factorial of

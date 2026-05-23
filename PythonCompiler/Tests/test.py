@@ -555,7 +555,14 @@ print(func(4))
 # print(x[1])
 ##############################################################
 ##############################################################
+print("------ locals, globals and nonlocals -------")
+def printGlobal():
+    print(x)
 
+x = 5
+printGlobal()
+x = 8
+printGlobal()
 
 print("------ Example function tests -------")
 print("factorial(6):")
