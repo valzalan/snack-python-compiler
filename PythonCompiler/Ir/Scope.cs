@@ -13,6 +13,7 @@ public class Scope
 
     private bool _isTopLevel;
 
+    //TODO: This being static might not work when we implement Modules. Globals are bound to modules.
     private static Dictionary<string, NameBinding> _globals = [];
     private Dictionary<string, NameBinding> _locals = [];
 
@@ -41,6 +42,7 @@ public class Scope
         //TODO: Builtins
 
         //NOTE: Compile time NameError, but we should still compile! Just emit the exception call here!
+        //TODO: Emit runtime error handler call instead of crashing the compiler!
         throw new Exception();
     }
 
@@ -58,21 +60,21 @@ public class Scope
         }
     }
 
-    public NameBinding AddNewLocal(string name, PyType type)
+    public NameBinding AddNewLocal(string name, PyType type = PyType.Unknown)
     {
         var binding = new NameBinding(name, type);
         _locals.Add(name, binding);
         return binding;
     }
 
-    public static NameBinding AddNewGlobal(string name, PyType type)
+    public static NameBinding AddNewGlobal(string name, PyType type = PyType.Unknown)
     {
         var binding = new NameBinding(name, type, true);
         _globals.Add(name, binding);
         return binding;
     }
 
-    public NameBinding AddNewNonLocal(string name, PyType type)
+    public NameBinding AddNewNonLocal(string name, PyType type = PyType.Unknown)
     {
         return EnclosingScope!.AddNewLocal(name, type);
     }

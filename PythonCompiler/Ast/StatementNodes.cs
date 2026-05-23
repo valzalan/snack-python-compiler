@@ -98,3 +98,15 @@ public class Return : Node
 
     public Node Value;
 }
+
+public class Global : Node
+{
+    public Global(PyObject pyObject)
+    {
+        Names = pyObject.GetAttr("names").ToNodeList<StringConstant>()
+            .Select(node => node.Value)
+            .ToList();
+    }
+
+    public List<string> Names;
+}

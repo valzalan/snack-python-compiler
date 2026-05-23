@@ -1,4 +1,34 @@
 # def func():
+#     # TODO: What if the global already exists???
+#     # TODO: What if we have a local with the same name? That would be returned in later calls!
+#     y = 99
+#     print(y)
+#     global x, y
+#     x = 7
+#     y = 5
+#
+# # global x
+# # x = 9
+# # print(x)
+# x = 11
+# print("before func")
+# func()
+# print(x, y)
+
+# TODO: This does not work!
+x = 1
+y = 2
+def func():
+    # global x, y
+    x = 7
+    y = 5
+
+
+print(x, y)
+func()
+print(x, y)
+
+# def func():
 #     print("lololol")
 #
 # x = [1,2]
