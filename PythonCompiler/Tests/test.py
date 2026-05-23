@@ -564,6 +564,19 @@ printGlobal()
 x = 8
 printGlobal()
 
+print("should not override globals:")
+x = 1
+y = 2
+def func():
+    # global x, y
+    x = 7
+    y = 5
+
+
+print(x, y)
+func()
+print(x, y)
+
 print("------ Example function tests -------")
 print("factorial(6):")
 

@@ -218,6 +218,9 @@ func4
 ------ locals, globals and nonlocals -------
 5
 8
+should not override globals:
+1 2
+1 2
 ------ Example function tests -------
 factorial(6):
 The factorial of

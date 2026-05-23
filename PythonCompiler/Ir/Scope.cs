@@ -17,7 +17,7 @@ public class Scope
     private static Dictionary<string, NameBinding> _globals = [];
     private Dictionary<string, NameBinding> _locals = [];
 
-    public List<string> GetAllLocalBindingNames()
+    public List<string> GetAllLocalNames()
     {
         return _locals.Keys.ToList();
     }
@@ -60,38 +60,56 @@ public class Scope
         }
     }
 
-    public NameBinding AddNewLocal(string name, PyType type = PyType.Unknown)
+    public NameBinding CreateNewLocal(string name, PyType type = PyType.Unknown)
     {
         var binding = new NameBinding(name, type);
         _locals.Add(name, binding);
         return binding;
     }
 
-    public static NameBinding AddNewGlobal(string name, PyType type = PyType.Unknown)
+    public static NameBinding CreateNewGlobal(string name, PyType type = PyType.Unknown)
     {
         var binding = new NameBinding(name, type, true);
         _globals.Add(name, binding);
         return binding;
     }
 
-    public NameBinding AddNewNonLocal(string name, PyType type = PyType.Unknown)
+    public NameBinding CreateNewNonLocal(string name, PyType type = PyType.Unknown)
     {
-        return EnclosingScope!.AddNewLocal(name, type);
+        return EnclosingScope!.CreateNewLocal(name, type);
     }
 
-    //TODO: If it remains GetOrCreate, then we should remove the type argument? well
-    public NameBinding GetOrCreateBinding(string name, PyType type = PyType.Unknown)
+    public NameBinding GetOrCreateLocal(string name, PyType type = PyType.Unknown)
     {
-        if (TryGetBinding(name, out var existing))
+        if (_locals.ContainsKey(name))
         {
-            return existing;
+            return _locals[name];
         }
+        else
+        {
+            return CreateNewLocal(name, type);
+        }
+    }
 
+    public NameBinding GetOrCreateGlobal(string name, PyType type = PyType.Unknown)
+    {
+        if (_globals.ContainsKey(name))
+        {
+            return _globals[name];
+        }
+        else
+        {
+            return CreateNewGlobal(name, type);
+        }
+    }
+
+    public NameBinding GetOrCreate(string name, PyType type = PyType.Unknown)
+    {
         if (_isTopLevel)
         {
-            return AddNewGlobal(name, type);
+            return GetOrCreateGlobal(name, type);
         }
 
-        return AddNewLocal(name, type);
+        return GetOrCreateLocal(name, type);
     }
 }

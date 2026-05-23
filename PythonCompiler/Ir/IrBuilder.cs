@@ -17,7 +17,7 @@ public class IrBuilder
         Scope = new Scope(outerScope);
 
         var entryBlock = new BasicBlock();
-        _returnVar = Scope.AddNewLocal("__ret", PyType.Int);
+        _returnVar = Scope.CreateNewLocal("__ret", PyType.Int);
         _exitBlock = new BasicBlock()
         {
             Label = Context.GetNewLocalLabel()
@@ -165,13 +165,17 @@ public class IrBuilder
         {
             //TODO: What if the global already exists???
             //TODO: What if we have a local with the same name? That would be returned in later calls!
-            Scope.AddNewGlobal(name);
+            Scope.CreateNewGlobal(name);
         }
     }
 
+    //TODO: Maybe like this (same as with classes?)
+    private Dictionary<string, List<IrFunction>> _definedFunctions = new();
+
     private void BuildFunctionDef(FunctionDef funcDef)
     {
-        var func = new IrFunction(funcDef, Scope);
+        //TODO: Mangle function name
+        var func = new IrFunction(funcDef.Name, funcDef.Args.Args, funcDef.Body, Scope);
         func.Build();
         func.FinalizeCfg();
         NestedFunctions.Add(func);
@@ -182,7 +186,7 @@ public class IrBuilder
         var objReg = new VirtualRegister();
         Emit(new Box(objReg, funcReg, PyType.Function));
 
-        var funcVar = Scope.AddNewLocal(func.Name, PyType.Function);
+        var funcVar = Scope.GetOrCreate(func.Name, PyType.Function);
         if (funcVar.IsGlobal)
         {
             Emit(new StoreGlobal(funcVar.Name, objReg));
@@ -199,7 +203,7 @@ public class IrBuilder
     // that might make the whole thing too dynamic. we want to keep as much static as possible
     private void BuildClassDef(ClassDef classDef)
     {
-        var classVar = Scope.GetOrCreateBinding(classDef.Name, PyType.Class);
+        var classVar = Scope.GetOrCreate(classDef.Name, PyType.Class);
 
         var bases = new List<Class>();
         foreach (var node in classDef.Bases)
@@ -220,8 +224,14 @@ public class IrBuilder
         var clsReg = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.CreateClass, args, clsReg));
 
-        // Emit(new StoreGlobal(classVar.Name, clsReg));
-        Emit(new Store(classVar.Name, clsReg, PyType.Unknown));
+        if (classVar.IsGlobal)
+        {
+            Emit(new StoreGlobal(classVar.Name, clsReg));
+        }
+        else
+        {
+            Emit(new Store(classVar.Name, clsReg, PyType.Unknown));
+        }
 
         if (!_definedClasses.ContainsKey(classDef.Name))
         {
@@ -408,7 +418,7 @@ public class IrBuilder
         var type = node.GetNodeType(Scope);
         var name = node.Target.GetName();
         var reg = LoadBinOp(node.Operation, node.Target, node.Value, type);
-        var binding = Scope.GetOrCreateBinding(name, type);
+        var binding = Scope.GetOrCreate(name, type);
         if (binding.IsGlobal)
         {
             Emit(new StoreGlobal(name, reg));
@@ -438,7 +448,7 @@ public class IrBuilder
         Context.CurrentNextLoopBlock = testBlock;
 
         var name = (forNode.Target as Name).Id;
-        var loopVar = Scope.GetOrCreateBinding(name);
+        var loopVar = Scope.GetOrCreate(name);
 
         var iterable = LoadNode(forNode.Iter);
         var iterator = new VirtualRegister();
@@ -1114,7 +1124,7 @@ public class IrBuilder
     public NameBinding Store(Node node, string name)
     {
         var type = node.GetNodeType(Scope);
-        var binding = Scope.GetOrCreateBinding(name, type);
+        var binding = Scope.GetOrCreate(name, type);
 
         if (node.TryComputeValue(out var value, out type))
         {

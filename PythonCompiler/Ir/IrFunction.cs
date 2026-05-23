@@ -22,20 +22,13 @@ public class IrFunction
     {
     }
 
-    public IrFunction(FunctionDef functionDef, Scope? outerScope = null) : this(functionDef.Name, functionDef.Args.Args, functionDef.Body, outerScope)
-    {
-    }
-
     public string Name;
-    // public PyType ReturnType;
     public List<Arg> Arguments = [];
 
     // We might not need an "IrControlFlowGraph" if the IrFunction would just contain the blocks directly.
     public IrControlFlowGraph Cfg;
 
     private List<Node> _body;
-    // private List<Return> _returnNodes = [];
-    // private List<PyType> _returnTypes = [];
 
     private IrBuilder _irBuilder;
 
@@ -50,7 +43,7 @@ public class IrFunction
         for(var i = 0; i < Arguments.Count; i++)
         {
             var arg = Arguments[i];
-            var binding = _irBuilder.Scope.AddNewLocal(arg.Name, arg.Type);
+            var binding = _irBuilder.Scope.CreateNewLocal(arg.Name, arg.Type);
             //TODO: THIS IS NOT FINE?
             var argReg = Registers.GetArgRegister(i, arg.Type.ToAsmType());
 

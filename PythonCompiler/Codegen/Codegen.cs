@@ -82,7 +82,7 @@ public class CodeGenerator
     {
         _irCfg = function.Cfg;
 
-        foreach (var name in function.Scope.GetAllLocalBindingNames())
+        foreach (var name in function.Scope.GetAllLocalNames())
         {
             StackFrame.AllocateLocal(name, 8);
         }
