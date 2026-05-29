@@ -1,3 +1,45 @@
+
+# def func():
+#     global MyClass
+#     class MyClass:
+#         myprop = 15
+#
+#         def mfunc(self):
+#             class InnerClass:
+#                 innerProp = 22
+#
+#     MyClass = MyClass
+#
+#     print(MyClass.myprop)
+#
+# class MyClass:
+#     myprop = 10
+#
+# func()
+#
+# x = 8
+#
+# p = MyClass()
+# print(p.myprop)
+
+
+
+x = 10
+
+def func():
+    global x
+    x = 5
+
+print(x)
+func()
+print(x)
+x = 9
+print(x)
+func()
+print(x)
+
+
+
 # def func():
 #     # TODO: What if the global already exists???
 #     # TODO: What if we have a local with the same name? That would be returned in later calls!
@@ -15,16 +57,16 @@
 # func()
 # print(x, y)
 
-x = 1
-y = 2
-def func():
-    global x, y
-    x = 7
-    y = 5
-
-print(x, y)
-func()
-print(x, y)
+# x = 1
+# y = 2
+# def func():
+#     global x, y
+#     x = 7
+#     y = 5
+#
+# print(x, y)
+# func()
+# print(x, y)
 
 # def func():
 #     print("lololol")

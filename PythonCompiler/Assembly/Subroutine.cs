@@ -2,6 +2,7 @@ using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Assembly;
 
+// TODO: Maybe rename to AsmFunction?
 public class Subroutine
 {
     public Subroutine(string name, List<Instruction> instructions, StackFrame stackFrame, bool isMain = false)

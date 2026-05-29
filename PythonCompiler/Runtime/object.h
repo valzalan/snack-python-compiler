@@ -6,6 +6,8 @@
 #include "comparison.h"
 #include "pytype.h"
 
+//TODO: We could add a PyValue struct for boxed values exclusively? PyObjects should be actual objects? Idk it works now quite nicely.
+// Yeah PyObject should be the "Instance" struct we have currently? eeh nah
 typedef struct PyObject {
     enum PyType type;
     // The union means all these fields share the same bytes of memory!

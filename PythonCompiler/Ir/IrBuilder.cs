@@ -11,13 +11,48 @@ namespace PythonCompiler.Ir;
 
 public class IrBuilder
 {
-    public IrBuilder(Scope? enclosingScope = null)
+    public IrBuilder()
     {
         Context = new IrContext();
-        Scope = new Scope(enclosingScope);
+        Initialize();
+    }
 
+    public void Build(Module module)
+    {
+        Scope = module.Scope;
+        foreach (var node in module.Body)
+        {
+            Build(node);
+        }
+    }
+
+    public void Build(Function function)
+    {
+        Scope = function.Scope;
+        _returnVar = Scope.CreateNewLocal("__ret");
+
+        //TODO: THIS IS FINE!
+        for(var i = 0; i < function.Arguments.Count; i++)
+        {
+            var arg = function.Arguments[i];
+            var binding = Scope.CreateNewLocal(arg.Name, arg.Type);
+            //TODO: THIS IS NOT FINE?
+            var argReg = Registers.GetArgRegister(i, arg.Type.ToAsmType());
+            Emit(new Store(binding.Name, argReg, arg.Type));
+        }
+
+        foreach (var node in function.Body)
+        {
+            Build(node);
+        }
+
+        // NestedFunctions = _irBuilder.NestedFunctions;
+        // ClassFunctions = _irBuilder.ClassFunctions;
+    }
+
+    private void Initialize()
+    {
         var entryBlock = new BasicBlock();
-        _returnVar = Scope.CreateNewLocal("__ret", PyType.Int);
         _exitBlock = new BasicBlock()
         {
             Label = Context.GetNewLocalLabel()
@@ -26,10 +61,25 @@ public class IrBuilder
         SetCurrentBlock(entryBlock);
     }
 
+    // public IrBuilder(Scope? enclosingScope = null)
+    // {
+    //     Context = new IrContext();
+    //     Scope = new Scope(enclosingScope);
+    //
+    //     var entryBlock = new BasicBlock();
+    //     _returnVar = Scope.CreateNewLocal("__ret", PyType.Int);
+    //     _exitBlock = new BasicBlock()
+    //     {
+    //         Label = Context.GetNewLocalLabel()
+    //     };
+    //     _cfg = new IrControlFlowGraph(entryBlock, _exitBlock);
+    //     SetCurrentBlock(entryBlock);
+    // }
+
     public IrContext Context;
     public Scope Scope;
 
-    public List<IrFunction> NestedFunctions = [];
+    public List<Function> NestedFunctions = [];
 
     private NameBinding _returnVar;
     private IrControlFlowGraph _cfg;
@@ -148,9 +198,9 @@ public class IrBuilder
                 // Constant statements are ignored
                 break;
             //TODO: We have to do this before IR gen
-            // case Global global:
-            //     BuildGlobal(global);
-            //     break;
+            case Global:
+                // Global statements are ignored during IR generation
+                break;
             default:
                 throw new NotImplementedException();
         }
@@ -160,26 +210,29 @@ public class IrBuilder
     // NOTE: global is a directive to the parser!
     // Should scopes be built in a pass before ir gen?
     // This can definitely not stay this way.
-    private void BuildGlobal(Global global)
-    {
-        foreach (var name in global.Names)
-        {
-            //TODO: What if the global already exists???
-            //TODO: What if we have a local with the same name? That would be returned in later calls!
-            //TODO: This just doesn't work at all rn
-            Scope.CreateNewGlobal(name);
-        }
-    }
+    // private void BuildGlobal(Global global)
+    // {
+    //     foreach (var name in global.Names)
+    //     {
+    //         //TODO: What if the global already exists???
+    //         //TODO: What if we have a local with the same name? That would be returned in later calls!
+    //         //TODO: This just doesn't work at all rn
+    //         Scope.CreateNewGlobal(name);
+    //     }
+    // }
 
     //TODO: Maybe like this (same as with classes?)
-    private Dictionary<string, List<IrFunction>> _definedFunctions = new();
+    // private Dictionary<string, List<IrFunction>> _definedFunctions = new();
 
     private void BuildFunctionDef(FunctionDef funcDef)
     {
         //TODO: Mangle function name
-        var func = new IrFunction(funcDef.Name, funcDef.Args.Args, funcDef.Body, Scope);
-        func.Build();
-        func.FinalizeCfg();
+        // var func = new IrFunction(funcDef.Name, funcDef.Args.Args, funcDef.Body, Scope);
+        // func.Build();
+        // func.FinalizeCfg();
+
+        var func = new Function(funcDef, Scope);
+
         NestedFunctions.Add(func);
 
         var funcReg = new VirtualRegister();
@@ -283,7 +336,7 @@ public class IrBuilder
         }
     }
 
-    public List<IrFunction> ClassFunctions = [];
+    public List<Function> ClassFunctions = [];
 
     //TODO: "Class method" is a specific kind of function defined on a class with the @classmethod decorator!!!
     // Its not a generic term METHOD IS! IDE CALLS THEM METHODS
@@ -298,9 +351,12 @@ public class IrBuilder
             cls.HasInit = true;
             cls.InitFunctionName = name;
         }
-        var func = new IrFunction(name, funcDef.Args.Args, funcDef.Body, Scope);
-        func.Build();
-        func.FinalizeCfg();
+        // var func = new IrFunction(name, funcDef.Args.Args, funcDef.Body, Scope);
+        // func.Build();
+        // func.FinalizeCfg();
+
+        var func = new Function(funcDef, Scope);
+        func.Name = name;
         ClassFunctions.Add(func);
     }
 
@@ -1187,4 +1243,21 @@ public class IrBuilder
             Console.WriteLine();
         }
     }
+
+    // public void Print()
+    // {
+    //     Console.WriteLine($"define {Name}({GetArgString()}) {{");
+    //     // Cfg.Entry.PrintInstructions();
+    //     foreach (var block in Cfg.LayoutBlocks())
+    //     {
+    //         // if (block.Id == Cfg.Entry.Id) continue;
+    //         // Console.WriteLine();
+    //         // Console.WriteLine($"{block.Id}:");
+    //         // block.PrintShortInfo();
+    //         block.PrintDebugHeader();
+    //         block.PrintInstructions();
+    //     }
+    //     Console.WriteLine("}");
+    //     Console.WriteLine();
+    // }
 }

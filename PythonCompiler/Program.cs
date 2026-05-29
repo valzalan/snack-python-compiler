@@ -32,29 +32,25 @@ public static class Program
         var outputNasmFilePath = args[1];
         Runtime.PythonDLL = args[2];
 
-        var module = GetPythonAst(scriptPath);
+        var astModule = GetPythonAst(scriptPath);
 
-        //TODO: Maybe this should be a module instead. Works currently, and should work like this bc. of nested functions
-        // But main is special.
-        var mainFunction = new IrFunction("_main", module.Body);
-        mainFunction.Emit(new Ir.Call(RuntimeFunctions.StartRuntime));
-        mainFunction.Build();
-        mainFunction.Emit(new Ir.Call(RuntimeFunctions.StopRuntime));
-        mainFunction.FinalizeCfg();
+        var module = new Ir.Module(astModule);
 
-        PrintAndWriteIr(mainFunction);
+        var mainBuilder = new IrBuilder();
+        mainBuilder.Emit(new Ir.Call(RuntimeFunctions.StartRuntime));
+        mainBuilder.Build(module);
+        mainBuilder.Emit(new Ir.Call(RuntimeFunctions.StopRuntime));
 
-        // instructions.Insert(0, new Call(AssemblyEmitter.StartRuntimeLabel));
-        // instructions.Insert(1, new Call(AssemblyEmitter.CppTestLabel));
-        // var index = instructions.Count - 1;
-        // instructions.Insert(index, new Call(AssemblyEmitter.StopRuntimeLabel));
-        // instructions.Insert(instructions.Count - 1, new Mov(Registers.RAX, 0));
+        // PrintAndWriteIr(mainFunction);
 
-        var mainSubroutine = CreateSubroutine(mainFunction);
+        var codegen = LowerIr(mainBuilder);
+        var machineCfg = codegen.GetMachineCfg();
+        var mainSubroutine = new Subroutine("_main", machineCfg.GetLinearInstructionList(), codegen.StackFrame);
+
         mainSubroutine.IsMain = true;
         mainSubroutine.BuildStackFrame();
 
-        var funcSubroutines = GetAllSubroutines(mainFunction);
+        var funcSubroutines = GetAllSubroutines(mainBuilder);
 
         var assemblyFileContent = AssemblyEmitter.GenerateAssemblyFileContent(mainSubroutine, funcSubroutines);
         Console.Write(assemblyFileContent);
@@ -63,79 +59,87 @@ public static class Program
         PythonEngine.Shutdown();
     }
 
-    private static List<Subroutine> GetAllSubroutines(IrFunction function)
+    private static List<Subroutine> GetAllSubroutines(IrBuilder irBuilder)
     {
         var result = new List<Subroutine>();
-        foreach (var func in function.NestedFunctions)
+        foreach (var func in irBuilder.NestedFunctions)
         {
-            var subroutine = CreateSubroutine(func);
+            var funcBuilder = new IrBuilder();
+            funcBuilder.Build(func);
+            var codegen = LowerIr(funcBuilder);
+            var mcfg = codegen.GetMachineCfg();
+            var subroutine = new Subroutine(func.Name, mcfg.GetLinearInstructionList(), codegen.StackFrame);
             subroutine.BuildStackFrame();
             result.Add(subroutine);
-            result.AddRange(GetAllSubroutines(func));
+            result.AddRange(GetAllSubroutines(funcBuilder));
         }
 
-        foreach (var func in function.ClassFunctions)
+        foreach (var func in irBuilder.ClassFunctions)
         {
-            var subroutine = CreateSubroutine(func);
+            var funcBuilder = new IrBuilder();
+            funcBuilder.Build(func);
+            var codegen = LowerIr(funcBuilder);
+            var mcfg = codegen.GetMachineCfg();
+            var subroutine = new Subroutine(func.Name, mcfg.GetLinearInstructionList(), codegen.StackFrame);
             subroutine.BuildStackFrame();
             result.Add(subroutine);
-            result.AddRange(GetAllSubroutines(func));
+            result.AddRange(GetAllSubroutines(funcBuilder));
         }
 
         return result;
     }
 
-    private static Subroutine CreateSubroutine(IrFunction function)
+    private static CodeGenerator LowerIr(IrBuilder irBuilder)
     {
         var codegen = new CodeGenerator();
-        codegen.Lower(function);
+        codegen.Lower(irBuilder.FinalizeCfg(), irBuilder.Scope);
+
         var cfg = codegen.GetMachineCfg();
 
         var gprRegalloc = new RegisterAllocator(RegisterClass.Gpr);
         var xmmRegalloc = new RegisterAllocator(RegisterClass.Xmm);
         gprRegalloc.Allocate(cfg, codegen.StackFrame);
         xmmRegalloc.Allocate(cfg, codegen.StackFrame);
-
-        return new Subroutine(function.Name, cfg.GetLinearInstructionList(), codegen.StackFrame);
+        return codegen;
     }
 
-    private static void PrintAndWriteIr(IrFunction function)
-    {
-        var irFilePath = "/Users/macintosh/Projects/python-compiler/PythonCompiler/Build/program_ir.txt";
-        var irFileContent = function.GetIrFileContent();
+    // private static void PrintAndWriteIr(IrBuilder irBuilder)
+    // {
+    //     var irFilePath = "/Users/macintosh/Projects/python-compiler/PythonCompiler/Build/program_ir.txt";
+    //     var irFileContent = function.GetIrFileContent();
+    //
+    //     function.Print();
+    //
+    //     foreach (var fn in GetNestedFunctions(function))
+    //     {
+    //         fn.Print();
+    //         irFileContent += fn.GetIrFileContent();
+    //     }
+    //
+    //     foreach (var fn in function.ClassFunctions)
+    //     {
+    //         fn.Print();
+    //         irFileContent += fn.GetIrFileContent();
+    //     }
+    //
+    //     File.WriteAllText(irFilePath, irFileContent);
+    // }
 
-        function.Print();
-
-        foreach (var fn in GetNestedFunctions(function))
-        {
-            fn.Print();
-            irFileContent += fn.GetIrFileContent();
-        }
-
-        foreach (var fn in function.ClassFunctions)
-        {
-            fn.Print();
-            irFileContent += fn.GetIrFileContent();
-        }
-
-        File.WriteAllText(irFilePath, irFileContent);
-    }
-
-    private static List<IrFunction> GetNestedFunctions(IrFunction parent)
-    {
-        var result = new List<IrFunction>();
-        foreach (var func in parent.NestedFunctions)
-        {
-            result.Add(func);
-            result.AddRange(func.NestedFunctions);
-        }
-        return result;
-    }
+    // private static List<IrFunction> GetNestedFunctions(IrFunction parent)
+    // {
+    //     var result = new List<IrFunction>();
+    //     foreach (var func in parent.NestedFunctions)
+    //     {
+    //         result.Add(func);
+    //         result.AddRange(func.NestedFunctions);
+    //     }
+    //     return result;
+    // }
     
-    public static Module GetPythonAst(string scriptPath)
+    public static Ast.Module GetPythonAst(string scriptPath)
     {
-        PyObject pyObject;
-        // NOTE: Default formatter is BinaryFormatter, which is no longer supported on .NET 9
+        PyObject result;
+        // WORKAROUND: Default formatter is BinaryFormatter, which is no longer supported on .NET 9
         // https://learn.microsoft.com/en-gb/dotnet/standard/serialization/binaryformatter-security-guide
         // Issue: https://github.com/pythonnet/pythonnet/issues/2469
         Python.Runtime.RuntimeData.FormatterFactory = () => new NoopFormatter();
@@ -152,9 +156,9 @@ file = open(path, ""r"")
 content = file.read()
 astResult = ast.parse(content)";
                 scope.Exec(readAstPyCode);
-                pyObject = scope.Get<PyObject>("astResult");
+                result = scope.Get<PyObject>("astResult");
             }
         }
-        return pyObject.ToNode<Module>();
+        return result.ToNode<Ast.Module>();
     }
 }

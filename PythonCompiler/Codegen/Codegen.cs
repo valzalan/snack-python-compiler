@@ -78,11 +78,11 @@ public class CodeGenerator
         Emit(instr);
     }
 
-    public void Lower(IrFunction function)
+    public void Lower(IrControlFlowGraph cfg, Scope scope)
     {
-        _irCfg = function.Cfg;
+        _irCfg = cfg;
 
-        foreach (var name in function.Scope.GetAllLocalNames())
+        foreach (var name in scope.GetAllLocalNames())
         {
             StackFrame.AllocateLocal(name, 8);
         }

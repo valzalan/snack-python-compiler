@@ -6,6 +6,7 @@ public class Scope
     public Scope(Scope? enclosing = null)
     {
         EnclosingScope = enclosing;
+        //TODO: Is this always true? Can a non-top level scope have no enclosing scope?
         _isTopLevel = enclosing == null;
     }
 
@@ -16,6 +17,9 @@ public class Scope
     //TODO: This being static might not work when we implement Modules. Globals are bound to modules.
     private static Dictionary<string, NameBinding> _globals = [];
     private Dictionary<string, NameBinding> _locals = [];
+
+    public Dictionary<string, List<Class>> DefinedClasses = [];
+    public Dictionary<string, List<Function>> DefinedFunctions = [];
 
     public List<string> GetAllLocalNames()
     {
@@ -103,6 +107,7 @@ public class Scope
         }
     }
 
+    //TODO: Rename to Bind?
     public NameBinding GetOrCreate(string name, PyType type = PyType.Unknown)
     {
         if (_isTopLevel)
@@ -112,4 +117,15 @@ public class Scope
 
         return GetOrCreateLocal(name, type);
     }
+
+    //TODO:?
+    // public NameBinding Bind(string name, Class cls)
+    // {
+    //     if (_isTopLevel)
+    //     {
+    //         return GetOrCreateGlobal(name, type);
+    //     }
+    //
+    //     return GetOrCreateLocal(name, type);
+    // }
 }
