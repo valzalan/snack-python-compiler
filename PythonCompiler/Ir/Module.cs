@@ -9,21 +9,6 @@ public class Module
         Scope = new Scope();
 
         Body.AddRange(astModule.Body);
-
-        foreach (var node in astModule.Body)
-        {
-            switch (node)
-            {
-                case ClassDef classDef:
-                    var cls = new Class(classDef, Scope);
-                    Classes.Add(cls);
-                    break;
-                case FunctionDef funcDef:
-                    var func = new Function(funcDef, Scope);
-                    Functions.Add(func);
-                    break;
-            }
-        }
     }
 
     //TODO: Do modules have names?

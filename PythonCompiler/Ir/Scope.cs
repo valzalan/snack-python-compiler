@@ -50,6 +50,21 @@ public class Scope
         throw new Exception();
     }
 
+    public bool LocalExists(string name)
+    {
+        return _locals.ContainsKey(name);
+    }
+
+    // public NameBinding GetGlobal(string name)
+    // {
+    //     if (_globals.ContainsKey(name))
+    //     {
+    //         return _globals[name];
+    //     }
+    //
+    //     throw new Exception();
+    // }
+
     public bool TryGetBinding(string name, out NameBinding binding)
     {
         try
@@ -71,6 +86,11 @@ public class Scope
         return binding;
     }
 
+    // public void AddLocal(NameBinding binding)
+    // {
+    //     _locals.Add(binding.Name, binding);
+    // }
+
     public static NameBinding CreateNewGlobal(string name, PyType type = PyType.Unknown)
     {
         var binding = new NameBinding(name, type, true);
@@ -78,10 +98,10 @@ public class Scope
         return binding;
     }
 
-    public NameBinding CreateNewNonLocal(string name, PyType type = PyType.Unknown)
-    {
-        return EnclosingScope!.CreateNewLocal(name, type);
-    }
+    // public NameBinding CreateNewNonLocal(string name, PyType type = PyType.Unknown)
+    // {
+    //     return EnclosingScope!.CreateNewLocal(name, type);
+    // }
 
     public NameBinding GetOrCreateLocal(string name, PyType type = PyType.Unknown)
     {
@@ -95,7 +115,7 @@ public class Scope
         }
     }
 
-    public NameBinding GetOrCreateGlobal(string name, PyType type = PyType.Unknown)
+    public static NameBinding GetOrCreateGlobal(string name, PyType type = PyType.Unknown)
     {
         if (_globals.ContainsKey(name))
         {
@@ -107,12 +127,35 @@ public class Scope
         }
     }
 
-    //TODO: Rename to Bind?
+    // public static void BindGlobal(string name)
+    // {
+    //     GetOrCreateGlobal(name);
+    // }
+
+    private HashSet<string> _globalDirectives = [];
+
+    public void AddGlobalDirective(string name)
+    {
+        _globalDirectives.Add(name);
+    }
+
+    private HashSet<string> _nonlocalDirectives = [];
+
+    public void AddNonlocalDirective(string name)
+    {
+        _nonlocalDirectives.Add(name);
+    }
+
     public NameBinding GetOrCreate(string name, PyType type = PyType.Unknown)
     {
-        if (_isTopLevel)
+        if (_isTopLevel || _globalDirectives.Contains(name))
         {
             return GetOrCreateGlobal(name, type);
+        }
+
+        if (_nonlocalDirectives.Contains(name))
+        {
+            return EnclosingScope.GetOrCreateLocal(name);
         }
 
         return GetOrCreateLocal(name, type);

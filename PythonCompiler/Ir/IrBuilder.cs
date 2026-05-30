@@ -197,9 +197,8 @@ public class IrBuilder
             case Constant:
                 // Constant statements are ignored
                 break;
-            //TODO: We have to do this before IR gen
-            case Global:
-                // Global statements are ignored during IR generation
+            case Global global:
+                BuildGlobal(global);
                 break;
             default:
                 throw new NotImplementedException();
@@ -209,17 +208,20 @@ public class IrBuilder
     //TODO: These should be processed out of order before everything else? Bc we have to crash if globaled name is referenced before the global stmt.
     // NOTE: global is a directive to the parser!
     // Should scopes be built in a pass before ir gen?
-    // This can definitely not stay this way.
-    // private void BuildGlobal(Global global)
-    // {
-    //     foreach (var name in global.Names)
-    //     {
-    //         //TODO: What if the global already exists???
-    //         //TODO: What if we have a local with the same name? That would be returned in later calls!
-    //         //TODO: This just doesn't work at all rn
-    //         Scope.CreateNewGlobal(name);
-    //     }
-    // }
+    private void BuildGlobal(Global global)
+    {
+        foreach (var name in global.Names)
+        {
+            //TODO: What if the global already exists???
+            //TODO: What if we have a local with the same name? That would be returned in later calls!
+            //TODO: This just doesn't work at all rn
+            if (Scope.LocalExists(name))
+            {
+                throw new Exception($"SyntaxError: name '{name}' is assigned to before global declaration");
+            }
+            Scope.AddGlobalDirective(name);
+        }
+    }
 
     //TODO: Maybe like this (same as with classes?)
     // private Dictionary<string, List<IrFunction>> _definedFunctions = new();

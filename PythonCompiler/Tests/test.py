@@ -577,6 +577,22 @@ print(x, y)
 func()
 print(x, y)
 
+print("Modify globals inside function:")
+
+x = 0
+y = 0
+def func():
+    global x, y
+    x += 1
+    y += 1
+
+print(x, y)
+func()
+print(x, y)
+func()
+print(x, y)
+
+
 print("------ Example function tests -------")
 print("factorial(6):")
 

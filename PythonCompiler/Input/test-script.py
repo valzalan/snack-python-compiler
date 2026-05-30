@@ -22,21 +22,32 @@
 # p = MyClass()
 # print(p.myprop)
 
+# x = 0
+# y = 0
+# print("lololl")
+# def func():
+#     # global x, y
+#     x += 1
+#     y += 1
+#
+# print(x, y)
+# func()
+# print(x, y)
+# func()
+# print(x, y)
 
 
-x = 10
 
-def func():
-    global x
-    x = 5
-
-print(x)
-func()
-print(x)
-x = 9
-print(x)
-func()
-print(x)
+# This shouldn't compile, throw syntax error
+# x = 10
+# print("I should not be printed")
+# def func():
+#     x = 5
+#     y = 3
+#     global x, y
+#
+# func()
+# print(x)
 
 
 
