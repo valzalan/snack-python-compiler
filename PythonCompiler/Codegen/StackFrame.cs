@@ -10,9 +10,17 @@ namespace PythonCompiler.Codegen;
 
 public class StackFrame
 {
-    public StackFrame()
+    public static int _idCount;
+
+    public StackFrame(StackFrame? parent = null)
     {
+        Id = _idCount++;
+        _parent = parent;
     }
+
+    public int Id { get; private set; }
+
+    private StackFrame? _parent;
 
     private int _stackSlotCount;
 
@@ -28,21 +36,9 @@ public class StackFrame
 
     private int _size;
 
-    public StackSlot GetOrCreateLocal(string name, int size)
-    {
-        if (_locals.ContainsKey(name))
-        {
-            return _locals[name];
-        }
-        else
-        {
-            return AllocateLocal(name, size);
-        }
-    }
-
     public StackSlot AllocateLocal(string name, int size)
     {
-        var slot = new StackSlot(_stackSlotCount++, size);
+        var slot = new StackSlot(this, _stackSlotCount++, size);
         _allSlots.Add(slot);
         _locals[name] = slot;
         _size += size;
@@ -54,6 +50,21 @@ public class StackFrame
         return _locals[name];
     }
 
+    public StackSlot GetSlot(string name)
+    {
+        if (_locals.ContainsKey(name))
+        {
+            return _locals[name];
+        }
+
+        if (_parent?.HasLocalSlot(name) ?? false)
+        {
+            return _parent.GetLocalSlot(name);
+        }
+
+        throw new Exception();
+    }
+
     public bool HasLocalSlot(string name)
     {
         return _locals.ContainsKey(name);
@@ -61,7 +72,7 @@ public class StackFrame
 
     public StackSlot CreateSpill(int vregId, int size)
     {
-        var slot = new StackSlot(_stackSlotCount++, size);
+        var slot = new StackSlot(this, _stackSlotCount++, size);
         _allSlots.Add(slot);
         _spills[vregId] = slot;
         _size += size;

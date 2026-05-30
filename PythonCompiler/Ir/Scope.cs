@@ -20,7 +20,7 @@ public class Scope
     public Dictionary<string, List<Class>> DefinedClasses = [];
     public Dictionary<string, List<Function>> DefinedFunctions = [];
 
-    public List<string> GetAllLocalNames()
+    public List<string> GetLocalNames()
     {
         return _locals.Keys.ToList();
     }

@@ -19,9 +19,9 @@ namespace PythonCompiler.Codegen;
 
 public class CodeGenerator
 {
-    public CodeGenerator()
+    public CodeGenerator(StackFrame? parentStackFrame = null)
     {
-        StackFrame = new StackFrame();
+        StackFrame = new StackFrame(parentStackFrame);
     }
 
     public Context Context = new();
@@ -82,7 +82,7 @@ public class CodeGenerator
     {
         _irCfg = cfg;
 
-        foreach (var name in scope.GetAllLocalNames())
+        foreach (var name in scope.GetLocalNames())
         {
             StackFrame.AllocateLocal(name, 8);
         }
@@ -717,7 +717,7 @@ public class CodeGenerator
         var spillCount = argCount - regArgCount;
         for (var i = 0; i < spillCount; i++)
         {
-            var slot = new MemoryAddress(Registers.RSP, i * 8, 8);
+            var slot = new MemoryAddress(Registers.RSP, 8, i * 8);
             if (args.Count >= i)
             {
                 Emit(new Mov(slot, args[i + regArgCount]));
@@ -844,9 +844,24 @@ public class CodeGenerator
         }
         else if (load.Operand1 is NameBinding binding)
         {
-            var slot = StackFrame.GetLocalSlot(binding.Name);
-            var movOp = Util.GetMoveOp(load.Type);
-            Emit(movOp, reg, slot);
+            var slot = StackFrame.GetSlot(binding.Name);
+            if (slot.Owner.Id != StackFrame.Id)
+            {
+                // mov rax, [rbp] (Now rax is the Parent's rbp)
+                // mov rdx, [rax + offset] (Access data in the parent's frame)
+
+                var frameReg = new VirtualRegister();
+                var frameAddr = new MemoryAddress(Registers.RBP);
+                Emit(new Mov(frameReg, frameAddr));
+                var movOp = Util.GetMoveOp(load.Type);
+                var slotAddr = new MemoryAddress(frameReg, 8, slot.Offset);
+                Emit(movOp, reg, slotAddr);
+            }
+            else
+            {
+                var movOp = Util.GetMoveOp(load.Type);
+                Emit(movOp, reg, slot);
+            }
         }
         else
         {
@@ -865,15 +880,17 @@ public class CodeGenerator
     public void GenStore(Store store)
     {
         var name = store.Name;
-        //TODO: Store size in variable?
-        var slot = StackFrame.GetOrCreateLocal(name, 8);
+        var slot = StackFrame.GetSlot(name);
+
+        IOperand target;
 
         switch (store.Type)
         {
             case PyType.Int:
                 Emit(new Mov(Registers.RDI, store.Operand1));
                 Emit(new Call(RuntimeFunctions.BoxInt));
-                Emit(new Mov(slot, Registers.RAX));
+                // Emit(new Mov(slot, Registers.RAX));
+                target = Registers.RAX;
                 break;
             case PyType.Float:
                 if (store.Operand1 is ValueOperand<double> floatImm)
@@ -886,12 +903,14 @@ public class CodeGenerator
                     Emit(new Movsd(Registers.Xmm0, store.Operand1));
                 }
                 Emit(new Call(RuntimeFunctions.BoxFloat));
-                Emit(new Mov(slot, Registers.RAX));
+                // Emit(new Mov(slot, Registers.RAX));
+                target = Registers.RAX;
                 break;
             case PyType.Boolean:
                 Emit(new Mov(Registers.RDI, store.Operand1));
                 Emit(new Call(RuntimeFunctions.BoxBool));
-                Emit(new Mov(slot, Registers.RAX));
+                // Emit(new Mov(slot, Registers.RAX));
+                target = Registers.RAX;
                 break;
             case PyType.String:
                 if (store.Operand1 is ValueOperand<string> strImm)
@@ -904,17 +923,37 @@ public class CodeGenerator
                     Emit(new Mov(Registers.RDI, store.Operand1));
                 }
                 Emit(new Call(RuntimeFunctions.BoxString));
-                Emit(new Mov(slot, Registers.RAX));
+                // Emit(new Mov(slot, Registers.RAX));
+                target = Registers.RAX;
                 break;
             case PyType.Unknown:
             case PyType.Dict:
             case PyType.List:
             case PyType.Set:
+                target = store.Operand1;
                 //TODO: Maybe this is actually the default case, but keep the exception for now so we can check
-                Emit(new Mov(slot, store.Operand1));
+                // Emit(new Mov(slot, store.Operand1));
                 break;
             default:
                 throw new NotImplementedException();
+        }
+
+        if (slot.Owner.Id == StackFrame.Id)
+        {
+            Emit(new Mov(slot, target));
+        }
+        else
+        {
+            //TODO: Currently it can only be the parent frame.
+
+            // mov rax, [rbp] (Now rax is the Parent's rbp)
+            // mov rdx, [rax + offset] (Access data in the parent's frame)
+
+            var frameReg = new VirtualRegister();
+            var frameAddr = new MemoryAddress(Registers.RBP);
+            Emit(new Mov(frameReg, frameAddr));
+            var slotAddr = new MemoryAddress(frameReg, 8, slot.Offset);
+            Emit(new Mov(slotAddr, target));
         }
     }
 

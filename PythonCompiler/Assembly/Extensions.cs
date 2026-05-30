@@ -1,3 +1,5 @@
+using PythonCompiler.Ir;
+
 namespace PythonCompiler.Assembly;
 
 public static class Extensions
@@ -6,5 +8,25 @@ public static class Extensions
     {
         reg.SetAlias((int) size);
         return reg;
+    }
+
+    public static bool TryGetVirtualRegister(this IOperand operand, out VirtualRegister vreg)
+    {
+        switch (operand)
+        {
+            case VirtualRegister v:
+                vreg = v;
+                return true;
+            case MemoryAddress m:
+                if (m.BaseRegister is VirtualRegister mv)
+                {
+                    vreg = mv;
+                    return true;
+                }
+                break;
+        }
+
+        vreg = null;
+        return false;
     }
 }

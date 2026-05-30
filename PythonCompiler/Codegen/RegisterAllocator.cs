@@ -330,12 +330,23 @@ public class RegisterAllocator
             {
                 var instr = mbb.Instructions[i];
 
-                if (instr.Operand1 is VirtualRegister v1 && v1.RegisterClass == _registerClass)
+                if ((instr.Operand1?.TryGetVirtualRegister(out var v1) ?? false) && v1.RegisterClass == _registerClass)
                 {
-                    instr.Operand1 = GetRealRegisterFor(v1);
+                    if (instr.Operand1 is MemoryAddress mem)
+                    {
+                        mem.BaseRegister = GetRealRegisterFor(v1);
+                    }
+                    else
+                    {
+                        instr.Operand1 = GetRealRegisterFor(v1);
+                    }
                 }
-                if (instr.Operand2 is VirtualRegister v2 && v2.RegisterClass == _registerClass)
+                if ((instr.Operand2?.TryGetVirtualRegister(out var v2) ?? false) && v2.RegisterClass == _registerClass)
                 {
+                    if (instr.Operand2 is MemoryAddress mem)
+                    {
+                        mem.BaseRegister = GetRealRegisterFor(v2);
+                    }
                     instr.Operand2 = GetRealRegisterFor(v2);
                 }
             }

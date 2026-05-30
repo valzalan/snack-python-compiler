@@ -50,7 +50,7 @@ public static class Program
         mainSubroutine.IsMain = true;
         mainSubroutine.BuildStackFrame();
 
-        var funcSubroutines = GetAllSubroutines(mainBuilder);
+        var funcSubroutines = GetAllSubroutines(mainBuilder, codegen.StackFrame);
 
         var assemblyFileContent = AssemblyEmitter.GenerateAssemblyFileContent(mainSubroutine, funcSubroutines);
         Console.Write(assemblyFileContent);
@@ -59,39 +59,39 @@ public static class Program
         PythonEngine.Shutdown();
     }
 
-    private static List<Subroutine> GetAllSubroutines(IrBuilder irBuilder)
+    private static List<Subroutine> GetAllSubroutines(IrBuilder irBuilder, StackFrame? parentFrame = null)
     {
         var result = new List<Subroutine>();
         foreach (var func in irBuilder.NestedFunctions)
         {
             var funcBuilder = new IrBuilder();
             funcBuilder.Build(func);
-            var codegen = LowerIr(funcBuilder);
+            var codegen = LowerIr(funcBuilder, parentFrame);
             var mcfg = codegen.GetMachineCfg();
             var subroutine = new Subroutine(func.Name, mcfg.GetLinearInstructionList(), codegen.StackFrame);
             subroutine.BuildStackFrame();
             result.Add(subroutine);
-            result.AddRange(GetAllSubroutines(funcBuilder));
+            result.AddRange(GetAllSubroutines(funcBuilder, codegen.StackFrame));
         }
 
         foreach (var func in irBuilder.ClassFunctions)
         {
             var funcBuilder = new IrBuilder();
             funcBuilder.Build(func);
-            var codegen = LowerIr(funcBuilder);
+            var codegen = LowerIr(funcBuilder, parentFrame);
             var mcfg = codegen.GetMachineCfg();
             var subroutine = new Subroutine(func.Name, mcfg.GetLinearInstructionList(), codegen.StackFrame);
             subroutine.BuildStackFrame();
             result.Add(subroutine);
-            result.AddRange(GetAllSubroutines(funcBuilder));
+            result.AddRange(GetAllSubroutines(funcBuilder, codegen.StackFrame));
         }
 
         return result;
     }
 
-    private static CodeGenerator LowerIr(IrBuilder irBuilder)
+    private static CodeGenerator LowerIr(IrBuilder irBuilder, StackFrame? parentFrame = null)
     {
-        var codegen = new CodeGenerator();
+        var codegen = new CodeGenerator(parentFrame);
         codegen.Lower(irBuilder.FinalizeCfg(), irBuilder.Scope);
 
         var cfg = codegen.GetMachineCfg();

@@ -23,19 +23,19 @@ public interface IMemoryOperand : IOperand
     public int Size { get; }
 }
 
-//TODO: Operands should be pass by value structs!
+//TODO: Should operands be pass by value structs?
 // Maybe this should be called something else
 public class MemoryAddress : IMemoryOperand
 {
-    public MemoryAddress(Register register, int offset, int size)
+    public MemoryAddress(IRegister register, int size = 8, int offset = 0)
     {
         BaseRegister = register;
-        Offset = offset;
         Size = size;
+        Offset = offset;
     }
 
     public int Size { get; }
-    public Register BaseRegister { get; }
+    public IRegister BaseRegister { get; set; }
     public int Offset { get; set; }
 
     public override string ToString()

@@ -110,3 +110,15 @@ public class Global : Node
 
     public List<string> Names;
 }
+
+public class Nonlocal : Node
+{
+    public Nonlocal(PyObject pyObject)
+    {
+        Names = pyObject.GetAttr("names").ToNodeList<StringConstant>()
+            .Select(node => node.Value)
+            .ToList();
+    }
+
+    public List<string> Names;
+}

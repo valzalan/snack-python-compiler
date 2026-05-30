@@ -86,7 +86,7 @@ public class Instruction
         Defs.Clear();
         Uses.Clear();
 
-        if (Operand1 is VirtualRegister vreg)
+        if (Operand1?.TryGetVirtualRegister(out var vreg) ?? false)
         {
             if (HasAttribute<DefinesAttribute>(nameof(Operand1)))
             {
@@ -99,7 +99,7 @@ public class Instruction
             }
         }
 
-        if (Operand2 is VirtualRegister vreg2)
+        if (Operand2?.TryGetVirtualRegister(out var vreg2) ?? false)
         {
             if (HasAttribute<DefinesAttribute>(nameof(Operand2)))
             {

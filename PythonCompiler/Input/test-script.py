@@ -1,10 +1,27 @@
 
+# TODO: This is not working yet!
 def func():
-    global x
-    x += 1
+    def innerFunc():
+        nonlocal x
+        x += 1
 
-print("print")
+    x = 0
+    innerFunc()
+    print(x)
+    # innerFunc()
+    # print(x)
+
 func()
+
+
+# TODO: Next step after basic nonlocal
+# print("print1")
+# def func():
+#     nonlocal x
+#     x += 1
+#
+# print("print2")
+# func()
 
 
 

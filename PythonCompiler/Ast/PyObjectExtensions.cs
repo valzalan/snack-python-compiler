@@ -159,6 +159,8 @@ public static class PyObjectExtensions
                 return new Pass();
             case "Global":
                 return new Global(pyObject);
+            case "Nonlocal":
+                return new Nonlocal(pyObject);
 
             // ImportNodes
 

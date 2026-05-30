@@ -194,32 +194,41 @@ public class IrBuilder
             case ClassDef classDef:
                 BuildClassDef(classDef);
                 break;
-            case Constant:
-                // Constant statements are ignored
-                break;
             case Global global:
                 BuildGlobal(global);
+                break;
+            case Nonlocal nonlocal:
+                BuildNonlocal(nonlocal);
+                break;
+            case Constant:
+                // Constant statements are ignored
                 break;
             default:
                 throw new NotImplementedException();
         }
     }
 
-    //TODO: These should be processed out of order before everything else? Bc we have to crash if globaled name is referenced before the global stmt.
-    // NOTE: global is a directive to the parser!
-    // Should scopes be built in a pass before ir gen?
     private void BuildGlobal(Global global)
     {
         foreach (var name in global.Names)
         {
-            //TODO: What if the global already exists???
-            //TODO: What if we have a local with the same name? That would be returned in later calls!
-            //TODO: This just doesn't work at all rn
             if (Scope.LocalExists(name))
             {
                 throw new Exception($"SyntaxError: name '{name}' is assigned to before global declaration");
             }
             Scope.AddGlobalDirective(name);
+        }
+    }
+
+    private void BuildNonlocal(Nonlocal nonlocal)
+    {
+        foreach (var name in nonlocal.Names)
+        {
+            if (Scope.LocalExists(name))
+            {
+                throw new Exception($"SyntaxError: name '{name}' is assigned to before nonlocal declaration");
+            }
+            Scope.AddNonlocalDirective(name);
         }
     }
 
