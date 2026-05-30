@@ -1,7 +1,33 @@
 
-x = 1
-global x
-print(x)
+def func():
+    global x
+    x += 1
+
+print("print")
+func()
+
+
+
+# mglobal1 = 0
+# mglobal2 = 0
+# print(mglobal1, mglobal2)
+
+# print(mglobal1, mglobal2)
+# func()
+# print(mglobal1, mglobal2)
+
+
+# def func():
+#     global x
+#     x += 1
+#
+# func()
+# x = 0
+# print(x)
+# func()
+# print(x)
+# func()
+# print(x)
 
 # def func():
 #     global MyClass

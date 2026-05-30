@@ -27,6 +27,16 @@ public class Scope
 
     public NameBinding GetBinding(string name)
     {
+        if (_globalDirectives.Contains(name) && _globals.ContainsKey(name))
+        {
+            return _globals[name];
+        }
+
+        if (_nonlocalDirectives.Contains(name) && EnclosingScope.LocalExists(name))
+        {
+            return EnclosingScope.GetBinding(name);
+        }
+
         if (_locals.ContainsKey(name))
         {
             return _locals[name];
@@ -109,26 +119,14 @@ public class Scope
 
     public NameBinding GetOrCreateLocal(string name, PyType type = PyType.Unknown)
     {
-        if (_locals.ContainsKey(name))
-        {
-            return _locals[name];
-        }
-        else
-        {
-            return CreateNewLocal(name, type);
-        }
+        if (IsTopLevel) return GetOrCreateGlobal(name, type);
+
+        return _locals.ContainsKey(name) ? _locals[name] : CreateNewLocal(name, type);
     }
 
     public static NameBinding GetOrCreateGlobal(string name, PyType type = PyType.Unknown)
     {
-        if (_globals.ContainsKey(name))
-        {
-            return _globals[name];
-        }
-        else
-        {
-            return CreateNewGlobal(name, type);
-        }
+        return _globals.ContainsKey(name) ? _globals[name] : CreateNewGlobal(name, type);
     }
 
     // public static void BindGlobal(string name)
@@ -155,7 +153,7 @@ public class Scope
 
     public NameBinding GetOrCreate(string name, PyType type = PyType.Unknown)
     {
-        if (IsTopLevel || _globalDirectives.Contains(name))
+        if (_globalDirectives.Contains(name))
         {
             return GetOrCreateGlobal(name, type);
         }
@@ -167,15 +165,4 @@ public class Scope
 
         return GetOrCreateLocal(name, type);
     }
-
-    //TODO:?
-    // public NameBinding Bind(string name, Class cls)
-    // {
-    //     if (_isTopLevel)
-    //     {
-    //         return GetOrCreateGlobal(name, type);
-    //     }
-    //
-    //     return GetOrCreateLocal(name, type);
-    // }
 }

@@ -579,18 +579,18 @@ print(x, y)
 
 print("Modify globals inside function:")
 
-x = 0
-y = 0
 def func():
-    global x, y
-    x += 1
-    y += 1
+    global mglobal1, mglobal2
+    mglobal1 += 1
+    mglobal2 += 1
 
-print(x, y)
+mglobal1 = 0
+mglobal2 = 0
+print(mglobal1, mglobal2)
 func()
-print(x, y)
+print(mglobal1, mglobal2)
 func()
-print(x, y)
+print(mglobal1, mglobal2)
 
 
 print("------ Example function tests -------")
