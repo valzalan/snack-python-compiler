@@ -19,6 +19,9 @@ public class IrBuilder
 
     public void Build(Module module)
     {
+        //TODO: TEMP
+        Name = "_main";
+
         Scope = module.Scope;
         foreach (var node in module.Body)
         {
@@ -28,6 +31,9 @@ public class IrBuilder
 
     public void Build(Function function)
     {
+        //TODO: TEMP
+        Name = function.Name;
+
         Scope = function.Scope;
         _returnVar = Scope.CreateNewLocal("__ret");
 
@@ -49,6 +55,9 @@ public class IrBuilder
         // NestedFunctions = _irBuilder.NestedFunctions;
         // ClassFunctions = _irBuilder.ClassFunctions;
     }
+
+    //TODO: TEMP for printing ir.
+    public string Name;
 
     private void Initialize()
     {
@@ -1255,20 +1264,20 @@ public class IrBuilder
         }
     }
 
-    // public void Print()
-    // {
-    //     Console.WriteLine($"define {Name}({GetArgString()}) {{");
-    //     // Cfg.Entry.PrintInstructions();
-    //     foreach (var block in Cfg.LayoutBlocks())
-    //     {
-    //         // if (block.Id == Cfg.Entry.Id) continue;
-    //         // Console.WriteLine();
-    //         // Console.WriteLine($"{block.Id}:");
-    //         // block.PrintShortInfo();
-    //         block.PrintDebugHeader();
-    //         block.PrintInstructions();
-    //     }
-    //     Console.WriteLine("}");
-    //     Console.WriteLine();
-    // }
+    public void Print()
+    {
+        Console.WriteLine($"define {Name} {{");
+        // Cfg.Entry.PrintInstructions();
+        foreach (var block in _cfg.LayoutBlocks())
+        {
+            // if (block.Id == Cfg.Entry.Id) continue;
+            // Console.WriteLine();
+            // Console.WriteLine($"{block.Id}:");
+            // block.PrintShortInfo();
+            block.PrintDebugHeader();
+            block.PrintInstructions();
+        }
+        Console.WriteLine("}");
+        Console.WriteLine();
+    }
 }

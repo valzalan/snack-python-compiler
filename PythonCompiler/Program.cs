@@ -41,6 +41,8 @@ public static class Program
         mainBuilder.Build(module);
         mainBuilder.Emit(new Ir.Call(RuntimeFunctions.StopRuntime));
 
+        mainBuilder.Print();
+
         // PrintAndWriteIr(mainFunction);
 
         var codegen = LowerIr(mainBuilder);
@@ -66,6 +68,8 @@ public static class Program
         {
             var funcBuilder = new IrBuilder();
             funcBuilder.Build(func);
+            funcBuilder.Print();
+
             var codegen = LowerIr(funcBuilder, parentFrame);
             var mcfg = codegen.GetMachineCfg();
             var subroutine = new Subroutine(func.Name, mcfg.GetLinearInstructionList(), codegen.StackFrame);
@@ -78,6 +82,8 @@ public static class Program
         {
             var funcBuilder = new IrBuilder();
             funcBuilder.Build(func);
+            funcBuilder.Print();
+
             var codegen = LowerIr(funcBuilder, parentFrame);
             var mcfg = codegen.GetMachineCfg();
             var subroutine = new Subroutine(func.Name, mcfg.GetLinearInstructionList(), codegen.StackFrame);
@@ -100,10 +106,11 @@ public static class Program
         var xmmRegalloc = new RegisterAllocator(RegisterClass.Xmm);
         gprRegalloc.Allocate(cfg, codegen.StackFrame);
         xmmRegalloc.Allocate(cfg, codegen.StackFrame);
+
         return codegen;
     }
 
-    // private static void PrintAndWriteIr(IrBuilder irBuilder)
+    // private static void PrintAndWriteIr(IrFunction function)
     // {
     //     var irFilePath = "/Users/macintosh/Projects/python-compiler/PythonCompiler/Build/program_ir.txt";
     //     var irFileContent = function.GetIrFileContent();

@@ -347,7 +347,10 @@ public class RegisterAllocator
                     {
                         mem.BaseRegister = GetRealRegisterFor(v2);
                     }
-                    instr.Operand2 = GetRealRegisterFor(v2);
+                    else
+                    {
+                        instr.Operand2 = GetRealRegisterFor(v2);
+                    }
                 }
             }
         }

@@ -6,69 +6,17 @@ namespace PythonCompiler.Ir;
 //TODO: From cranelift: When entering a function, the incoming function parameters are passed as arguments to the entry BB's parameters.
 public class IrFunction
 {
-    // public IrFunction(string name, List<Ast.Arg> arguments, List<Node> body, Scope? enclosingScope = null)
+    // public IrFunction(string name, List<Arg> arguments, IrControlFlowGraph cfg)
     // {
     //     Name = name;
-    //     foreach (var arg in arguments)
-    //     {
-    //         Arguments.Add(new Arg(arg.Name, PyType.Unknown));
-    //     }
-    //     _body = body;
-    //     // _irBuilder = new IrBuilder(enclosingScope);
-    //     // Scope = _irBuilder.Scope;
+    //     Arguments = arguments;
+    //     Cfg = cfg;
     // }
-
-    // public IrFunction(string name, List<Node> body, Scope? enclosingScope = null) : this(name, [], body, enclosingScope)
-    // {
-    // }
-
+    //
     // public string Name;
-    // public List<Arg> Arguments = [];
-
-    // We might not need an "IrControlFlowGraph" if the IrFunction would just contain the blocks directly.
+    // public List<Arg> Arguments;
     // public IrControlFlowGraph Cfg;
-
-    // private List<Node> _body;
-
-    // private IrBuilder _irBuilder;
-
-    // public List<IrFunction> NestedFunctions = [];
-    // public List<IrFunction> ClassFunctions = [];
-
-    // public Scope Scope;
-
-    // public void Build()
-    // {
-    //     //TODO: THIS IS FINE!
-    //     for(var i = 0; i < Arguments.Count; i++)
-    //     {
-    //         var arg = Arguments[i];
-    //         var binding = _irBuilder.Scope.CreateNewLocal(arg.Name, arg.Type);
-    //         //TODO: THIS IS NOT FINE?
-    //         var argReg = Registers.GetArgRegister(i, arg.Type.ToAsmType());
     //
-    //         _irBuilder.Emit(new Store(binding.Name, argReg, arg.Type));
-    //     }
-    //
-    //     _irBuilder.Build(_body);
-    //
-    //     NestedFunctions = _irBuilder.NestedFunctions;
-    //     ClassFunctions = _irBuilder.ClassFunctions;
-    // }
-
-    //TODO: Rethink IrBuilder and IrFunction relations, this seems like a symptom of a problem
-    // public void Emit(IrInstruction instr)
-    // {
-    //     _irBuilder.Emit(instr);
-    // }
-
-    //TODO: Rethink IrBuilder and IrFunction relations, this seems like a symptom of a problem
-    // public void FinalizeCfg()
-    // {
-    //     Cfg = _irBuilder.FinalizeCfg();
-    // }
-
-    //TODO: Add this to IrBuilder instead?
     // public void Print()
     // {
     //     Console.WriteLine($"define {Name}({GetArgString()}) {{");
@@ -85,8 +33,7 @@ public class IrFunction
     //     Console.WriteLine("}");
     //     Console.WriteLine();
     // }
-
-    //TODO: Add this to IrBuilder instead?
+    //
     // public string GetIrFileContent()
     // {
     //     var result = $"define {Name}({GetArgString()}) {{\n";
@@ -100,7 +47,7 @@ public class IrFunction
     //     result += "}\n\n";
     //     return result;
     // }
-
+    //
     // private string GetArgString()
     // {
     //     var count = Arguments.Count;
@@ -118,15 +65,3 @@ public class IrFunction
     //     return result;
     // }
 }
-
-// public class Arg
-// {
-//     public Arg(string name, PyType type)
-//     {
-//         Name = name;
-//         Type = type;
-//     }
-//
-//     public string Name;
-//     public PyType Type;
-// }
