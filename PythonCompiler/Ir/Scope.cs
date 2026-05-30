@@ -7,12 +7,11 @@ public class Scope
     {
         EnclosingScope = enclosing;
         //TODO: Is this always true? Can a non-top level scope have no enclosing scope?
-        _isTopLevel = enclosing == null;
+        IsTopLevel = enclosing == null;
     }
 
     public Scope? EnclosingScope;
-
-    private bool _isTopLevel;
+    public bool IsTopLevel { get; private set; }
 
     //TODO: This being static might not work when we implement Modules. Globals are bound to modules.
     private static Dictionary<string, NameBinding> _globals = [];
@@ -52,7 +51,12 @@ public class Scope
 
     public bool LocalExists(string name)
     {
-        return _locals.ContainsKey(name);
+        return IsTopLevel ? GlobalExists(name) : _locals.ContainsKey(name);
+    }
+
+    public static bool GlobalExists(string name)
+    {
+        return _globals.ContainsKey(name);
     }
 
     // public NameBinding GetGlobal(string name)
@@ -136,7 +140,10 @@ public class Scope
 
     public void AddGlobalDirective(string name)
     {
-        _globalDirectives.Add(name);
+        if (!IsTopLevel)
+        {
+            _globalDirectives.Add(name);
+        }
     }
 
     private HashSet<string> _nonlocalDirectives = [];
@@ -148,7 +155,7 @@ public class Scope
 
     public NameBinding GetOrCreate(string name, PyType type = PyType.Unknown)
     {
-        if (_isTopLevel || _globalDirectives.Contains(name))
+        if (IsTopLevel || _globalDirectives.Contains(name))
         {
             return GetOrCreateGlobal(name, type);
         }

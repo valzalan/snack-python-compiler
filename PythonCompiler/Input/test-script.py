@@ -1,4 +1,8 @@
 
+x = 1
+global x
+print(x)
+
 # def func():
 #     global MyClass
 #     class MyClass:
