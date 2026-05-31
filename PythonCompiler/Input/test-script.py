@@ -1,20 +1,18 @@
 
-def func():
-    def innerFunc():
-        nonlocal x, y
-        x += 1
-        y += 1
-
-    x = 0
-    y = 0
-    innerFunc()
-    print(x, y)
-    innerFunc()
-    print(x, y)
-    innerFunc()
-    print(x, y)
-
-func()
+# def func():
+#     def innerFunc():
+#         nonlocal x, y
+#         x += 1
+#         y += 1
+#
+#     x = 0
+#     y = 0
+#     innerFunc()
+#     print(x, y)
+#     innerFunc()
+#     print(x, y)
+#
+# func()
 
 
 # TODO: Next step after basic nonlocal
@@ -26,7 +24,9 @@ func()
 # print("print2")
 # func()
 
-
+nonlocal x
+x = 1
+print(x)
 
 # mglobal1 = 0
 # mglobal2 = 0

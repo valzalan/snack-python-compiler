@@ -231,12 +231,23 @@ public class IrBuilder
 
     private void BuildNonlocal(Nonlocal nonlocal)
     {
+        if (Scope.IsTopLevel)
+        {
+            throw new Exception("SyntaxError: nonlocal declaration not allowed at module level");
+        }
+
         foreach (var name in nonlocal.Names)
         {
             if (Scope.LocalExists(name))
             {
                 throw new Exception($"SyntaxError: name '{name}' is assigned to before nonlocal declaration");
             }
+
+            if (!Scope.EnclosingScope!.LocalExists(name))
+            {
+                throw new Exception($"SyntaxError: no binding for nonlocal '{name}' found");
+            }
+
             Scope.AddNonlocalDirective(name);
         }
     }
