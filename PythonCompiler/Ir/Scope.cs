@@ -59,6 +59,7 @@ public class Scope
         throw new Exception();
     }
 
+    // NOTE: At the module level, we treat the globals as the scope's locals
     public bool LocalExists(string name)
     {
         return IsTopLevel ? GlobalExists(name) : _locals.ContainsKey(name);
@@ -68,16 +69,6 @@ public class Scope
     {
         return _globals.ContainsKey(name);
     }
-
-    // public NameBinding GetGlobal(string name)
-    // {
-    //     if (_globals.ContainsKey(name))
-    //     {
-    //         return _globals[name];
-    //     }
-    //
-    //     throw new Exception();
-    // }
 
     public bool TryGetBinding(string name, out NameBinding binding)
     {
@@ -100,55 +91,11 @@ public class Scope
         return binding;
     }
 
-    // public void AddLocal(NameBinding binding)
-    // {
-    //     _locals.Add(binding.Name, binding);
-    // }
-
     public static NameBinding CreateNewGlobal(string name, PyType type = PyType.Unknown)
     {
         var binding = new NameBinding(name, type, true);
         _globals.Add(name, binding);
         return binding;
-    }
-
-    // public NameBinding CreateNewNonLocal(string name, PyType type = PyType.Unknown)
-    // {
-    //     return EnclosingScope!.CreateNewLocal(name, type);
-    // }
-
-    public NameBinding GetOrCreateLocal(string name, PyType type = PyType.Unknown)
-    {
-        if (IsTopLevel) return GetOrCreateGlobal(name, type);
-
-        return _locals.ContainsKey(name) ? _locals[name] : CreateNewLocal(name, type);
-    }
-
-    public static NameBinding GetOrCreateGlobal(string name, PyType type = PyType.Unknown)
-    {
-        return _globals.ContainsKey(name) ? _globals[name] : CreateNewGlobal(name, type);
-    }
-
-    // public static void BindGlobal(string name)
-    // {
-    //     GetOrCreateGlobal(name);
-    // }
-
-    private HashSet<string> _globalDirectives = [];
-
-    public void AddGlobalDirective(string name)
-    {
-        if (!IsTopLevel)
-        {
-            _globalDirectives.Add(name);
-        }
-    }
-
-    private HashSet<string> _nonlocalDirectives = [];
-
-    public void AddNonlocalDirective(string name)
-    {
-        _nonlocalDirectives.Add(name);
     }
 
     public NameBinding GetOrCreate(string name, PyType type = PyType.Unknown)
@@ -164,5 +111,35 @@ public class Scope
         }
 
         return GetOrCreateLocal(name, type);
+    }
+
+    public NameBinding GetOrCreateLocal(string name, PyType type = PyType.Unknown)
+    {
+        if (IsTopLevel) return GetOrCreateGlobal(name, type);
+
+        return _locals.ContainsKey(name) ? _locals[name] : CreateNewLocal(name, type);
+    }
+
+    public static NameBinding GetOrCreateGlobal(string name, PyType type = PyType.Unknown)
+    {
+        return _globals.ContainsKey(name) ? _globals[name] : CreateNewGlobal(name, type);
+    }
+
+    private HashSet<string> _globalDirectives = [];
+
+    public void AddGlobalDirective(string name)
+    {
+        // NOTE: global statement at the module level has no effect.
+        if (!IsTopLevel)
+        {
+            _globalDirectives.Add(name);
+        }
+    }
+
+    private HashSet<string> _nonlocalDirectives = [];
+
+    public void AddNonlocalDirective(string name)
+    {
+        _nonlocalDirectives.Add(name);
     }
 }
