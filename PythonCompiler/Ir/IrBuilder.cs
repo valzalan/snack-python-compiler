@@ -230,7 +230,8 @@ public class IrBuilder
 
     public List<Function> AllFunctions = [];
 
-    private Dictionary<string, List<Function>> _definedFunctions = new();
+    //TODO: This is module level stuff as well? Well yes, and it's also only used for name mangling purposes currently?
+    private static Dictionary<string, List<Function>> _definedFunctions = new();
 
     private void BuildFunctionDef(FunctionDef funcDef)
     {
@@ -255,7 +256,7 @@ public class IrBuilder
         var objReg = new VirtualRegister();
         Emit(new Box(objReg, funcReg, PyType.Function));
 
-        var funcVar = Scope.GetOrCreate(func.MangledName, PyType.Function);
+        var funcVar = Scope.GetOrCreate(func.DefinedName, PyType.Function);
         if (funcVar.IsGlobal)
         {
             Emit(new StoreGlobal(funcVar.Name, objReg));
@@ -685,10 +686,12 @@ public class IrBuilder
             {
                 var args = LoadNodes(callNode.Args, true);
 
-                if (_definedFunctions.ContainsKey(name.Id))
+                if (Scope.TryGetBinding(name.Id, out _))
                 {
-                    var func = _definedFunctions[name.Id].Last();
-                    Emit(new Call(func.MangledName, args, result));
+                    var funcReg = new VirtualRegister();
+                    var funcVar = LoadVariable(name.Id);
+                    Emit(new Unbox(funcReg, funcVar));
+                    Emit(new Call(funcReg, args, result));
                 }
                 else
                 {

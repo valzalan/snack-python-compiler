@@ -1,46 +1,16 @@
-def func():
-    print("func1")
+# TODO: TEST RECURSIVE FUNCTION CALLS!!!!!!!!
 
-func()
+count = 0
 
-def func():
-    print("func2")
+def recursive():
+    global count
+    print(count)
+    count += 1
+    if count == 10:
+        return
+    recursive()
 
-func()
-
-
-# TODO: After we have name mangling:
-# def test():
-#     func()
-#
-# test()
-#
-# def func():
-#     print("func1")
-#
-# test()
-#
-# def func():
-#     print("func2")
-#
-# test()
-
-#TODO: After THAT:
-
-# def func1():
-#     print("func1")
-#
-# # func()
-#
-# def func():
-#     print("func2")
-#     return func1
-#
-#
-# x = func()
-# x()
-
-
+recursive()
 
 # def func():
 #     global x

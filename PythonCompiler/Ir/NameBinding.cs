@@ -27,8 +27,9 @@ public class NameBinding : IOperand
     public string Name;
     public PyType Type;
     public bool IsGlobal;
+
     //TODO:?
-    public bool IsAssigned;
+    public bool IsDefined;
 
     public override string ToString() => Name;
 }

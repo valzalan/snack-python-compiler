@@ -215,6 +215,20 @@ multiple type return function:
 3.300000
 True
 func4
+call variable assigned function:
+func2
+func1
+recursive function call:
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
 ------ locals, globals and nonlocals -------
 5
 8
@@ -225,6 +239,10 @@ Modify globals inside function:
 0 0
 1 1
 2 2
+global statement for function:
+func1
+innerFunc1
+innerFunc1
 nonlocals:
 1 1
 2 2

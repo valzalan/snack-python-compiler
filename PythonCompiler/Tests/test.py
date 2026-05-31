@@ -500,6 +500,32 @@ print(func(2))
 print(func(3))
 print(func(4))
 
+print("call variable assigned function:")
+
+def func1():
+    print("func1")
+
+def func():
+    print("func2")
+    return func1
+
+x = func()
+x()
+
+print("recursive function call:")
+
+count = 0
+
+def recursive():
+    global count
+    print(count)
+    count += 1
+    if count == 10:
+        return
+    recursive()
+
+recursive()
+
 ##############################################################
 ##############################################################
 # # TODO: !!!
@@ -591,6 +617,21 @@ func()
 print(mglobal1, mglobal2)
 func()
 print(mglobal1, mglobal2)
+
+print("global statement for function:")
+def func1():
+    print("func1")
+
+def func2():
+    global func1
+    def func1():
+        print("innerFunc1")
+
+    func1()
+
+func1()
+func2()
+func1()
 
 print("nonlocals:")
 
