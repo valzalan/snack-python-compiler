@@ -10,6 +10,22 @@ public static class Extensions
         return reg;
     }
 
+    public static bool HasVirtualRegister(this IOperand operand)
+    {
+        switch (operand)
+        {
+            case VirtualRegister v:
+                return true;
+            case MemoryAddress m:
+                if (m.BaseRegister is VirtualRegister)
+                {
+                    return true;
+                }
+                break;
+        }
+        return false;
+    }
+
     public static bool TryGetVirtualRegister(this IOperand operand, out VirtualRegister vreg)
     {
         switch (operand)

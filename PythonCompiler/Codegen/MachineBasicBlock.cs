@@ -208,6 +208,15 @@ public class MachineBasicBlock : IOperand
         Console.WriteLine(GetDebugHeader());
     }
 
+    public void PrintLiveRanges()
+    {
+        Console.WriteLine("Live Ranges:");
+        foreach (var range in LiveRanges)
+        {
+            Console.WriteLine($"{range.Key}: {range.Value.Item1} - {range.Value.Item2}");
+        }
+    }
+
     public override int GetHashCode()
     {
         return Id;

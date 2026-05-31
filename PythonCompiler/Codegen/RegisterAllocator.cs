@@ -49,7 +49,10 @@ public class RegisterAllocator
             _selectStack.Clear();
 
             ComputeLiveness();
-            // DebugPrintBlocks();
+            Console.WriteLine("Liveness analysis:");
+            DebugPrintBlocks();
+            Console.WriteLine("-------------------");
+
             var graph = BuildInterferenceGraph();
             // graph.PrintDotGraph();
             Simplify(graph);
@@ -75,13 +78,13 @@ public class RegisterAllocator
 
         if (_registerClass == RegisterClass.Gpr)
         {
-            Console.WriteLine($"Before saveVolatileRegs:");
-            DebugPrintBlocks();
+            // Console.WriteLine($"Before saveVolatileRegs:");
+            // DebugPrintBlocks();
 
             SaveVolatileRegs();
 
-            Console.WriteLine($"After saveVolatileRegs:");
-            DebugPrintBlocks();
+            // Console.WriteLine($"After saveVolatileRegs:");
+            // DebugPrintBlocks();
         }
     }
 
@@ -332,24 +335,28 @@ public class RegisterAllocator
 
                 if ((instr.Operand1?.TryGetVirtualRegister(out var v1) ?? false) && v1.RegisterClass == _registerClass)
                 {
+                    var realReg = GetRealRegisterFor(v1);
+
                     if (instr.Operand1 is MemoryAddress mem)
                     {
-                        mem.BaseRegister = GetRealRegisterFor(v1);
+                        instr.Operand1 = new MemoryAddress(realReg, mem.Size, mem.Offset);
                     }
                     else
                     {
-                        instr.Operand1 = GetRealRegisterFor(v1);
+                        instr.Operand1 = realReg;
                     }
                 }
                 if ((instr.Operand2?.TryGetVirtualRegister(out var v2) ?? false) && v2.RegisterClass == _registerClass)
                 {
+                    var realReg = GetRealRegisterFor(v2);
+
                     if (instr.Operand2 is MemoryAddress mem)
                     {
-                        mem.BaseRegister = GetRealRegisterFor(v2);
+                        instr.Operand2 = new MemoryAddress(realReg, mem.Size, mem.Offset);
                     }
                     else
                     {
-                        instr.Operand2 = GetRealRegisterFor(v2);
+                        instr.Operand2 = realReg;
                     }
                 }
             }
@@ -473,6 +480,7 @@ public class RegisterAllocator
         {
             block.PrintDebugHeader();
             block.PrintInstructions();
+            block.PrintLiveRanges();
         }
     }
 

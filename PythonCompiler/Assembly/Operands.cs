@@ -34,9 +34,9 @@ public class MemoryAddress : IMemoryOperand
         Offset = offset;
     }
 
+    public IRegister BaseRegister { get; }
     public int Size { get; }
-    public IRegister BaseRegister { get; set; }
-    public int Offset { get; set; }
+    public int Offset { get; protected set; }
 
     public override string ToString()
     {
