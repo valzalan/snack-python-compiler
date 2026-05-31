@@ -1,28 +1,5 @@
-# TODO: TEST RECURSIVE FUNCTION CALLS!!!!!!!!
 
-count = 0
 
-def recursive():
-    global count
-    print(count)
-    count += 1
-    if count == 10:
-        return
-    recursive()
-
-recursive()
-
-# def func():
-#     global x
-#     x += 1
-#
-# func()
-# x = 0
-# print(x)
-# func()
-# print(x)
-# func()
-# print(x)
 
 # def func():
 #     global MyClass

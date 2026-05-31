@@ -526,61 +526,52 @@ def recursive():
 
 recursive()
 
-##############################################################
-##############################################################
-# # TODO: !!!
-# # def func2(n1, n2, n3, n4, n5, n6, n7, n8, n9):
-# #     print(n1, n2, n3, n4, n5, n6, n7, n8, n9)
-# #
-# # func2(1, 2, 3, 4, 5, 6, 7, 8, 9)
-#
-
-# print("----- Lists -----")
-#
-# arr = [1, 2, 3, 4]
-# print(arr[0])
-# print(arr[1])
-# print(arr[2])
-# print(arr[3])
-#
-# arr[0] = 5
-# print(arr[0])
-# arr[1] = 6
-# print(arr[1])
-
-# TODO: Implement negative index where missing
-# arr[-1] = 8
-# print(arr[-1])
-# arr[-2] = 7
-# print(arr[-2])
-
-# arr[1 + 2] = 99
-# print(arr[3])
-#
-# x = 2
-# arr[x] = 98
-# print(arr[x])
-#
-# print("----- Lists end ------")
-
 # TODO: !!!
-# arr2 = [11, 22, 33, 44, 55, 66]
-# n = 1
-# arr3 = [0, 1, 2, 3]
-# arr4 = [0, 1, 2, 3]
-# for i in range(arr4[0], arr3[3]):
-#     print(arr2[arr3[arr4[i]]])
-
-# TODO: !!!
-# x = [5,6,7]
-# y = x
-# z = [11, 22, 33]
-
-# y[1] = z[2]
+# def func2(n1, n2, n3, n4, n5, n6, n7, n8, n9):
+#     print(n1, n2, n3, n4, n5, n6, n7, n8, n9)
 #
-# print(x[1])
-##############################################################
-##############################################################
+# func2(1, 2, 3, 4, 5, 6, 7, 8, 9)
+
+print("----- Lists -----")
+
+arr = [1, 2, 3, 4]
+print(arr[0])
+print(arr[1])
+print(arr[2])
+print(arr[3])
+
+arr[0] = 5
+print(arr[0])
+arr[1] = 6
+print(arr[1])
+
+arr[-1] = 8
+print(arr[-1])
+arr[-2] = 7
+print(arr[-2])
+
+arr[1 + 2] = 99
+print(arr[3])
+
+x = 2
+arr[x] = 98
+print(arr[x])
+
+arr2 = [11, 22, 33, 44, 55, 66]
+n = 1
+arr3 = [0, 1, 2, 3]
+arr4 = [0, 1, 2, 3]
+for i in range(arr4[0], arr3[3]):
+    print(arr2[arr3[arr4[i]]])
+
+x = [5,6,7]
+y = x
+z = [17, 18, 19]
+
+y[1] = z[2]
+
+print(x[1])
+
 print("------ locals, globals and nonlocals -------")
 def printGlobal():
     print(x)
