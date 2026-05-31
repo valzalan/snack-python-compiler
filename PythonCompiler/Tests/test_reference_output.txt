@@ -221,6 +221,13 @@ func4
 should not override globals:
 1 2
 1 2
+Modify globals inside function:
+0 0
+1 1
+2 2
+nonlocals:
+1 1
+2 2
 ------ Example function tests -------
 factorial(6):
 The factorial of
