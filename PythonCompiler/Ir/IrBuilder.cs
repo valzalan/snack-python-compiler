@@ -14,7 +14,14 @@ public class IrBuilder
     public IrBuilder()
     {
         Context = new IrContext();
-        Initialize();
+
+        var entryBlock = new BasicBlock();
+        _exitBlock = new BasicBlock()
+        {
+            Label = Context.GetNewLocalLabel()
+        };
+        _cfg = new IrControlFlowGraph(entryBlock, _exitBlock);
+        SetCurrentBlock(entryBlock);
     }
 
     public void Build(Module module)
@@ -32,7 +39,7 @@ public class IrBuilder
     public void Build(Function function)
     {
         //TODO: TEMP
-        Name = function.Name;
+        Name = function.MangledName;
 
         Scope = function.Scope;
         _returnVar = Scope.CreateNewLocal("__ret");
@@ -51,44 +58,13 @@ public class IrBuilder
         {
             Build(node);
         }
-
-        // NestedFunctions = _irBuilder.NestedFunctions;
-        // ClassFunctions = _irBuilder.ClassFunctions;
     }
 
     //TODO: TEMP for printing ir.
     public string Name;
 
-    private void Initialize()
-    {
-        var entryBlock = new BasicBlock();
-        _exitBlock = new BasicBlock()
-        {
-            Label = Context.GetNewLocalLabel()
-        };
-        _cfg = new IrControlFlowGraph(entryBlock, _exitBlock);
-        SetCurrentBlock(entryBlock);
-    }
-
-    // public IrBuilder(Scope? enclosingScope = null)
-    // {
-    //     Context = new IrContext();
-    //     Scope = new Scope(enclosingScope);
-    //
-    //     var entryBlock = new BasicBlock();
-    //     _returnVar = Scope.CreateNewLocal("__ret", PyType.Int);
-    //     _exitBlock = new BasicBlock()
-    //     {
-    //         Label = Context.GetNewLocalLabel()
-    //     };
-    //     _cfg = new IrControlFlowGraph(entryBlock, _exitBlock);
-    //     SetCurrentBlock(entryBlock);
-    // }
-
     public IrContext Context;
     public Scope Scope;
-
-    public List<Function> NestedFunctions = [];
 
     private NameBinding _returnVar;
     private IrControlFlowGraph _cfg;
@@ -252,27 +228,34 @@ public class IrBuilder
         }
     }
 
-    //TODO: Maybe like this (same as with classes?)
-    // private Dictionary<string, List<IrFunction>> _definedFunctions = new();
+    public List<Function> AllFunctions = [];
+
+    private Dictionary<string, List<Function>> _definedFunctions = new();
 
     private void BuildFunctionDef(FunctionDef funcDef)
     {
-        //TODO: Mangle function name
-        // var func = new IrFunction(funcDef.Name, funcDef.Args.Args, funcDef.Body, Scope);
-        // func.Build();
-        // func.FinalizeCfg();
+        var index = _definedFunctions.ContainsKey(funcDef.Name) ? _definedFunctions[funcDef.Name].Count : 0;
+        var mangledName = $"{funcDef.Name}_{index}";
+        var func = new Function(funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope);
 
-        var func = new Function(funcDef, Scope);
+        if (_definedFunctions.ContainsKey(funcDef.Name))
+        {
+            _definedFunctions[funcDef.Name].Add(func);
+        }
+        else
+        {
+            _definedFunctions[funcDef.Name] = [func];
+        }
 
-        NestedFunctions.Add(func);
+        AllFunctions.Add(func);
 
         var funcReg = new VirtualRegister();
-        Emit(new Address(funcReg, new Label(func.Name, true)));
+        Emit(new Address(funcReg, new Label(func.MangledName, true)));
 
         var objReg = new VirtualRegister();
         Emit(new Box(objReg, funcReg, PyType.Function));
 
-        var funcVar = Scope.GetOrCreate(func.Name, PyType.Function);
+        var funcVar = Scope.GetOrCreate(func.MangledName, PyType.Function);
         if (funcVar.IsGlobal)
         {
             Emit(new StoreGlobal(funcVar.Name, objReg));
@@ -367,28 +350,23 @@ public class IrBuilder
         }
     }
 
-    public List<Function> ClassFunctions = [];
-
     //TODO: "Class method" is a specific kind of function defined on a class with the @classmethod decorator!!!
     // Its not a generic term METHOD IS! IDE CALLS THEM METHODS
     // NOOOO AGAIN!!!! THEY ARE CALLED METHODS!!! BUT INSTANCE METHODS???
     private void BuildClassFunction(Class cls, FunctionDef funcDef)
     {
         var index = _definedClasses[cls.Name].Count - 1;
-        var name = $"{cls.Name}_{funcDef.Name}{index}";
-        cls.MethodNames.Add(funcDef.Name, name);
+        var mangledName = $"{cls.Name}_{funcDef.Name}{index}";
+        cls.MethodNames.Add(funcDef.Name, mangledName);
         if (funcDef.Name == "__init__")
         {
             cls.HasInit = true;
-            cls.InitFunctionName = name;
+            cls.InitFunctionName = mangledName;
         }
-        // var func = new IrFunction(name, funcDef.Args.Args, funcDef.Body, Scope);
-        // func.Build();
-        // func.FinalizeCfg();
 
-        var func = new Function(funcDef, Scope);
-        func.Name = name;
-        ClassFunctions.Add(func);
+        //TODO: Maybe add a "Method" class?
+        var func = new Function(funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope);
+        AllFunctions.Add(func);
     }
 
     public void BuildContinue()
@@ -706,7 +684,16 @@ public class IrBuilder
             else
             {
                 var args = LoadNodes(callNode.Args, true);
-                Emit(new Call(name.Id, args, result));
+
+                if (_definedFunctions.ContainsKey(name.Id))
+                {
+                    var func = _definedFunctions[name.Id].Last();
+                    Emit(new Call(func.MangledName, args, result));
+                }
+                else
+                {
+                    Emit(new Call(name.Id, args, result));
+                }
             }
         }
         // Method call

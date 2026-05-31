@@ -4,21 +4,23 @@ namespace PythonCompiler.Ir;
 
 public class Function
 {
-    public Function(FunctionDef funcDef, Scope enclosingScope)
+    public Function(string definedName, string mangledName, List<Node> body, List<Ast.Arg> args, Scope enclosingScope)
     {
-        Name = funcDef.Name;
+        DefinedName = definedName;
+        MangledName = mangledName;
+        Body = body;
         Scope = new Scope(enclosingScope);
-        Body.AddRange(funcDef.Body);
 
-        foreach (var arg in funcDef.Args.Args)
+        foreach (var arg in args)
         {
             Arguments.Add(new Arg(arg.Name, PyType.Unknown));
         }
     }
 
-    public string Name;
+    public string DefinedName;
+    public string MangledName;
     public Scope Scope;
-    public List<Node> Body = [];
+    public List<Node> Body;
     public List<Arg> Arguments = [];
 
     //TODO: These might be redundant, Scope should hold these?

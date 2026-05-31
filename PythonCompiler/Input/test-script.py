@@ -1,40 +1,45 @@
+def func():
+    print("func1")
 
+func()
+
+def func():
+    print("func2")
+
+func()
+
+
+# TODO: After we have name mangling:
+# def test():
+#     func()
+#
+# test()
+#
 # def func():
-#     def innerFunc():
-#         nonlocal x, y
-#         x += 1
-#         y += 1
+#     print("func1")
 #
-#     x = 0
-#     y = 0
-#     innerFunc()
-#     print(x, y)
-#     innerFunc()
-#     print(x, y)
+# test()
 #
-# func()
-
-
-# TODO: Next step after basic nonlocal
-# print("print1")
 # def func():
-#     nonlocal x
-#     x += 1
+#     print("func2")
 #
-# print("print2")
-# func()
+# test()
 
-nonlocal x
-x = 1
-print(x)
+#TODO: After THAT:
 
-# mglobal1 = 0
-# mglobal2 = 0
-# print(mglobal1, mglobal2)
+# def func1():
+#     print("func1")
+#
+# # func()
+#
+# def func():
+#     print("func2")
+#     return func1
+#
+#
+# x = func()
+# x()
 
-# print(mglobal1, mglobal2)
-# func()
-# print(mglobal1, mglobal2)
 
 
 # def func():

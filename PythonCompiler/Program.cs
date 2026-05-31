@@ -64,7 +64,7 @@ public static class Program
     private static List<Subroutine> GetAllSubroutines(IrBuilder irBuilder, StackFrame? parentFrame = null)
     {
         var result = new List<Subroutine>();
-        foreach (var func in irBuilder.NestedFunctions)
+        foreach (var func in irBuilder.AllFunctions)
         {
             var funcBuilder = new IrBuilder();
             funcBuilder.Build(func);
@@ -72,21 +72,7 @@ public static class Program
 
             var codegen = LowerIr(funcBuilder, parentFrame);
             var mcfg = codegen.GetMachineCfg();
-            var subroutine = new Subroutine(func.Name, mcfg.GetLinearInstructionList(), codegen.StackFrame);
-            subroutine.BuildStackFrame();
-            result.Add(subroutine);
-            result.AddRange(GetAllSubroutines(funcBuilder, codegen.StackFrame));
-        }
-
-        foreach (var func in irBuilder.ClassFunctions)
-        {
-            var funcBuilder = new IrBuilder();
-            funcBuilder.Build(func);
-            funcBuilder.Print();
-
-            var codegen = LowerIr(funcBuilder, parentFrame);
-            var mcfg = codegen.GetMachineCfg();
-            var subroutine = new Subroutine(func.Name, mcfg.GetLinearInstructionList(), codegen.StackFrame);
+            var subroutine = new Subroutine(func.MangledName, mcfg.GetLinearInstructionList(), codegen.StackFrame);
             subroutine.BuildStackFrame();
             result.Add(subroutine);
             result.AddRange(GetAllSubroutines(funcBuilder, codegen.StackFrame));
@@ -148,6 +134,7 @@ public static class Program
         PyObject result;
         // WORKAROUND: Default formatter is BinaryFormatter, which is no longer supported on .NET 9
         // https://learn.microsoft.com/en-gb/dotnet/standard/serialization/binaryformatter-security-guide
+        // TODO: Check if fixed and remove
         // Issue: https://github.com/pythonnet/pythonnet/issues/2469
         Python.Runtime.RuntimeData.FormatterFactory = () => new NoopFormatter();
         PythonEngine.Initialize();
