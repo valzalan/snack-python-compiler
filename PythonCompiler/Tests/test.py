@@ -624,6 +624,14 @@ func1()
 func2()
 func1()
 
+print("add new global inside function:")
+def func():
+    global newGlobal
+    newGlobal = 3
+
+func()
+print(newGlobal)
+
 print("nonlocals:")
 
 def func():

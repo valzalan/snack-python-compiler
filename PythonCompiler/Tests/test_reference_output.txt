@@ -258,6 +258,8 @@ global statement for function:
 func1
 innerFunc1
 innerFunc1
+add new global inside function:
+3
 nonlocals:
 1 1
 2 2
