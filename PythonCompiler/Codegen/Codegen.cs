@@ -659,6 +659,7 @@ public class CodeGenerator
         {"tuple", RuntimeFunctions.Tuple},
         {"set", RuntimeFunctions.Set},
         {"dict", RuntimeFunctions.Dict},
+        {"globals", RuntimeFunctions.Globals},
     };
 
     private void GenCall(Ir.Call call)

@@ -20,6 +20,7 @@ void stopRuntime();
 
 void setGlobal(char* name, PyObject* obj);
 PyObject* getGlobal(char* name);
+PyDict* getGlobals();
 
 //TODO: Might remove
 void storePyObject(int id, PyObject* obj);

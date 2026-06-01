@@ -16,7 +16,7 @@
 // Also this is not used currently.
 Map* objectMap;
 
-//TODO:?
+//TODO: There are a lot more things in globals eg.: {'__name__': '__main__', '__doc__': None, '__package__': None, '__loader__': <_frozen_importlib_external.SourceFileLoader object at 0x10bfec4d0>, '__spec__': None, '__builtins__': <module 'builtins' (built-in)>, '__file__': '/Users/macintosh/Projects/python-compiler/PythonCompiler/Input/test-script.py', '__cached__': None}
 PyDict* globals;
 
 Class* listClass;
@@ -49,18 +49,23 @@ uint64_t unbox(PyObject* obj) {
     return obj->rawBits;
 }
 
-//TODO: Use ids instead of strings!
+//TODO: Use ids instead of strings?
 //TODO: Use an explicit int dict instead of PyDict?
 void setGlobal(char* name, PyObject* obj) {
     PyObject* nameObj = pyObject_create_string(name);
     dict_setItem(globals, nameObj, obj);
 }
 
-//TODO: Use ids instead of strings!
+//TODO: Use ids instead of strings?
 //TODO: Use an explicit int dict instead of PyDict?
 PyObject* getGlobal(char* name) {
     PyObject* nameObj = pyObject_create_string(name);
     return dict_getItem(globals, nameObj, true);
+}
+
+PyDict* getGlobals() {
+    //TODO: Is there a way to just somehow *know* the address and bake it in? this function call seems redundant.
+    return globals;
 }
 
 PyObject* getItem(PyObject* container, PyObject* subscript) {

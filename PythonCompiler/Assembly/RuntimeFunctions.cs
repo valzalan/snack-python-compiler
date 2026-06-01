@@ -9,6 +9,7 @@ public static class RuntimeFunctions
 
     public static ExternFunction SetGlobal = new("_setGlobal", 2);
     public static ExternFunction GetGlobal = new("_getGlobal", 1);
+    public static ExternFunction Globals = new("_getGlobals", 0);
 
     // Value boxing
     public static ExternFunction BoxInt = new("_pyObject_create_int", 1);
