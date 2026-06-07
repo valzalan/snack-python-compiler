@@ -9,7 +9,7 @@ namespace PythonCompiler.Ir;
 /// Generates a list of IR instructions from a list of AST nodes.
 /// </summary>
 
-public class IrBuilder
+public class IrBuilder : AstVisitor
 {
     public IrBuilder()
     {
@@ -30,10 +30,7 @@ public class IrBuilder
         Name = "_main";
 
         Scope = module.Scope;
-        foreach (var node in module.Body)
-        {
-            Build(node);
-        }
+        VisitNodes(module.Body);
     }
 
     public void Build(Function function)
@@ -55,10 +52,7 @@ public class IrBuilder
             Emit(new Store(symbol.Name, argReg, arg.Type));
         }
 
-        foreach (var node in function.Body)
-        {
-            Build(node);
-        }
+        VisitNodes(function.Body);
     }
 
     //TODO: TEMP for printing ir.
@@ -131,105 +125,12 @@ public class IrBuilder
         Emit(instr);
     }
 
-    public void Build(List<Node> nodes)
+    public override void Visit(Expr expr)
     {
-        foreach (var node in nodes)
-        {
-            Build(node);
-        }
+        VisitNode(expr.Value);
     }
 
-    //TODO: Rename to BuildStatement?
-    public void Build(Node node)
-    {
-        var target = node;
-        if (node is Expr expr) target = expr.Value;
-        
-        switch (target)
-        {
-            case Assign assign:
-                BuildAssignment(assign);
-                break;
-            case AugAssign augAssign:
-                BuildAugAssignment(augAssign);
-                break;
-            case If ifNode:
-                BuildIf(ifNode);
-                break;
-            case For forNode:
-                BuildForLoop(forNode);
-                break;
-            case While whileNode:
-                BuildWhileLoop(whileNode);
-                break;
-            case Break:
-                BuildBreak();
-                break;
-            case Continue:
-                BuildContinue();
-                break;
-            case Ast.Call call:
-                BuildCall(call);
-                break;
-            case Return ret:
-                BuildReturn(ret);
-                break;
-            case FunctionDef funcDef:
-                BuildFunctionDef(funcDef);
-                break;
-            case ClassDef classDef:
-                BuildClassDef(classDef);
-                break;
-            case Global global:
-                // BuildGlobal(global);
-                break;
-            case Nonlocal nonlocal:
-                // BuildNonlocal(nonlocal);
-                break;
-            case Constant:
-                // Constant statements are ignored
-                break;
-            default:
-                throw new NotImplementedException();
-        }
-    }
-
-    private void BuildGlobal(Global global)
-    {
-        foreach (var name in global.Names)
-        {
-            if (Scope.LocalExists(name))
-            {
-                throw new Exception($"SyntaxError: name '{name}' is assigned to before global declaration");
-            }
-            Scope.AddGlobalDirective(name);
-        }
-    }
-
-    private void BuildNonlocal(Nonlocal nonlocal)
-    {
-        if (Scope.IsTopLevel)
-        {
-            throw new Exception("SyntaxError: nonlocal declaration not allowed at module level");
-        }
-
-        foreach (var name in nonlocal.Names)
-        {
-            if (Scope.LocalExists(name))
-            {
-                throw new Exception($"SyntaxError: name '{name}' is assigned to before nonlocal declaration");
-            }
-
-            if (!Scope.EnclosingScope!.LocalExists(name))
-            {
-                throw new Exception($"SyntaxError: no binding for nonlocal '{name}' found");
-            }
-
-            Scope.AddNonlocalDirective(name);
-        }
-    }
-
-    private void BuildFunctionDef(FunctionDef funcDef)
+    public override void Visit(FunctionDef funcDef)
     {
         var func = Scope.Functions[funcDef.Id];
 
@@ -256,7 +157,7 @@ public class IrBuilder
 
     //TODO: Maybe add a classDef Ir instruction?
     // that might make the whole thing too dynamic. we want to keep as much static as possible
-    private void BuildClassDef(ClassDef classDef)
+    public override void Visit(ClassDef classDef)
     {
         var classVar = Scope.GetSymbol(classDef.Name);
 
@@ -362,13 +263,13 @@ public class IrBuilder
         // AllFunctions.AddRange(funcBuilder.AllFunctions);
     }
 
-    public void BuildContinue()
+    public override void Visit(Continue _)
     {
         Emit(new Br(Context.CurrentNextLoopBlock));
         CloseCurrentBlock();
     }
 
-    public void BuildBreak()
+    public override void Visit(Break _)
     {
         Emit(new Br(Context.CurrentLoopEndBlock));
         CloseCurrentBlock();
@@ -376,7 +277,7 @@ public class IrBuilder
 
     private bool _hasNonVoidReturn;
 
-    public void BuildReturn(Return ret)
+    public override void Visit(Return ret)
     {
         if (ret.Value is not NoneConstant)
         {
@@ -389,7 +290,7 @@ public class IrBuilder
         CloseCurrentBlock();
     }
 
-    public void BuildWhileLoop(While whileNode)
+    public override void Visit(While whileNode)
     {
         var testBlock = new BasicBlock()
         {
@@ -411,7 +312,7 @@ public class IrBuilder
         CloseCurrentBlock();
 
         SetCurrentBlock(bodyBlock);
-        Build(whileNode.Body);
+        VisitNodes(whileNode.Body);
         Emit(new Br(testBlock));
         CloseCurrentBlock();
 
@@ -425,7 +326,7 @@ public class IrBuilder
 
     //TODO: We could also store the actual value of a variable in context when known, update it while we can,
     // could be useful. (eg.: to statically get index value for simple cases)
-    public void BuildAssignment(Assign node)
+    public override void Visit(Assign node)
     {
         switch (node.Targets[0])
         {
@@ -473,7 +374,7 @@ public class IrBuilder
         }
     }
     
-    public void BuildAugAssignment(AugAssign node)
+    public override void Visit(AugAssign node)
     {
         var type = node.GetNodeType(Scope);
         var name = node.Target.GetName();
@@ -489,7 +390,7 @@ public class IrBuilder
         }
     }
 
-    public void BuildForLoop(For forNode)
+    public override void Visit(For forNode)
     {
         var testBlock = new BasicBlock()
         {
@@ -518,7 +419,7 @@ public class IrBuilder
         CloseCurrentBlock();
 
         SetCurrentBlock(bodyBlock);
-        Build(forNode.Body);
+        VisitNodes(forNode.Body);
         Emit(new Br(testBlock));
         CloseCurrentBlock();
 
@@ -539,7 +440,7 @@ public class IrBuilder
         SetCurrentBlock(endBLock);
     }
 
-    public void BuildIf(If node)
+    public override void Visit(If node)
     {
         var hasOrElse = node.OrElse.Count != 0;
         var prevBlock = _currentBlock;
@@ -563,7 +464,7 @@ public class IrBuilder
         }
 
         SetCurrentBlock(bodyBlock);
-        Build(node.Body);
+        VisitNodes(node.Body);
         if (!_currentBlock.IsClosed)
         {
             Emit(new Br(endBlock));
@@ -577,7 +478,7 @@ public class IrBuilder
                 Label = Context.GetNewLocalLabel()
             };
             SetCurrentBlock(elseBlock);
-            Build(node.OrElse);
+            VisitNodes(node.OrElse);
             if (!elseBlock.IsClosed)
             {
                 elseBlock.Emit(new Br(endBlock));
@@ -649,6 +550,11 @@ public class IrBuilder
             result.Add(reg);
         }
         return result;
+    }
+
+    public override void Visit(Ast.Call call)
+    {
+        BuildCall(call);
     }
 
     public IRegister BuildCall(Ast.Call callNode, IRegister? result = null)

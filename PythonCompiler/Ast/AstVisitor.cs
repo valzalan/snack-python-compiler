@@ -2,54 +2,64 @@ namespace PythonCompiler.Ast;
 
 public abstract class AstVisitor
 {
+    // protected virtual bool ThrowNotImplemented => false;
+
     public void VisitNodes(List<Node> nodes)
     {
         foreach (var node in nodes)
         {
-            switch (node)
-            {
-                case Assign assign:
-                    Visit(assign);
-                    break;
-                case AugAssign augAssign:
-                    Visit(augAssign);
-                    break;
-                case Break breakNode:
-                    Visit(breakNode);
-                    break;
-                case Call call:
-                    Visit(call);
-                    break;
-                case ClassDef classDef:
-                    Visit(classDef);
-                    break;
-                case Continue continueNode:
-                    Visit(continueNode);
-                    break;
-                case For forNode:
-                    Visit(forNode);
-                    break;
-                case FunctionDef functionDef:
-                    Visit(functionDef);
-                    break;
-                case Global global:
-                    Visit(global);
-;                   break;
-                case If ifNode:
-                    Visit(ifNode);
-                    break;
-                case Nonlocal nonlocal:
-                    Visit(nonlocal);
-                    break;
-                case Return ret:
-                    Visit(ret);
-                    break;
-                case While whileNode:
-                    Visit(whileNode);
-                    break;
-                default:
-                    break;
-            }
+            VisitNode(node);
+        }
+    }
+
+    public void VisitNode(Node node)
+    {
+        switch (node)
+        {
+            case Assign assign:
+                Visit(assign);
+                break;
+            case AugAssign augAssign:
+                Visit(augAssign);
+                break;
+            case Break breakNode:
+                Visit(breakNode);
+                break;
+            case Call call:
+                Visit(call);
+                break;
+            case ClassDef classDef:
+                Visit(classDef);
+                break;
+            case Continue continueNode:
+                Visit(continueNode);
+                break;
+            case For forNode:
+                Visit(forNode);
+                break;
+            case FunctionDef functionDef:
+                Visit(functionDef);
+                break;
+            case Global global:
+                Visit(global);
+                break;
+            case If ifNode:
+                Visit(ifNode);
+                break;
+            case Nonlocal nonlocal:
+                Visit(nonlocal);
+                break;
+            case Return ret:
+                Visit(ret);
+                break;
+            case While whileNode:
+                Visit(whileNode);
+                break;
+            case Expr expr:
+                Visit(expr);
+                break;
+            default:
+                break;
         }
     }
 
@@ -66,4 +76,5 @@ public abstract class AstVisitor
     public virtual void Visit(ClassDef classDef) { }
     public virtual void Visit(Global global) { }
     public virtual void Visit(Nonlocal nonlocal) { }
+    public virtual void Visit(Expr expr) { }
 }
