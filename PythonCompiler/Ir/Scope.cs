@@ -1,3 +1,5 @@
+using PythonCompiler.Codegen;
+
 namespace PythonCompiler.Ir;
 
 // NOTE: Name resolution order: LEGB (Local, Enclosing, Global, Builtin)
@@ -8,24 +10,30 @@ public class Scope
         EnclosingScope = enclosing;
         //TODO: Is this always true? Can a non-top level scope have no enclosing scope?
         IsTopLevel = enclosing == null;
+
+        StackFrame = new StackFrame(EnclosingScope?.StackFrame);
     }
+
+    //TODO: We have to start building the stackFrame at the same time?? Try to remove it later?
+    public StackFrame StackFrame;
 
     public Scope? EnclosingScope;
     public bool IsTopLevel { get; private set; }
 
-    //TODO: This being static might not work when we implement Modules. Globals are bound to modules.
-    private static Dictionary<string, NameBinding> _globals = [];
-    private Dictionary<string, NameBinding> _locals = [];
+    //TODO: This being static might not work when we have more than 1 module. Globals are bound to modules.
+    private static Dictionary<string, Symbol> _globals = [];
+    private Dictionary<string, Symbol> _locals = [];
 
-    public Dictionary<string, List<Class>> DefinedClasses = [];
-    public Dictionary<string, List<Function>> DefinedFunctions = [];
+    public Dictionary<string, List<Class>> Classes = [];
+    // public Dictionary<string, List<Function>> Functions = [];
+    public Dictionary<int, Function> Functions = [];
 
     public List<string> GetLocalNames()
     {
         return _locals.Keys.ToList();
     }
 
-    public NameBinding GetBinding(string name)
+    public Symbol GetSymbol(string name)
     {
         if (_globalDirectives.Contains(name) && _globals.ContainsKey(name))
         {
@@ -34,7 +42,7 @@ public class Scope
 
         if (_nonlocalDirectives.Contains(name) && EnclosingScope.LocalExists(name))
         {
-            return EnclosingScope.GetBinding(name);
+            return EnclosingScope.GetSymbol(name);
         }
 
         if (_locals.ContainsKey(name))
@@ -44,7 +52,7 @@ public class Scope
 
         if (EnclosingScope != null)
         {
-            return EnclosingScope.GetBinding(name);
+            return EnclosingScope.GetSymbol(name);
         }
 
         if (_globals.ContainsKey(name))
@@ -70,35 +78,38 @@ public class Scope
         return _globals.ContainsKey(name);
     }
 
-    public bool TryGetBinding(string name, out NameBinding binding)
+    public bool TryGetSymbol(string name, out Symbol symbol)
     {
         try
         {
-            binding = GetBinding(name);
+            symbol = GetSymbol(name);
             return true;
         }
         catch (Exception e)
         {
-            binding = null;
+            symbol = null;
             return false;
         }
     }
 
-    public NameBinding CreateNewLocal(string name, PyType type = PyType.Unknown)
+    public Symbol CreateNewLocal(string name, PyType type = PyType.Unknown)
     {
-        var binding = new NameBinding(name, type);
-        _locals.Add(name, binding);
-        return binding;
+        var symbol = new Symbol(name, type);
+        // TODO: This is getting fishy. Try to refactor it later when we have a better mental model?
+        StackFrame.AllocateLocal(name, 8);
+        _locals.Add(name, symbol);
+        return symbol;
     }
 
-    public static NameBinding CreateNewGlobal(string name, PyType type = PyType.Unknown)
+    public static Symbol CreateNewGlobal(string name, PyType type = PyType.Unknown)
     {
-        var binding = new NameBinding(name, type, true);
-        _globals.Add(name, binding);
-        return binding;
+        var symbol = new Symbol(name, type, true);
+        _globals.Add(name, symbol);
+        return symbol;
     }
 
-    public NameBinding GetOrCreate(string name, PyType type = PyType.Unknown)
+    //TODO: If we fill up scope before, we shouldn't have GetOrCreate, but rather simple get and create?
+    public Symbol GetOrCreate(string name, PyType type = PyType.Unknown)
     {
         if (_globalDirectives.Contains(name))
         {
@@ -113,14 +124,14 @@ public class Scope
         return GetOrCreateLocal(name, type);
     }
 
-    public NameBinding GetOrCreateLocal(string name, PyType type = PyType.Unknown)
+    public Symbol GetOrCreateLocal(string name, PyType type = PyType.Unknown)
     {
         if (IsTopLevel) return GetOrCreateGlobal(name, type);
 
         return _locals.ContainsKey(name) ? _locals[name] : CreateNewLocal(name, type);
     }
 
-    public static NameBinding GetOrCreateGlobal(string name, PyType type = PyType.Unknown)
+    public static Symbol GetOrCreateGlobal(string name, PyType type = PyType.Unknown)
     {
         return _globals.ContainsKey(name) ? _globals[name] : CreateNewGlobal(name, type);
     }

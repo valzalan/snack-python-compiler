@@ -19,9 +19,14 @@ namespace PythonCompiler.Codegen;
 
 public class CodeGenerator
 {
-    public CodeGenerator(StackFrame? parentStackFrame = null)
+    // public CodeGenerator(StackFrame? parentStackFrame = null)
+    // {
+    //     StackFrame = new StackFrame(parentStackFrame);
+    // }
+
+    public CodeGenerator()
     {
-        StackFrame = new StackFrame(parentStackFrame);
+
     }
 
     public Context Context = new();
@@ -78,14 +83,16 @@ public class CodeGenerator
         Emit(instr);
     }
 
-    public void Lower(IrControlFlowGraph cfg, Scope scope)
+    public void Lower(IrControlFlowGraph cfg, Scope scope, StackFrame stackFrame)
     {
         _irCfg = cfg;
 
-        foreach (var name in scope.GetLocalNames())
-        {
-            StackFrame.AllocateLocal(name, 8);
-        }
+        StackFrame = stackFrame;
+
+        // foreach (var name in scope.GetLocalNames())
+        // {
+        //     StackFrame.AllocateLocal(name, 8);
+        // }
 
         var blocks = _irCfg.LayoutBlocks();
         _irBlocks.AddRange(blocks);
@@ -843,9 +850,9 @@ public class CodeGenerator
                     throw new ArgumentOutOfRangeException();
             }
         }
-        else if (load.Operand1 is NameBinding binding)
+        else if (load.Operand1 is Symbol symbol)
         {
-            var slot = StackFrame.GetSlot(binding.Name);
+            var slot = StackFrame.GetSlot(symbol.Name);
             if (slot.Owner.Id != StackFrame.Id)
             {
                 // mov rax, [rbp] (Now rax is the Parent's rbp)

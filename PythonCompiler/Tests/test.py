@@ -20,6 +20,10 @@ print(y)
 print(z)
 print(x)
 
+#TODO: Add multiple assignments, unpacking!
+# a = b = 1
+# a,b = c
+
 # Arithmetic
 # TODO: Add constant variations as well!
 # TODO: FloorDiv missing!

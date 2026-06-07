@@ -1,5 +1,4 @@
 using PythonCompiler.Assembly;
-using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
 
@@ -32,7 +31,7 @@ public class Load : IrInstruction
 
     public override string ToString()
     {
-        if (Operand1 is NameBinding)
+        if (Operand1 is Symbol)
         {
             return $"{Result} = load ${Operand1}, {Type.ToString().ToLower()}";
         }

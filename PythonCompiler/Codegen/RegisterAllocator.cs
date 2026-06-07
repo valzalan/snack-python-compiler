@@ -480,7 +480,7 @@ public class RegisterAllocator
         {
             block.PrintDebugHeader();
             block.PrintInstructions();
-            block.PrintLiveRanges();
+            // block.PrintLiveRanges();
         }
     }
 

@@ -3,6 +3,7 @@ using PythonCompiler.Assembly;
 using PythonCompiler.Ast;
 using PythonCompiler.Codegen;
 using PythonCompiler.Ir;
+using Module = PythonCompiler.Ir.Module;
 
 namespace PythonCompiler;
 
@@ -34,7 +35,10 @@ public static class Program
 
         var astModule = GetPythonAst(scriptPath);
 
-        var module = new Ir.Module(astModule);
+        var module = new Module(astModule);
+        var resolver = new SymbolResolver();
+        resolver.ResolveSymbols(module);
+        // module.ResolveSymbols();
 
         var mainBuilder = new IrBuilder();
         mainBuilder.Emit(new Ir.Call(RuntimeFunctions.StartRuntime));
@@ -45,14 +49,14 @@ public static class Program
 
         // PrintAndWriteIr(mainFunction);
 
-        var codegen = LowerIr(mainBuilder);
+        var codegen = LowerIr(mainBuilder.FinalizeCfg(), mainBuilder.Scope);
         var machineCfg = codegen.GetMachineCfg();
         var mainSubroutine = new Subroutine("_main", machineCfg.GetLinearInstructionList(), codegen.StackFrame);
 
         mainSubroutine.IsMain = true;
         mainSubroutine.BuildStackFrame();
 
-        var funcSubroutines = GetAllSubroutines(mainBuilder, codegen.StackFrame);
+        var funcSubroutines = GetAllSubroutines(module);
 
         var assemblyFileContent = AssemblyEmitter.GenerateAssemblyFileContent(mainSubroutine, funcSubroutines);
         Console.Write(assemblyFileContent);
@@ -61,30 +65,59 @@ public static class Program
         PythonEngine.Shutdown();
     }
 
-    private static List<Subroutine> GetAllSubroutines(IrBuilder irBuilder, StackFrame? parentFrame = null)
+    private static List<Subroutine> GetAllSubroutines(Module module)
     {
         var result = new List<Subroutine>();
-        foreach (var func in irBuilder.AllFunctions)
+        foreach (var func in module.Functions)
         {
             var funcBuilder = new IrBuilder();
             funcBuilder.Build(func);
             funcBuilder.Print();
+            func.Cfg = funcBuilder.FinalizeCfg();
 
-            var codegen = LowerIr(funcBuilder, parentFrame);
+            var codegen = LowerIr(func.Cfg, func.Scope);
             var mcfg = codegen.GetMachineCfg();
             var subroutine = new Subroutine(func.MangledName, mcfg.GetLinearInstructionList(), codegen.StackFrame);
             subroutine.BuildStackFrame();
             result.Add(subroutine);
-            result.AddRange(GetAllSubroutines(funcBuilder, codegen.StackFrame));
+            result.AddRange(GetAllSubroutines(func));
         }
 
         return result;
     }
 
-    private static CodeGenerator LowerIr(IrBuilder irBuilder, StackFrame? parentFrame = null)
+    private static List<Subroutine> GetAllSubroutines(Function function)
     {
-        var codegen = new CodeGenerator(parentFrame);
-        codegen.Lower(irBuilder.FinalizeCfg(), irBuilder.Scope);
+        var result = new List<Subroutine>();
+        foreach (var func in function.NestedFunctions)
+        {
+            var funcBuilder = new IrBuilder();
+            funcBuilder.Build(func);
+            funcBuilder.Print();
+            func.Cfg = funcBuilder.FinalizeCfg();
+
+            var codegen = LowerIr(func.Cfg, func.Scope);
+            var mcfg = codegen.GetMachineCfg();
+            var subroutine = new Subroutine(func.MangledName, mcfg.GetLinearInstructionList(), codegen.StackFrame);
+            subroutine.BuildStackFrame();
+            result.Add(subroutine);
+            result.AddRange(GetAllSubroutines(func));
+        }
+
+        return result;
+    }
+
+    private static CodeGenerator LowerIr(IrControlFlowGraph irCfg, Scope scope)
+    {
+        var codegen = new CodeGenerator();
+
+        // var stackFrame = new StackFrame();
+        // foreach (var name in scope.GetLocalNames())
+        // {
+        //     stackFrame.AllocateLocal(name, 8);
+        // }
+
+        codegen.Lower(irCfg, scope, scope.StackFrame);
 
         var cfg = codegen.GetMachineCfg();
 

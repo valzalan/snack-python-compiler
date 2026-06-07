@@ -3,17 +3,17 @@ using PythonCompiler.Assembly;
 namespace PythonCompiler.Ir;
 
 /// <summary>
-/// Class representing a name binding.
+/// Class representing a symbol.
 /// </summary>
 
 //TODO: Why does this class exist? Id is not used, Type is always unknown.
 // Well type might not be unknown forever?
 //TODO: What to do with the Type property?? it's not really used? not really updated? But would be useful for actual variables to stay unboxed.
-public class NameBinding : IOperand
+public class Symbol : IOperand
 {
     private static int _idCounter;
 
-    public NameBinding(string name, PyType type, bool isGlobal = false)
+    public Symbol(string name, PyType type, bool isGlobal = false)
     {
         Id = _idCounter++;
         Name = name;
@@ -30,6 +30,9 @@ public class NameBinding : IOperand
 
     //TODO:?
     public bool IsDefined;
+
+    //TODO:?
+    public Function BoundFunction;
 
     public override string ToString() => Name;
 }

@@ -48,10 +48,11 @@ public class IrBuilder
         for(var i = 0; i < function.Arguments.Count; i++)
         {
             var arg = function.Arguments[i];
-            var binding = Scope.CreateNewLocal(arg.Name, arg.Type);
+            //TODO: Getting the symbol here is actually kind of redundant, but might be needed for error handling?
+            var symbol = Scope.GetSymbol(arg.Name);
             //TODO: THIS IS NOT FINE?
             var argReg = Registers.GetArgRegister(i, arg.Type.ToAsmType());
-            Emit(new Store(binding.Name, argReg, arg.Type));
+            Emit(new Store(symbol.Name, argReg, arg.Type));
         }
 
         foreach (var node in function.Body)
@@ -66,7 +67,7 @@ public class IrBuilder
     public IrContext Context;
     public Scope Scope;
 
-    private NameBinding _returnVar;
+    private Symbol _returnVar;
     private IrControlFlowGraph _cfg;
     private BasicBlock _exitBlock;
     private BasicBlock _currentBlock;
@@ -180,10 +181,10 @@ public class IrBuilder
                 BuildClassDef(classDef);
                 break;
             case Global global:
-                BuildGlobal(global);
+                // BuildGlobal(global);
                 break;
             case Nonlocal nonlocal:
-                BuildNonlocal(nonlocal);
+                // BuildNonlocal(nonlocal);
                 break;
             case Constant:
                 // Constant statements are ignored
@@ -228,27 +229,9 @@ public class IrBuilder
         }
     }
 
-    public List<Function> AllFunctions = [];
-
-    //TODO: This is module level stuff as well? Well yes, and it's also only used for name mangling purposes currently?
-    private static Dictionary<string, List<Function>> _definedFunctions = new();
-
     private void BuildFunctionDef(FunctionDef funcDef)
     {
-        var index = _definedFunctions.ContainsKey(funcDef.Name) ? _definedFunctions[funcDef.Name].Count : 0;
-        var mangledName = $"{funcDef.Name}_{index}";
-        var func = new Function(funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope);
-
-        if (_definedFunctions.ContainsKey(funcDef.Name))
-        {
-            _definedFunctions[funcDef.Name].Add(func);
-        }
-        else
-        {
-            _definedFunctions[funcDef.Name] = [func];
-        }
-
-        AllFunctions.Add(func);
+        var func = Scope.Functions[funcDef.Id];
 
         var funcReg = new VirtualRegister();
         Emit(new Address(funcReg, new Label(func.MangledName, true)));
@@ -256,24 +239,26 @@ public class IrBuilder
         var objReg = new VirtualRegister();
         Emit(new Box(objReg, funcReg, PyType.Function));
 
-        var funcVar = Scope.GetOrCreate(func.DefinedName, PyType.Function);
-        if (funcVar.IsGlobal)
+        //TODO: This operation could be generalized, see later?
+        var symbol = Scope.GetSymbol(funcDef.Name);
+        if (symbol.IsGlobal)
         {
-            Emit(new StoreGlobal(funcVar.Name, objReg));
+            Emit(new StoreGlobal(symbol.Name, objReg));
         }
         else
         {
-            Emit(new Store(funcVar.Name, objReg, PyType.Unknown));
+            Emit(new Store(symbol.Name, objReg, PyType.Unknown));
         }
     }
 
+    //TODO: This should be in Scope. yep. Should be same as with functions, mangle the class name. Have an id on them.
     private Dictionary<string, List<Class>> _definedClasses = new();
 
     //TODO: Maybe add a classDef Ir instruction?
     // that might make the whole thing too dynamic. we want to keep as much static as possible
     private void BuildClassDef(ClassDef classDef)
     {
-        var classVar = Scope.GetOrCreate(classDef.Name, PyType.Class);
+        var classVar = Scope.GetSymbol(classDef.Name);
 
         var bases = new List<Class>();
         foreach (var node in classDef.Bases)
@@ -366,8 +351,15 @@ public class IrBuilder
         }
 
         //TODO: Maybe add a "Method" class?
-        var func = new Function(funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope);
-        AllFunctions.Add(func);
+        //TODO: ADD THIS TO NEW STRUCTURE
+        // var func = new Function(funcDef.Name, mangledName, funcDef.Id, funcDef.Body, funcDef.Args.Args, Scope);
+        // var funcBuilder = new IrBuilder();
+        // funcBuilder.Build(func);
+        // funcBuilder.Print();
+        // func.Cfg = funcBuilder.FinalizeCfg();
+
+        // AllFunctions.Add(func);
+        // AllFunctions.AddRange(funcBuilder.AllFunctions);
     }
 
     public void BuildContinue()
@@ -486,8 +478,8 @@ public class IrBuilder
         var type = node.GetNodeType(Scope);
         var name = node.Target.GetName();
         var reg = LoadBinOp(node.Operation, node.Target, node.Value, type);
-        var binding = Scope.GetOrCreate(name, type);
-        if (binding.IsGlobal)
+        var symbol = Scope.GetSymbol(name);
+        if (symbol.IsGlobal)
         {
             Emit(new StoreGlobal(name, reg));
         }
@@ -516,7 +508,7 @@ public class IrBuilder
         Context.CurrentNextLoopBlock = testBlock;
 
         var name = (forNode.Target as Name).Id;
-        var loopVar = Scope.GetOrCreate(name);
+        var loopVar = Scope.GetSymbol(name);
 
         var iterable = LoadNode(forNode.Iter);
         var iterator = new VirtualRegister();
@@ -672,7 +664,7 @@ public class IrBuilder
             if (_definedClasses.TryGetValue(name.Id, out var classList))
             {
                 var cls = classList.Last();
-                var classReg = LoadVariable(cls.NameBinding.Name);
+                var classReg = LoadVariable(cls.Symbol.Name);
                 Emit(new Call(RuntimeFunctions.CreateInstance, [classReg], result));
                 if (cls.HasInit)
                 {
@@ -686,7 +678,7 @@ public class IrBuilder
             {
                 var args = LoadNodes(callNode.Args, true);
 
-                if (Scope.TryGetBinding(name.Id, out _))
+                if (Scope.TryGetSymbol(name.Id, out _))
                 {
                     var funcReg = new VirtualRegister();
                     var funcVar = LoadVariable(name.Id);
@@ -695,6 +687,7 @@ public class IrBuilder
                 }
                 else
                 {
+                    //TODO: Have to check if it's a valid builtin or smth, emit NameError call otherwise
                     Emit(new Call(name.Id, args, result));
                 }
             }
@@ -1187,63 +1180,69 @@ public class IrBuilder
     
     public IRegister LoadVariable(string name, IRegister? result = null)
     {
-        var binding = Scope.GetBinding(name);
+        if (!Scope.TryGetSymbol(name, out var symbol))
+        {
+            //TODO: Emit error handler call
+            throw new Exception("NameError!!");
+        }
+
         result ??= new VirtualRegister();
-        if (binding.IsGlobal)
+        if (symbol.IsGlobal)
         {
             Emit(new LoadGlobal(result, name));
         }
         else
         {
-            Emit(new Load(result, binding, binding.Type));
+            Emit(new Load(result, symbol, symbol.Type));
         }
         return result;
     }
     
-    public NameBinding Store(Node node, string name)
+    public Symbol Store(Node node, string name)
     {
-        var type = node.GetNodeType(Scope);
-        var binding = Scope.GetOrCreate(name, type);
+        var symbol = Scope.GetSymbol(name);
 
-        if (node.TryComputeValue(out var value, out type))
+        symbol.IsDefined = true;
+
+        if (node.TryComputeValue(out var value, out var type))
         {
-            if (binding.IsGlobal)
+            if (symbol.IsGlobal)
             {
                 var reg = new VirtualRegister();
                 Emit(new Box(reg, value, type));
-                Emit(new StoreGlobal(binding.Name, reg));
+                Emit(new StoreGlobal(symbol.Name, reg));
             }
             else
             {
-                Emit(new Store(binding.Name, value, type));
+                Emit(new Store(symbol.Name, value, type));
             }
         }
         else if(node.TryGetNameValue(out var sourceName))
         {
             var source = LoadVariable(sourceName);
-            if (binding.IsGlobal)
+            if (symbol.IsGlobal)
             {
-                Emit(new StoreGlobal(binding.Name, source));
+                Emit(new StoreGlobal(symbol.Name, source));
             }
             else
             {
-                Emit(new Store(binding.Name, source, PyType.Unknown));
+                Emit(new Store(symbol.Name, source, PyType.Unknown));
             }
         }
         else
         {
             var dest = LoadNode(node);
-            if (binding.IsGlobal)
+            if (symbol.IsGlobal)
             {
-                Emit(new StoreGlobal(binding.Name, dest));
+                Emit(new StoreGlobal(symbol.Name, dest));
             }
             else
             {
-                Emit(new Store(binding.Name, dest, type));
+                Emit(new Store(symbol.Name, dest, type));
             }
         }
 
-        return binding;
+        return symbol;
     }
 
     public void PrintBlocks()

@@ -1,3 +1,18 @@
+# def func():
+#     print("func1")
+#
+# func()
+#
+# def func():
+#     print("func2")
+#
+# func()
+#
+# def func():
+#     print("func3")
+#
+# func()
+
 def func():
     def innerFunc():
         nonlocal x, y
@@ -12,6 +27,25 @@ def func():
     print(x, y)
 
 func()
+
+
+# TODO: ADD A TEST HERE FOR EVERY GLOBAL, NONLOCAL ERROR CASE AS WELL!
+
+# def func():
+#     print("func")
+#
+#     # inner()
+#     def inner():
+#         print("func_inner")
+#
+#     inner()
+#
+# func()
+#
+# def func():
+#     print("func2")
+#
+# func()
 
 
 # def func():

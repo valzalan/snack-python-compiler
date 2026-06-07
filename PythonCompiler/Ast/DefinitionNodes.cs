@@ -4,9 +4,12 @@ namespace PythonCompiler.Ast;
 
 public class FunctionDef : Node
 {
+    private static int _idCounter;
+
     // https://docs.python.org/3/library/ast.html#ast.FunctionDef
     public FunctionDef(PyObject pyObject)
     {
+        Id = _idCounter++;
         Name = pyObject.GetAttr("name").ToNode().ToString();
         Args = pyObject.GetAttr("args").ToNode<Arguments>();
         Body = pyObject.GetAttr("body").ToNodeList();
@@ -15,10 +18,9 @@ public class FunctionDef : Node
         // TypeParams = ConvertPyObjectList(pyObject, "type_params");
     }
 
+    public int Id;
     public string Name;
-    
     public Arguments Args;
-    
     public List<Node> Body;
     
     // decorator_list is the list of decorators to be applied, stored outermost first (i.e. the first in the list will be applied last).
