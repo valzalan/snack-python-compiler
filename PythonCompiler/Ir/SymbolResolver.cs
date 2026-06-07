@@ -19,6 +19,15 @@ public class SymbolResolver : AstVisitor
             var resolver = new SymbolResolver();
             resolver.ResolveSymbols(func);
         }
+
+        foreach(var cls in module.Classes)
+        {
+            foreach (var method in cls.Methods)
+            {
+                var resolver = new SymbolResolver();
+                resolver.ResolveSymbols(method);
+            }
+        }
     }
 
     public void ResolveSymbols(Function function)

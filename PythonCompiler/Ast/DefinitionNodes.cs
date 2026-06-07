@@ -6,7 +6,6 @@ public class FunctionDef : Node
 {
     private static int _idCounter;
 
-    // https://docs.python.org/3/library/ast.html#ast.FunctionDef
     public FunctionDef(PyObject pyObject)
     {
         Id = _idCounter++;
@@ -75,13 +74,17 @@ public class Lambda : Node
 
 public class ClassDef : Node
 {
+    private static int _idCounter;
+
     public ClassDef(PyObject pyObject)
     {
+        Id = _idCounter++;
         Name = pyObject.GetAttr("name").ToNode().ToString();
         Bases = pyObject.GetAttr("bases").ToNodeList<Name>();
         Body = pyObject.GetAttr("body").ToNodeList();
     }
 
+    public int Id;
     public string Name;
     public List<Name> Bases;
     public List<Node> Body;

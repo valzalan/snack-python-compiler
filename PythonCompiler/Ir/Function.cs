@@ -59,23 +59,15 @@ public class Function
     private void BuildClassDef(ClassDef classDef)
     {
         //TODO: Remove!!
-        var classVar = Scope.GetOrCreate(classDef.Name, PyType.Class);
+        // var classVar = Scope.GetOrCreate(classDef.Name, PyType.Class);
 
         var bases = new List<Class>();
         foreach (var node in classDef.Bases)
         {
             bases.Add(_definedClasses[node.Id].Last());
         }
-        var cls = new Class(classDef.Name, bases, classVar);
+        // var cls = new Class(classDef.Name, bases, classVar);
 
-        if (!_definedClasses.ContainsKey(classDef.Name))
-        {
-            _definedClasses[classDef.Name] = [cls];
-        }
-        else
-        {
-            _definedClasses[classDef.Name].Add(cls);
-        }
 
         foreach (var node in classDef.Body)
         {

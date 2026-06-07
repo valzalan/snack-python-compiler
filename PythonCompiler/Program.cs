@@ -36,6 +36,7 @@ public static class Program
         var astModule = GetPythonAst(scriptPath);
 
         var module = new Module(astModule);
+
         var resolver = new SymbolResolver();
         resolver.ResolveSymbols(module);
 
@@ -55,19 +56,20 @@ public static class Program
         mainSubroutine.IsMain = true;
         mainSubroutine.BuildStackFrame();
 
-        var funcSubroutines = GetAllSubroutines(module);
+        var subroutines = GenerateSubroutines(module.Functions);
+        subroutines.AddRange(GenerateSubroutines(module.Classes.SelectMany(cls => cls.Methods).ToList()));
 
-        var assemblyFileContent = AssemblyEmitter.GenerateAssemblyFileContent(mainSubroutine, funcSubroutines);
+        var assemblyFileContent = AssemblyEmitter.GenerateAssemblyFileContent(mainSubroutine, subroutines);
         Console.Write(assemblyFileContent);
         File.WriteAllText(outputNasmFilePath, assemblyFileContent);
         
         PythonEngine.Shutdown();
     }
 
-    private static List<Subroutine> GetAllSubroutines(Module module)
+    private static List<Subroutine> GenerateSubroutines(List<Function> functions)
     {
         var result = new List<Subroutine>();
-        foreach (var func in module.Functions)
+        foreach (var func in functions)
         {
             var funcBuilder = new IrBuilder();
             funcBuilder.Build(func);
@@ -79,28 +81,7 @@ public static class Program
             var subroutine = new Subroutine(func.MangledName, mcfg.GetLinearInstructionList(), codegen.StackFrame);
             subroutine.BuildStackFrame();
             result.Add(subroutine);
-            result.AddRange(GetAllSubroutines(func));
-        }
-
-        return result;
-    }
-
-    private static List<Subroutine> GetAllSubroutines(Function function)
-    {
-        var result = new List<Subroutine>();
-        foreach (var func in function.NestedFunctions)
-        {
-            var funcBuilder = new IrBuilder();
-            funcBuilder.Build(func);
-            funcBuilder.Print();
-            func.Cfg = funcBuilder.FinalizeCfg();
-
-            var codegen = LowerIr(func.Cfg, func.Scope);
-            var mcfg = codegen.GetMachineCfg();
-            var subroutine = new Subroutine(func.MangledName, mcfg.GetLinearInstructionList(), codegen.StackFrame);
-            subroutine.BuildStackFrame();
-            result.Add(subroutine);
-            result.AddRange(GetAllSubroutines(func));
+            result.AddRange(GenerateSubroutines(func.NestedFunctions));
         }
 
         return result;

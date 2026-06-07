@@ -24,9 +24,8 @@ public class Scope
     private static Dictionary<string, Symbol> _globals = [];
     private Dictionary<string, Symbol> _locals = [];
 
-    public Dictionary<string, List<Class>> Classes = [];
-    // public Dictionary<string, List<Function>> Functions = [];
     public Dictionary<int, Function> Functions = [];
+    public Dictionary<int, Class> Classes = [];
 
     public List<string> GetLocalNames()
     {

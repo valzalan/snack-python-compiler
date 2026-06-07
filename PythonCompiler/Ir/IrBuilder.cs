@@ -152,30 +152,25 @@ public class IrBuilder : AstVisitor
         }
     }
 
-    //TODO: This should be in Scope. yep. Should be same as with functions, mangle the class name. Have an id on them.
-    private Dictionary<string, List<Class>> _definedClasses = new();
-
-    //TODO: Maybe add a classDef Ir instruction?
-    // that might make the whole thing too dynamic. we want to keep as much static as possible
     public override void Visit(ClassDef classDef)
     {
+        var cls = Scope.Classes[classDef.Id];
         var classVar = Scope.GetSymbol(classDef.Name);
 
-        var bases = new List<Class>();
-        foreach (var node in classDef.Bases)
-        {
-            bases.Add(_definedClasses[node.Id].Last());
-        }
-        var cls = new Class(classDef.Name, bases, classVar);
+        // var bases = new List<Class>();
+        // foreach (var node in classDef.Bases)
+        // {
+        //     bases.Add(_definedClasses[node.Id].Last());
+        // }
 
         var nameReg = new VirtualRegister(PyType.String);
         Emit(new Load(nameReg, classDef.Name));
 
         var args = new List<IRegister>{nameReg};
-        if (cls.Bases.Count > 0)
-        {
-            args.Add(LoadVariable(cls.Bases[0].Name));
-        }
+        // if (cls.Bases.Count > 0)
+        // {
+        //     args.Add(LoadVariable(cls.Bases[0].Name));
+        // }
 
         var clsReg = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.CreateClass, args, clsReg));
@@ -189,22 +184,12 @@ public class IrBuilder : AstVisitor
             Emit(new Store(classVar.Name, clsReg, PyType.Unknown));
         }
 
-        if (!_definedClasses.ContainsKey(classDef.Name))
-        {
-            _definedClasses[classDef.Name] = [cls];
-        }
-        else
-        {
-            _definedClasses[classDef.Name].Add(cls);
-        }
-
         foreach (var node in classDef.Body)
         {
             switch (node)
             {
                 case FunctionDef funcDef:
                 {
-                    BuildClassFunction(cls, funcDef);
                     var funcName = cls.MethodNames[funcDef.Name];
 
                     var attr = new VirtualRegister();
@@ -235,32 +220,6 @@ public class IrBuilder : AstVisitor
                     throw new NotImplementedException();
             }
         }
-    }
-
-    //TODO: "Class method" is a specific kind of function defined on a class with the @classmethod decorator!!!
-    // Its not a generic term METHOD IS! IDE CALLS THEM METHODS
-    // NOOOO AGAIN!!!! THEY ARE CALLED METHODS!!! BUT INSTANCE METHODS???
-    private void BuildClassFunction(Class cls, FunctionDef funcDef)
-    {
-        var index = _definedClasses[cls.Name].Count - 1;
-        var mangledName = $"{cls.Name}_{funcDef.Name}{index}";
-        cls.MethodNames.Add(funcDef.Name, mangledName);
-        if (funcDef.Name == "__init__")
-        {
-            cls.HasInit = true;
-            cls.InitFunctionName = mangledName;
-        }
-
-        //TODO: Maybe add a "Method" class?
-        //TODO: ADD THIS TO NEW STRUCTURE
-        // var func = new Function(funcDef.Name, mangledName, funcDef.Id, funcDef.Body, funcDef.Args.Args, Scope);
-        // var funcBuilder = new IrBuilder();
-        // funcBuilder.Build(func);
-        // funcBuilder.Print();
-        // func.Cfg = funcBuilder.FinalizeCfg();
-
-        // AllFunctions.Add(func);
-        // AllFunctions.AddRange(funcBuilder.AllFunctions);
     }
 
     public override void Visit(Continue _)
@@ -557,6 +516,7 @@ public class IrBuilder : AstVisitor
         BuildCall(call);
     }
 
+    //TODO: We need to load variable and call runtime function which calls the stored pointer? See pyObject_call for an example
     public IRegister BuildCall(Ast.Call callNode, IRegister? result = null)
     {
         result ??= new VirtualRegister();
@@ -567,20 +527,20 @@ public class IrBuilder : AstVisitor
         {
             // Class constructor call
             //TODO: THIS IS NOT OK! classes don't have priority! Last bound thing gets called with that name, be it a func or class
-            if (_definedClasses.TryGetValue(name.Id, out var classList))
-            {
-                var cls = classList.Last();
-                var classReg = LoadVariable(cls.Symbol.Name);
-                Emit(new Call(RuntimeFunctions.CreateInstance, [classReg], result));
-                if (cls.HasInit)
-                {
-                    var args = new List<IRegister>{result};
-                    args.AddRange(LoadNodes(callNode.Args, true));
-                    Emit(new Call(cls.InitFunctionName, args));
-                }
-            }
+            // if (_definedClasses.TryGetValue(name.Id, out var classList))
+            // {
+            //     var cls = classList.Last();
+            //     var classReg = LoadVariable(cls.Symbol.Name);
+            //     Emit(new Call(RuntimeFunctions.CreateInstance, [classReg], result));
+            //     if (cls.HasInit)
+            //     {
+            //         var args = new List<IRegister>{result};
+            //         args.AddRange(LoadNodes(callNode.Args, true));
+            //         Emit(new Call(cls.InitFunctionName, args));
+            //     }
+            // }
             // Regular function call
-            else
+            // else
             {
                 var args = LoadNodes(callNode.Args, true);
 

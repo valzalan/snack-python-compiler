@@ -17,9 +17,9 @@ public class Module
                 case FunctionDef funcDef:
                     BuildFunctionDef(funcDef);
                     break;
-                // case ClassDef classDef:
-                //     BuildClassDef(classDef);
-                //     break;
+                case ClassDef classDef:
+                    BuildClassDef(classDef);
+                    break;
             }
         }
     }
@@ -31,6 +31,18 @@ public class Module
 
     public List<Function> Functions = [];
     public List<Class> Classes = [];
+
+    private void BuildFunctionDef(FunctionDef funcDef)
+    {
+        var mangledName = MangleFunctionName(funcDef.Name);
+        var func = new Function(this, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope);
+
+        Functions.Add(func);
+        Scope.Functions[funcDef.Id] = func;
+    }
+
+    // NOTE: Name and count for mangling
+    private Dictionary<string, int> _functionNames = [];
 
     public string MangleFunctionName(string definedName)
     {
@@ -46,15 +58,33 @@ public class Module
         return $"{definedName}_{_functionNames[definedName]}";
     }
 
-    // NOTE: Name and count for mangling
-    private Dictionary<string, int> _functionNames = [];
-
-    private void BuildFunctionDef(FunctionDef funcDef)
+    private void BuildClassDef(ClassDef classDef)
     {
-        var mangledName = MangleFunctionName(funcDef.Name);
-        var func = new Function(this, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope);
+        // var bases = new List<Class>();
+        // foreach (var node in classDef.Bases)
+        // {
+        //     bases.Add(_definedClasses[node.Id].Last());
+        // }
 
-        Functions.Add(func);
-        Scope.Functions[funcDef.Id] = func;
+        var mangledName = MangleClassName(classDef.Name);
+        var cls = new Class(this, classDef.Id, classDef.Name, mangledName, classDef.Body, [], Scope);
+        Classes.Add(cls);
+        Scope.Classes[classDef.Id] = cls;
+    }
+
+    // NOTE: Name and count for mangling
+    private Dictionary<string, int> _classNames = [];
+    public string MangleClassName(string definedName)
+    {
+        if (_classNames.ContainsKey(definedName))
+        {
+            _classNames[definedName]++;
+        }
+        else
+        {
+            _classNames[definedName] = 0;
+        }
+
+        return $"{definedName}_{_classNames[definedName]}";
     }
 }

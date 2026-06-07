@@ -695,3 +695,6 @@ def compound_interest(principal, rate, time):
     print(ci)
 
 compound_interest(10000, 10, 5)
+
+print("classes:")
+

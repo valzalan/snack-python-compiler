@@ -1,35 +1,27 @@
-# def func():
-#     print("func1")
+# class MyClass:
+#     def greet(self):
+#         print("MyClass greet!")
 #
-# func()
-#
-# def func():
-#     print("func2")
-#
-# func()
-#
-# def func():
-#     print("func3")
-#
-# func()
+# p = MyClass()
+# p.greet()
 
-def func():
+def func(x):
+    class InnerClass:
+        def greet(self):
+            print("InnerClass greet!")
+
     def innerFunc():
-        nonlocal x, y
-        x += 1
-        y += 1
+        print("innerFunc")
 
-    x = 0
-    y = 0
-    innerFunc()
-    print(x, y)
-    innerFunc()
-    print(x, y)
+    if x == 1:
+        return InnerClass
+    if x == 2:
+        return innerFunc
 
-func()
-
-
-# TODO: ADD A TEST HERE FOR EVERY GLOBAL, NONLOCAL ERROR CASE AS WELL!
+y = func(2)
+z = y()
+# z.greet()
+# y.greet()
 
 # def func():
 #     print("func")
