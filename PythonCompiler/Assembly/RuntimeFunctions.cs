@@ -50,11 +50,14 @@ public static class RuntimeFunctions
     public static ExternFunction IteratorCreate = new("_iterator_create", 1);
     public static ExternFunction IteratorNext = new("_iterator_next", 1);
 
-    // ?Dispatching operations?
+    // Dispatching operations
     public static ExternFunction GetItem = new("_getItem", 2);
     public static ExternFunction SetItem = new("_setItem", 3);
     public static ExternFunction SetAttribute = new("_setAttribute", 3);
     public static ExternFunction GetAttribute = new("_getAttribute", 2);
+    // public static ExternFunction Call = new("_pyObject_call", 1);
+    //TODO: Is this the right name?
+    public static ExternFunction GetCallable = new("_pyObject_get_callable", 1);
 
     // Builtins
     public static ExternFunction Print = new("_print", true);

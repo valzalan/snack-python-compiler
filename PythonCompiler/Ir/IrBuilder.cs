@@ -525,6 +525,7 @@ public class IrBuilder : AstVisitor
         // Need to do some kind of dispatch?
         if (callNode.Func is Name name)
         {
+
             // Class constructor call
             //TODO: THIS IS NOT OK! classes don't have priority! Last bound thing gets called with that name, be it a func or class
             // if (_definedClasses.TryGetValue(name.Id, out var classList))
@@ -541,14 +542,15 @@ public class IrBuilder : AstVisitor
             // }
             // Regular function call
             // else
-            {
+            // {
                 var args = LoadNodes(callNode.Args, true);
 
                 if (Scope.TryGetSymbol(name.Id, out _))
                 {
                     var funcReg = new VirtualRegister();
-                    var funcVar = LoadVariable(name.Id);
-                    Emit(new Unbox(funcReg, funcVar));
+                    var reg = LoadVariable(name.Id);
+                    Emit(new Call(RuntimeFunctions.GetCallable, [reg], funcReg));
+                    // Emit(new Unbox(funcReg, funcVar));
                     Emit(new Call(funcReg, args, result));
                 }
                 else
@@ -556,7 +558,7 @@ public class IrBuilder : AstVisitor
                     //TODO: Have to check if it's a valid builtin or smth, emit NameError call otherwise
                     Emit(new Call(name.Id, args, result));
                 }
-            }
+            // }
         }
         // Method call
         else if (callNode.Func is Attribute attr)

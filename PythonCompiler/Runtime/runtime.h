@@ -29,7 +29,6 @@ PyObject* setPyObject_float(int id, double value);
 PyObject* setPyObject_bool(int id, bool value);
 PyObject* setPyObject_string(int id, char* value);
 
-
 uint64_t unbox(PyObject* obj);
 
 PyObject* getItem(PyObject* container, PyObject* subscript);

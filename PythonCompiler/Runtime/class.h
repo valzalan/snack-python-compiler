@@ -9,6 +9,8 @@ typedef struct Class {
     PyDict* attrs;
     //TODO: Multiple inheritance
     struct Class* parent;
+    //TODO:?
+    void* initMethodPtr;
 } Class;
 
 Class* class_create(char* name, Class* parent);

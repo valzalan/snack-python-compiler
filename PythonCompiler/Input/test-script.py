@@ -1,25 +1,32 @@
-# class MyClass:
-#     def greet(self):
-#         print("MyClass greet!")
-#
-# p = MyClass()
+class MyClass:
+    x = 10
+    # def greet(self):
+    #     print("MyClass greet!")
+
+p = MyClass()
+# print(p.x)
 # p.greet()
 
-def func(x):
-    class InnerClass:
-        def greet(self):
-            print("InnerClass greet!")
 
-    def innerFunc():
-        print("innerFunc")
+# def func(x):
+#     class InnerClass:
+#         def greet(self):
+#             print("InnerClass greet!")
+#
+#     def innerFunc():
+#         print("innerFunc")
+#
+#     if x == 1:
+#         return InnerClass
+#     if x == 2:
+#         return innerFunc
+#
+# y = func(2)
+# z = y()
 
-    if x == 1:
-        return InnerClass
-    if x == 2:
-        return innerFunc
 
-y = func(2)
-z = y()
+
+
 # z.greet()
 # y.greet()
 

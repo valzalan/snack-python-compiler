@@ -3,6 +3,7 @@ using Tuple = PythonCompiler.Ast.Tuple;
 
 namespace PythonCompiler.Ir;
 
+//TODO: "Name" instead of "Symbol"? Which one is better?
 public class SymbolResolver : AstVisitor
 {
     private Scope _scope;
