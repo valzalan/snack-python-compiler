@@ -25,7 +25,7 @@ build() {
         fi
 
         filename=$(basename "$file" .c)
-        gcc $c_debug_flag -c "$file" -o "$out_dir/$filename.o"
+        gcc -arch x86_64 $c_debug_flag -c "$file" -o "$out_dir/$filename.o"
     done
 
     # Link everything into the final binary
