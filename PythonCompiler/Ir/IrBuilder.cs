@@ -157,20 +157,14 @@ public class IrBuilder : AstVisitor
         var cls = Scope.Classes[classDef.Id];
         var classVar = Scope.GetSymbol(classDef.Name);
 
-        // var bases = new List<Class>();
-        // foreach (var node in classDef.Bases)
-        // {
-        //     bases.Add(_definedClasses[node.Id].Last());
-        // }
-
         var nameReg = new VirtualRegister(PyType.String);
         Emit(new Load(nameReg, classDef.Name));
 
         var args = new List<IRegister>{nameReg};
-        // if (cls.Bases.Count > 0)
-        // {
-        //     args.Add(LoadVariable(cls.Bases[0].Name));
-        // }
+        foreach (var baseName in classDef.Bases)
+        {
+            args.Add(LoadVariable(baseName.Id));
+        }
 
         var clsReg = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.CreateClass, args, clsReg));

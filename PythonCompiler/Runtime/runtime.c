@@ -368,7 +368,7 @@ PyDict* dict(Iterable* iterable) {
     return dict;
 }
 
-//TODO: self currently unused;
+//TODO: proper multi-inheritance lookup (mro or something?)
 Class* super(Class* cls, Instance* self) {
     return cls->parent;
 }

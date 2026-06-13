@@ -1,19 +1,38 @@
-class MyClass:
-    x = 1
-    
+
+class MyBaseClass:
     def __init__(self):
-        print("__init__ ran!")
-        self.y = 2
-        self.z = 3
-    
-    def greet(self):
-        self.y = 9
-        print("MyClass greet!")
+        print("MyBaseClass__init__")
+        # super().__init__()
+        self.a = 1
+
+class MyClass(MyBaseClass):
+    def __init__(self):
+        print("MyClass__init__")
+        # TODO: THIS IS WHY I WROTE IT SO THAT IT WORKS WITHOUT AUTO FILLING THESE
+        super(MyClass, self).__init__()
+        self.b = 2
 
 p = MyClass()
-print(p.x, p.y, p.z)
-p.greet()
-print(p.x, p.y, p.z)
+print(p.a)
+print(p.b)
+
+
+# class MyClass:
+#     x = 1
+#     
+#     def __init__(self):
+#         print("__init__ ran!")
+#         self.y = 2
+#         self.z = 3
+#     
+#     def greet(self):
+#         self.y = 9
+#         print("MyClass greet!")
+# 
+# p = MyClass()
+# print(p.x, p.y, p.z)
+# p.greet()
+# print(p.x, p.y, p.z)
 
 # def MyClass(n1, n2, n3, n4, n5):
 #     print(n1, n2, n3, n4, n5)
@@ -171,21 +190,6 @@ print(p.x, p.y, p.z)
 # print(x)
 
 
-# TODO: After we implement globals:
-# class MyBaseClass:
-#     def __init__(self):
-#         # super().__init__()
-#         self.a = 1
-#
-# class MyClass(MyBaseClass):
-#     def __init__(self):
-#         print("MyClass__init__")
-#         print(globals())
-#         print(locals())
-#         super(MyClass, self).__init__()
-#         self.b = 2
-#
-# p = MyClass()
 # print("top level script")
 # print(globals())
 # print(locals())

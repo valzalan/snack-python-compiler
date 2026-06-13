@@ -667,6 +667,7 @@ public class CodeGenerator
         {"set", RuntimeFunctions.Set},
         {"dict", RuntimeFunctions.Dict},
         {"globals", RuntimeFunctions.Globals},
+        {"super", RuntimeFunctions.Super},
     };
 
     private void GenCall(Ir.Call call)
