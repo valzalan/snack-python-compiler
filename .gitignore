@@ -13,3 +13,4 @@ pyproject.toml
 uv.lock
 PythonCompiler/Build/
 PythonCompiler/Include/Bin/
+PythonCompiler/Runtime/cmake-build-debug/
