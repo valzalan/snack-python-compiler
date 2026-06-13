@@ -77,6 +77,11 @@ public class Scope
         return _globals.ContainsKey(name);
     }
 
+    public bool HasSymbol(string name)
+    {
+        return TryGetSymbol(name, out _);
+    }
+
     public bool TryGetSymbol(string name, out Symbol symbol)
     {
         try

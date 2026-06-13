@@ -4,7 +4,23 @@ class MyClass:
     #     print("MyClass greet!")
 
 p = MyClass()
-# print(p.x)
+print(p.x)
+
+def MyClass(n1, n2, n3, n4, n5):
+    print(n1, n2, n3, n4, n5)
+    
+MyClass(1,2,3,4,5)
+x = MyClass
+x(1,2,3,4,5)
+
+def retfunc():
+    return 3
+
+rf = retfunc
+r = rf()
+print(r)
+
+
 # p.greet()
 
 

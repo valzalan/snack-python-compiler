@@ -545,13 +545,12 @@ public class IrBuilder : AstVisitor
             // {
                 var args = LoadNodes(callNode.Args, true);
 
-                if (Scope.TryGetSymbol(name.Id, out _))
+                if (Scope.HasSymbol(name.Id))
                 {
-                    var funcReg = new VirtualRegister();
-                    var reg = LoadVariable(name.Id);
-                    Emit(new Call(RuntimeFunctions.GetCallable, [reg], funcReg));
-                    // Emit(new Unbox(funcReg, funcVar));
-                    Emit(new Call(funcReg, args, result));
+                    var callable = LoadVariable(name.Id);
+                    var callArgs = new List<IRegister> {callable};
+                    callArgs.AddRange(LoadNodes(callNode.Args, true));
+                    Emit(new Call(RuntimeFunctions.Call, callArgs, result));
                 }
                 else
                 {

@@ -35,6 +35,7 @@ PyObject* getItem(PyObject* container, PyObject* subscript);
 void setItem(PyObject* container, PyObject* subscript, PyObject* value);
 void setAttribute(PyObject* target, PyObject* attr, PyObject* value);
 PyObject* getAttribute(PyObject* target, PyObject* attr);
+PyObject* callPyObject(int count, ...);
 
 void printPyObject(PyObject* obj, bool quoteStrings);
 void print(int argc, ...);

@@ -403,46 +403,6 @@ PyObject* pyObject_copy(PyObject* obj) {
     return copy;
 }
 
-//TODO: Maybe something like this?
-// void pyObject_call(PyObject* obj, int argc, ...)
-// void pyObject_call(PyObject* obj) {
-//     debugPrint("pyObject_call(obj: %p)\n", obj);
-//     switch (obj->type) {
-//         case FUNCTION:
-//             void (*fptr)() = obj->ptrValue;
-//             fptr();
-//             break;
-//         case CLASS:
-//             // Class* cls = obj->ptrValue;
-//             // cls->initMethodPtr();
-//             break;
-//         default:
-//             printf("RUNTIME ERROR: Object type is not callable!\n");
-//             panic();
-//     }
-// }
-
-void* pyObject_get_callable(PyObject* obj) {
-    debugPrint("pyObject_call(obj: %p)\n", obj);
-    switch (obj->type) {
-        case FUNCTION:
-            return obj->ptrValue;
-            break;
-        case CLASS:
-            Class* cls = obj->ptrValue;
-            Instance* instance = instance_create(cls);
-            //TODO: Init method?
-            // cls->initMethodPtr();
-            // We need to return a function ptr. OR just do the actual dispatching?
-            return instance;
-            break;
-        default:
-            printf("RUNTIME ERROR: Object type is not callable!\n");
-            panic();
-    }
-}
-
-
 unsigned long hash_string(char* str) {
     unsigned long hash = 5381;
     int c;

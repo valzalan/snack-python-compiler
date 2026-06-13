@@ -130,6 +130,31 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
     }
 }
 
+PyObject* callPyObject(int count, ...) {
+    debugPrint("callPyObject(int count: %d)\n", count);
+    va_list ap;
+    va_start(ap, count);
+    PyObject* callable = va_arg(ap, PyObject*);
+    int argc = count - 1;
+    PyObject* argv[argc];
+    for (int i = 0; i < argc; i++) argv[i] = va_arg(ap, PyObject*);
+    va_end(ap);
+
+    switch (callable->type) {
+        case FUNCTION:
+            return call_func(callable->ptrValue, argc, argv);
+        case CLASS:
+            Class* cls = (Class*) callable;
+            Instance* inst = instance_create(cls);
+            // PyObject* init = class_getAttribute_orNull(cls, "__init__");
+            // if (init) invoke(init->ptrValue, inst, argc, argv);
+            return (PyObject*) inst;
+        default:
+            printf("RUNTIME ERROR: Object type is not callable!\n");
+            panic();
+    }
+}
+
 void printPyObject(PyObject* obj, bool quoteStrings) {
     debugPrint("printPyObject(obj: %p, quoteStrings: %d)\n", obj, quoteStrings);
     switch (obj->type) {
