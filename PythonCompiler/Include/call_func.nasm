@@ -2,13 +2,13 @@ global _call_func
 
 section .text
 ; PyObject* call_func(void* func, int64_t argc, PyObject** argv)
-; SysV: rdi=code, rsi=argc, rdx=argv.  No ">=6 slots" requirement.
+; rdi=func, rsi=argc, rdx=argv.
 _call_func:
     push rbp
     mov  rbp, rsp
-    mov  r10, rdi            ; func ptr
-    mov  r11, rsi            ; argc
-    mov  rax, rdx            ; argv -> rax (a NON-arg scratch reg; see note)
+    mov  r10, rdi
+    mov  r11, rsi
+    mov  rax, rdx
 
     cmp  r11, 6
     jle  .regs
@@ -24,7 +24,7 @@ _call_func:
     inc  rcx
     cmp  rcx, rdx
     jl   .copy
-.regs:                        ; load EXACTLY min(argc,6) registers, high->low fall-through
+.regs:                        ; load 6 registers, high->low fall-through
     cmp  r11, 6
     jae  .l6
     cmp  r11, 5

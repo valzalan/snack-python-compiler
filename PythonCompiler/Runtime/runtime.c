@@ -130,6 +130,15 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
     }
 }
 
+//NOTE: Prepends self
+//TODO: Should this be in class or instance?
+PyObject* invokeMethod(void* method, PyObject* self, int64_t argc, PyObject** argv) {
+    PyObject* bound[argc + 1];
+    bound[0] = self;
+    for (int64_t i = 0; i < argc; i++) bound[i + 1] = argv[i];
+    return call_func(method, argc + 1, bound);
+}
+
 PyObject* callPyObject(int count, ...) {
     debugPrint("callPyObject(int count: %d)\n", count);
     va_list ap;
@@ -146,8 +155,11 @@ PyObject* callPyObject(int count, ...) {
         case CLASS:
             Class* cls = (Class*) callable;
             Instance* inst = instance_create(cls);
-            // PyObject* init = class_getAttribute_orNull(cls, "__init__");
-            // if (init) invoke(init->ptrValue, inst, argc, argv);
+            //TODO: Use string key only dict for attributes?
+            // Yes, but ALSO, just store the init func ptr on class struct and check that
+            PyObject* initAttr = pyObject_create_string("__init__");
+            PyObject* init = class_getAttributeOrNull(cls, initAttr);
+            if (init) invokeMethod(init->ptrValue, inst, argc, argv);
             return (PyObject*) inst;
         default:
             printf("RUNTIME ERROR: Object type is not callable!\n");

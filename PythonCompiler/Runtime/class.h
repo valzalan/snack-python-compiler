@@ -9,12 +9,13 @@ typedef struct Class {
     PyDict* attrs;
     //TODO: Multiple inheritance
     struct Class* parent;
-    //TODO:?
-    void* initMethodPtr;
+    //TODO: We could do things like these so no attr lookup?
+    // void* initMethodPtr;
 } Class;
 
 Class* class_create(char* name, Class* parent);
 void class_setAttribute(Class* cls, PyObject* attr, PyObject* value);
 PyObject* class_getAttribute(Class* cls, PyObject* attr);
+PyObject* class_getAttributeOrNull(Class* cls, PyObject* attr);
 
 #endif //CLASS_H

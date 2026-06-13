@@ -1,24 +1,33 @@
 class MyClass:
-    x = 10
-    # def greet(self):
-    #     print("MyClass greet!")
+    x = 1
+    
+    def __init__(self):
+        print("__init__ ran!")
+        self.y = 2
+        self.z = 3
+    
+    def greet(self):
+        self.y = 9
+        print("MyClass greet!")
 
 p = MyClass()
-print(p.x)
+print(p.x, p.y, p.z)
+p.greet()
+print(p.x, p.y, p.z)
 
-def MyClass(n1, n2, n3, n4, n5):
-    print(n1, n2, n3, n4, n5)
-    
-MyClass(1,2,3,4,5)
-x = MyClass
-x(1,2,3,4,5)
-
-def retfunc():
-    return 3
-
-rf = retfunc
-r = rf()
-print(r)
+# def MyClass(n1, n2, n3, n4, n5):
+#     print(n1, n2, n3, n4, n5)
+#     
+# MyClass(1,2,3,4,5)
+# x = MyClass
+# x(1,2,3,4,5)
+# 
+# def retfunc():
+#     return 3
+# 
+# rf = retfunc
+# r = rf()
+# print(r)
 
 
 # p.greet()

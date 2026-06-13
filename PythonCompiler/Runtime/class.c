@@ -24,10 +24,16 @@ void class_setAttribute(Class* cls, PyObject* attr, PyObject* value) {
 
 PyObject* class_getAttribute(Class* cls, PyObject* attr) {
     debugPrint("class_getAttribute(cls: %p, attr: %p)\n", cls, attr);
+    PyObject* result = class_getAttributeOrNull(cls, attr);
+    if (result != NULL) return result;
+    printf("RUNTIME ERROR: Attribute not found on class.");
+    panic();
+}
+
+PyObject* class_getAttributeOrNull(Class* cls, PyObject* attr) {
+    debugPrint("class_getAttributeOrNull(cls: %p, attr: %p)\n", cls, attr);
     PyObject* result = dict_getItem(cls->attrs, attr, false);
     if (result != NULL) return result;
     if (cls->parent != NULL) return class_getAttribute(cls->parent, attr);
-
-    printf("RUNTIME ERROR: Attribute not found on class.");
-    panic();
+    return NULL;
 }

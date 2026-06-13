@@ -516,48 +516,26 @@ public class IrBuilder : AstVisitor
         BuildCall(call);
     }
 
-    //TODO: We need to load variable and call runtime function which calls the stored pointer? See pyObject_call for an example
     public IRegister BuildCall(Ast.Call callNode, IRegister? result = null)
     {
         result ??= new VirtualRegister();
 
-        //TODO: Need a way here to check what the name refers to dynamically.
-        // Need to do some kind of dispatch?
         if (callNode.Func is Name name)
         {
+            var args = LoadNodes(callNode.Args, true);
 
-            // Class constructor call
-            //TODO: THIS IS NOT OK! classes don't have priority! Last bound thing gets called with that name, be it a func or class
-            // if (_definedClasses.TryGetValue(name.Id, out var classList))
-            // {
-            //     var cls = classList.Last();
-            //     var classReg = LoadVariable(cls.Symbol.Name);
-            //     Emit(new Call(RuntimeFunctions.CreateInstance, [classReg], result));
-            //     if (cls.HasInit)
-            //     {
-            //         var args = new List<IRegister>{result};
-            //         args.AddRange(LoadNodes(callNode.Args, true));
-            //         Emit(new Call(cls.InitFunctionName, args));
-            //     }
-            // }
-            // Regular function call
-            // else
-            // {
-                var args = LoadNodes(callNode.Args, true);
-
-                if (Scope.HasSymbol(name.Id))
-                {
-                    var callable = LoadVariable(name.Id);
-                    var callArgs = new List<IRegister> {callable};
-                    callArgs.AddRange(LoadNodes(callNode.Args, true));
-                    Emit(new Call(RuntimeFunctions.Call, callArgs, result));
-                }
-                else
-                {
-                    //TODO: Have to check if it's a valid builtin or smth, emit NameError call otherwise
-                    Emit(new Call(name.Id, args, result));
-                }
-            // }
+            if (Scope.HasSymbol(name.Id))
+            {
+                var callable = LoadVariable(name.Id);
+                var callArgs = new List<IRegister> {callable};
+                callArgs.AddRange(LoadNodes(callNode.Args, true));
+                Emit(new Call(RuntimeFunctions.Call, callArgs, result));
+            }
+            else
+            {
+                //TODO: Have to check if it's a valid builtin or smth, emit NameError call otherwise
+                Emit(new Call(name.Id, args, result));
+            }
         }
         // Method call
         else if (callNode.Func is Attribute attr)
