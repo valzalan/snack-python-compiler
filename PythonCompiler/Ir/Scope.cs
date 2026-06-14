@@ -21,6 +21,9 @@ public class Scope
     public Scope? EnclosingScope;
     public bool IsTopLevel { get; private set; }
 
+    //TODO: Might be useful, but better name?
+    // public Class EnclosingClass;
+
     //TODO: This being static might not work when we have more than 1 module. Globals are bound to modules.
     private static Dictionary<string, Symbol> _globals = [];
     private Dictionary<string, Symbol> _locals = [];

@@ -359,6 +359,14 @@ x += y
 print("var +=")
 print(x)
 
+print("----- Comparisons (as values) -----")
+print(1 == 1)
+print(1 != 2)
+print(3 < 5)
+print(5 <= 5)
+print(9 > 2)
+print(2 >= 7)
+
 # Conditionals
 print("----- Conditionals -----")
 
@@ -576,6 +584,33 @@ y[1] = z[2]
 
 print(x[1])
 
+print("----- Tuples -----")
+t = (1, 2, 3)
+print(t[0])
+print(t[-1])
+a, b = 1, 2
+a, b = b, a          # swap via unpacking (only used implicitly in fib today)
+print(a)
+print(b)
+print(tuple([4, 5, 6]))
+
+print("----- Sets -----")
+s = {1, 2, 3}
+print(s)
+s.add(4)
+print(s)
+s.remove(2)
+print(s)
+print(set([7, 7, 8]))
+
+print("----- Dicts -----")
+m = {"a": 1, "b": 2}
+print(m["a"])
+m["c"] = 3
+print(m["c"])
+print(dict())
+
+
 print("------ locals, globals and nonlocals -------")
 def printGlobal():
     print(x)
@@ -696,5 +731,63 @@ def compound_interest(principal, rate, time):
 
 compound_interest(10000, 10, 5)
 
-print("classes:")
+class Counter:
+    count = 1
 
+print("Class attributes:")
+print(Counter.count)
+c = Counter()
+print(c.count)
+
+print("Instance attr, init with args, methods:")
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def sum(self):
+        return self.x + self.y
+
+    def shift(self, d):
+        self.x += d
+        return self.sum()
+
+p = Point(3, 4)
+print(p.x)
+print(p.y)
+print(p.sum())
+print(p.shift(10))
+print(p.x)
+
+p.y = 100
+print(p.y)
+print(p.sum())
+
+
+print("Basic inheritance:")
+class Base:
+    def __init__(self):
+        print("Base.__init__")
+        self.a = 1
+        
+    def print(self):
+        print("Base.print")
+
+class Derived(Base):
+    def __init__(self):
+        print("Derived.__init__")
+        super(Derived, self).__init__()
+        self.a = 10
+        self.b = 2
+    
+    def print(self):
+        print("Derived.print")
+
+x = Base()
+print(x.a)
+x.print()
+
+x = Derived()
+print(x.a)
+print(x.b)
+x.print()

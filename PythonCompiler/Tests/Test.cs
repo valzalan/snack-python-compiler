@@ -4,7 +4,7 @@ namespace PythonCompiler.Tests;
 
 public class Test
 {
-    public static string ProjectDir = "/Users/macintosh/Projects/python-compiler/PythonCompiler/";
+    public static string ProjectDir = "/Users/valzalan/Projects/python-compiler/PythonCompiler/";
 
     public static void Run()
     {

@@ -8,7 +8,7 @@ class MyBaseClass:
 class MyClass(MyBaseClass):
     def __init__(self):
         print("MyClass__init__")
-        super().__init__()
+        super(MyClass, self).__init__()
         self.b = 2
 
 p = MyClass()
