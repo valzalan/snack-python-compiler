@@ -1,19 +1,49 @@
+def func():
+    def innerFunc():
+        nonlocal x, y
+        x += 1
+        y += 1
 
-class MyBaseClass:
-    def __init__(self):
-        print("MyBaseClass__init__")
-        # super().__init__()
-        self.a = 1
+    x = 0
+    y = 0
+    innerFunc()
+    print(x, y)
+    innerFunc()
+    print(x, y)
 
-class MyClass(MyBaseClass):
-    def __init__(self):
-        print("MyClass__init__")
-        super(MyClass, self).__init__()
-        self.b = 2
+func()
 
-p = MyClass()
-print(p.a)
-print(p.b)
+
+
+# class MyBaseClass:
+#     def __init__(self):
+#         print("MyBaseClass__init__")
+#         # super().__init__()
+#         self.a = 1
+# 
+# class MyClass(MyBaseClass):
+#     def __init__(self):
+#         print("MyClass__init__")
+#         super(MyClass, self).__init__()
+#         self.b = 2
+# 
+# p = MyClass()
+# print(p.a)
+# print(p.b)
+
+
+
+
+# TODO:!!!
+# print("----- Comparisons (as values) -----")
+# print(1 == 1)
+# print(1 != 2)
+# print(3 < 5)
+# print(5 <= 5)
+# print(9 > 2)
+# print(2 >= 7)
+
+
 
 
 # class MyClass:

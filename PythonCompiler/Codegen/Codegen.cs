@@ -859,10 +859,8 @@ public class CodeGenerator
             {
                 // mov rax, [rbp] (Now rax is the Parent's rbp)
                 // mov rdx, [rax + offset] (Access data in the parent's frame)
-
                 var frameReg = new VirtualRegister();
-                var frameAddr = new MemoryAddress(Registers.RBP);
-                Emit(new Mov(frameReg, frameAddr));
+                Emit(new Mov(frameReg, StackFrame.GetSlot("__staticLink")));
                 var movOp = Util.GetMoveOp(load.Type);
                 var slotAddr = new MemoryAddress(frameReg, 8, slot.Offset);
                 Emit(movOp, reg, slotAddr);
@@ -958,10 +956,9 @@ public class CodeGenerator
 
             // mov rax, [rbp] (Now rax is the Parent's rbp)
             // mov rdx, [rax + offset] (Access data in the parent's frame)
-
+            
             var frameReg = new VirtualRegister();
-            var frameAddr = new MemoryAddress(Registers.RBP);
-            Emit(new Mov(frameReg, frameAddr));
+            Emit(new Mov(frameReg, StackFrame.GetSlot("__staticLink")));
             var slotAddr = new MemoryAddress(frameReg, 8, slot.Offset);
             Emit(new Mov(slotAddr, target));
         }

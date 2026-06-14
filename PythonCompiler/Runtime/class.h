@@ -2,7 +2,7 @@
 #define CLASS_H
 #include "dict.h"
 
-//TODO: Rename to Type maybe?
+//TODO: Rename to Type maybe? No thats a different thing
 typedef struct Class {
     PyObject base;
     char* name;

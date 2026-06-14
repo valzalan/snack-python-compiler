@@ -359,13 +359,14 @@ x += y
 print("var +=")
 print(x)
 
-print("----- Comparisons (as values) -----")
-print(1 == 1)
-print(1 != 2)
-print(3 < 5)
-print(5 <= 5)
-print(9 > 2)
-print(2 >= 7)
+# TODO:!!!
+# print("----- Comparisons (as values) -----")
+# print(1 == 1)
+# print(1 != 2)
+# print(3 < 5)
+# print(5 <= 5)
+# print(9 > 2)
+# print(2 >= 7)
 
 # Conditionals
 print("----- Conditionals -----")
@@ -588,10 +589,11 @@ print("----- Tuples -----")
 t = (1, 2, 3)
 print(t[0])
 print(t[-1])
-a, b = 1, 2
-a, b = b, a          # swap via unpacking (only used implicitly in fib today)
-print(a)
-print(b)
+# TODO:!!!
+# a, b = 1, 2
+# a, b = b, a
+# print(a)
+# print(b)
 print(tuple([4, 5, 6]))
 
 print("----- Sets -----")

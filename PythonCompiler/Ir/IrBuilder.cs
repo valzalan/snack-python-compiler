@@ -39,12 +39,16 @@ public class IrBuilder : AstVisitor
         Name = function.MangledName;
 
         Scope = function.Scope;
+        
+        _staticLink = Scope.CreateNewLocal("__staticLink");
         _returnVar = Scope.CreateNewLocal("__ret");
 
+        Emit(new Store(_staticLink.Name, Registers.RDI, PyType.Unknown));
+        
         //TODO: THIS IS FINE!
-        for(var i = 0; i < function.Arguments.Count; i++)
+        for(var i = 1; i <= function.Arguments.Count; i++)
         {
-            var arg = function.Arguments[i];
+            var arg = function.Arguments[i - 1];
             //TODO: Getting the symbol here is actually kind of redundant, but might be needed for error handling?
             var symbol = Scope.GetSymbol(arg.Name);
             //TODO: THIS IS NOT FINE?
@@ -61,7 +65,9 @@ public class IrBuilder : AstVisitor
     public IrContext Context;
     public Scope Scope;
 
+    private Symbol _staticLink;
     private Symbol _returnVar;
+
     private IrControlFlowGraph _cfg;
     private BasicBlock _exitBlock;
     private BasicBlock _currentBlock;
@@ -138,7 +144,8 @@ public class IrBuilder : AstVisitor
         Emit(new Address(funcReg, new Label(func.MangledName, true)));
 
         var objReg = new VirtualRegister();
-        Emit(new Box(objReg, funcReg, PyType.Function));
+        Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, Registers.RBP], objReg));
+        // Emit(new Box(objReg, funcReg, PyType.Function));
 
         //TODO: This operation could be generalized, see later?
         var symbol = Scope.GetSymbol(funcDef.Name);
@@ -193,7 +200,9 @@ public class IrBuilder : AstVisitor
                     Emit(new Address(funcReg, new Label(funcName, true)));
 
                     var value = new VirtualRegister();
-                    Emit(new Box(value, funcReg, PyType.Function));
+                    Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, Registers.RBP], value));
+
+                    // Emit(new Box(value, funcReg, PyType.Function));
 
                     Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
                     break;

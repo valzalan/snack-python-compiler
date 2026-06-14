@@ -7,6 +7,7 @@
 #include "dict.h"
 #include "map.h"
 #include "extern.h"
+#include "function.h"
 #include "instance.h"
 #include "list.h"
 #include "set.h"
@@ -134,11 +135,20 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
 
 //NOTE: Prepends self
 //TODO: Should this be in class or instance?
-PyObject* invokeMethod(void* method, PyObject* self, int64_t argc, PyObject** argv) {
+PyObject* invokeMethod(Function* method, PyObject* self, int64_t argc, PyObject** argv) {
+    PyObject* bound[argc + 2];
+    bound[0] = (PyObject*) method->staticLink;
+    bound[1] = self;
+    for (int64_t i = 0; i < argc; i++) bound[i + 2] = argv[i];
+    return call_func(method->ptr, argc + 2, bound);
+}
+
+PyObject* invokeFunction(Function* func, int64_t argc, PyObject** argv) {
     PyObject* bound[argc + 1];
-    bound[0] = self;
+    //NOTE: This is safe because it's not going to be used as PyObject later
+    bound[0] = (PyObject*) func->staticLink;
     for (int64_t i = 0; i < argc; i++) bound[i + 1] = argv[i];
-    return call_func(method, argc + 1, bound);
+    return call_func(func->ptr, argc + 1, bound);
 }
 
 PyObject* callPyObject(int count, ...) {
@@ -153,7 +163,7 @@ PyObject* callPyObject(int count, ...) {
 
     switch (callable->type) {
         case FUNCTION:
-            return call_func(callable->ptrValue, argc, argv);
+            return invokeFunction((Function*) callable, argc, argv);
         case CLASS:
             Class* cls = (Class*) callable;
             Instance* inst = instance_create(cls);
@@ -161,7 +171,7 @@ PyObject* callPyObject(int count, ...) {
             // Yes, but ALSO, just store the init func ptr on class struct and check that
             PyObject* initAttr = pyObject_create_string("__init__");
             PyObject* init = class_getAttributeOrNull(cls, initAttr);
-            if (init) invokeMethod(init->ptrValue, inst, argc, argv);
+            if (init) invokeMethod((Function*) init, inst, argc, argv);
             return (PyObject*) inst;
         default:
             printf("RUNTIME ERROR: Object type is not callable!\n");
