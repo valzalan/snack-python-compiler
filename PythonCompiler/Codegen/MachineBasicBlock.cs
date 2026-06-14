@@ -22,8 +22,7 @@ public class MachineBasicBlock : IOperand
     // vreg id?
     public HashSet<int> Parameters = [];
     // public List<IOperand> Parameters = [];
-
-    // Dataflow sets (used by allocators/optimizers)
+    
     // value is vreg id?
     public HashSet<int> LiveIn { get; set; } = [];
     public HashSet<int> LiveOut { get; set; } = [];
@@ -32,6 +31,7 @@ public class MachineBasicBlock : IOperand
 
     public HashSet<int> Defs = [];
     public HashSet<int> Uses = [];
+    public HashSet<int> DeadDefs = [];
 
     public void Emit(Instruction instr)
     {
@@ -81,35 +81,44 @@ public class MachineBasicBlock : IOperand
     public void CalculateLiveRanges()
     {
         LiveRanges.Clear();
+        
+        var startDict = new Dictionary<int, int>();
+        var endDict = new Dictionary<int, int>();
+        
+        foreach (var value in LiveIn)
+        {
+            startDict[value] = 0;
+            // Could be cases where live in, but never used and not live out
+            endDict[value] = 0;
+        }
 
-        for (var i = 0; i < Instructions.Count; i++)
+        for(var i = 0; i < Instructions.Count; i++)
         {
             var instr = Instructions[i];
             foreach (var def in instr.Defs)
             {
-                if (LiveRanges.ContainsKey(def))
-                {
-                    var prevRange = LiveRanges[def];
-                    LiveRanges[def] = new Tuple<int, int>(prevRange.Item1, i);
-                }
-                else
-                {
-                    LiveRanges.Add(def, new Tuple<int, int>(i, i));
-                }
+                startDict[def] = i;
             }
 
             foreach (var use in instr.Uses)
             {
-                if (LiveRanges.ContainsKey(use))
-                {
-                    var prevRange = LiveRanges[use];
-                    LiveRanges[use] = new Tuple<int, int>(prevRange.Item1, i);
-                }
-                else
-                {
-                    LiveRanges.Add(use, new Tuple<int, int>(0, i));
-                }
+                if (!startDict.ContainsKey(use)) throw new Exception();
+                endDict[use] = i;
             }
+        }
+
+        foreach (var value in LiveOut)
+        {
+            if (!startDict.ContainsKey(value)) throw new Exception();
+            endDict[value] = Instructions.Count - 1;
+        }
+        
+        DeadDefs = startDict.Keys.Except(endDict.Keys).ToHashSet();
+
+        foreach (var value in startDict.Keys)
+        {
+            var end = endDict.TryGetValue(value, out var e) ? e : startDict[value];
+            LiveRanges.Add(value, new Tuple<int, int>(startDict[value], end));
         }
     }
 

@@ -39,7 +39,7 @@ public class RegisterAllocator
         if (_registerClass == RegisterClass.Gpr)
         {
             Console.WriteLine("Before allocation:");
-            DebugPrintBlocks();
+            // DebugPrintBlocks();
         }
 
         while (true)
@@ -50,7 +50,7 @@ public class RegisterAllocator
 
             ComputeLiveness();
             Console.WriteLine("Liveness analysis:");
-            DebugPrintBlocks();
+            // DebugPrintBlocks();
             Console.WriteLine("-------------------");
 
             var graph = BuildInterferenceGraph();
@@ -96,7 +96,6 @@ public class RegisterAllocator
             block.LiveIn.Clear();
             block.LiveOut.Clear();
             block.CalculateDefsAndUses();
-            block.CalculateLiveRanges();
         }
 
         while (true)
@@ -137,6 +136,13 @@ public class RegisterAllocator
 
             if (!changed) break;
         }
+        
+        foreach (var block in _cfg.Blocks)
+        {
+            block.CalculateLiveRanges();
+        }
+
+        Diagnostics.DiagnoseDeadDefs(_cfg);
     }
 
     //TODO: Could build interference at the instruction level for less register pressure,
