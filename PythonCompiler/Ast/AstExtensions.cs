@@ -313,8 +313,15 @@ public static class AstExtensions
 
     public static string GetName(this Node node)
     {
-        var nameNode = node as Name;
-        return nameNode.Id;
+        switch (node)
+        {
+            case Name nameNode:
+                return nameNode.Id;
+            case Attribute attrNode:
+                return attrNode.Value.GetName();
+            default:
+                throw new Exception();
+        }
     }
 
     public static bool TryGetNameAndIndex(this Node node, out string name, out int index)
