@@ -1,4 +1,5 @@
 using PythonCompiler.Assembly;
+using PythonCompiler.Ast;
 
 namespace PythonCompiler.Ir;
 

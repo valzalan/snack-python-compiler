@@ -1,23 +1,19 @@
-using PythonCompiler.Ast;
+using PythonCompiler.Ir;
 
-namespace PythonCompiler.Ir;
+namespace PythonCompiler.Ast;
 
 public class Function
 {
-    public Function(Module module, int id, string definedName, string mangledName, List<Node> body, List<Ast.Arg> args, Scope enclosingScope)
+    public Function(Ir.Module module, int id, string definedName, string mangledName, List<Node> body, List<Arg> args, Scope enclosingScope)
     {
         Module = module;
         DefinitionId = id;
         DefinedName = definedName;
         MangledName = mangledName;
         Body = body;
+        Arguments = args;
         Scope = new Scope(enclosingScope);
-
-        foreach (var arg in args)
-        {
-            Arguments.Add(new Arg(arg.Name, PyType.Unknown));
-        }
-
+        
         foreach (var node in Body)
         {
             switch (node)
@@ -36,9 +32,9 @@ public class Function
     public string MangledName;
     public int DefinitionId;
     public Scope Scope;
-    public Module Module;
+    public Ir.Module Module;
     public List<Node> Body;
-    public List<Arg> Arguments = [];
+    public List<Arg> Arguments;
     public IrControlFlowGraph Cfg;
 
     public List<Function> NestedFunctions = [];
@@ -61,11 +57,11 @@ public class Function
         //TODO: Remove!!
         // var classVar = Scope.GetOrCreate(classDef.Name, PyType.Class);
 
-        var bases = new List<Class>();
-        foreach (var node in classDef.Bases)
-        {
-            bases.Add(_definedClasses[node.Id].Last());
-        }
+        // var bases = new List<Class>();
+        // foreach (var node in classDef.Bases)
+        // {
+        //     bases.Add(_definedClasses[node.Id].Last());
+        // }
         // var cls = new Class(classDef.Name, bases, classVar);
 
 
@@ -113,16 +109,4 @@ public class Function
     //     // AllFunctions.Add(func);
     //     // AllFunctions.AddRange(funcBuilder.AllFunctions);
     // }
-}
-
-public class Arg
-{
-    public Arg(string name, PyType type)
-    {
-        Name = name;
-        Type = type;
-    }
-
-    public string Name;
-    public PyType Type;
 }

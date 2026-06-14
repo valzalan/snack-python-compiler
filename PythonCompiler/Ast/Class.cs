@@ -1,10 +1,10 @@
-using PythonCompiler.Ast;
+using PythonCompiler.Ir;
 
-namespace PythonCompiler.Ir;
+namespace PythonCompiler.Ast;
 
 public class Class
 {
-    public Class(Module module, int id, string definedName, string mangledName, List<Node> body, List<Class> bases, Scope enclosingScope)
+    public Class(Ir.Module module, int id, string definedName, string mangledName, List<Node> body, List<Class> bases, Scope enclosingScope)
     {
         Module = module;
         DefinitionId = id;
@@ -28,7 +28,7 @@ public class Class
         }
     }
 
-    public Module Module;
+    public Ir.Module Module;
     public int DefinitionId;
     public string DefinedName;
     public string MangledName;

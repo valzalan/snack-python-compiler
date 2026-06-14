@@ -48,8 +48,8 @@ public class IrBuilder : AstVisitor
             //TODO: Getting the symbol here is actually kind of redundant, but might be needed for error handling?
             var symbol = Scope.GetSymbol(arg.Name);
             //TODO: THIS IS NOT FINE?
-            var argReg = Registers.GetArgRegister(i, arg.Type.ToAsmType());
-            Emit(new Store(symbol.Name, argReg, arg.Type));
+            var argReg = Registers.GetArgRegister(i, AsmType.Pointer);
+            Emit(new Store(symbol.Name, argReg, PyType.Unknown));
         }
 
         VisitNodes(function.Body);

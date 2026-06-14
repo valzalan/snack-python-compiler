@@ -8,8 +8,7 @@ class MyBaseClass:
 class MyClass(MyBaseClass):
     def __init__(self):
         print("MyClass__init__")
-        # TODO: THIS IS WHY I WROTE IT SO THAT IT WORKS WITHOUT AUTO FILLING THESE
-        super(MyClass, self).__init__()
+        super().__init__()
         self.b = 2
 
 p = MyClass()

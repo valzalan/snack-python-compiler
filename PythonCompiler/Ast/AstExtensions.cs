@@ -3,7 +3,7 @@ using PythonCompiler.Ir;
 namespace PythonCompiler.Ast;
 
 //TODO: Maybe these belong to IR actually
-public static class PythonAstExtensions
+public static class AstExtensions
 {
     public static bool TryComputeValue(this Node node, out object value, out PyType type)
     {

@@ -17,6 +17,7 @@ namespace PythonCompiler.Codegen;
 /// Generates x86-64 instructions from a list of IR instructions.
 /// </summary>
 
+//TODO: This should be called InstructionSelector! 
 public class CodeGenerator
 {
     // public CodeGenerator(StackFrame? parentStackFrame = null)

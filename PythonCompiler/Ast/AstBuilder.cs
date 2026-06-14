@@ -2,7 +2,7 @@
 //
 // namespace PythonCompiler.Ast;
 //
-// //TODO: ModuleBuilder?
+// //TODO: This could be used to generate our own ast from python's ast maybe. But at that point we might as well just add the parser & lexer?
 // public class AstBuilder : AstVisitor
 // {
 //     public Ast.Module Module;
