@@ -88,7 +88,7 @@ public class MachineBasicBlock : IOperand
         foreach (var value in LiveIn)
         {
             startDict[value] = 0;
-            // Could be cases where live in, but never used and not live out
+            // Add default end as well: could be cases where live in, but never used and not live out
             endDict[value] = 0;
         }
 

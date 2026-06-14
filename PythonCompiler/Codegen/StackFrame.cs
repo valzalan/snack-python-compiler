@@ -70,6 +70,11 @@ public class StackFrame
         return _locals.ContainsKey(name);
     }
 
+    public StackSlot GetOrCreateSpillSlot(int vregId, int size)
+    {
+        return HasSpillSlot(vregId) ? GetSpillSlot(vregId) : CreateSpill(vregId, size);
+    }
+
     public StackSlot CreateSpill(int vregId, int size)
     {
         var slot = new StackSlot(this, _stackSlotCount++, size);

@@ -16,6 +16,8 @@ public class InterferenceGraph
     public void AddEdge(int a, int b)
     {
         if (a == b) return;
+        AddNode(a);
+        AddNode(b);
         _edges[a].Add(b);
         _edges[b].Add(a);
 

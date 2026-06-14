@@ -155,12 +155,16 @@ public class RegisterAllocator
 
         foreach (var block in _cfg.Blocks)
         {
+            // Values with no interference need to be present as single nodes.
+            foreach (var value in block.LiveRanges.Keys)
+            {
+                graph.AddNode(value);
+            }
+
             foreach (var def in block.Defs)
             {
-                graph.AddNode(def);
                 foreach (var liveOut in block.LiveOut)
                 {
-                    graph.AddNode(liveOut);
                     graph.AddEdge(def, liveOut);
                 }
             }
@@ -189,9 +193,6 @@ public class RegisterAllocator
     // Pushes color or potential spill decisions onto the selectStack
     private void Simplify(InterferenceGraph graph)
     {
-        // Console.WriteLine("Simplify");
-        //TODO: We might not need to copy? graph gets reconstructed either way? does it?
-        // var copy = graph.Copy();
         while (!graph.IsEmpty)
         {
             // Console.WriteLine("---------");
@@ -277,58 +278,58 @@ public class RegisterAllocator
             for (var i = 0; i < block.Instructions.Count; i++)
             {
                 var instr = block.Instructions[i];
+                
+                var loads = new List<Instruction>();
+                var stores = new List<Instruction>();
 
-                if (instr.Operand1 is VirtualRegister vreg1 && vreg1.RegisterClass == _registerClass)
+                if (instr.Operand1 is VirtualRegister vreg1 && vreg1.RegisterClass == _registerClass
+                                                            && _spills.Contains(vreg1.Id))
                 {
-                    if (_spills.Contains(vreg1.Id))
-                    {
-                        if (instr.Defs.Contains(vreg1.Id) && !_stackFrame.HasSpillSlot(vreg1.Id))
-                        {
-                            var slot = _stackFrame.CreateSpill(vreg1.Id, vreg1.Size);
-                            var moveOp = Util.GetMoveOp(vreg1.Type);
-                            var storeInstr = Util.CreateInstruction(moveOp, slot, vreg1);
-                            block.Insert(i + 1, storeInstr);
-                            i++;
-                        }
-                        else
-                        {
-                            var slot = _stackFrame.GetSpillSlot(vreg1.Id);
-                            var temp = new VirtualRegister(vreg1.Type);
-                            var moveOp = Util.GetMoveOp(vreg1.Type);
-                            var loadInstr = Util.CreateInstruction(moveOp, temp, slot);
-                            block.Insert(i, loadInstr);
-                            instr.Operand1 = temp;
-                            i++;
-                        }
-                    }
+                    instr.Operand1 = RewriteSpilledOperand(instr, vreg1, loads, stores);
                 }
 
-                if (instr.Operand2 is VirtualRegister vreg2 && vreg2.RegisterClass == _registerClass)
+                if (instr.Operand2 is VirtualRegister vreg2 && vreg2.RegisterClass == _registerClass
+                                                            && _spills.Contains(vreg2.Id))
                 {
-                    if (_spills.Contains(vreg2.Id))
-                    {
-                        if (instr.Defs.Contains(vreg2.Id) && !_stackFrame.HasSpillSlot(vreg2.Id))
-                        {
-                            var slot = _stackFrame.CreateSpill(vreg2.Id, vreg2.Size);
-                            var moveOp = Util.GetMoveOp(vreg2.Type);
-                            var storeInstr = Util.CreateInstruction(moveOp, slot, vreg2);
-                            block.Insert(i + 1, storeInstr);
-                            i++;
-                        }
-                        else
-                        {
-                            var slot = _stackFrame.GetSpillSlot(vreg2.Id);
-                            var temp = new VirtualRegister(vreg2.Type);
-                            var moveOp = Util.GetMoveOp(vreg2.Type);
-                            var loadInstr = Util.CreateInstruction(moveOp, temp, slot);
-                            block.Insert(i, loadInstr);
-                            instr.Operand2 = temp;
-                            i++;
-                        }
-                    }
+                    instr.Operand2 = RewriteSpilledOperand(instr, vreg2, loads, stores);
                 }
+
+                for (var j = 0; j < loads.Count; j++)
+                {
+                    block.Insert(i + j, loads[j]);
+                }
+                i += loads.Count;
+
+                for (var j = 0; j < stores.Count; j++)
+                {
+                    block.Insert(i + 1 + j, stores[j]);
+                }
+                i += stores.Count;
             }
         }
+    }
+    
+    private VirtualRegister RewriteSpilledOperand(
+        Instruction instr, VirtualRegister vreg, List<Instruction> loads, List<Instruction> stores)
+    {
+        var isUse = instr.Uses.Contains(vreg.Id);
+        var isDef = instr.Defs.Contains(vreg.Id);
+        
+        var slot = _stackFrame.GetOrCreateSpillSlot(vreg.Id, vreg.Size);
+
+        var moveOp = Util.GetMoveOp(vreg.Type);
+        var temp = new VirtualRegister(vreg.Type);
+
+        if (isUse)
+        {
+            loads.Add(Util.CreateInstruction(moveOp, temp, slot));
+        }
+        if (isDef)
+        {
+            stores.Add(Util.CreateInstruction(moveOp, slot, temp));
+        }
+
+        return temp;
     }
 
     public void Replace()
