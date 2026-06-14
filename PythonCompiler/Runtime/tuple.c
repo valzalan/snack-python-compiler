@@ -4,6 +4,7 @@
 #include "runtime.h"
 #include "tuple.h"
 #include "iterator.h"
+#include "util.h"
 
 PyTuple* tuple_create(int size, ...) {
     PyTuple* tuple = malloc(sizeof(PyTuple));
@@ -24,6 +25,12 @@ void tuple_append(PyTuple* tuple, PyObject* item) {
     tuple->head = realloc(tuple->head, (tuple->size + 1) * sizeof(PyObject*));
     tuple->size++;
     tuple->head[tuple->size - 1] = item;
+}
+
+PyObject* tuple_getItem(PyTuple* tuple, PyObject* indexObj) {
+    debugPrint("list_getItem(list: %p, indexObj: %p)\n", list, indexObj);
+    int index = convertToIndex(indexObj, tuple->size);
+    return tuple->head[index];
 }
 
 PyObject* tuple_next(Iterator* iterator) {

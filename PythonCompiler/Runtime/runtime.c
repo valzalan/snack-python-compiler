@@ -75,6 +75,8 @@ PyObject* getItem(PyObject* container, PyObject* subscript) {
             return list_getItem((PyList*) container, subscript);
         case DICT:
             return dict_getItem((PyDict*) container, subscript, true);
+        case TUPLE:
+            return tuple_getItem((PyTuple*) container, subscript);
         case STRING:
             return pyObject_str_charAt(container, subscript);
         default:

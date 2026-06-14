@@ -5,8 +5,7 @@
 
 // NOTE: Currently an exact copy of PyList apart from Type
 
-typedef struct PyTuple
-{
+typedef struct PyTuple {
     Iterable base;
     int size;
     PyObject** head;
@@ -14,6 +13,7 @@ typedef struct PyTuple
 
 PyTuple* tuple_create(int size, ...);
 void tuple_append(PyTuple* tuple, PyObject* item);
+PyObject* tuple_getItem(PyTuple* tuple, PyObject* indexObj);
 PyObject* tuple_next(Iterator* iterator);
 void tuple_print(PyTuple* tuple);
 
