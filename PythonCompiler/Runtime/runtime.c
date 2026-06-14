@@ -111,7 +111,7 @@ void setAttribute(PyObject* target, PyObject* attr, PyObject* value) {
             instance_setAttribute((Instance*) target, attr, value);
             break;
         default:
-            printf("RUNTIME ERROR: NOT IMPLEMENTED!");
+            printf("RUNTIME ERROR: NOT IMPLEMENTED!\n");
             panic();
     }
 }
@@ -128,7 +128,7 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
         case SET:
             return class_getAttribute(setClass, attr);
         default:
-            printf("RUNTIME ERROR: NOT IMPLEMENTED!");
+            printf("RUNTIME ERROR: NOT IMPLEMENTED!\n");
             panic();
     }
 }

@@ -543,17 +543,16 @@ public class IrBuilder : AstVisitor
         // Method call
         else if (callNode.Func is Attribute attr)
         {
+            //TODO: Need to distinguish between user defined and builtin calls here as well.
+
             var instance = LoadNode(attr.Value);
             var attrName = LoadNode(attr.Attr, null, true);
             var obj = new VirtualRegister();
             Emit(new Call(RuntimeFunctions.GetAttribute, [instance, attrName], obj));
-
-            var funcReg = new VirtualRegister();
-            Emit(new Unbox(funcReg, obj));
-
-            var args = new List<IRegister>{instance};
-            args.AddRange(LoadNodes(callNode.Args, true));
-            Emit(new Call(funcReg, args));
+            
+            var callArgs = new List<IRegister> {obj, instance};
+            callArgs.AddRange(LoadNodes(callNode.Args, true));
+            Emit(new Call(RuntimeFunctions.Call, callArgs, result));
         }
 
         return result;

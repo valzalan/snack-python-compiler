@@ -1,17 +1,6 @@
-def func():
-    def innerFunc():
-        nonlocal x, y
-        x += 1
-        y += 1
-
-    x = 0
-    y = 0
-    innerFunc()
-    print(x, y)
-    innerFunc()
-    print(x, y)
-
-func()
+s = {1, 2, 3}
+print(s)
+s.add(4)
 
 
 
