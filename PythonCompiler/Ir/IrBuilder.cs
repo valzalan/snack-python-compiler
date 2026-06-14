@@ -339,16 +339,38 @@ public class IrBuilder : AstVisitor
     public override void Visit(AugAssign node)
     {
         var type = node.GetNodeType(Scope);
-        var name = node.Target.GetName();
         var reg = LoadBinOp(node.Operation, node.Target, node.Value, type);
-        var symbol = Scope.GetSymbol(name);
-        if (symbol.IsGlobal)
+
+        switch (node.Target)
         {
-            Emit(new StoreGlobal(name, reg));
-        }
-        else
-        {
-            Emit(new Store(name, reg, type));
+            case Attribute attribute:
+            {
+                var target = LoadVariable(attribute.Value.GetName());
+                var attrName = LoadNode(attribute.Attr, null, true);
+                Emit(new Call(RuntimeFunctions.SetAttribute, [target, attrName, reg]));
+                break;
+            }
+            case Subscript subscript:
+            {
+                var container = LoadVariable(subscript.Value.GetName());
+                var index = LoadNode(subscript.Slice, null, true);
+                Emit(new Call(RuntimeFunctions.SetItem, [container, index, reg]));
+                break;
+            }
+            default:
+            {
+                var name = node.Target.GetName();
+                var symbol = Scope.GetSymbol(name);
+                if (symbol.IsGlobal)
+                {
+                    Emit(new StoreGlobal(name, reg));
+                }
+                else
+                {
+                    Emit(new Store(name, reg, type));
+                }
+                break;
+            }
         }
     }
 
