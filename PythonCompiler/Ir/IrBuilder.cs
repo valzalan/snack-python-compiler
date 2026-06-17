@@ -9,7 +9,7 @@ namespace PythonCompiler.Ir;
 /// Generates a list of IR instructions from a list of AST nodes.
 /// </summary>
 
-public class IrBuilder : AstVisitor
+public class IrBuilder
 {
     public IrBuilder()
     {
@@ -24,13 +24,71 @@ public class IrBuilder : AstVisitor
         SetCurrentBlock(entryBlock);
     }
 
+    private void BuildNodes(List<Node> nodes)
+    {
+        foreach (var node in nodes)
+        {
+            Build(node);
+        }
+    }
+
+    public void Build(Node node)
+    {
+        var target = node;
+        if (node is Expr expr) target = expr.Value;
+        
+        switch (target)
+        {
+            case Assign assign:
+                BuildAssign(assign);
+                break;
+            case AugAssign augAssign:
+                BuildAugAssign(augAssign);
+                break;
+            case If ifNode:
+                BuildIf(ifNode);
+                break;
+            case For forNode:
+                BuildFor(forNode);
+                break;
+            case While whileNode:
+                BuildWhile(whileNode);
+                break;
+            case Break:
+                BuildBreak();
+                break;
+            case Continue:
+                BuildContinue();
+                break;
+            case Ast.Call call:
+                BuildCall(call);
+                break;
+            case Return ret:
+                BuildReturn(ret);
+                break;
+            case FunctionDef funcDef:
+                BuildFunctionDef(funcDef);
+                break;
+            case ClassDef classDef:
+                BuildClassDef(classDef);
+                break;
+            case Global:
+            case Nonlocal:
+            case Constant:
+                // Ignored
+                break;
+            default:
+                throw new NotImplementedException();
+        }
+    }
+
     public void Build(Module module)
     {
         //TODO: TEMP
         Name = "_main";
 
         Scope = module.Scope;
-        VisitNodes(module.Body);
+        BuildNodes(module.Body);
     }
 
     public void Build(Function function)
@@ -56,7 +114,7 @@ public class IrBuilder : AstVisitor
             Emit(new Store(symbol.Name, argReg, PyType.Unknown));
         }
 
-        VisitNodes(function.Body);
+        BuildNodes(function.Body);
     }
 
     //TODO: TEMP for printing ir.
@@ -131,12 +189,7 @@ public class IrBuilder : AstVisitor
         Emit(instr);
     }
 
-    public override void Visit(Expr expr)
-    {
-        VisitNode(expr.Value);
-    }
-
-    public override void Visit(FunctionDef funcDef)
+    public void BuildFunctionDef(FunctionDef funcDef)
     {
         var func = Scope.Functions[funcDef.Id];
 
@@ -158,7 +211,7 @@ public class IrBuilder : AstVisitor
         }
     }
 
-    public override void Visit(ClassDef classDef)
+    public void BuildClassDef(ClassDef classDef)
     {
         var cls = Scope.Classes[classDef.Id];
         var classVar = Scope.GetSymbol(classDef.Name);
@@ -222,13 +275,13 @@ public class IrBuilder : AstVisitor
         }
     }
 
-    public override void Visit(Continue _)
+    public void BuildContinue()
     {
         Emit(new Br(Context.CurrentNextLoopBlock));
         CloseCurrentBlock();
     }
 
-    public override void Visit(Break _)
+    public void BuildBreak()
     {
         Emit(new Br(Context.CurrentLoopEndBlock));
         CloseCurrentBlock();
@@ -236,7 +289,7 @@ public class IrBuilder : AstVisitor
 
     private bool _hasNonVoidReturn;
 
-    public override void Visit(Return ret)
+    public void BuildReturn(Return ret)
     {
         if (ret.Value is not NoneConstant)
         {
@@ -249,7 +302,7 @@ public class IrBuilder : AstVisitor
         CloseCurrentBlock();
     }
 
-    public override void Visit(While whileNode)
+    public void BuildWhile(While whileNode)
     {
         var testBlock = new BasicBlock()
         {
@@ -271,7 +324,7 @@ public class IrBuilder : AstVisitor
         CloseCurrentBlock();
 
         SetCurrentBlock(bodyBlock);
-        VisitNodes(whileNode.Body);
+        BuildNodes(whileNode.Body);
         Emit(new Br(testBlock));
         CloseCurrentBlock();
 
@@ -285,7 +338,7 @@ public class IrBuilder : AstVisitor
 
     //TODO: We could also store the actual value of a variable in context when known, update it while we can,
     // could be useful. (eg.: to statically get index value for simple cases)
-    public override void Visit(Assign node)
+    public void BuildAssign(Assign node)
     {
         switch (node.Targets[0])
         {
@@ -333,7 +386,7 @@ public class IrBuilder : AstVisitor
         }
     }
     
-    public override void Visit(AugAssign node)
+    public void BuildAugAssign(AugAssign node)
     {
         var type = node.GetNodeType(Scope);
         var reg = LoadBinOp(node.Operation, node.Target, node.Value, type);
@@ -371,7 +424,7 @@ public class IrBuilder : AstVisitor
         }
     }
 
-    public override void Visit(For forNode)
+    public void BuildFor(For forNode)
     {
         var testBlock = new BasicBlock()
         {
@@ -400,7 +453,7 @@ public class IrBuilder : AstVisitor
         CloseCurrentBlock();
 
         SetCurrentBlock(bodyBlock);
-        VisitNodes(forNode.Body);
+        BuildNodes(forNode.Body);
         Emit(new Br(testBlock));
         CloseCurrentBlock();
 
@@ -421,7 +474,7 @@ public class IrBuilder : AstVisitor
         SetCurrentBlock(endBLock);
     }
 
-    public override void Visit(If node)
+    public void BuildIf(If node)
     {
         var hasOrElse = node.OrElse.Count != 0;
         var prevBlock = _currentBlock;
@@ -445,7 +498,7 @@ public class IrBuilder : AstVisitor
         }
 
         SetCurrentBlock(bodyBlock);
-        VisitNodes(node.Body);
+        BuildNodes(node.Body);
         if (!_currentBlock.IsClosed)
         {
             Emit(new Br(endBlock));
@@ -459,7 +512,7 @@ public class IrBuilder : AstVisitor
                 Label = Context.GetNewLocalLabel()
             };
             SetCurrentBlock(elseBlock);
-            VisitNodes(node.OrElse);
+            BuildNodes(node.OrElse);
             if (!elseBlock.IsClosed)
             {
                 elseBlock.Emit(new Br(endBlock));
@@ -531,11 +584,6 @@ public class IrBuilder : AstVisitor
             result.Add(reg);
         }
         return result;
-    }
-
-    public override void Visit(Ast.Call call)
-    {
-        BuildCall(call);
     }
 
     public IRegister BuildCall(Ast.Call callNode, IRegister? result = null)

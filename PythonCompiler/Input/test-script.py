@@ -1,9 +1,13 @@
-s = {1, 2, 3}
-print(s)
-s.add(4)
-print(s)
-s.remove(1)
-print(s)
+def func():
+    class MyClass:
+        x = 10
+    
+    p = MyClass()
+    print(p.x)
+
+func()
+
+
 
 
 # print(set.__dict__)
