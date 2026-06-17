@@ -1,8 +1,12 @@
 s = {1, 2, 3}
 print(s)
 s.add(4)
+print(s)
+s.remove(1)
+print(s)
 
 
+# print(set.__dict__)
 
 # class MyBaseClass:
 #     def __init__(self):

@@ -3,6 +3,7 @@
 #include <stdarg.h>
 #include "set.h"
 #include "extern.h"
+#include "function.h"
 #include "runtime.h"
 #include "util.h"
 
@@ -30,12 +31,12 @@ Class* set_initClass() {
     Class* cls = class_create("set", NULL);
 
     PyObject* addName = pyObject_create_string("add");
-    PyObject* addPtr = pyObject_create_ptr(set_add);
-    class_setAttribute(cls, addName, addPtr);
+    Function* addFunc = function_create(set_add, NULL, true);
+    class_setAttribute(cls, addName, (PyObject*) addFunc);
 
     PyObject* removeName = pyObject_create_string("remove");
-    PyObject* removePtr = pyObject_create_ptr(set_remove);
-    class_setAttribute(cls, removeName, removePtr);
+    Function* removeFunc = function_create(set_remove, NULL, true);
+    class_setAttribute(cls, removeName, (PyObject*) removeFunc);
 
     return cls;
 }
