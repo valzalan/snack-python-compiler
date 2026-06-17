@@ -31,12 +31,12 @@ Class* set_initClass() {
     Class* cls = class_create("set", NULL);
 
     PyObject* addName = pyObject_create_string("add");
-    Function* addFunc = function_create(set_add, NULL, true);
-    class_setAttribute(cls, addName, (PyObject*) addFunc);
+    PyObject* addFunc = (PyObject*) function_create(set_add, NULL, true);
+    class_setAttribute(cls, addName, addFunc);
 
     PyObject* removeName = pyObject_create_string("remove");
-    Function* removeFunc = function_create(set_remove, NULL, true);
-    class_setAttribute(cls, removeName, (PyObject*) removeFunc);
+    PyObject* removeFunc = (PyObject*) function_create(set_remove, NULL, true);
+    class_setAttribute(cls, removeName, removeFunc);
 
     return cls;
 }

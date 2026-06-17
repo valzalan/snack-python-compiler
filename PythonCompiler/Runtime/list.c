@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "list.h"
 #include "class.h"
+#include "function.h"
 #include "runtime.h"
 #include "util.h"
 
@@ -28,8 +29,8 @@ Class* list_initClass() {
     Class* cls = class_create("list", NULL);
 
     PyObject* appendName = pyObject_create_string("append");
-    PyObject* appendPtr = pyObject_create_ptr(list_append);
-    class_setAttribute(cls, appendName, appendPtr);
+    PyObject* appendFunc = (PyObject*) function_create(list_append, NULL, true);
+    class_setAttribute(cls, appendName, appendFunc);
 
     return cls;
 }
