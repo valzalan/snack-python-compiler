@@ -163,7 +163,11 @@ PyObject* callPyObject(int count, ...) {
 
     switch (callable->type) {
         case FUNCTION:
-            return invokeFunction((Function*) callable, argc, argv);
+            Function* func = (Function*) callable;
+            if (func->isNative) {
+                return call_func(func->ptr, argc, argv);
+            }
+            return invokeFunction(func, argc, argv);
         case CLASS:
             Class* cls = (Class*) callable;
             Instance* inst = instance_create(cls);

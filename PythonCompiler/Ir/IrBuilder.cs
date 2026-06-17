@@ -142,10 +142,9 @@ public class IrBuilder : AstVisitor
 
         var funcReg = new VirtualRegister();
         Emit(new Address(funcReg, new Label(func.MangledName, true)));
-
+        
         var objReg = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, Registers.RBP], objReg));
-        // Emit(new Box(objReg, funcReg, PyType.Function));
 
         //TODO: This operation could be generalized, see later?
         var symbol = Scope.GetSymbol(funcDef.Name);
@@ -198,11 +197,9 @@ public class IrBuilder : AstVisitor
 
                     var funcReg = new VirtualRegister();
                     Emit(new Address(funcReg, new Label(funcName, true)));
-
+                    
                     var value = new VirtualRegister();
                     Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, Registers.RBP], value));
-
-                    // Emit(new Box(value, funcReg, PyType.Function));
 
                     Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
                     break;
@@ -569,10 +566,10 @@ public class IrBuilder : AstVisitor
 
             var instance = LoadNode(attr.Value);
             var attrName = LoadNode(attr.Attr, null, true);
-            var obj = new VirtualRegister();
-            Emit(new Call(RuntimeFunctions.GetAttribute, [instance, attrName], obj));
+            var method = new VirtualRegister();
+            Emit(new Call(RuntimeFunctions.GetAttribute, [instance, attrName], method));
             
-            var callArgs = new List<IRegister> {obj, instance};
+            var callArgs = new List<IRegister> {method, instance};
             callArgs.AddRange(LoadNodes(callNode.Args, true));
             Emit(new Call(RuntimeFunctions.Call, callArgs, result));
         }
