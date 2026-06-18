@@ -1,5 +1,4 @@
 using PythonCompiler.Ast;
-using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
 
@@ -12,20 +11,11 @@ public class Scope
         Depth = enclosing == null ? 0 : enclosing.Depth + 1;
         //TODO: Is this always true? Can a non-top level scope have no enclosing scope?
         IsTopLevel = enclosing == null;
-
-        StackFrame = new StackFrame(EnclosingScope?.StackFrame);
     }
-
-    //TODO: We have to start building the stackFrame at the same time?? Try to remove it later?
-    //TODO: THIS SHOULD NOT BE HERE IN THE FIRST PLACE
-    public StackFrame StackFrame;
     
     public Scope? EnclosingScope;
     public int Depth { get; private set; }
     public bool IsTopLevel { get; private set; }
-
-    //TODO: Might be useful, but better name?
-    // public Class EnclosingClass;
 
     //TODO: This being static might not work when we have more than 1 module. Globals are bound to modules.
     private static Dictionary<string, Symbol> _globals = [];
@@ -106,8 +96,6 @@ public class Scope
     public Symbol CreateNewLocal(string name, PyType type = PyType.Unknown)
     {
         var symbol = new Symbol(name, type);
-        // TODO: This is getting fishy. Try to refactor it later when we have a better mental model?
-        StackFrame.AllocateLocal(name, 8);
         _locals.Add(name, symbol);
         return symbol;
     }

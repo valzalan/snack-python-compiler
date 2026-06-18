@@ -1,10 +1,11 @@
+using PythonCompiler.Codegen;
 using PythonCompiler.Ir;
 
 namespace PythonCompiler.Ast;
 
 public class Class
 {
-    public Class(Ir.Module module, int id, string definedName, string mangledName, List<Node> body, List<Class> bases, Scope enclosingScope)
+    public Class(Ir.Module module, int id, string definedName, string mangledName, List<Node> body, List<Class> bases, Scope enclosingScope, StackFrame parentFrame)
     {
         Module = module;
         DefinitionId = id;
@@ -13,7 +14,8 @@ public class Class
         Body = body;
         Bases.AddRange(bases);
         Scope = new Scope(enclosingScope);
-
+        StackFrame = new StackFrame(parentFrame);
+        
         foreach (var node in Body)
         {
             switch (node)
@@ -33,7 +35,10 @@ public class Class
     public string DefinedName;
     public string MangledName;
     public Scope Scope;
-
+    //TODO IMPORTANT: Does a class really have it's own scope and stackFrame?
+    // What is the enclosing scope of function methods? Something is a bit fishy here again.
+    public StackFrame StackFrame;
+    
     public List<Node> Body;
     public List<Class> Bases = [];
     
@@ -47,7 +52,7 @@ public class Class
         var mangledName = $"{MangledName}_{funcDef.Name}";
         MethodNames.Add(funcDef.Name, mangledName);
         
-        var method = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope);
+        var method = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope, StackFrame);
         Methods.Add(method);
         Module.AllFunctions.Add(method);
     }
@@ -61,7 +66,7 @@ public class Class
         // }
 
         var mangledName = Module.MangleClassName(classDef.Name);
-        var cls = new Class(Module, classDef.Id, classDef.Name, mangledName, classDef.Body, [], Scope);
+        var cls = new Class(Module, classDef.Id, classDef.Name, mangledName, classDef.Body, [], Scope, StackFrame);
         Classes.Add(cls);
         Scope.Classes[classDef.Id] = cls;
     }

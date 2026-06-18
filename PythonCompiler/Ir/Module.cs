@@ -1,4 +1,5 @@
 using PythonCompiler.Ast;
+using PythonCompiler.Codegen;
 
 namespace PythonCompiler.Ir;
 
@@ -7,7 +8,8 @@ public class Module
     public Module(Ast.Module astModule)
     {
         Scope = new Scope();
-
+        StackFrame = new StackFrame();
+        
         Body.AddRange(astModule.Body);
 
         foreach (var node in Body)
@@ -27,19 +29,20 @@ public class Module
     //TODO: Do modules have names? YES THEY DO! eg.: __main__
     // public string Name;
     public Scope Scope;
+    public StackFrame StackFrame;
     public List<Node> Body = [];
     
     // Aggregator for every function defined in classes, functions, etc. Used only to generate subroutines
     public List<Function> AllFunctions = [];
     
-    // Separate list is needed for correct symbol resolution
+    // Separate list is needed for correct symbol resolution, TODO: Does it though? We have Scope.Depth now.
     public List<Function> Functions = [];
     public List<Class> Classes = [];
 
     private void BuildFunctionDef(FunctionDef funcDef)
     {
         var mangledName = MangleFunctionName(funcDef.Name);
-        var func = new Function(this, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope);
+        var func = new Function(this, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope, StackFrame);
         
         AllFunctions.Add(func);
         Functions.Add(func);
@@ -72,7 +75,7 @@ public class Module
         // }
 
         var mangledName = MangleClassName(classDef.Name);
-        var cls = new Class(this, classDef.Id, classDef.Name, mangledName, classDef.Body, [], Scope);
+        var cls = new Class(this, classDef.Id, classDef.Name, mangledName, classDef.Body, [], Scope, StackFrame);
         Classes.Add(cls);
         Scope.Classes[classDef.Id] = cls;
     }

@@ -49,7 +49,7 @@ public static class Program
 
         // PrintAndWriteIr(mainFunction);
 
-        var codegen = LowerIr(mainBuilder.FinalizeCfg(), mainBuilder.Scope);
+        var codegen = LowerIr(mainBuilder.FinalizeCfg(), module.Scope, module.StackFrame);
         var machineCfg = codegen.GetMachineCfg();
         var mainSubroutine = new Subroutine("_main", machineCfg.GetLinearInstructionList(), codegen.StackFrame);
 
@@ -79,7 +79,7 @@ public static class Program
             funcBuilder.Print();
             func.Cfg = funcBuilder.FinalizeCfg();
 
-            var codegen = LowerIr(func.Cfg, func.Scope);
+            var codegen = LowerIr(func.Cfg, func.Scope, func.StackFrame);
             var mcfg = codegen.GetMachineCfg();
             var subroutine = new Subroutine(func.MangledName, mcfg.GetLinearInstructionList(), codegen.StackFrame);
             subroutine.BuildStackFrame();
@@ -89,17 +89,17 @@ public static class Program
         return result;
     }
 
-    private static CodeGenerator LowerIr(IrControlFlowGraph irCfg, Scope scope)
+    private static CodeGenerator LowerIr(IrControlFlowGraph irCfg, Scope scope, StackFrame stackFrame)
     {
         var codegen = new CodeGenerator();
 
-        // var stackFrame = new StackFrame();
-        // foreach (var name in scope.GetLocalNames())
-        // {
-        //     stackFrame.AllocateLocal(name, 8);
-        // }
+        //TODO: Ensure __staticLink is first!
+        foreach (var name in scope.GetLocalNames())
+        {
+            stackFrame.AllocateLocal(name, 8);
+        }
 
-        codegen.Lower(irCfg, scope, scope.StackFrame);
+        codegen.Lower(irCfg, scope, stackFrame);
 
         var cfg = codegen.GetMachineCfg();
 
