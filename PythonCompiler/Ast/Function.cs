@@ -39,74 +39,27 @@ public class Function
 
     public List<Function> NestedFunctions = [];
 
-    private Dictionary<string, List<Class>> _definedClasses = new();
-    public List<Class> DefinedClasses = [];
-
     //TODO: This is also duplicated in Module, we might add an ast generation pass? Do it like with symbolResolver? Merge Ir.Module and Ast.Module?
     private void BuildFunctionDef(FunctionDef funcDef)
     {
         var mangledName = Module.MangleFunctionName(funcDef.Name);
         var func = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope);
-
+        
+        Module.AllFunctions.Add(func);
         NestedFunctions.Add(func);
         Scope.Functions[funcDef.Id] = func;
     }
-
+    
     private void BuildClassDef(ClassDef classDef)
     {
-        //TODO: Remove!!
-        // var classVar = Scope.GetOrCreate(classDef.Name, PyType.Class);
-
         // var bases = new List<Class>();
         // foreach (var node in classDef.Bases)
         // {
         //     bases.Add(_definedClasses[node.Id].Last());
         // }
-        // var cls = new Class(classDef.Name, bases, classVar);
 
-
-        foreach (var node in classDef.Body)
-        {
-            switch (node)
-            {
-                case FunctionDef funcDef:
-                {
-                    // BuildClassFunction(cls, funcDef);
-                    // var funcName = cls.MethodNames[funcDef.Name];
-                    break;
-                }
-                case Assign assign:
-                {
-                    break;
-                }
-                case Pass:
-                    // Do nothing
-                    break;
-                default:
-                    throw new NotImplementedException();
-            }
-        }
+        var mangledName = Module.MangleClassName(classDef.Name);
+        var cls = new Class(Module, classDef.Id, classDef.Name, mangledName, classDef.Body, [], Scope);
+        Scope.Classes[classDef.Id] = cls;
     }
-
-    // private void BuildClassFunction(Class cls, FunctionDef funcDef)
-    // {
-    //     var index = _definedClasses[cls.Name].Count - 1;
-    //     var mangledName = $"{cls.Name}_{funcDef.Name}{index}";
-    //     cls.MethodNames.Add(funcDef.Name, mangledName);
-    //     if (funcDef.Name == "__init__")
-    //     {
-    //         cls.HasInit = true;
-    //         cls.InitFunctionName = mangledName;
-    //     }
-    //
-    //     //TODO: Maybe add a "Method" class?
-    //     // var func = new Function(funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope);
-    //     // var funcBuilder = new IrBuilder();
-    //     // funcBuilder.Build(func);
-    //     // funcBuilder.Print();
-    //     // func.Cfg = funcBuilder.FinalizeCfg();
-    //
-    //     // AllFunctions.Add(func);
-    //     // AllFunctions.AddRange(funcBuilder.AllFunctions);
-    // }
 }

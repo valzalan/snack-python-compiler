@@ -36,7 +36,7 @@ public class MemoryAddress : IMemoryOperand
 
     public IRegister BaseRegister { get; }
     public int Size { get; }
-    public int Offset { get; protected set; }
+    public virtual int Offset { get; protected set; }
 
     public override string ToString()
     {

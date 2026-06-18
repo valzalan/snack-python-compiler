@@ -9,6 +9,7 @@ public class Scope
     public Scope(Scope? enclosing = null)
     {
         EnclosingScope = enclosing;
+        Depth = enclosing == null ? 0 : enclosing.Depth + 1;
         //TODO: Is this always true? Can a non-top level scope have no enclosing scope?
         IsTopLevel = enclosing == null;
 
@@ -16,9 +17,11 @@ public class Scope
     }
 
     //TODO: We have to start building the stackFrame at the same time?? Try to remove it later?
+    //TODO: THIS SHOULD NOT BE HERE IN THE FIRST PLACE
     public StackFrame StackFrame;
-
+    
     public Scope? EnclosingScope;
+    public int Depth { get; private set; }
     public bool IsTopLevel { get; private set; }
 
     //TODO: Might be useful, but better name?

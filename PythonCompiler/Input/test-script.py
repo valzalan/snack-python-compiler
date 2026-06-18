@@ -1,13 +1,33 @@
 def func():
-    class MyClass:
-        x = 10
-    
-    p = MyClass()
-    print(p.x)
+    def innerFunc():
+        nonlocal x, y
+        x += 1
+        y += 1
+
+    x = 0
+    y = 0
+    innerFunc()
+    print(x, y)
+    innerFunc()
+    print(x, y)
 
 func()
 
 
+# class MyClass:
+#     x = 10
+# 
+#     def ifunc(self):
+# 
+#         class IMyClass:
+#             x = 7
+# 
+#         p = IMyClass()
+#         print(p.x)
+# 
+# p = MyClass()
+# print(p.x)
+# p.ifunc()
 
 
 # print(set.__dict__)

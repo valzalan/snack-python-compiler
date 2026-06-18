@@ -56,8 +56,7 @@ public static class Program
         mainSubroutine.IsMain = true;
         mainSubroutine.BuildStackFrame();
 
-        var subroutines = GenerateSubroutines(module.Functions);
-        subroutines.AddRange(GenerateSubroutines(module.Classes.SelectMany(cls => cls.Methods).ToList()));
+        var subroutines = GenerateSubroutines(module.AllFunctions);
 
         var assemblyFileContent = AssemblyEmitter.GenerateAssemblyFileContent(mainSubroutine, subroutines);
         Console.Write(assemblyFileContent);
@@ -69,7 +68,11 @@ public static class Program
     private static List<Subroutine> GenerateSubroutines(List<Function> functions)
     {
         var result = new List<Subroutine>();
-        foreach (var func in functions)
+        
+        // Order by scope depth, so parent stack slots have assigned offsets before lowering
+        var ordered = functions.OrderBy(func => func.Scope.Depth).ToList();
+        
+        foreach (var func in ordered)
         {
             var funcBuilder = new IrBuilder();
             funcBuilder.Build(func);
@@ -81,7 +84,6 @@ public static class Program
             var subroutine = new Subroutine(func.MangledName, mcfg.GetLinearInstructionList(), codegen.StackFrame);
             subroutine.BuildStackFrame();
             result.Add(subroutine);
-            result.AddRange(GenerateSubroutines(func.NestedFunctions));
         }
 
         return result;

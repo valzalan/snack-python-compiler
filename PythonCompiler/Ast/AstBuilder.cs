@@ -5,14 +5,20 @@
 // //TODO: This could be used to generate our own ast from python's ast maybe. But at that point we might as well just add the parser & lexer?
 // public class AstBuilder : AstVisitor
 // {
-//     public Ast.Module Module;
-//     // public Ir.Module Module;
+//     // public Ast.Module Module;
+//     public Ir.Module Module;
 //     private Scope _scope;
+//     
+//     private List<Function> _functions = [];
+//     private List<Class> _classes = [];
 //
-//     public void BuildAst(Ast.Module module)
+//     public Ir.Module Build(Ast.Module pyModule)
 //     {
-//         Module = module;
+//         Module = new Ir.Module(pyModule);
 //         _scope = module.Scope;
+//         VisitNodes(pyModule.Body);
+//         Module.Functions.AddRange(_functions);
+//         module.Classes.AddRange(_classes);
 //     }
 //
 //     public override void Visit(FunctionDef funcDef)
@@ -20,7 +26,7 @@
 //         var mangledName = MangleFunctionName(funcDef.Name);
 //         var func = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, _scope);
 //
-//         Module.Functions.Add(func);
+//         _functions.Add(func);
 //         _scope.Functions[funcDef.Id] = func;
 //     }
 //

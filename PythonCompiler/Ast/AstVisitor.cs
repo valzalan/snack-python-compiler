@@ -1,5 +1,6 @@
 namespace PythonCompiler.Ast;
 
+//TODO: This is kind of unnecessary now, but keep, maybe
 public abstract class AstVisitor
 {
     // protected virtual bool ThrowNotImplemented => false;

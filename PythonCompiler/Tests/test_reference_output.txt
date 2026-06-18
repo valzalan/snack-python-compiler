@@ -335,3 +335,6 @@ Base.__init__
 10
 2
 Derived.print
+567
+NestedClassFuncClassFunc!
+3456

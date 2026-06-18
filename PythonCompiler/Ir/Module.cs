@@ -28,7 +28,11 @@ public class Module
     // public string Name;
     public Scope Scope;
     public List<Node> Body = [];
-
+    
+    // Aggregator for every function defined in classes, functions, etc. Used only to generate subroutines
+    public List<Function> AllFunctions = [];
+    
+    // Separate list is needed for correct symbol resolution
     public List<Function> Functions = [];
     public List<Class> Classes = [];
 
@@ -36,7 +40,8 @@ public class Module
     {
         var mangledName = MangleFunctionName(funcDef.Name);
         var func = new Function(this, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope);
-
+        
+        AllFunctions.Add(func);
         Functions.Add(func);
         Scope.Functions[funcDef.Id] = func;
     }

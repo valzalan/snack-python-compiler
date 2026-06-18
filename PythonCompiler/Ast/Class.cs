@@ -19,10 +19,10 @@ public class Class
             switch (node)
             {
                 case FunctionDef funcDef:
-                    BuildClassFunction(funcDef);
+                    BuildFunctionDef(funcDef);
                     break;
                 case ClassDef classDef:
-                    // BuildClassDef(classDef);
+                    BuildClassDef(classDef);
                     break;
             }
         }
@@ -36,26 +36,33 @@ public class Class
 
     public List<Node> Body;
     public List<Class> Bases = [];
-
-    public bool HasInit;
-    public string InitFunctionName;
+    
     //TODO:?
     public Dictionary<string, string> MethodNames = new();
-
     public List<Function> Methods = [];
-
-    private void BuildClassFunction(FunctionDef funcDef)
+    public List<Class> Classes = [];
+    
+    private void BuildFunctionDef(FunctionDef funcDef)
     {
         var mangledName = $"{MangledName}_{funcDef.Name}";
         MethodNames.Add(funcDef.Name, mangledName);
-        if (funcDef.Name == "__init__")
-        {
-            HasInit = true;
-            InitFunctionName = mangledName;
-        }
-
-        //TODO: Maybe add a "Method" class?
+        
         var method = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope);
         Methods.Add(method);
+        Module.AllFunctions.Add(method);
+    }
+    
+    private void BuildClassDef(ClassDef classDef)
+    {
+        // var bases = new List<Class>();
+        // foreach (var node in classDef.Bases)
+        // {
+        //     bases.Add(_definedClasses[node.Id].Last());
+        // }
+
+        var mangledName = Module.MangleClassName(classDef.Name);
+        var cls = new Class(Module, classDef.Id, classDef.Name, mangledName, classDef.Body, [], Scope);
+        Classes.Add(cls);
+        Scope.Classes[classDef.Id] = cls;
     }
 }
