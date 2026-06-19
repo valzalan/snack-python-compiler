@@ -594,6 +594,7 @@ public class IrBuilder
 
         if (callNode.Func is Name name)
         {
+            //TODO: This case might be the same as the generic fallback "else" case below? Check it later.
             var args = LoadNodes(callNode.Args, true);
 
             if (Scope.HasSymbol(name.Id))
@@ -620,6 +621,13 @@ public class IrBuilder
             Emit(new Call(RuntimeFunctions.GetAttribute, [instance, attrName], method));
             
             var callArgs = new List<IRegister> {method, instance};
+            callArgs.AddRange(LoadNodes(callNode.Args, true));
+            Emit(new Call(RuntimeFunctions.Call, callArgs, result));
+        }
+        else
+        {
+            var callable = LoadNode(callNode.Func);
+            var callArgs = new List<IRegister> {callable};
             callArgs.AddRange(LoadNodes(callNode.Args, true));
             Emit(new Call(RuntimeFunctions.Call, callArgs, result));
         }
