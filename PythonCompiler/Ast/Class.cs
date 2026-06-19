@@ -13,8 +13,8 @@ public class Class
         MangledName = mangledName;
         Body = body;
         Bases.AddRange(bases);
-        Scope = new Scope(enclosingScope);
-        StackFrame = new StackFrame(parentFrame);
+        EnclosingScope = enclosingScope;
+        ParentFrame = parentFrame;
         
         foreach (var node in Body)
         {
@@ -34,10 +34,8 @@ public class Class
     public int DefinitionId;
     public string DefinedName;
     public string MangledName;
-    public Scope Scope;
-    //TODO IMPORTANT: Does a class really have it's own scope and stackFrame?
-    // What is the enclosing scope of function methods? Something is a bit fishy here again.
-    public StackFrame StackFrame;
+    public Scope EnclosingScope;
+    public StackFrame ParentFrame;
     
     public List<Node> Body;
     public List<Class> Bases = [];
@@ -53,10 +51,11 @@ public class Class
         var mangledName = $"{MangledName}_{funcDef.Name}";
         MethodNames.Add(funcDef.Name, mangledName);
         
-        var method = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope, StackFrame);
+        var method = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, EnclosingScope, ParentFrame);
         Module.AllFunctionsAndMethods.Add(method);
         Methods.Add(method);
-        Scope.Functions[funcDef.Id] = method;
+        //TODO: Does this cause any problems?
+        // EnclosingScope.Functions[funcDef.Id] = method;
     }
     
     private void BuildClassDef(ClassDef classDef)
@@ -68,8 +67,9 @@ public class Class
         // }
 
         var mangledName = Module.MangleClassName(classDef.Name);
-        var cls = new Class(Module, classDef.Id, classDef.Name, mangledName, classDef.Body, [], Scope, StackFrame);
+        var cls = new Class(Module, classDef.Id, classDef.Name, mangledName, classDef.Body, [], EnclosingScope, ParentFrame);
         NestedClasses.Add(cls);
-        Scope.Classes[classDef.Id] = cls;
+        //TODO: Does this cause any problems?
+        // EnclosingScope.Classes[classDef.Id] = cls;
     }
 }
