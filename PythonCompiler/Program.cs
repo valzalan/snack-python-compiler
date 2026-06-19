@@ -56,7 +56,7 @@ public static class Program
         mainSubroutine.IsMain = true;
         mainSubroutine.BuildStackFrame();
 
-        var subroutines = GenerateSubroutines(module.AllFunctions);
+        var subroutines = GenerateSubroutines(module.AllFunctionsAndMethods);
 
         var assemblyFileContent = AssemblyEmitter.GenerateAssemblyFileContent(mainSubroutine, subroutines);
         Console.Write(assemblyFileContent);

@@ -1,17 +1,15 @@
-def func():
-    def innerFunc():
-        nonlocal x, y
-        x += 1
-        y += 1
+def nestedFuncAndClass():
+    class NestedClass:
+        x = 567
 
-    x = 0
-    y = 0
-    innerFunc()
-    print(x, y)
-    innerFunc()
-    print(x, y)
+        def NestedClassFunc(self):
+            print(self.x)
+            print("NestedClassFunc ran")
 
-func()
+    p = NestedClass()
+    p.NestedClassFunc()
+
+nestedFuncAndClass()
 
 
 # class MyClass:

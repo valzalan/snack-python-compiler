@@ -41,6 +41,7 @@ public class Function
     public IrControlFlowGraph Cfg;
 
     public List<Function> NestedFunctions = [];
+    public List<Class> Classes = [];
 
     //TODO: This is also duplicated in Module, we might add an ast generation pass? Do it like with symbolResolver? Merge Ir.Module and Ast.Module?
     private void BuildFunctionDef(FunctionDef funcDef)
@@ -48,7 +49,7 @@ public class Function
         var mangledName = Module.MangleFunctionName(funcDef.Name);
         var func = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope, StackFrame);
         
-        Module.AllFunctions.Add(func);
+        Module.AllFunctionsAndMethods.Add(func);
         NestedFunctions.Add(func);
         Scope.Functions[funcDef.Id] = func;
     }
@@ -63,6 +64,7 @@ public class Function
 
         var mangledName = Module.MangleClassName(classDef.Name);
         var cls = new Class(Module, classDef.Id, classDef.Name, mangledName, classDef.Body, [], Scope, StackFrame);
+        Classes.Add(cls);
         Scope.Classes[classDef.Id] = cls;
     }
 }

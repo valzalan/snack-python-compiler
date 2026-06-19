@@ -44,8 +44,9 @@ public class Class
     
     //TODO:?
     public Dictionary<string, string> MethodNames = new();
+    
     public List<Function> Methods = [];
-    public List<Class> Classes = [];
+    public List<Class> NestedClasses = [];
     
     private void BuildFunctionDef(FunctionDef funcDef)
     {
@@ -53,8 +54,9 @@ public class Class
         MethodNames.Add(funcDef.Name, mangledName);
         
         var method = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope, StackFrame);
+        Module.AllFunctionsAndMethods.Add(method);
         Methods.Add(method);
-        Module.AllFunctions.Add(method);
+        Scope.Functions[funcDef.Id] = method;
     }
     
     private void BuildClassDef(ClassDef classDef)
@@ -67,7 +69,7 @@ public class Class
 
         var mangledName = Module.MangleClassName(classDef.Name);
         var cls = new Class(Module, classDef.Id, classDef.Name, mangledName, classDef.Body, [], Scope, StackFrame);
-        Classes.Add(cls);
+        NestedClasses.Add(cls);
         Scope.Classes[classDef.Id] = cls;
     }
 }

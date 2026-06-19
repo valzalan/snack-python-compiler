@@ -33,9 +33,8 @@ public class Module
     public List<Node> Body = [];
     
     // Aggregator for every function defined in classes, functions, etc. Used only to generate subroutines
-    public List<Function> AllFunctions = [];
+    public List<Function> AllFunctionsAndMethods = [];
     
-    // Separate list is needed for correct symbol resolution, TODO: Does it though? We have Scope.Depth now.
     public List<Function> Functions = [];
     public List<Class> Classes = [];
 
@@ -44,7 +43,7 @@ public class Module
         var mangledName = MangleFunctionName(funcDef.Name);
         var func = new Function(this, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope, StackFrame);
         
-        AllFunctions.Add(func);
+        AllFunctionsAndMethods.Add(func);
         Functions.Add(func);
         Scope.Functions[funcDef.Id] = func;
     }
