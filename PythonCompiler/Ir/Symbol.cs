@@ -7,8 +7,6 @@ namespace PythonCompiler.Ir;
 /// Class representing a symbol.
 /// </summary>
 
-//TODO: Why does this class exist? Id is not used, Type is always unknown.
-// Well type might not be unknown forever?
 //TODO: What to do with the Type property?? it's not really used? not really updated? But would be useful for actual variables to stay unboxed.
 public class Symbol : IOperand
 {

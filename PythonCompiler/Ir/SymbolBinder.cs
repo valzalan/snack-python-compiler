@@ -3,10 +3,7 @@ using Tuple = PythonCompiler.Ast.Tuple;
 
 namespace PythonCompiler.Ir;
 
-//TODO: "Name" instead of "Symbol"? Which one is better?
-//TODO: It's actually name binding not symbol resolution? resolution is when you go out to find a symbol.
-// We are adding the symbols here? And they are names???
-public class SymbolResolver : AstVisitor
+public class SymbolBinder : AstVisitor
 {
     // public SymbolResolver(Scope scope)
     // {
@@ -15,7 +12,7 @@ public class SymbolResolver : AstVisitor
     
     private Scope _scope;
 
-    public void ResolveSymbols(Module module)
+    public void BindSymbols(Module module)
     {
         _scope = module.Scope;
 
@@ -23,29 +20,29 @@ public class SymbolResolver : AstVisitor
 
         foreach (var func in module.Functions)
         {
-            ResolveSymbols(func);
+            BindSymbols(func);
         }
 
         foreach (var cls in module.Classes)
         {
-            ResolveSymbols(cls);
+            BindSymbols(cls);
         }
     }
 
-    public void ResolveSymbols(Class cls)
+    public void BindSymbols(Class cls)
     {
         foreach (var method in cls.Methods)
         {
-            ResolveSymbols(method);
+            BindSymbols(method);
         }
 
         foreach (var nestedCls in cls.NestedClasses)
         {
-            ResolveSymbols(nestedCls);
+            BindSymbols(nestedCls);
         }
     }
 
-    public void ResolveSymbols(Function function)
+    public void BindSymbols(Function function)
     {
         _scope = function.Scope;
 
@@ -58,12 +55,12 @@ public class SymbolResolver : AstVisitor
         
         foreach (var func in function.NestedFunctions)
         {
-            ResolveSymbols(func);
+            BindSymbols(func);
         }
 
         foreach (var cls in function.Classes)
         {
-            ResolveSymbols(cls);
+            BindSymbols(cls);
         }
     }
 

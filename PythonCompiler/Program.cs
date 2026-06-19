@@ -37,8 +37,8 @@ public static class Program
 
         var module = new Module(astModule);
 
-        var resolver = new SymbolResolver();
-        resolver.ResolveSymbols(module);
+        var binder = new SymbolBinder();
+        binder.BindSymbols(module);
 
         var mainBuilder = new IrBuilder();
         mainBuilder.Emit(new Ir.Call(RuntimeFunctions.StartRuntime));
