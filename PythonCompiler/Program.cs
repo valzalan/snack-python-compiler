@@ -93,10 +93,10 @@ public static class Program
     {
         var codegen = new CodeGenerator();
 
-        //TODO: Ensure __staticLink is first!
-        foreach (var name in scope.GetLocalNames())
+        var locals = scope.GetLocalSymbols().OrderBy(symbol => symbol.Id).ToList();
+        foreach (var local in locals)
         {
-            stackFrame.AllocateLocal(name, 8);
+            stackFrame.AllocateLocal(local.Name, 8);
         }
 
         codegen.Lower(irCfg, scope, stackFrame);

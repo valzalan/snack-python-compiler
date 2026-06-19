@@ -29,6 +29,11 @@ public class Scope
         return _locals.Keys.ToList();
     }
 
+    public List<Symbol> GetLocalSymbols()
+    {
+        return _locals.Values.ToList();
+    }
+
     public Symbol GetSymbol(string name)
     {
         if (_globalDirectives.Contains(name) && _globals.ContainsKey(name))

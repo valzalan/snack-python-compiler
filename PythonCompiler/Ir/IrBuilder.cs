@@ -98,7 +98,9 @@ public class IrBuilder
 
         Scope = function.Scope;
         
+        // NOTE: StaticLink must be created first, so it has id 0 and later the first stack slot allocated.
         _staticLink = Scope.CreateNewLocal("__staticLink");
+        
         _returnVar = Scope.CreateNewLocal("__ret");
 
         Emit(new Store(_staticLink.Name, Registers.RDI, PyType.Unknown));
