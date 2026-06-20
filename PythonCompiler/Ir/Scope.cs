@@ -9,16 +9,17 @@ public class Scope
     {
         EnclosingScope = enclosing;
         Depth = enclosing == null ? 0 : enclosing.Depth + 1;
-        //TODO: Is this always true? Can a non-top level scope have no enclosing scope?
         IsTopLevel = enclosing == null;
     }
     
     public Scope? EnclosingScope;
-    public int Depth { get; private set; }
-    public bool IsTopLevel { get; private set; }
+    public int Depth { get; }
+    public bool IsTopLevel { get; }
 
     //TODO: This being static might not work when we have more than 1 module. Globals are bound to modules.
     private static Dictionary<string, Symbol> _globals = [];
+    //TODO: LOCAL/FREE/CELL/GLOBAL
+    //TODO: We could add a list here, so insertion order is preserved maybe?
     private Dictionary<string, Symbol> _locals = [];
 
     public Dictionary<int, Function> Functions = [];
@@ -43,7 +44,7 @@ public class Scope
 
         if (_nonlocalDirectives.Contains(name) && EnclosingScope.LocalExists(name))
         {
-            return EnclosingScope.GetSymbol(name);
+            return GetNonlocalSymbol(name);
         }
 
         if (_locals.ContainsKey(name))
@@ -53,7 +54,7 @@ public class Scope
 
         if (EnclosingScope != null)
         {
-            return EnclosingScope.GetSymbol(name);
+            return GetNonlocalSymbol(name);
         }
 
         if (_globals.ContainsKey(name))
@@ -66,6 +67,13 @@ public class Scope
         //NOTE: Compile time NameError, but we should still compile! Just emit the exception call here!
         //TODO: Emit runtime error handler call instead of crashing the compiler!
         throw new Exception();
+    }
+
+    public Symbol GetNonlocalSymbol(string name)
+    {
+        var symbol = EnclosingScope.GetSymbol(name);
+        symbol.IsCaptured = true;
+        return symbol;
     }
 
     // NOTE: At the module level, we treat the globals as the scope's locals

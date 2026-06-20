@@ -93,6 +93,7 @@ public static class Program
     {
         var codegen = new CodeGenerator();
 
+        // NOTE: Symbol ids are global, but it's fine
         var locals = scope.GetLocalSymbols().OrderBy(symbol => symbol.Id).ToList();
         foreach (var local in locals)
         {

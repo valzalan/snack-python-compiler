@@ -1,16 +1,43 @@
-def nestedFuncAndClass():
-    class NestedClass:
-        x = 567
+print("i ran!")
+print(x)
+x = 1
 
-        def NestedClassFunc(self):
-            print(self.x)
-            print("NestedClassFunc ran")
 
-    p = NestedClass()
-    p.NestedClassFunc()
 
-nestedFuncAndClass()
+# print("There is no lexical class scope, closures work, general call case:")
+# def outer():
+#     x = 1
+#     class C:
+#         x = 2
+#         def method(self):
+#             return x
+#     return C
+# 
+# print(outer()().method())
 
+
+
+# def nestedFuncAndClass():
+#     class NestedClass:
+#         x = 567
+# 
+#         def NestedClassFunc(self):
+#             print(self.x)
+#             print("NestedClassFunc ran")
+# 
+#     p = NestedClass()
+#     p.NestedClassFunc()
+# 
+# nestedFuncAndClass()
+
+# class MC:
+#     x = 10
+#     
+#     def print(self):
+#         print(self.x)
+# 
+# mc = MC()
+# mc.print()
 
 # class MyClass:
 #     x = 10

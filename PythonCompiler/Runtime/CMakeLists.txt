@@ -35,4 +35,6 @@ add_executable(Runtime main.c
         instance.h
         function.c
         function.h
+        cell.c
+        cell.h
 )

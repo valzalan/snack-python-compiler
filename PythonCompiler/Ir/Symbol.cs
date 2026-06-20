@@ -27,7 +27,10 @@ public class Symbol : IOperand
     public PyType Type;
     public bool IsGlobal;
 
-    //TODO:?
+    //TODO: LOCAL/FREE/CELL/GLOBAL
+    public bool IsCaptured; // IsCell // IsFree??? I think IsCaptured is better.
+    
+    //TODO: For what situation would this be needed in? Some error case I think. Use before define case?
     public bool IsDefined;
 
     //TODO:?
