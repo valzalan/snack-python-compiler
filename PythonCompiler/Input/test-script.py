@@ -1,5 +1,5 @@
 print("i ran!")
-print(x)
+# print(x)
 x = 1
 
 

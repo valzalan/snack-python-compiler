@@ -148,11 +148,6 @@ public static class Program
     public static Ast.Module GetPythonAst(string scriptPath)
     {
         PyObject result;
-        // WORKAROUND: Default formatter is BinaryFormatter, which is no longer supported on .NET 9
-        // https://learn.microsoft.com/en-gb/dotnet/standard/serialization/binaryformatter-security-guide
-        // TODO: Check if fixed and remove
-        // Issue: https://github.com/pythonnet/pythonnet/issues/2469
-        Python.Runtime.RuntimeData.FormatterFactory = () => new NoopFormatter();
         PythonEngine.Initialize();
         using (Py.GIL())
         {
