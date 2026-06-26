@@ -99,11 +99,22 @@ public class IrBuilder
         Scope = function.Scope;
         
         // NOTE: StaticLink must be created first, so it has id 0 and later the first stack slot allocated.
-        _staticLink = Scope.CreateNewLocal("__staticLink");
+        // _staticLink = Scope.CreateNewLocal("__staticLink");
         
         _returnVar = Scope.CreateNewLocal("__ret");
-
-        Emit(new Store(_staticLink.Name, Registers.RDI, PyType.Unknown));
+        _env = Scope.CreateNewLocal("__env");
+        
+        Emit(new Store(_env.Name, Registers.RDI));
+        
+        // for (var i = 0; i < Scope.Captured.Count; i++)
+        // {
+        //     var symbol = Scope.Captured[i];
+        //     // mov result, [tmp + index*8]
+        //     var addr = new MemoryAddress(Registers.RDI, 8, i);
+        //     Emit(new Store(symbol.Name, addr));
+        // }
+        
+        
         
         //TODO: THIS IS FINE!
         for(var i = 1; i <= function.Arguments.Count; i++)
@@ -113,7 +124,7 @@ public class IrBuilder
             var symbol = Scope.GetSymbol(arg.Name);
             //TODO: THIS IS NOT FINE?
             var argReg = Registers.GetArgRegister(i, AsmType.Pointer);
-            Emit(new Store(symbol.Name, argReg, PyType.Unknown));
+            Emit(new Store(symbol.Name, argReg));
         }
 
         BuildNodes(function.Body);
@@ -126,6 +137,7 @@ public class IrBuilder
     public Scope Scope;
 
     private Symbol _staticLink;
+    private Symbol _env;
     private Symbol _returnVar;
 
     private IrControlFlowGraph _cfg;
@@ -198,18 +210,30 @@ public class IrBuilder
         var funcReg = new VirtualRegister();
         Emit(new Address(funcReg, new Label(func.MangledName, true)));
         
-        var objReg = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, Registers.RBP], objReg));
+        var resultReg = new VirtualRegister();
+        // Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, Registers.RBP], resultReg));
 
+        //TODO:
+        // var cellCountReg = new VirtualRegister();
+        // Emit(new Load(cellCountReg, func.Scope.Captured.Count));
+        
+        // var args = new List<IRegister> {funcReg, cellCountReg};
+        // foreach (var captured in func.Scope.Captured)
+        // {
+        //     args.Add(LoadVariable(captured.Name));
+        // }
+        
+        // Emit(new Call(RuntimeFunctions.CreateFunction, args, resultReg));
+        
         //TODO: This operation could be generalized, see later?
         var symbol = Scope.GetSymbol(funcDef.Name);
         if (symbol.IsGlobal)
         {
-            Emit(new StoreGlobal(symbol.Name, objReg));
+            Emit(new StoreGlobal(symbol.Name, resultReg));
         }
         else
         {
-            Emit(new Store(symbol.Name, objReg, PyType.Unknown));
+            Emit(new Store(symbol.Name, resultReg));
         }
     }
 
@@ -1118,6 +1142,7 @@ public class IrBuilder
         else
         {
             Emit(new Load(result, symbol, symbol.Type));
+            //TODO: Add cell indirection here?
         }
         return result;
     }

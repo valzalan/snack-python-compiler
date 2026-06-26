@@ -4,5 +4,6 @@
 
 int max(int a, int b);
 int convertToIndex(PyObject* obj, int size);
+PyObject** createArray(int size, ...);
 
 #endif //UTIL_H

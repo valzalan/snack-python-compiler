@@ -4,7 +4,7 @@ namespace PythonCompiler.Ir;
 
 public class Store : IrInstruction
 {
-    public Store(string name, IOperand operand, PyType type) : base(IrOp.Store, operand)
+    public Store(string name, IOperand operand, PyType type = PyType.Unknown) : base(IrOp.Store, operand)
     {
         Name = name;
         Type = type;

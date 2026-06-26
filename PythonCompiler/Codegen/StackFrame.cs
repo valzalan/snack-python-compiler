@@ -57,7 +57,7 @@ public class StackFrame
             return _locals[name];
         }
 
-        if (_parent?.HasLocalSlot(name) ?? false)
+        if (_parent != null && _parent.HasLocalSlot(name))
         {
             return _parent.GetLocalSlot(name);
         }
