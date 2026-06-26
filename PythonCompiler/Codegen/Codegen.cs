@@ -20,16 +20,6 @@ namespace PythonCompiler.Codegen;
 //TODO: This should be called InstructionSelector! 
 public class CodeGenerator
 {
-    // public CodeGenerator(StackFrame? parentStackFrame = null)
-    // {
-    //     StackFrame = new StackFrame(parentStackFrame);
-    // }
-
-    public CodeGenerator()
-    {
-
-    }
-
     public Context Context = new();
     public StackFrame StackFrame;
 
@@ -84,16 +74,10 @@ public class CodeGenerator
         Emit(instr);
     }
 
-    public void Lower(IrControlFlowGraph cfg, Scope scope, StackFrame stackFrame)
+    public void Lower(IrControlFlowGraph cfg, StackFrame stackFrame)
     {
         _irCfg = cfg;
-
         StackFrame = stackFrame;
-
-        // foreach (var name in scope.GetLocalNames())
-        // {
-        //     StackFrame.AllocateLocal(name, 8);
-        // }
 
         var blocks = _irCfg.LayoutBlocks();
         _irBlocks.AddRange(blocks);
@@ -857,13 +841,20 @@ public class CodeGenerator
             var slot = StackFrame.GetSlot(symbol.Name);
             if (slot.Owner.Id != StackFrame.Id)
             {
+                //TODO: Emit runtime call to get cell var? We only have the name here, though, we'd need an index?
                 // mov rax, [rbp] (Now rax is the Parent's rbp)
                 // mov rdx, [rax + offset] (Access data in the parent's frame)
-                var frameReg = new VirtualRegister();
-                Emit(new Mov(frameReg, StackFrame.GetSlot("__staticLink")));
-                var movOp = Util.GetMoveOp(load.Type);
-                var slotAddr = new MemoryAddress(frameReg, 8, slot.Offset);
-                Emit(movOp, reg, slotAddr);
+                // var frameReg = new VirtualRegister();
+                // Emit(new Mov(frameReg, StackFrame.GetSlot("__staticLink")));
+                // var movOp = Util.GetMoveOp(load.Type);
+                // var slotAddr = new MemoryAddress(frameReg, 8, slot.Offset);
+                // Emit(movOp, reg, slotAddr);
+                
+                //TODO:?
+                // var envReg = new VirtualRegister();
+                // Emit(new Mov(envReg, StackFrame.GetSlot("__env")));
+                // var slotAddr = new MemoryAddress(envReg, 8, 0);
+                // Emit(new Mov(reg, slotAddr));
             }
             else
             {

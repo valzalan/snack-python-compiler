@@ -100,7 +100,7 @@ public static class Program
             stackFrame.AllocateLocal(local.Name, 8);
         }
 
-        codegen.Lower(irCfg, scope, stackFrame);
+        codegen.Lower(irCfg, stackFrame);
 
         var cfg = codegen.GetMachineCfg();
 
