@@ -31,11 +31,11 @@ Class* set_initClass() {
     Class* cls = class_create("set", NULL);
 
     PyObject* addName = pyObject_create_string("add");
-    PyObject* addFunc = (PyObject*) function_create(set_add, NULL, true);
+    PyObject* addFunc = (PyObject*) function_create_native(set_add);
     class_setAttribute(cls, addName, addFunc);
 
     PyObject* removeName = pyObject_create_string("remove");
-    PyObject* removeFunc = (PyObject*) function_create(set_remove, NULL, true);
+    PyObject* removeFunc = (PyObject*) function_create_native(set_remove);
     class_setAttribute(cls, removeName, removeFunc);
 
     return cls;

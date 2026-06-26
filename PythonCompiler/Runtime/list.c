@@ -29,7 +29,7 @@ Class* list_initClass() {
     Class* cls = class_create("list", NULL);
 
     PyObject* appendName = pyObject_create_string("append");
-    PyObject* appendFunc = (PyObject*) function_create(list_append, NULL, true);
+    PyObject* appendFunc = (PyObject*) function_create_native(list_append);
     class_setAttribute(cls, appendName, appendFunc);
 
     return cls;
