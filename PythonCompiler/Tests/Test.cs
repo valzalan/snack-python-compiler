@@ -12,7 +12,7 @@ public class Test
 
         Program.Main([Path.Combine(ProjectDir, "Tests/test.py"),
             Path.Combine(ProjectDir, "Build/program.nasm"),
-            Path.Combine(ProjectDir, "Include/Bin/Python39")]);
+            Path.Combine(ProjectDir, "Include/Bin/Python314")]);
         
         AssembleTest();
 
