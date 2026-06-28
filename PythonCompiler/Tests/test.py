@@ -815,3 +815,19 @@ def nestedFuncAndClass():
     p.NestedClassFunc()
 
 nestedFuncAndClass()
+
+print("Basic closure:")
+def basicClosureOuter():
+    def basicClosureInner():
+        print(y)
+    y = 1
+    basicClosureInner()
+
+basicClosureOuter()
+
+print("Captured parameter:")
+def capturedParamOuter(x):
+    def capturedParamInner():
+        print(x)
+    capturedParamInner()
+capturedParamOuter(5)

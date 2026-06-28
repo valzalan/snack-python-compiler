@@ -338,3 +338,7 @@ Derived.print
 567
 NestedClassFuncClassFunc!
 3456
+Basic closure:
+1
+Captured parameter:
+5

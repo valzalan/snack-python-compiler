@@ -2,17 +2,13 @@
 # # print(x)
 # x = 1
 
-# TODO: ADD TO TESTS:
-def func():
-    def closure():
+def basicClosureOuter():
+    def basicClosureInner():
         print(y)
-
-    # NameError: free variable 'y' referenced before assignment in enclosing scope
-    # closure()
     y = 1
-    closure()
+    basicClosureInner()
 
-func()
+basicClosureOuter()
 
 # TODO: ADD TO TESTS:
 # Captured parameter test example:
