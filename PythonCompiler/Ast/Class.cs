@@ -1,11 +1,10 @@
-using PythonCompiler.Codegen;
 using PythonCompiler.Ir;
 
 namespace PythonCompiler.Ast;
 
 public class Class
 {
-    public Class(Ir.Module module, int id, string definedName, string mangledName, List<Node> body, List<Class> bases, Scope enclosingScope, StackFrame parentFrame)
+    public Class(Ir.Module module, int id, string definedName, string mangledName, List<Node> body, List<Class> bases, Scope enclosingScope)
     {
         Module = module;
         DefinitionId = id;
@@ -14,7 +13,6 @@ public class Class
         Body = body;
         Bases.AddRange(bases);
         EnclosingScope = enclosingScope;
-        ParentFrame = parentFrame;
         
         foreach (var node in Body)
         {
@@ -35,7 +33,6 @@ public class Class
     public string DefinedName;
     public string MangledName;
     public Scope EnclosingScope;
-    public StackFrame ParentFrame;
     
     public List<Node> Body;
     public List<Class> Bases = [];
@@ -51,7 +48,7 @@ public class Class
         var mangledName = $"{MangledName}_{funcDef.Name}";
         MethodNames.Add(funcDef.Name, mangledName);
         
-        var method = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, EnclosingScope, ParentFrame);
+        var method = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, EnclosingScope);
         Module.AllFunctionsAndMethods.Add(method);
         Methods.Add(method);
         //TODO: Does this cause any problems?
@@ -67,7 +64,7 @@ public class Class
         // }
 
         var mangledName = Module.MangleClassName(classDef.Name);
-        var cls = new Class(Module, classDef.Id, classDef.Name, mangledName, classDef.Body, [], EnclosingScope, ParentFrame);
+        var cls = new Class(Module, classDef.Id, classDef.Name, mangledName, classDef.Body, [], EnclosingScope);
         NestedClasses.Add(cls);
         //TODO: Does this cause any problems?
         // EnclosingScope.Classes[classDef.Id] = cls;

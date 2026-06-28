@@ -10,17 +10,14 @@ namespace PythonCompiler.Codegen;
 
 public class StackFrame
 {
-    public static int _idCount;
+    private static int _idCount;
 
-    public StackFrame(StackFrame? parent = null)
+    public StackFrame()
     {
         Id = _idCount++;
-        _parent = parent;
     }
 
     public int Id { get; private set; }
-
-    private StackFrame? _parent;
 
     private int _stackSlotCount;
 
@@ -55,11 +52,6 @@ public class StackFrame
         if (_locals.ContainsKey(name))
         {
             return _locals[name];
-        }
-
-        if (_parent != null && _parent.HasLocalSlot(name))
-        {
-            return _parent.GetLocalSlot(name);
         }
 
         throw new Exception();

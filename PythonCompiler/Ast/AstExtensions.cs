@@ -326,34 +326,52 @@ public static class AstExtensions
 
     public static List<Name> GetNames(this Node node)
     {
-        var result = new List<Name>();
         switch (node)
         {
             case Assign assign:
-            {
-                foreach (var target in assign.Targets)
-                {
-                    switch (target)
-                    {
-                        case Name name:
-                            result.Add(name);
-                            break;
-                        case Tuple tuple:
-                        {
-                            //TODO: Can elements item be anything other than name?
-                            result.AddRange(tuple.Elements.Cast<Name>());
-                            break;
-                        }
-                        default: throw new Exception();
-                    }
-                }
-                break;
-            }
+                return assign.GetNames();
             case For forNode:
-                result.Add((Name) forNode.Target);
-                break;
+                return [(Name)forNode.Target];
+            case Expr expr:
+                return expr.Value.GetNames();
+            case Call call:
+                return call.GetNames();
+            default:
+                throw new NotImplementedException();
         }
+    }
 
+    public static List<Name> GetNames(this Assign assign)
+    {
+        var result = new List<Name>();
+        foreach (var target in assign.Targets)
+        {
+            switch (target)
+            {
+                case Name name:
+                    result.Add(name);
+                    break;
+                case Tuple tuple:
+                {
+                    //TODO: Can elements item be anything other than name?
+                    result.AddRange(tuple.Elements.Cast<Name>());
+                    break;
+                }
+                default: throw new NotImplementedException();
+            }
+        }
+        return result;
+    }
+
+    public static List<Name> GetNames(this Call call)
+    {
+        var result = new List<Name>();
+        //TODO: Have to avoid adding builtins into scope locals (eg.: print() adds this a local symbol currently)
+        // result.Add((Name) call.Func);
+        foreach (var arg in call.Args)
+        {
+            if (arg is Name name) result.Add(name);
+        }
         return result;
     }
 

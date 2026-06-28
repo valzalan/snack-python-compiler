@@ -95,36 +95,47 @@ public class IrBuilder
     {
         //TODO: TEMP
         Name = function.MangledName;
-
         Scope = function.Scope;
-        
-        // NOTE: StaticLink must be created first, so it has id 0 and later the first stack slot allocated.
-        // _staticLink = Scope.CreateNewLocal("__staticLink");
         
         _returnVar = Scope.CreateNewLocal("__ret");
         _env = Scope.CreateNewLocal("__env");
         
         Emit(new Store(_env.Name, Registers.RDI));
         
-        // for (var i = 0; i < Scope.Captured.Count; i++)
-        // {
-        //     var symbol = Scope.Captured[i];
-        //     // mov result, [tmp + index*8]
-        //     var addr = new MemoryAddress(Registers.RDI, 8, i);
-        //     Emit(new Store(symbol.Name, addr));
-        // }
-        
-        
-        
-        //TODO: THIS IS FINE!
-        for(var i = 1; i <= function.Arguments.Count; i++)
+        for (var i = 1; i <= function.Arguments.Count; i++)
         {
             var arg = function.Arguments[i - 1];
-            //TODO: Getting the symbol here is actually kind of redundant, but might be needed for error handling?
             var symbol = Scope.GetSymbol(arg.Name);
-            //TODO: THIS IS NOT FINE?
+            //TODO: Spilled args
             var argReg = Registers.GetArgRegister(i, AsmType.Pointer);
             Emit(new Store(symbol.Name, argReg));
+        }
+        
+        var envReg = new VirtualRegister();
+        Emit(new Load(envReg, _env, _env.Type));
+        for (var i = 0; i < Scope.FreeVars.Count; i++)
+        {
+            var symbol = Scope.FreeVars[i];
+            var cellReg = new VirtualRegister();
+            Emit(new Load(cellReg, new MemoryAddress(envReg, 8, i * 8), PyType.Unknown));
+            Emit(new Store(symbol.Name, cellReg));
+        }
+        
+        foreach (var symbol in Scope.CellVars)
+        {
+            var cellReg = new VirtualRegister();
+            if (function.Arguments.Any(arg => arg.Name.Equals(symbol.Name)))
+            {
+                // Captured param
+                var valReg = new VirtualRegister();
+                Emit(new Load(valReg, symbol, symbol.Type));
+                Emit(new Call(RuntimeFunctions.CreateCell, [valReg], cellReg));
+            }
+            else
+            {
+                Emit(new Call(RuntimeFunctions.CreateCell, [], cellReg));
+            }
+            Emit(new Store(symbol.Name, cellReg));
         }
 
         BuildNodes(function.Body);
@@ -136,7 +147,6 @@ public class IrBuilder
     public IrContext Context;
     public Scope Scope;
 
-    private Symbol _staticLink;
     private Symbol _env;
     private Symbol _returnVar;
 
@@ -209,21 +219,17 @@ public class IrBuilder
 
         var funcReg = new VirtualRegister();
         Emit(new Address(funcReg, new Label(func.MangledName, true)));
-        
-        var resultReg = new VirtualRegister();
-        // Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, Registers.RBP], resultReg));
 
-        //TODO:
-        // var cellCountReg = new VirtualRegister();
-        // Emit(new Load(cellCountReg, func.Scope.Captured.Count));
-        
-        // var args = new List<IRegister> {funcReg, cellCountReg};
-        // foreach (var captured in func.Scope.Captured)
-        // {
-        //     args.Add(LoadVariable(captured.Name));
-        // }
-        
-        // Emit(new Call(RuntimeFunctions.CreateFunction, args, resultReg));
+        var varargs = new List<IRegister>();
+        foreach (var free in func.Scope.FreeVars)
+        {
+            var cellReg = new VirtualRegister();
+            Emit(new Load(cellReg, free, free.Type));
+            varargs.Add(cellReg);
+        }
+
+        var resultReg = new VirtualRegister();
+        Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg], varargs, resultReg));
         
         //TODO: This operation could be generalized, see later?
         var symbol = Scope.GetSymbol(funcDef.Name);
@@ -260,7 +266,7 @@ public class IrBuilder
         }
         else
         {
-            Emit(new Store(classVar.Name, clsReg, PyType.Unknown));
+            Emit(new Store(classVar.Name, clsReg));
         }
 
         foreach (var node in classDef.Body)
@@ -278,8 +284,9 @@ public class IrBuilder
                     Emit(new Address(funcReg, new Label(funcName, true)));
                     
                     var value = new VirtualRegister();
+                    //TODO: This is still the static link version! Remove RBP, add free vars here as well.
                     Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, Registers.RBP], value));
-
+                    throw new Exception("SEE COMMENT ABOVE");
                     Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
                     break;
                 }
@@ -626,12 +633,20 @@ public class IrBuilder
                 var callable = LoadVariable(name.Id);
                 var callArgs = new List<IRegister> {callable};
                 callArgs.AddRange(LoadNodes(callNode.Args, true));
-                Emit(new Call(RuntimeFunctions.Call, callArgs, result));
+                //TODO: We can make the callable explicit arg here?
+                Emit(new Call(RuntimeFunctions.Call, [], callArgs, result));
+            }
+            else if (RuntimeFunctions.Builtins.TryGetValue(name.Id, out var builtin))
+            {
+                var fixedArgs = args.Take(builtin.ArgCount).ToList();
+                var varargs   = args.Skip(builtin.ArgCount).ToList();
+                Emit(new Call(builtin, fixedArgs, varargs, result));
             }
             else
             {
-                //TODO: Have to check if it's a valid builtin or smth, emit NameError call otherwise
-                Emit(new Call(name.Id, args, result));
+                //TODO: Emit NameError call
+                throw new Exception("Unknown function call.");
+                // Emit(new Call(name.Id, args, result));
             }
         }
         // Method call
@@ -646,14 +661,15 @@ public class IrBuilder
             
             var callArgs = new List<IRegister> {method, instance};
             callArgs.AddRange(LoadNodes(callNode.Args, true));
-            Emit(new Call(RuntimeFunctions.Call, callArgs, result));
+            //TODO: Add CallMethod instead with method and instance explicit positional?
+            Emit(new Call(RuntimeFunctions.Call, [], callArgs, result));
         }
         else
         {
             var callable = LoadNode(callNode.Func);
             var callArgs = new List<IRegister> {callable};
             callArgs.AddRange(LoadNodes(callNode.Args, true));
-            Emit(new Call(RuntimeFunctions.Call, callArgs, result));
+            Emit(new Call(RuntimeFunctions.Call, [], callArgs, result));
         }
 
         return result;
@@ -761,7 +777,7 @@ public class IrBuilder
             argRegs.Add(reg);
         }
 
-        Emit(new Call(RuntimeFunctions.CreateList, argRegs, result));
+        Emit(new Call(RuntimeFunctions.CreateList, [], argRegs, result));
 
         return result;
     }
@@ -779,7 +795,7 @@ public class IrBuilder
             argRegs.Add(reg);
         }
 
-        Emit(new Call(RuntimeFunctions.CreateTuple, argRegs, result));
+        Emit(new Call(RuntimeFunctions.CreateTuple, [], argRegs, result));
 
         return result;
     }
@@ -800,7 +816,7 @@ public class IrBuilder
             argRegs.Add(valueReg);
         }
 
-        Emit(new Call(RuntimeFunctions.CreateDict, argRegs, result));
+        Emit(new Call(RuntimeFunctions.CreateDict, [], argRegs, result));
 
         return result;
     }
@@ -818,7 +834,7 @@ public class IrBuilder
             argRegs.Add(reg);
         }
 
-        Emit(new Call(RuntimeFunctions.CreateSet, argRegs, result));
+        Emit(new Call(RuntimeFunctions.CreateSet, [], argRegs, result));
 
         return result;
     }
@@ -1139,10 +1155,13 @@ public class IrBuilder
         {
             Emit(new LoadGlobal(result, name));
         }
+        else if (symbol.IsCaptured)
+        {
+            Emit(new LoadCell(result, symbol.Name));
+        }
         else
         {
             Emit(new Load(result, symbol, symbol.Type));
-            //TODO: Add cell indirection here?
         }
         return result;
     }
@@ -1150,7 +1169,6 @@ public class IrBuilder
     public Symbol Store(Node node, string name)
     {
         var symbol = Scope.GetSymbol(name);
-
         symbol.IsDefined = true;
 
         if (node.TryComputeValue(out var value, out var type))
@@ -1160,6 +1178,12 @@ public class IrBuilder
                 var reg = new VirtualRegister();
                 Emit(new Box(reg, value, type));
                 Emit(new StoreGlobal(symbol.Name, reg));
+            }
+            else if (symbol.IsCaptured)
+            {
+                var reg = new VirtualRegister();
+                Emit(new Box(reg, value, type));
+                Emit(new StoreCell(symbol.Name, reg));
             }
             else
             {
@@ -1175,7 +1199,7 @@ public class IrBuilder
             }
             else
             {
-                Emit(new Store(symbol.Name, source, PyType.Unknown));
+                Emit(new Store(symbol.Name, source));
             }
         }
         else

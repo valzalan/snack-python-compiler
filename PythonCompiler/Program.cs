@@ -49,7 +49,7 @@ public static class Program
 
         // PrintAndWriteIr(mainFunction);
 
-        var codegen = LowerIr(mainBuilder.FinalizeCfg(), module.Scope, module.StackFrame);
+        var codegen = LowerIr(mainBuilder.FinalizeCfg(), module.Scope);
         var machineCfg = codegen.GetMachineCfg();
         var mainSubroutine = new Subroutine("_main", machineCfg.GetLinearInstructionList(), codegen.StackFrame);
 
@@ -79,7 +79,7 @@ public static class Program
             funcBuilder.Print();
             func.Cfg = funcBuilder.FinalizeCfg();
 
-            var codegen = LowerIr(func.Cfg, func.Scope, func.StackFrame);
+            var codegen = LowerIr(func.Cfg, func.Scope);
             var mcfg = codegen.GetMachineCfg();
             var subroutine = new Subroutine(func.MangledName, mcfg.GetLinearInstructionList(), codegen.StackFrame);
             subroutine.BuildStackFrame();
@@ -89,15 +89,20 @@ public static class Program
         return result;
     }
 
-    private static CodeGenerator LowerIr(IrControlFlowGraph irCfg, Scope scope, StackFrame stackFrame)
+    private static CodeGenerator LowerIr(IrControlFlowGraph irCfg, Scope scope)
     {
         var codegen = new CodeGenerator();
-
+        var stackFrame = new StackFrame();
+        
         // NOTE: Symbol ids are global, but it's fine
         var locals = scope.GetLocalSymbols().OrderBy(symbol => symbol.Id).ToList();
         foreach (var local in locals)
         {
             stackFrame.AllocateLocal(local.Name, 8);
+        }
+        foreach (var free in scope.FreeVars)
+        {
+            stackFrame.AllocateLocal(free.Name, 8);
         }
 
         codegen.Lower(irCfg, stackFrame);

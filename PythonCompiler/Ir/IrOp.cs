@@ -9,8 +9,10 @@ namespace PythonCompiler.Ir;
 public enum IrOp
 {
     Load,
+    LoadCell,
     LoadGlobal,
     Store,
+    StoreCell,
     StoreGlobal,
     Call,
     Box,

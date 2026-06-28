@@ -1,14 +1,33 @@
-print("i ran!")
-# print(x)
-x = 1
+# print("i ran!")
+# # print(x)
+# x = 1
 
+# TODO: ADD TO TESTS:
+def func():
+    def closure():
+        print(y)
+
+    # NameError: free variable 'y' referenced before assignment in enclosing scope
+    # closure()
+    y = 1
+    closure()
+
+func()
+
+# TODO: ADD TO TESTS:
+# Captured parameter test example:
+# def capturedParamOuter(x):
+#     def capturedParamInner():
+#         print(x)
+#     capturedParamInner()
+# capturedParamOuter(5)
 
 
 # print("There is no lexical class scope, closures work, general call case:")
 # def outer():
-#     x = 1
+#     x = 11
 #     class C:
-#         x = 2
+#         x = 22
 #         def method(self):
 #             return x
 #     return C

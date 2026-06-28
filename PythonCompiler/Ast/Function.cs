@@ -1,11 +1,10 @@
-using PythonCompiler.Codegen;
 using PythonCompiler.Ir;
 
 namespace PythonCompiler.Ast;
 
 public class Function
 {
-    public Function(Ir.Module module, int id, string definedName, string mangledName, List<Node> body, List<Arg> args, Scope enclosingScope, StackFrame parentFrame)
+    public Function(Ir.Module module, int id, string definedName, string mangledName, List<Node> body, List<Arg> args, Scope enclosingScope)
     {
         Module = module;
         DefinitionId = id;
@@ -14,7 +13,6 @@ public class Function
         Body = body;
         Arguments = args;
         Scope = new Scope(enclosingScope);
-        StackFrame = new StackFrame(parentFrame);
         
         foreach (var node in Body)
         {
@@ -34,7 +32,6 @@ public class Function
     public string MangledName;
     public int DefinitionId;
     public Scope Scope;
-    public StackFrame StackFrame;
     public Ir.Module Module;
     public List<Node> Body;
     public List<Arg> Arguments;
@@ -47,7 +44,7 @@ public class Function
     private void BuildFunctionDef(FunctionDef funcDef)
     {
         var mangledName = Module.MangleFunctionName(funcDef.Name);
-        var func = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope, StackFrame);
+        var func = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope);
         
         Module.AllFunctionsAndMethods.Add(func);
         NestedFunctions.Add(func);
@@ -63,7 +60,7 @@ public class Function
         // }
 
         var mangledName = Module.MangleClassName(classDef.Name);
-        var cls = new Class(Module, classDef.Id, classDef.Name, mangledName, classDef.Body, [], Scope, StackFrame);
+        var cls = new Class(Module, classDef.Id, classDef.Name, mangledName, classDef.Body, [], Scope);
         Classes.Add(cls);
         Scope.Classes[classDef.Id] = cls;
     }

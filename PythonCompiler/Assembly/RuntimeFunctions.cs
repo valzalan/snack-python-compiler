@@ -9,7 +9,8 @@ public static class RuntimeFunctions
 
     public static ExternFunction SetGlobal = new("_setGlobal", 2);
     public static ExternFunction GetGlobal = new("_getGlobal", 1);
-    public static ExternFunction Globals = new("_getGlobals", 0);
+    public static ExternFunction Globals = new("_getGlobals");
+    public static ExternFunction CreateCell = new("_cell_create", 1);
 
     // Value boxing
     public static ExternFunction BoxInt = new("_pyObject_create_int", 1);
@@ -55,13 +56,13 @@ public static class RuntimeFunctions
     public static ExternFunction SetItem = new("_setItem", 3);
     public static ExternFunction SetAttribute = new("_setAttribute", 3);
     public static ExternFunction GetAttribute = new("_getAttribute", 2);
-    public static ExternFunction Call = new("_callPyObject", true);
+    public static ExternFunction Call = new("_callPyObject", 0, true);
 
     // Builtins
-    public static ExternFunction Print = new("_print", true);
-    public static ExternFunction Range = new("_range_create", true);
+    public static ExternFunction Print = new("_print", 0, true);
+    public static ExternFunction Range = new("_range_create", 0, true);
     public static ExternFunction Len = new("_len", 1);
-    public static ExternFunction Zip = new("_zip", true);
+    public static ExternFunction Zip = new("_zip", 0, true);
     public static ExternFunction Abs = new("_py_abs", 1);
     public static ExternFunction All = new("_all", 1);
     public static ExternFunction Any = new("_any", 1);
@@ -73,17 +74,17 @@ public static class RuntimeFunctions
     public static ExternFunction Super = new("_super", 2);
 
     // List
-    public static ExternFunction CreateList = new("_list_create", true);
+    public static ExternFunction CreateList = new("_list_create", 0, true);
     public static ExternFunction ListAppend = new("_list_append", 2);
 
     // Tuple
-    public static ExternFunction CreateTuple = new("_tuple_create", true);
+    public static ExternFunction CreateTuple = new("_tuple_create", 0, true);
 
     // Dict
-    public static ExternFunction CreateDict = new("_dict_create", true);
+    public static ExternFunction CreateDict = new("_dict_create", 0, true);
 
     // Set
-    public static ExternFunction CreateSet = new("_set_create", true);
+    public static ExternFunction CreateSet = new("_set_create", 0, true);
     public static ExternFunction SetAdd = new("_set_add", 2);
     public static ExternFunction SetRemove = new("_set_remove", 2);
 
@@ -92,8 +93,7 @@ public static class RuntimeFunctions
     public static ExternFunction CreateInstance = new("_instance_create", 1);
     
     // Functions
-    // public static ExternFunction CreateFunction = new("_function_create", 3);
-    public static ExternFunction CreateFunction = new("_function_create", true);
+    public static ExternFunction CreateFunction = new("_function_create", 1, true);
 
     public static List<Label> GetAllLabels()
     {
@@ -102,28 +102,38 @@ public static class RuntimeFunctions
             .Select(f => ((ExternFunction) f.GetValue(null)).Label)
             .ToList();
     }
+    
+    public static Dictionary<string, ExternFunction> Builtins = new()
+    {
+        {"print", Print},
+        {"range", Range},
+        {"len", Len},
+        {"zip", Zip},
+        {"list", List},
+        {"abs", Abs},
+        {"all", All},
+        {"any", Any},
+        {"sum", Sum},
+        {"tuple", Tuple},
+        {"set", Set},
+        {"dict", Dict},
+        {"globals", Globals},
+        {"super", Super},
+    };
 }
 
 public class ExternFunction
 {
-    public ExternFunction(Label label, bool isVariadic = false)
-    {
-        Label = label;
-        IsVariadic = isVariadic;
-    }
-
-    public ExternFunction(string name, bool isVariadic = false) : this(new Label(name), isVariadic)
-    {
-    }
-
-    public ExternFunction(Label label, int argCount)
+    // NOTE: argCount EXCLUDES vararg count param
+    // NOTE: vararg count param is ALWAYS last positional arg
+    public ExternFunction(Label label, int argCount = 0, bool isVariadic = false)
     {
         Label = label;
         ArgCount = argCount;
-        IsVariadic = false;
+        IsVariadic = isVariadic;
     }
 
-    public ExternFunction(string name, int argCount) : this(new Label(name), argCount)
+    public ExternFunction(string name, int argCount = 0, bool isVariadic = false) : this(new Label(name), argCount, isVariadic)
     {
     }
 

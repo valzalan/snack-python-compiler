@@ -26,7 +26,7 @@ public class Store : IrInstruction
 
 public class StoreGlobal : IrInstruction
 {
-    public StoreGlobal(string name, IOperand operand) : base(IrOp.Store, operand)
+    public StoreGlobal(string name, IOperand operand) : base(IrOp.StoreGlobal, operand)
     {
         Name = name;
         // Type = type;
@@ -38,5 +38,20 @@ public class StoreGlobal : IrInstruction
     public override string ToString()
     {
         return $"${Name} = storeglobal {Operand1}";
+    }
+}
+
+public class StoreCell : IrInstruction
+{
+    public StoreCell(string name, IOperand operand) : base(IrOp.StoreCell, operand)
+    {
+        Name = name;
+    }
+
+    public string Name;
+
+    public override string ToString()
+    {
+        return $"${Name} = storecell {Operand1}";
     }
 }

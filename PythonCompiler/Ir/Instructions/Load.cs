@@ -41,7 +41,7 @@ public class Load : IrInstruction
 
 public class LoadGlobal : IrInstruction
 {
-    public LoadGlobal(IRegister result, string name) : base(IrOp.Load, result)
+    public LoadGlobal(IRegister result, string name) : base(IrOp.LoadGlobal, result)
     {
         Name = name;
     }
@@ -51,5 +51,20 @@ public class LoadGlobal : IrInstruction
     public override string ToString()
     {
         return $"{Result} = loadglobal ${Name}";
+    }
+}
+
+public class LoadCell : IrInstruction
+{
+    public LoadCell(IRegister result, string name) : base(IrOp.LoadCell, result)
+    {
+        Name = name;
+    }
+
+    public string Name;
+
+    public override string ToString()
+    {
+        return $"{Result} = loadcell ${Name}";
     }
 }

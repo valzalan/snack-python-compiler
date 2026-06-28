@@ -4,37 +4,51 @@ namespace PythonCompiler.Ir;
 
 public class Call : IrInstruction
 {
-    public Call(string name, List<IRegister> args, IRegister? result = null, bool isVariadic = false) : base(IrOp.Call, result)
+    public Call(string name, List<IRegister> args, List<IRegister> varargs, IRegister? result = null) : base(IrOp.Call, result)
     {
         FunctionName = name;
         IsVoid = result == null;
-        IsVariadic = isVariadic;
+        IsVariadic = varargs.Count > 0;
         Arguments.AddRange(args);
+        VariadicArguments.AddRange(varargs);
         ExpectedArgCount = args.Count;
     }
+    
+    public Call(string name, List<IRegister> args, IRegister? result = null) : this(name, args, [], result)
+    {
+    }
 
-    public Call(ExternFunction func, List<IRegister> args, IRegister? result = null) : base(IrOp.Call, result)
+    public Call(ExternFunction func, List<IRegister> args, List<IRegister> varargs, IRegister? result = null) : base(IrOp.Call, result)
     {
         FunctionName = func.Label.Name;
         IsVoid = result == null;
         IsVariadic = func.IsVariadic;
         Arguments.AddRange(args);
+        VariadicArguments.AddRange(varargs);
         ExpectedArgCount = func.ArgCount;
     }
 
-    public Call(ExternFunction externFunction) : this(externFunction, [])
+    public Call(ExternFunction func, List<IRegister> args, IRegister? result = null) : this(func, args, [], result)
+    {
+        if (func.IsVariadic)
+        {
+            throw new Exception("ExternFunction marked variadic needs to be called with explicit varargs.");
+        }
+    }
+    
+    public Call(ExternFunction externFunction) : this(externFunction, [], [])
     {
     }
 
-    public Call(Label label, List<IRegister> args, IRegister? result = null, bool isVariadic = false) : this(label.Name, args, result, isVariadic)
+    public Call(Label label, List<IRegister> args, List<IRegister> varargs, IRegister? result = null) : this(label.Name, args, varargs, result)
     {
     }
 
-    public Call(string name) : this(name, [])
+    public Call(string name) : this(name, [], [])
     {
     }
 
-    public Call(Label label) : this(label.Name, [])
+    public Call(Label label) : this(label.Name, [], [])
     {
     }
 
@@ -58,11 +72,13 @@ public class Call : IrInstruction
     public bool IsFunctionPtr;
     public IRegister FunctionPtr;
     public List<IRegister> Arguments = [];
+    public List<IRegister> VariadicArguments = [];
     public int ExpectedArgCount;
 
     public override string ToString()
     {
-        var argStr = $"({string.Join(", ", Arguments)})";
+        List<IRegister> allArgs = [..Arguments, ..VariadicArguments];
+        var argStr = $"({string.Join(", ", allArgs)})";
         var opStr = IsFunctionPtr ? $"{FunctionPtr}{argStr}" : $"{FunctionName}{argStr}";
         return IsVoid ? $"call {opStr}" : $"{Result} = call {opStr}";
     }

@@ -249,11 +249,17 @@ public class CodeGenerator
             case Load load:
                 GenLoad(load);
                 break;
+            case LoadCell loadCell:
+                GenLoadCell(loadCell);
+                break;
             case LoadGlobal loadGlobal:
                 GenLoadGlobal(loadGlobal);
                 break;
             case Store store:
                 GenStore(store);
+                break;
+            case StoreCell storeCell:
+                GenStoreCell(storeCell);
                 break;
             case StoreGlobal storeGlobal:
                 GenStoreGlobal(storeGlobal);
@@ -637,42 +643,16 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private Dictionary<string, ExternFunction> _builtinFunctions = new()
-    {
-        {"print", RuntimeFunctions.Print},
-        {"range", RuntimeFunctions.Range},
-        {"len", RuntimeFunctions.Len},
-        {"zip", RuntimeFunctions.Zip},
-        {"list", RuntimeFunctions.List},
-        {"abs", RuntimeFunctions.Abs},
-        {"all", RuntimeFunctions.All},
-        {"any", RuntimeFunctions.Any},
-        {"sum", RuntimeFunctions.Sum},
-        {"tuple", RuntimeFunctions.Tuple},
-        {"set", RuntimeFunctions.Set},
-        {"dict", RuntimeFunctions.Dict},
-        {"globals", RuntimeFunctions.Globals},
-        {"super", RuntimeFunctions.Super},
-    };
-
     private void GenCall(Ir.Call call)
     {
-        if (_builtinFunctions.TryGetValue(call.FunctionName, out var builtin))
+        LoadArguments(call.Arguments, call.ExpectedArgCount, call.VariadicArguments, call.IsVariadic);
+        if (call.IsFunctionPtr)
         {
-            LoadArguments(call.Arguments, builtin.ArgCount, builtin.IsVariadic);
-            Emit(new Call(builtin.Label));
+            Emit(new Call(call.FunctionPtr));
         }
         else
         {
-            LoadArguments(call.Arguments, call.ExpectedArgCount, call.IsVariadic);
-            if (call.IsFunctionPtr)
-            {
-                Emit(new Call(call.FunctionPtr));
-            }
-            else
-            {
-                Emit(new Call(call.FunctionName));
-            }
+            Emit(new Call(call.FunctionName));
         }
 
         if (!call.IsVoid)
@@ -680,47 +660,40 @@ public class CodeGenerator
             Emit(new Mov(call.Result!, Registers.RAX));
         }
     }
-
-    private void LoadArguments(List<IRegister> args, int argCount, bool isVariadic)
+    
+    private void LoadArguments(List<IRegister> args, int expectedArgCount, List<IRegister> varargs, bool isVariadic)
     {
-        var offset = isVariadic ? 1 : 0;
+        var pos = 0;
+        
+        // Fixed positional args
+        for (var i = 0; i < expectedArgCount; i++)
+        {
+            // Pad fixed positional args with 0
+            LoadArgument(pos++, i < args.Count ? args[i] : new ValueOperand<int>(0));
+        }
 
+        // Inject vararg count
         if (isVariadic)
         {
-            argCount = args.Count;
-            Emit(new Mov(Registers.RDI, args.Count));
+            LoadArgument(pos++, new ValueOperand<int>(varargs.Count));
         }
-
-        var regArgCount = Math.Min(argCount, 6 - offset);
-
-        for (var i = 0; i < regArgCount; i++)
+        
+        foreach (var arg in varargs)
         {
-            var argReg = Registers.GetArgRegister(i + offset, RegisterClass.Gpr);
-            //TODO: This might still not be correct
-            if (args.Count > i)
-            {
-                Emit(new Mov(argReg, args[i]));
-            }
-            else
-            {
-                // NOTE: If no argument given, default to 0. (eg. to simulate NULL)
-                Emit(new Mov(argReg, 0));
-            }
+            LoadArgument(pos++, arg);
         }
+    }
 
-        var spillCount = argCount - regArgCount;
-        for (var i = 0; i < spillCount; i++)
+    private void LoadArgument(int pos, IOperand arg)
+    {
+        if (pos < 6)
         {
-            var slot = new MemoryAddress(Registers.RSP, 8, i * 8);
-            if (args.Count >= i)
-            {
-                Emit(new Mov(slot, args[i + regArgCount]));
-            }
-            else
-            {
-                // NOTE: If no argument given, default to 0. (eg. to simulate NULL)
-                Emit(new Mov(slot, 0));
-            }
+            Emit(new Mov(Registers.GetArgRegister(pos, RegisterClass.Gpr), arg));
+        }
+        else
+        {
+            var addr = new MemoryAddress(Registers.RSP, 8, (pos - 6) * 8);
+            Emit(new Mov(addr, arg));
         }
     }
 
@@ -839,33 +812,27 @@ public class CodeGenerator
         else if (load.Operand1 is Symbol symbol)
         {
             var slot = StackFrame.GetSlot(symbol.Name);
-            if (slot.Owner.Id != StackFrame.Id)
-            {
-                //TODO: Emit runtime call to get cell var? We only have the name here, though, we'd need an index?
-                // mov rax, [rbp] (Now rax is the Parent's rbp)
-                // mov rdx, [rax + offset] (Access data in the parent's frame)
-                // var frameReg = new VirtualRegister();
-                // Emit(new Mov(frameReg, StackFrame.GetSlot("__staticLink")));
-                // var movOp = Util.GetMoveOp(load.Type);
-                // var slotAddr = new MemoryAddress(frameReg, 8, slot.Offset);
-                // Emit(movOp, reg, slotAddr);
-                
-                //TODO:?
-                // var envReg = new VirtualRegister();
-                // Emit(new Mov(envReg, StackFrame.GetSlot("__env")));
-                // var slotAddr = new MemoryAddress(envReg, 8, 0);
-                // Emit(new Mov(reg, slotAddr));
-            }
-            else
-            {
-                var movOp = Util.GetMoveOp(load.Type);
-                Emit(movOp, reg, slot);
-            }
+            var movOp = Util.GetMoveOp(load.Type);
+            Emit(movOp, reg, slot);
+        }
+        else if (load.Operand1 is MemoryAddress addr)
+        {
+            var movOp = Util.GetMoveOp(load.Type);
+            Emit(movOp, reg, addr);
         }
         else
         {
             throw new Exception();
         }
+    }
+    
+    private void GenLoadCell(LoadCell loadCell)
+    {
+        var slot = StackFrame.GetSlot(loadCell.Name);
+        var cellReg = new VirtualRegister();
+        Emit(new Mov(cellReg, slot));
+        // Offset 0 means cell->value
+        Emit(new Mov(loadCell.Result, new MemoryAddress(cellReg, 8, 0)));
     }
 
     public void GenLoadGlobal(LoadGlobal ir)
@@ -937,22 +904,16 @@ public class CodeGenerator
                 throw new NotImplementedException();
         }
 
-        if (slot.Owner.Id == StackFrame.Id)
-        {
-            Emit(new Mov(slot, target));
-        }
-        else
-        {
-            //TODO: Currently it can only be the parent frame.
-
-            // mov rax, [rbp] (Now rax is the Parent's rbp)
-            // mov rdx, [rax + offset] (Access data in the parent's frame)
-            
-            var frameReg = new VirtualRegister();
-            Emit(new Mov(frameReg, StackFrame.GetSlot("__staticLink")));
-            var slotAddr = new MemoryAddress(frameReg, 8, slot.Offset);
-            Emit(new Mov(slotAddr, target));
-        }
+        Emit(new Mov(slot, target));
+    }
+    
+    private void GenStoreCell(StoreCell storeCell)
+    {
+        var slot = StackFrame.GetSlot(storeCell.Name);
+        var cellReg = new VirtualRegister();
+        Emit(new Mov(cellReg, slot));
+        // Offset 0 means cell->value
+        Emit(new Mov(new MemoryAddress(cellReg, 8, 0), storeCell.Operand1));
     }
 
     public void GenStoreGlobal(StoreGlobal ir)

@@ -146,13 +146,14 @@ PyObject* invokeMethod(Function* method, PyObject* self, int64_t argc, PyObject*
 PyObject* invokeFunction(Function* func, int64_t argc, PyObject** argv) {
     PyObject* bound[argc + 1];
     //NOTE: This is safe because it's not going to be used as PyObject later
-    bound[0] = (PyObject*) func->staticLink;
+    bound[0] = (PyObject*) func->env;
     for (int64_t i = 0; i < argc; i++) bound[i + 1] = argv[i];
     return call_func(func->ptr, argc + 1, bound);
 }
 
+//TODO: We can make the callable arg explicit here.
 PyObject* callPyObject(int count, ...) {
-    debugPrint("callPyObject(int count: %d)\n", count);
+    debugPrint("callPyObject(count: %d)\n", count);
     va_list ap;
     va_start(ap, count);
     PyObject* callable = va_arg(ap, PyObject*);
