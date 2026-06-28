@@ -19,22 +19,10 @@ public class Name : Node
     public ReferenceContext Ctx;
 }
 
-public class ReferenceContext : Node
-{
-    
-}
-
-public class Load : ReferenceContext
-{
-}
-
-public class Store : ReferenceContext
-{
-}
-
-public class Del : ReferenceContext
-{
-}
+public class ReferenceContext : Node;
+public class Load : ReferenceContext;
+public class Store : ReferenceContext;
+public class Del : ReferenceContext;
 
 public class Starred : Node
 {

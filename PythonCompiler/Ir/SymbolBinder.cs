@@ -10,6 +10,22 @@ public class SymbolBinder : AstVisitor
     //     _scope = scope;
     // }
     
+    // analyze(S) -> returns S.FreeVars   // the names S needs its parent to supply
+    // childFree = union of analyze(child) for each nested function of S
+    //     // names S can't satisfy locally, plus names a child needs forwarded
+    //     candidates = (S.Uses \ S.Bound \ S.Globals) ∪ childFree ∪ S.Nonlocals
+    // for n in candidates:
+    // if n ∈ S.Bound:
+    // // S defines it AND a child references it  ->  it's a cell here
+    // S.CellVars.add(symbolFor(S, n))
+    // // does NOT propagate upward
+    // else if boundInEnclosingFunction(S, n):
+    //     // used/needed here, defined by an outer function  ->  free here
+    //     S.FreeVars.add(resolveToEnclosingSymbol(S, n))   // propagate up
+    // else:
+    // // global or builtin — not a closure var, drop
+    // return S.FreeVars
+    
     private Scope _scope;
 
     public void BindSymbols(Module module)
@@ -66,27 +82,22 @@ public class SymbolBinder : AstVisitor
 
     public override void Visit(Assign assign)
     {
-        foreach (var node in assign.Targets)
+        var names = assign.GetNames();
+        foreach (var name in names)
         {
-            switch (node)
-            {
-                case Name name:
-                    _scope.GetOrCreate(name.Id);
-                    break;
-                case Tuple tuple:
-                {
-                    foreach (Name target in tuple.Elements)
-                    {
-                        _scope.GetOrCreate(target.Id);
-                    }
-                    break;
-                }
-            }
+            // if(name.Ctx is Ast.Load)
+            // if(name.Ctx is Ast.Store)
+            
+            
+            _scope.GetOrCreate(name.Id);
         }
     }
+    
+    //TODO: AugAssign?
 
     public override void Visit(For forNode)
     {
+        //TODO: Can for target be multiple names?
         var loopVar = (Name) forNode.Target;
         _scope.GetOrCreate(loopVar.Id);
     }
