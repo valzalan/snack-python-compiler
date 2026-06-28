@@ -78,8 +78,7 @@ public class SymbolBinder : AstVisitor
         var names = expr.GetNames();
         foreach (var name in names)
         {
-            var symbol = _scope.GetSymbol(name.Id);
-            if (_scope.IsNonlocal(symbol))
+            if (_scope.TryGetSymbol(name.Id, out var symbol) && _scope.IsNonlocal(symbol))
             {
                 _scope.Capture(symbol);
             }

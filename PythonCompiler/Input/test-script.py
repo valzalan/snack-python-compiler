@@ -2,15 +2,15 @@
 # # print(x)
 # x = 1
 
-def basicClosureOuter():
-    def basicClosureInner():
-        print(y)
-    y = 1
-    basicClosureInner()
+# def basicClosureOuter():
+#     def basicClosureInner():
+#         print(y)
+#     y = 1
+#     basicClosureInner()
+# 
+# basicClosureOuter()
 
-basicClosureOuter()
 
-# TODO: ADD TO TESTS:
 # Captured parameter test example:
 # def capturedParamOuter(x):
 #     def capturedParamInner():
