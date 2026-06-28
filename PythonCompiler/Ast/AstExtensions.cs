@@ -357,7 +357,14 @@ public static class AstExtensions
                     result.AddRange(tuple.Elements.Cast<Name>());
                     break;
                 }
-                default: throw new NotImplementedException();
+                case Subscript subscript:
+                    result.Add((Name) subscript.Value);
+                    break;
+                case Attribute attr:
+                    result.Add((Name) attr.Value);
+                    break;
+                default:
+                    throw new NotImplementedException();
             }
         }
         return result;
