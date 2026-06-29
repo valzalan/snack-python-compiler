@@ -7,9 +7,10 @@ public class BasicBlock : IOperand
 {
     private static int _count;
 
-    public BasicBlock()
+    public BasicBlock(Label? label = null)
     {
         Id = _count++;
+        Label = label;
     }
 
     public readonly int Id;

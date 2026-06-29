@@ -16,10 +16,7 @@ public class IrBuilder
         Context = new IrContext();
 
         var entryBlock = new BasicBlock();
-        _exitBlock = new BasicBlock()
-        {
-            Label = Context.GetNewLocalLabel()
-        };
+        _exitBlock = new BasicBlock(Context.GetNewLocalLabel());
         _cfg = new IrControlFlowGraph(entryBlock, _exitBlock);
         SetCurrentBlock(entryBlock);
     }
@@ -329,18 +326,9 @@ public class IrBuilder
 
     public void BuildWhile(While whileNode)
     {
-        var testBlock = new BasicBlock()
-        {
-            Label = Context.GetNewLocalLabel()
-        };
-        var bodyBlock = new BasicBlock()
-        {
-            Label = Context.GetNewLocalLabel()
-        };
-        var endBLock = new BasicBlock()
-        {
-            Label = Context.GetNewLocalLabel()
-        };
+        var testBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var bodyBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var endBLock = new BasicBlock(Context.GetNewLocalLabel());
 
         Context.CurrentLoopEndBlock = endBLock;
         Context.CurrentNextLoopBlock = testBlock;
@@ -444,18 +432,9 @@ public class IrBuilder
 
     public void BuildFor(For forNode)
     {
-        var testBlock = new BasicBlock()
-        {
-            Label = Context.GetNewLocalLabel()
-        };
-        var bodyBlock = new BasicBlock()
-        {
-            Label = Context.GetNewLocalLabel()
-        };
-        var endBLock = new BasicBlock()
-        {
-            Label = Context.GetNewLocalLabel()
-        };
+        var testBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var bodyBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var endBLock = new BasicBlock(Context.GetNewLocalLabel());
 
         Context.CurrentLoopEndBlock = endBLock;
         Context.CurrentNextLoopBlock = testBlock;
@@ -489,14 +468,8 @@ public class IrBuilder
     {
         var hasOrElse = node.OrElse.Count != 0;
         var prevBlock = _currentBlock;
-        var bodyBlock = new BasicBlock()
-        {
-            Label = Context.GetNewLocalLabel(),
-        };
-        var endBlock = new BasicBlock()
-        {
-            Label = Context.GetNewLocalLabel()
-        };
+        var bodyBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var endBlock = new BasicBlock(Context.GetNewLocalLabel());
 
         var testType = node.Test.GetNodeType(Scope);
         var testReg = LoadNode(node.Test);
@@ -518,10 +491,7 @@ public class IrBuilder
 
         if (hasOrElse)
         {
-            var elseBlock = new BasicBlock()
-            {
-                Label = Context.GetNewLocalLabel()
-            };
+            var elseBlock = new BasicBlock(Context.GetNewLocalLabel());
             SetCurrentBlock(elseBlock);
             BuildNodes(node.OrElse);
             if (!elseBlock.IsClosed)
