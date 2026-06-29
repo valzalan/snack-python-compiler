@@ -99,13 +99,24 @@ public class IrBuilder
         
         Emit(new Store(_env.Name, Registers.RDI));
         
-        for (var i = 1; i <= function.Arguments.Count; i++)
+        // Register args
+        for (var i = 1; i < Math.Min(function.Arguments.Count + 1, 6); i++)
         {
             var arg = function.Arguments[i - 1];
             var symbol = Scope.GetSymbol(arg.Name);
-            //TODO: Spilled args
             var argReg = Registers.GetArgRegister(i, AsmType.Pointer);
             Emit(new Store(symbol.Name, argReg));
+        }
+
+        // Spilled args
+        for (var i = 5; i < function.Arguments.Count; i++)
+        {
+            var arg = function.Arguments[i];
+            var symbol = Scope.GetSymbol(arg.Name);
+            var addr = new MemoryAddress(Registers.RBP, 8, 16 + (i - 5) * 8);
+            var argReg = new VirtualRegister();
+            Emit(new Load(argReg, addr, symbol.Type));
+            Emit(new Store(symbol.Name, argReg, symbol.Type));
         }
         
         var envReg = new VirtualRegister();
@@ -257,6 +268,7 @@ public class IrBuilder
             {
                 case FunctionDef funcDef:
                 {
+                    //TODO: Call BuildFunctionDef instead?
                     var methodName = cls.MethodNames[funcDef.Name];
                     var method = cls.Methods[funcDef.Id];
                     
