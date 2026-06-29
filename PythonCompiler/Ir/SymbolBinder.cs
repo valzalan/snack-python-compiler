@@ -6,7 +6,7 @@ public class SymbolBinder : AstVisitor
 {
     private Scope _scope;
 
-    public void BindSymbols(Module module)
+    public void Bind(Module module)
     {
         _scope = module.Scope;
 
@@ -14,29 +14,29 @@ public class SymbolBinder : AstVisitor
 
         foreach (var func in module.Functions)
         {
-            BindSymbols(func);
+            Bind(func);
         }
 
         foreach (var cls in module.Classes)
         {
-            BindSymbols(cls);
+            Bind(cls);
         }
     }
 
-    public void BindSymbols(Class cls)
+    public void Bind(Class cls)
     {
         foreach (var method in cls.Methods.Values)
         {
-            BindSymbols(method);
+            Bind(method);
         }
 
         foreach (var nestedCls in cls.NestedClasses)
         {
-            BindSymbols(nestedCls);
+            Bind(nestedCls);
         }
     }
 
-    public void BindSymbols(Function function)
+    public void Bind(Function function)
     {
         _scope = function.Scope;
 
@@ -49,15 +49,16 @@ public class SymbolBinder : AstVisitor
         
         foreach (var func in function.NestedFunctions)
         {
-            BindSymbols(func);
+            Bind(func);
         }
 
         foreach (var cls in function.Classes)
         {
-            BindSymbols(cls);
+            Bind(cls);
         }
     }
 
+    //TODO: Rename?
     private bool TryGetOrCreateSymbol(Name name, out Symbol symbol)
     {
         switch (name.Ctx)
@@ -73,9 +74,9 @@ public class SymbolBinder : AstVisitor
         }
     }
     
-    public override void Visit(Assign assign)
+    private void BindNames(Node node)
     {
-        var names = assign.CollectNames();
+        var names = node.CollectNames();
         foreach (var name in names)
         {
             if (TryGetOrCreateSymbol(name, out var symbol) && _scope.IsNonlocal(symbol))
@@ -85,79 +86,45 @@ public class SymbolBinder : AstVisitor
         }
     }
     
+    public override void Visit(Assign assign)
+    {
+        BindNames(assign);
+    }
+    
     public override void Visit(AugAssign augAssign)
     {
-        var names = augAssign.CollectNames();
-        foreach (var name in names)
-        {
-            if (TryGetOrCreateSymbol(name, out var symbol) && _scope.IsNonlocal(symbol))
-            {
-                _scope.Capture(symbol);
-            }
-        }
+        BindNames(augAssign);
     }
 
     public override void Visit(Expr expr)
     {
-        var names = expr.CollectNames();
-        foreach (var name in names)
-        {
-            if (TryGetOrCreateSymbol(name, out var symbol) && _scope.IsNonlocal(symbol))
-            {
-                _scope.Capture(symbol);
-            }
-        }
+        BindNames(expr);
     }
 
     public override void Visit(For forNode)
     {
-        var names = forNode.CollectNames();
-        foreach (var name in names)
-        {
-            if (TryGetOrCreateSymbol(name, out var symbol) && _scope.IsNonlocal(symbol))
-            {
-                _scope.Capture(symbol);
-            }
-        }
+        BindNames(forNode);
         VisitNodes(forNode.Body);
+        VisitNodes(forNode.OrElse);
     }
 
     public override void Visit(If ifNode)
     {
-        var names = ifNode.CollectNames();
-        foreach (var name in names)
-        {
-            if (TryGetOrCreateSymbol(name, out var symbol) && _scope.IsNonlocal(symbol))
-            {
-                _scope.Capture(symbol);
-            }
-        }
+        BindNames(ifNode);
         VisitNodes(ifNode.Body);
+        VisitNodes(ifNode.OrElse);
     }
 
     public override void Visit(While whileNode)
     {
-        var names = whileNode.CollectNames();
-        foreach (var name in names)
-        {
-            if (TryGetOrCreateSymbol(name, out var symbol) && _scope.IsNonlocal(symbol))
-            {
-                _scope.Capture(symbol);
-            }
-        }
+        BindNames(whileNode);
         VisitNodes(whileNode.Body);
+        VisitNodes(whileNode.OrElse);
     }
 
     public override void Visit(Return ret)
     {
-        var names = ret.CollectNames();
-        foreach (var name in names)
-        {
-            if (TryGetOrCreateSymbol(name, out var symbol) && _scope.IsNonlocal(symbol))
-            {
-                _scope.Capture(symbol);
-            }
-        }
+        BindNames(ret);
     }
 
     public override void Visit(FunctionDef funcDef)
