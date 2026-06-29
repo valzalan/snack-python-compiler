@@ -137,7 +137,7 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
 //TODO: Should this be in class or instance?
 PyObject* invokeMethod(Function* method, PyObject* self, int64_t argc, PyObject** argv) {
     PyObject* bound[argc + 2];
-    bound[0] = (PyObject*) method->staticLink;
+    bound[0] = (PyObject*) method->env;
     bound[1] = self;
     for (int64_t i = 0; i < argc; i++) bound[i + 2] = argv[i];
     return call_func(method->ptr, argc + 2, bound);
