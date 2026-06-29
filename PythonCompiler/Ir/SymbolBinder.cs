@@ -119,6 +119,45 @@ public class SymbolBinder : AstVisitor
                 _scope.Capture(symbol);
             }
         }
+        VisitNodes(forNode.Body);
+    }
+
+    public override void Visit(If ifNode)
+    {
+        var names = ifNode.CollectNames();
+        foreach (var name in names)
+        {
+            if (TryGetOrCreateSymbol(name, out var symbol) && _scope.IsNonlocal(symbol))
+            {
+                _scope.Capture(symbol);
+            }
+        }
+        VisitNodes(ifNode.Body);
+    }
+
+    public override void Visit(While whileNode)
+    {
+        var names = whileNode.CollectNames();
+        foreach (var name in names)
+        {
+            if (TryGetOrCreateSymbol(name, out var symbol) && _scope.IsNonlocal(symbol))
+            {
+                _scope.Capture(symbol);
+            }
+        }
+        VisitNodes(whileNode.Body);
+    }
+
+    public override void Visit(Return ret)
+    {
+        var names = ret.CollectNames();
+        foreach (var name in names)
+        {
+            if (TryGetOrCreateSymbol(name, out var symbol) && _scope.IsNonlocal(symbol))
+            {
+                _scope.Capture(symbol);
+            }
+        }
     }
 
     public override void Visit(FunctionDef funcDef)

@@ -1,13 +1,30 @@
-def func():
-    def innerFunc():
-        nonlocal x
-        x += 1
+x = 1.1
+print(x)
 
-    x = 0
-    innerFunc()
-    print(x)
+    
+    
+# TODO: Add to tests when comprehensions implemented:!!!
+# def capturedLoopVar():
+#     funcs = []
+#     for i in range(3):
+#         def f():
+#             return i      # f captures the loop variable i
+#         funcs.append(f)
+#     return funcs
+# 
+# print([g() for g in capturedLoopVar()])   # [2, 2, 2], not [0, 1, 2]
 
-func()
+
+# def func():
+#     def innerFunc():
+#         nonlocal x
+#         x += 1
+# 
+#     x = 0
+#     innerFunc()
+#     print(x)
+# 
+# func()
 
 # def basicClosureOuter():
 #     def basicClosureInner():

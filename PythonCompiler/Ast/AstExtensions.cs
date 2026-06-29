@@ -354,7 +354,7 @@ public static class AstExtensions
                 return;
             case Call call:
                 //TODO: Have to avoid adding builtins into scope locals
-                // CollectNamesInto(call.Func, result);
+                CollectNamesInto(call.Func, result);
                 foreach (var arg in call.Args) CollectNamesInto(arg, result);
                 return;
             case Attribute attribute:
@@ -372,6 +372,16 @@ public static class AstExtensions
                 CollectNamesInto(ifExp.Test, result);
                 CollectNamesInto(ifExp.Body, result);
                 CollectNamesInto(ifExp.OrElse, result);
+                return;
+            case For forNode:
+                CollectNamesInto(forNode.Target, result);
+                CollectNamesInto(forNode.Iter, result);
+                return;
+            case If ifNode:
+                CollectNamesInto(ifNode.Test, result);
+                return;
+            case While whileNode:
+                CollectNamesInto(whileNode.Test, result);
                 return;
             case List list:
                 foreach (var element in list.Elements) CollectNamesInto(element, result);

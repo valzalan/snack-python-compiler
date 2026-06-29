@@ -231,16 +231,8 @@ public class IrBuilder
         var resultReg = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg], varargs, resultReg));
         
-        //TODO: This operation could be generalized, see later?
         var symbol = Scope.GetSymbol(funcDef.Name);
-        if (symbol.IsGlobal)
-        {
-            Emit(new StoreGlobal(symbol.Name, resultReg));
-        }
-        else
-        {
-            Emit(new Store(symbol.Name, resultReg));
-        }
+        EmitStore(symbol, resultReg);
     }
 
     public void BuildClassDef(ClassDef classDef)
@@ -259,15 +251,8 @@ public class IrBuilder
 
         var clsReg = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.CreateClass, args, clsReg));
-
-        if (classVar.IsGlobal)
-        {
-            Emit(new StoreGlobal(classVar.Name, clsReg));
-        }
-        else
-        {
-            Emit(new Store(classVar.Name, clsReg));
-        }
+        
+        EmitStore(classVar, clsReg);
 
         foreach (var node in classDef.Body)
         {
@@ -451,14 +436,7 @@ public class IrBuilder
             {
                 var name = node.Target.GetName();
                 var symbol = Scope.GetSymbol(name);
-                if (symbol.IsGlobal)
-                {
-                    Emit(new StoreGlobal(name, reg));
-                }
-                else
-                {
-                    Emit(new Store(name, reg, type));
-                }
+                EmitStore(symbol, reg, type);
                 break;
             }
         }
@@ -500,14 +478,7 @@ public class IrBuilder
         SetCurrentBlock(testBlock);
         var item = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.IteratorNext, [iterator], item));
-        if (loopVar.IsGlobal)
-        {
-            Emit(new StoreGlobal(loopVar.Name, item));
-        }
-        else
-        {
-            Emit(new Store(loopVar.Name, item, PyType.Unknown));
-        }
+        EmitStore(loopVar, item);
         Emit(new Brif(item, bodyBlock, endBLock));
         CloseCurrentBlock();
 
@@ -1173,58 +1144,31 @@ public class IrBuilder
         return result;
     }
     
+    //TODO: Is this useful?
     public Symbol Store(Node node, string name)
     {
         var symbol = Scope.GetSymbol(name);
-        symbol.IsDefined = true;
-
-        if (node.TryComputeValue(out var value, out var type))
-        {
-            if (symbol.IsGlobal)
-            {
-                var reg = new VirtualRegister();
-                Emit(new Box(reg, value, type));
-                Emit(new StoreGlobal(symbol.Name, reg));
-            }
-            else if (symbol.IsCaptured)
-            {
-                var reg = new VirtualRegister();
-                Emit(new Box(reg, value, type));
-                Emit(new StoreCell(symbol.Name, reg));
-            }
-            else
-            {
-                Emit(new Store(symbol.Name, value, type));
-            }
-        }
-        else if(node.TryGetNameValue(out var sourceName))
-        {
-            var source = LoadVariable(sourceName);
-            if (symbol.IsGlobal)
-            {
-                Emit(new StoreGlobal(symbol.Name, source));
-            }
-            else
-            {
-                Emit(new Store(symbol.Name, source));
-            }
-        }
-        else
-        {
-            var dest = LoadNode(node);
-            if (symbol.IsGlobal)
-            {
-                Emit(new StoreGlobal(symbol.Name, dest));
-            }
-            else
-            {
-                Emit(new Store(symbol.Name, dest, type));
-            }
-        }
-
+        var reg = LoadNode(node, null, true);
+        EmitStore(symbol, reg);
         return symbol;
     }
 
+    private void EmitStore(Symbol symbol, IRegister reg, PyType type = PyType.Unknown)
+    {
+        if (symbol.IsGlobal)
+        {
+            Emit(new StoreGlobal(symbol.Name, reg));
+        }
+        else if (symbol.IsCaptured)
+        {
+            Emit(new StoreCell(symbol.Name, reg));
+        }
+        else
+        {
+            Emit(new Store(symbol.Name, reg, type));
+        }
+    }
+    
     public void PrintBlocks()
     {
         foreach (var block in _cfg.LayoutBlocks())

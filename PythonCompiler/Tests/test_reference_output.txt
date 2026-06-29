@@ -342,3 +342,7 @@ Basic closure:
 1
 Captured parameter:
 5
+Captured function:
+b
+Captured class:
+C

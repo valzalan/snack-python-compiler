@@ -831,3 +831,24 @@ def capturedParamOuter(x):
         print(x)
     capturedParamInner()
 capturedParamOuter(5)
+
+print("Captured function:")
+def captureFunc():
+    def a():
+        b()
+    def b():
+        print("b")
+    a()
+captureFunc()
+
+print("Captured class:")
+def captureClass():
+    class C:
+        name = "C"
+        pass
+    def make():
+        return C()
+    return make
+
+m = captureClass()
+print(m().name)
