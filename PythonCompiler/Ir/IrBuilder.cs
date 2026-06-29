@@ -275,18 +275,25 @@ public class IrBuilder
             {
                 case FunctionDef funcDef:
                 {
-                    var funcName = cls.MethodNames[funcDef.Name];
-
+                    var methodName = cls.MethodNames[funcDef.Name];
+                    var method = cls.Methods[funcDef.Id];
+                    
                     var attr = new VirtualRegister();
                     Emit(new Box(attr, funcDef.Name));
 
                     var funcReg = new VirtualRegister();
-                    Emit(new Address(funcReg, new Label(funcName, true)));
+                    Emit(new Address(funcReg, new Label(methodName, true)));
+                    
+                    var varargs = new List<IRegister>();
+                    foreach (var free in method.Scope.FreeVars)
+                    {
+                        var cellReg = new VirtualRegister();
+                        Emit(new Load(cellReg, free, free.Type));
+                        varargs.Add(cellReg);
+                    }
                     
                     var value = new VirtualRegister();
-                    //TODO: This is still the static link version! Remove RBP, add free vars here as well.
-                    Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, Registers.RBP], value));
-                    throw new Exception("SEE COMMENT ABOVE");
+                    Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg], varargs, value));
                     Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
                     break;
                 }

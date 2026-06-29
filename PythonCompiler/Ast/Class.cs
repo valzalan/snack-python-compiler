@@ -40,7 +40,7 @@ public class Class
     //TODO:?
     public Dictionary<string, string> MethodNames = new();
     
-    public List<Function> Methods = [];
+    public Dictionary<int, Function> Methods = [];
     public List<Class> NestedClasses = [];
     
     private void BuildFunctionDef(FunctionDef funcDef)
@@ -50,7 +50,7 @@ public class Class
         
         var method = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, EnclosingScope);
         Module.AllFunctionsAndMethods.Add(method);
-        Methods.Add(method);
+        Methods.Add(funcDef.Id, method);
         //TODO: Does this cause any problems?
         // EnclosingScope.Functions[funcDef.Id] = method;
     }

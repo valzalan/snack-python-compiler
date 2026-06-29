@@ -25,7 +25,7 @@ public class SymbolBinder : AstVisitor
 
     public void BindSymbols(Class cls)
     {
-        foreach (var method in cls.Methods)
+        foreach (var method in cls.Methods.Values)
         {
             BindSymbols(method);
         }
