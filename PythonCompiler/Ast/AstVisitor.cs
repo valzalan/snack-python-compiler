@@ -3,8 +3,6 @@ namespace PythonCompiler.Ast;
 //TODO: This is kind of unnecessary now, but keep, maybe
 public abstract class AstVisitor
 {
-    // protected virtual bool ThrowNotImplemented => false;
-
     public void VisitNodes(List<Node> nodes)
     {
         foreach (var node in nodes)
@@ -58,8 +56,6 @@ public abstract class AstVisitor
                 break;
             case Expr expr:
                 Visit(expr);
-                break;
-            default:
                 break;
         }
     }

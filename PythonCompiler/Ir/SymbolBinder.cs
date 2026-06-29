@@ -58,15 +58,39 @@ public class SymbolBinder : AstVisitor
         }
     }
 
+    private bool TryGetOrCreateSymbol(Name name, out Symbol symbol)
+    {
+        switch (name.Ctx)
+        {
+            case Ast.Load:
+                return _scope.TryGetSymbol(name.Id, out symbol);
+            case Ast.Store:
+                symbol = _scope.GetOrCreate(name.Id);
+                return true;
+            default:
+                //TODO: Del.
+                throw new NotImplementedException();
+        }
+    }
+    
     public override void Visit(Assign assign)
     {
-        var names = assign.GetNames();
+        var names = assign.CollectNames();
         foreach (var name in names)
         {
-            // if(name.Ctx is Ast.Load)
-            // if(name.Ctx is Ast.Store)
-            var symbol = _scope.GetOrCreate(name.Id);
-            if (_scope.IsNonlocal(symbol))
+            if (TryGetOrCreateSymbol(name, out var symbol) && _scope.IsNonlocal(symbol))
+            {
+                _scope.Capture(symbol);
+            }
+        }
+    }
+    
+    public override void Visit(AugAssign augAssign)
+    {
+        var names = augAssign.CollectNames();
+        foreach (var name in names)
+        {
+            if (TryGetOrCreateSymbol(name, out var symbol) && _scope.IsNonlocal(symbol))
             {
                 _scope.Capture(symbol);
             }
@@ -75,23 +99,26 @@ public class SymbolBinder : AstVisitor
 
     public override void Visit(Expr expr)
     {
-        var names = expr.GetNames();
+        var names = expr.CollectNames();
         foreach (var name in names)
         {
-            if (_scope.TryGetSymbol(name.Id, out var symbol) && _scope.IsNonlocal(symbol))
+            if (TryGetOrCreateSymbol(name, out var symbol) && _scope.IsNonlocal(symbol))
             {
                 _scope.Capture(symbol);
             }
         }
     }
 
-    //TODO: AugAssign?
-
     public override void Visit(For forNode)
     {
-        //TODO: Can for target be multiple names?
-        var loopVar = (Name) forNode.Target;
-        _scope.GetOrCreate(loopVar.Id);
+        var names = forNode.CollectNames();
+        foreach (var name in names)
+        {
+            if (TryGetOrCreateSymbol(name, out var symbol) && _scope.IsNonlocal(symbol))
+            {
+                _scope.Capture(symbol);
+            }
+        }
     }
 
     public override void Visit(FunctionDef funcDef)

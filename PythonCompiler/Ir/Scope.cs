@@ -92,6 +92,7 @@ public class Scope
 
     public void Capture(Symbol symbol)
     {
+        if (FreeVars.Contains(symbol)) return;
         symbol.IsCaptured = true;
         symbol.Owner.CellVars.Add(symbol);
         FreeVars.Add(symbol);

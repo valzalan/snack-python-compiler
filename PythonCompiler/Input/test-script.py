@@ -1,6 +1,13 @@
-# print("i ran!")
-# # print(x)
-# x = 1
+def func():
+    def innerFunc():
+        nonlocal x
+        x += 1
+
+    x = 0
+    innerFunc()
+    print(x)
+
+func()
 
 # def basicClosureOuter():
 #     def basicClosureInner():

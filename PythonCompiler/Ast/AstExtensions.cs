@@ -323,63 +323,86 @@ public static class AstExtensions
                 throw new Exception();
         }
     }
+    
+    public static List<Name> CollectNames(this Node node)
+    {
+        var result = new List<Name>();
+        CollectNamesInto(node, result);
+        return result;
+    }
 
-    public static List<Name> GetNames(this Node node)
+    private static void CollectNamesInto(Node node, List<Name> result)
     {
         switch (node)
         {
-            case Assign assign:
-                return assign.GetNames();
-            case For forNode:
-                return [(Name)forNode.Target];
-            case Expr expr:
-                return expr.Value.GetNames();
+            case Name name:
+                result.Add(name);
+                return;
+            case BinOp binOp:
+                CollectNamesInto(binOp.Left, result);
+                CollectNamesInto(binOp.Right, result);
+                return;
+            case UnaryOp unaryOp:
+                CollectNamesInto(unaryOp.Operand, result);
+                return;
+            case BoolOp boolOp:
+                foreach (var value in boolOp.Values) CollectNamesInto(value, result);
+                return;
+            case Compare compare:
+                CollectNamesInto(compare.Left, result);
+                foreach (var comparator in compare.Comparators) CollectNamesInto(comparator, result);
+                return;
             case Call call:
-                return call.GetNames();
+                //TODO: Have to avoid adding builtins into scope locals
+                // CollectNamesInto(call.Func, result);
+                foreach (var arg in call.Args) CollectNamesInto(arg, result);
+                return;
+            case Attribute attribute:
+                CollectNamesInto(attribute.Value, result);
+                return;
+            case Subscript subscript:
+                CollectNamesInto(subscript.Value, result);
+                CollectNamesInto(subscript.Slice, result);
+                return;
+            case Slice slice:
+                CollectNamesInto(slice.Lower, result);
+                CollectNamesInto(slice.Upper, result);
+                return;
+            case IfExp ifExp:
+                CollectNamesInto(ifExp.Test, result);
+                CollectNamesInto(ifExp.Body, result);
+                CollectNamesInto(ifExp.OrElse, result);
+                return;
+            case List list:
+                foreach (var element in list.Elements) CollectNamesInto(element, result);
+                return;
+            case Tuple tuple:
+                foreach (var element in tuple.Elements) CollectNamesInto(element, result);
+                return;
+            case Set set:
+                foreach (var element in set.Elements) CollectNamesInto(element, result);
+                return;
+            case Dict dict:
+                foreach (var key in dict.Keys) CollectNamesInto(key, result);
+                foreach (var value in dict.Values) CollectNamesInto(value, result);
+                return;
+            case Expr expr:
+                CollectNamesInto(expr.Value, result);
+                return;
+            case Assign assign:
+                foreach (var target in assign.Targets) CollectNamesInto(target, result);
+                CollectNamesInto(assign.Value, result);
+                return;
+            case AugAssign augAssign:
+                CollectNamesInto(augAssign.Target, result);
+                CollectNamesInto(augAssign.Value, result);
+                return;
+            case Return ret:
+                CollectNamesInto(ret.Value, result);
+                return;
             default:
-                throw new NotImplementedException();
+                return;
         }
-    }
-
-    public static List<Name> GetNames(this Assign assign)
-    {
-        var result = new List<Name>();
-        foreach (var target in assign.Targets)
-        {
-            switch (target)
-            {
-                case Name name:
-                    result.Add(name);
-                    break;
-                case Tuple tuple:
-                {
-                    //TODO: Can elements item be anything other than name?
-                    result.AddRange(tuple.Elements.Cast<Name>());
-                    break;
-                }
-                case Subscript subscript:
-                    result.Add((Name) subscript.Value);
-                    break;
-                case Attribute attr:
-                    result.Add((Name) attr.Value);
-                    break;
-                default:
-                    throw new NotImplementedException();
-            }
-        }
-        return result;
-    }
-
-    public static List<Name> GetNames(this Call call)
-    {
-        var result = new List<Name>();
-        //TODO: Have to avoid adding builtins into scope locals (eg.: print() adds this a local symbol currently)
-        // result.Add((Name) call.Func);
-        foreach (var arg in call.Args)
-        {
-            if (arg is Name name) result.Add(name);
-        }
-        return result;
     }
 
     public static bool TryGetNameAndIndex(this Node node, out string name, out int index)
