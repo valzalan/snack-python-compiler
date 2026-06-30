@@ -360,13 +360,16 @@ print("var +=")
 print(x)
 
 # TODO:!!!
-# print("----- Comparisons (as values) -----")
+print("----- Comparisons (as values) -----")
 # print(1 == 1)
 # print(1 != 2)
 # print(3 < 5)
 # print(5 <= 5)
 # print(9 > 2)
 # print(2 >= 7)
+print("a" == "a")
+print("a" != "a")
+print("a" == "b")
 
 # Conditionals
 print("----- Conditionals -----")

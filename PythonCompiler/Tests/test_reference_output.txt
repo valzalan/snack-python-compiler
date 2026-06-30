@@ -132,6 +132,10 @@ float /=
 1.800000
 var +=
 7
+----- Comparisons (as values) -----
+True
+False
+False
 ----- Conditionals -----
 const true
 else const false

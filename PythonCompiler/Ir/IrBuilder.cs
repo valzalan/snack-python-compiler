@@ -81,16 +81,15 @@ public class IrBuilder
 
     public void Build(Module module)
     {
-        //TODO: TEMP
+        //TODO: TEMP?
         Name = "_main";
-
         Scope = module.Scope;
         BuildNodes(module.Body);
     }
 
     public void Build(Function function)
     {
-        //TODO: TEMP
+        //TODO: TEMP?
         Name = function.MangledName;
         Scope = function.Scope;
         
@@ -451,6 +450,7 @@ public class IrBuilder
         Context.CurrentLoopEndBlock = endBLock;
         Context.CurrentNextLoopBlock = testBlock;
 
+        //TODO: Non-name targets?
         var name = (forNode.Target as Name).Id;
         var loopVar = Scope.GetSymbol(name);
 
@@ -523,19 +523,16 @@ public class IrBuilder
     }
 
     //TODO: Handle multiple comparisons
-    public IRegister BuildCompare(Compare compare, IRegister? result = null)
+    public IRegister BuildCompare(Compare compare, bool boxResult = false)
     {
-        result ??= new VirtualRegister(PyType.Boolean);
-
+        var result = new VirtualRegister();
+        
         var leftType = compare.Left.GetNodeType(Scope);
         //TODO: Multiple compare operators?
         var rightType = compare.Comparators[0].GetNodeType(Scope);
-        var isUnknown = leftType == PyType.Unknown || rightType == PyType.Unknown;
-        var boxLeft = isUnknown && leftType != PyType.Unknown;
-        var boxRight = isUnknown && rightType != PyType.Unknown;
 
-        var leftReg = LoadNode(compare.Left, null, boxLeft);
-        var rightReg = LoadNode(compare.Comparators[0], null, boxRight);
+        var leftReg = LoadNode(compare.Left, null, true);
+        var rightReg = LoadNode(compare.Comparators[0], null, true);
 
         if (rightType == PyType.Float && leftType == PyType.Int)
         {
@@ -550,11 +547,12 @@ public class IrBuilder
         }
 
         var isFloat = leftType == PyType.Float || rightType == PyType.Float;
+        var isInt = leftType == PyType.Int && rightType == PyType.Int;
         var cond = compare.Operators[0].ToComparison();
 
-        if (isUnknown)
+        if (isInt)
         {
-            Emit(new Rcmp(cond, result, leftReg, rightReg));
+            Emit(new Cmp(cond, result, leftReg, rightReg));
         }
         else if (isFloat)
         {
@@ -562,7 +560,14 @@ public class IrBuilder
         }
         else
         {
-            Emit(new Cmp(cond, result, leftReg, rightReg));
+            Emit(new Rcmp(cond, result, leftReg, rightReg));
+        }
+
+        if (boxResult)
+        {
+            var boxReg = new VirtualRegister();
+            Emit(new Box(boxReg, result, PyType.Boolean));
+            return boxReg;
         }
 
         return result;
@@ -668,7 +673,6 @@ public class IrBuilder
             switch (node)
             {
                 case Name name:
-                    //TODO: Names are not always variables!! They can be functions for example!
                     loadReg = LoadVariable(name.Id, loadReg);
                     break;
                 case AugAssign augAssign:
@@ -684,7 +688,7 @@ public class IrBuilder
                     loadReg = LoadBoolOp(boolOp, loadReg);
                     break;
                 case Compare compare:
-                    loadReg = BuildCompare(compare, loadReg);
+                    loadReg = BuildCompare(compare, boxValue);
                     break;
                 case List list:
                     loadReg = LoadList(list, loadReg);
@@ -1102,6 +1106,7 @@ public class IrBuilder
         return result;
     }
     
+    //TODO: Rename?
     public IRegister LoadVariable(string name, IRegister? result = null)
     {
         if (!Scope.TryGetSymbol(name, out var symbol))

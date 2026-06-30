@@ -314,6 +314,8 @@ bool pyObject_eq(PyObject* a, PyObject* b) {
             return a->floatValue == b->floatValue;
         case BOOL:
             return a->boolValue == b->boolValue;
+        case STRING:
+            return strcmp(a->stringValue, b->stringValue) == 0;
         default:
             printf("RUNTIME ERROR: Not yet implemented!\n");
             panic();
@@ -376,6 +378,20 @@ bool pyObject_gte(PyObject* a, PyObject* b) {
     }
 }
 
+bool pyObject_in(PyObject* a, PyObject* b) {
+    switch (b->type) {
+        case LIST:
+            // return
+        case FLOAT:
+            return a->floatValue >= b->floatValue;
+        case BOOL:
+            return a->boolValue >= b->boolValue;
+        default:
+            printf("RUNTIME ERROR: Not yet implemented!\n");
+            panic();
+    }
+}
+
 uint64_t pyObject_cmp(enum Comparison cmp, PyObject* a, PyObject* b) {
     switch (cmp) {
         case EQ:
@@ -390,6 +406,10 @@ uint64_t pyObject_cmp(enum Comparison cmp, PyObject* a, PyObject* b) {
             return pyObject_gt(a, b);
         case GTE:
             return pyObject_gte(a, b);
+        case IN:
+            return pyObject_in(a, b);
+        case NOT_IN:
+            return !pyObject_in(a, b);
         default:
             printf("RUNTIME ERROR: Invalid Comparison value!\n");
             panic();
