@@ -588,18 +588,14 @@ public class IrBuilder
     {
         result ??= new VirtualRegister();
 
+        var args = LoadNodes(callNode.Args, true);
+        
         if (callNode.Func is Name name)
         {
-            //TODO: This case might be the same as the generic fallback "else" case below? Check it later.
-            var args = LoadNodes(callNode.Args, true);
-
             if (Scope.HasSymbol(name.Id))
             {
                 var callable = LoadVariable(name.Id);
-                var callArgs = new List<IRegister> {callable};
-                callArgs.AddRange(LoadNodes(callNode.Args, true));
-                //TODO: We can make the callable explicit arg here?
-                Emit(new Call(RuntimeFunctions.Call, [], callArgs, result));
+                Emit(new Call(RuntimeFunctions.Call, [callable], args, result));
             }
             else if (RuntimeFunctions.Builtins.TryGetValue(name.Id, out var builtin))
             {
@@ -623,18 +619,13 @@ public class IrBuilder
             var attrName = LoadNode(attr.Attr, null, true);
             var method = new VirtualRegister();
             Emit(new Call(RuntimeFunctions.GetAttribute, [instance, attrName], method));
-            
-            var callArgs = new List<IRegister> {method, instance};
-            callArgs.AddRange(LoadNodes(callNode.Args, true));
-            //TODO: Add CallMethod instead with method and instance explicit positional?
-            Emit(new Call(RuntimeFunctions.Call, [], callArgs, result));
+            Emit(new Call(RuntimeFunctions.Call, [method], args.Prepend(instance).ToList(), result));
         }
         else
         {
+            //TODO: This can't happen?
             var callable = LoadNode(callNode.Func);
-            var callArgs = new List<IRegister> {callable};
-            callArgs.AddRange(LoadNodes(callNode.Args, true));
-            Emit(new Call(RuntimeFunctions.Call, [], callArgs, result));
+            Emit(new Call(RuntimeFunctions.Call, [callable], args, result));
         }
 
         return result;

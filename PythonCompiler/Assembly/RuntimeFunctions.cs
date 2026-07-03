@@ -56,7 +56,7 @@ public static class RuntimeFunctions
     public static ExternFunction SetItem = new("_setItem", 3);
     public static ExternFunction SetAttribute = new("_setAttribute", 3);
     public static ExternFunction GetAttribute = new("_getAttribute", 2);
-    public static ExternFunction Call = new("_callPyObject", 0, true);
+    public static ExternFunction Call = new("_callPyObject", 1, true);
 
     // Builtins
     public static ExternFunction Print = new("_print", 0, true);

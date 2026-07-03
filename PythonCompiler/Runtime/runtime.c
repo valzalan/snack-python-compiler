@@ -12,6 +12,7 @@
 #include "list.h"
 #include "set.h"
 #include "tuple.h"
+#include "util.h"
 
 //TODO: Was objectMap actually the globals dict all along? i think so, just with ids instead of names
 // Also this is not used currently.
@@ -133,34 +134,28 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
     }
 }
 
-//NOTE: Prepends self
-//TODO: Should this be in class or instance?
-PyObject* invokeMethod(Function* method, PyObject* self, int64_t argc, PyObject** argv) {
+PyObject* invokeMethod(Function* method, Instance* self, int argc, PyObject** argv) {
     PyObject* bound[argc + 2];
     bound[0] = (PyObject*) method->env;
-    bound[1] = self;
-    for (int64_t i = 0; i < argc; i++) bound[i + 2] = argv[i];
+    bound[1] = (PyObject*) self;
+    for (int i = 0; i < argc; i++) bound[i + 2] = argv[i];
     return call_func(method->ptr, argc + 2, bound);
 }
 
-PyObject* invokeFunction(Function* func, int64_t argc, PyObject** argv) {
+PyObject* invokeFunction(Function* func, int argc, PyObject** argv) {
     PyObject* bound[argc + 1];
-    //NOTE: This is safe because it's not going to be used as PyObject later
     bound[0] = (PyObject*) func->env;
-    for (int64_t i = 0; i < argc; i++) bound[i + 1] = argv[i];
+    for (int i = 0; i < argc; i++) bound[i + 1] = argv[i];
     return call_func(func->ptr, argc + 1, bound);
 }
 
-//TODO: We can make the callable arg explicit here.
-PyObject* callPyObject(int count, ...) {
-    debugPrint("callPyObject(count: %d)\n", count);
-    va_list ap;
-    va_start(ap, count);
-    PyObject* callable = va_arg(ap, PyObject*);
-    int argc = count - 1;
+PyObject* callPyObject(PyObject* callable, int argc, ...) {
+    debugPrint("callPyObject(callable: %p, argc: %d)\n", callable, argc);
+    va_list args;
+    va_start(args, argc);
     PyObject* argv[argc];
-    for (int i = 0; i < argc; i++) argv[i] = va_arg(ap, PyObject*);
-    va_end(ap);
+    for (int i = 0; i < argc; i++) argv[i] = va_arg(args, PyObject*);
+    va_end(args);
 
     switch (callable->type) {
         case FUNCTION:
