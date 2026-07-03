@@ -150,64 +150,79 @@ public static class AstExtensions
     
     public static bool TryGetBoolValue(this Node node, out bool value)
     {
-        if (node is BoolConstant boolConstant)
+        switch (node)
         {
-            value = boolConstant.Value;
-            return true;
+            case BoolConstant b:
+                value = b.Value;
+                return true;
+            case Constant c:
+                return c.Value.TryGetBoolValue(out value);
+            case BoolOp boolOp:
+                return boolOp.TryGetBoolValue(out value);
+            case UnaryOp unaryOp:
+                return unaryOp.TryGetBoolValue(out value);
+            case Compare compare:
+                //TODO:
+                // return compare.TryGetBoolValue(out value);
+            default:
+                value = false;
+                return false;
         }
-        if (node is Constant constant)
+    }
+    
+    private static bool TryGetBoolValue(this BoolOp boolOp, out bool value)
+    {
+        bool result;
+        if (boolOp.Values[0].TryGetBoolValue(out var firstVal))
         {
-            return constant.Value.TryGetBoolValue(out value);
+            result = firstVal;
         }
-        if (node is BoolOp boolOp)
+        else
         {
-            bool result;
-            if (boolOp.Values[0].TryGetBoolValue(out var firstVal))
+            value = false;
+            return false;
+        }
+           
+        foreach (var item in boolOp.Values)
+        {
+            if (item.TryGetBoolValue(out var itemVal))
             {
-                result = firstVal;
+                switch (boolOp.Operator)
+                {
+                    case BooleanOperators.And:
+                        result = result && itemVal;
+                        break;
+                    case BooleanOperators.Or:
+                        result = result || itemVal;
+                        break;
+                }
             }
             else
             {
                 value = false;
                 return false;
             }
-           
-            foreach (var item in boolOp.Values)
-            {
-                if (item.TryGetBoolValue(out var itemVal))
-                {
-                    switch (boolOp.Operator)
-                    {
-                        case BooleanOperators.And:
-                            result = result && itemVal;
-                            break;
-                        case BooleanOperators.Or:
-                            result = result || itemVal;
-                            break;
-                    }
-                }
-                else
-                {
-                    value = false;
-                    return false;
-                }
-            }
-
-            value = result;
-            return true;
         }
 
-        if (node is UnaryOp unaryOp && unaryOp.Operator is UnaryOperators.Not)
-        {
-            if (unaryOp.Operand.TryGetBoolValue(out var unaryVal))
-            {
-                value = !unaryVal;
-                return true;
-            }
-        }
+        value = result;
+        return true;
+    }
 
+    private static bool TryGetBoolValue(this UnaryOp unaryOp, out bool value)
+    {
         value = false;
-        return false;
+        switch (unaryOp.Operator)
+        {
+            case UnaryOperators.Not:
+                if (unaryOp.Operand.TryGetBoolValue(out var unaryVal))
+                {
+                    value = !unaryVal;
+                    return true;
+                }
+                return false;
+            default:
+                return false;
+        }
     }
 
     private static int ComputeIntBinOp(BinaryOperator op, int a, int b)

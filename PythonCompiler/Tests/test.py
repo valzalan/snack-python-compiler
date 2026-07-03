@@ -361,6 +361,7 @@ print(x)
 
 # TODO:!!!
 print("----- Comparisons (as values) -----")
+# TODO: Need to add zero extend instruction, OR implement proper static compute of Compare nodes.
 # print(1 == 1)
 # print(1 != 2)
 # print(3 < 5)

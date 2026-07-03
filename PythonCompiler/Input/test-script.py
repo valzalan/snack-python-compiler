@@ -1,16 +1,33 @@
-
-
-# globals()['dynamic_var'] = "I am alive!"
-
-x = globals()
-x["d2"] = "new global!"
-print(d2)
-
-# def func():
-#     print(dynamic_var)
+# class A:
+#     def hello(self):
+#         print("A.hello")
 # 
-# print("i ran")
-# func()
+# class B(A):
+#     def hello(self):
+#         print("B.hello")
+#         super().hello()
+# 
+# class C(A):
+#     def hello(self):
+#         print("C.hello")
+#         super().hello()
+# 
+# class D(B, C):
+#     def hello(self):
+#         print("D.hello")
+#         super().hello()
+# 
+# 
+# D().hello()
+# # D.hello
+# # B.hello
+# # C.hello
+# # A.hello
+# 
+# print(D.__mro__)
+# # (D, B, C, A, object)
+
+
 
 
 # if "asd" in fruits:
