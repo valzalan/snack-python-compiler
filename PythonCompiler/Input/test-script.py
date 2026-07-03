@@ -1,7 +1,5 @@
-s = {1, 2, 3}
-print(s)
-s.add(4)
-print(s)
+fruits = ["apple", "banana", "cherry"]
+print("apple" not in fruits)
 
 
 # if "asd" in fruits:

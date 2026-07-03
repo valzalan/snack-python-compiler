@@ -138,6 +138,8 @@ False
 False
 True
 False
+False
+True
 ----- Conditionals -----
 const true
 else const false

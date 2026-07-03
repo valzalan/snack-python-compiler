@@ -373,7 +373,9 @@ print("a" == "b")
 
 fruits = ["apple", "banana", "cherry"]
 print("apple" in fruits)
+print("apple" not in fruits)
 print("asd" in fruits)
+print("asd" not in fruits)
 
 # Conditionals
 print("----- Conditionals -----")
