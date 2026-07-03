@@ -12,7 +12,6 @@
 #include "list.h"
 #include "set.h"
 #include "tuple.h"
-#include "util.h"
 
 //TODO: Was objectMap actually the globals dict all along? i think so, just with ids instead of names
 // Also this is not used currently.
@@ -62,7 +61,13 @@ void setGlobal(char* name, PyObject* obj) {
 //TODO: Use an explicit int dict instead of PyDict?
 PyObject* getGlobal(char* name) {
     PyObject* nameObj = pyObject_create_string(name);
-    return dict_getItem(globals, nameObj, true);
+    PyObject* global = dict_getItem(globals, nameObj, false);
+    if (global == NULL)
+    {
+        printf("NameError: name '%s' is not defined\n", name);
+        panic();
+    }
+    return global;
 }
 
 PyDict* getGlobals() {

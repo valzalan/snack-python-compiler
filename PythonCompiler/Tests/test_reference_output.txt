@@ -283,6 +283,8 @@ innerFunc1
 innerFunc1
 add new global inside function:
 3
+Dynamically add new global and reference it directly:
+I am alive!
 nonlocals:
 1 1
 2 2

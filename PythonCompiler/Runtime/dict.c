@@ -48,14 +48,14 @@ PyObject* dict_getItem(PyDict* dict, PyObject* key, bool throwError) {
     int index = getKeyIndex(dict, key);
     if (index != -1) {
         return dict->values[index];
-    } else if (throwError) {
+    }
+    if (throwError) {
         printf("RUNTIME ERROR: Dictionary doesn't contain key: ");
         printPyObject(key, false);
         printf("\n");
         panic();
-    } else {
-        return NULL;
     }
+    return NULL;
 }
 
 void dict_setItem(PyDict* dict, PyObject* key, PyObject* value) {

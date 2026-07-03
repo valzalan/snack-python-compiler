@@ -682,6 +682,10 @@ def func():
 func()
 print(newGlobal)
 
+print("Dynamically add new global and reference it directly:")
+globals()["dynamic_var"] = "I am alive!"
+print(dynamic_var)
+
 print("nonlocals:")
 
 def func():

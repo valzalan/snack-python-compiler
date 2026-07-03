@@ -8,6 +8,7 @@ typedef struct PyDict {
     //TODO: Storing the hash itself as well may be a better solution,
     // otherwise there is an extra deref and hash func call on every access and check?
     // uint64_t* key_hashes;
+    // Can we just store the hash directly without storing a PyObject?
     PyObject** keys;
     PyObject** values;
 } PyDict;

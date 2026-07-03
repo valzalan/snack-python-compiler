@@ -1,5 +1,16 @@
-fruits = ["apple", "banana", "cherry"]
-print("apple" not in fruits)
+
+
+# globals()['dynamic_var'] = "I am alive!"
+
+x = globals()
+x["d2"] = "new global!"
+print(d2)
+
+# def func():
+#     print(dynamic_var)
+# 
+# print("i ran")
+# func()
 
 
 # if "asd" in fruits:

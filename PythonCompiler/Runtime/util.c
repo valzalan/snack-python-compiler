@@ -1,9 +1,7 @@
 #include <stdio.h>
-#include "util.h"
-
-#include <stdarg.h>
+#include <string.h>
 #include <stdlib.h>
-
+#include "util.h"
 #include "extern.h"
 #include "object.h"
 #include "runtime.h"
@@ -30,15 +28,24 @@ int convertToIndex(PyObject* obj, int size) {
     return index;
 }
 
-//TODO: Unused
-PyObject** createArray(int size, ...)
-{
-    PyObject** arr = malloc(sizeof(PyObject*) * size);
-    va_list args;
-    va_start(args, size);
-    for (int i = 0; i < size; i++) {
-        arr[i] = va_arg(args, PyObject*);
+unsigned long hash_string(char* str) {
+    unsigned long hash = 5381;
+    int c;
+
+    // Cast to unsigned char* to ensure character values are treated as positive integers
+    unsigned char *u_str = (unsigned char *) str;
+
+    while ((c = *u_str++)) {
+        hash = ((hash << 5) + hash) + c;
     }
-    va_end(args);
-    return arr;
+    return hash;
+}
+
+uint64_t hash_numeric(double canonicalValue) {
+    // Handle -0.0 vs 0.0 (they have different bits but are equal)
+    if (canonicalValue == 0.0) canonicalValue = 0.0;
+
+    uint64_t bits;
+    memcpy(&bits, &canonicalValue, sizeof(uint64_t));
+    return bits;
 }

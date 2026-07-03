@@ -391,7 +391,7 @@ public class IrBuilder
             }
             case Subscript subscript:
             {
-                var container = LoadVariable(subscript.Value.GetName());
+                var container = LoadNode(subscript.Value);
                 var index = LoadNode(subscript.Slice, null, true);
                 var item = LoadNode(node.Value, null, true);
                 Emit(new Call(RuntimeFunctions.SetItem, [container, index, item]));
@@ -399,6 +399,7 @@ public class IrBuilder
             }
             case Attribute attribute:
             {
+                //TODO: THIS WILL NEED TO BE A LOADNODE AS WELL!!?
                 var target = LoadVariable(attribute.Value.GetName());
                 var attrName = LoadNode(attribute.Attr, null, true);
                 var value = LoadNode(node.Value, null, true);
@@ -1100,13 +1101,16 @@ public class IrBuilder
     //TODO: Rename?
     public IRegister LoadVariable(string name, IRegister? result = null)
     {
+        result ??= new VirtualRegister();
+        
         if (!Scope.TryGetSymbol(name, out var symbol))
         {
-            //TODO: Emit error handler call
-            throw new Exception("NameError!!");
+            Console.WriteLine($"Symbol \"{name}\" not found, assuming dynamic global.");
+            // NOTE: Global symbols are dynamic, name might not be bound, but still be valid.
+            Emit(new LoadGlobal(result, name));
+            return result;
         }
-
-        result ??= new VirtualRegister();
+        
         if (symbol.IsGlobal)
         {
             Emit(new LoadGlobal(result, name));
