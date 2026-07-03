@@ -371,6 +371,10 @@ print("a" == "a")
 print("a" != "a")
 print("a" == "b")
 
+fruits = ["apple", "banana", "cherry"]
+print("apple" in fruits)
+print("asd" in fruits)
+
 # Conditionals
 print("----- Conditionals -----")
 

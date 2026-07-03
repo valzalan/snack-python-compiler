@@ -53,6 +53,14 @@ PyObject* list_getItem(PyList* list, PyObject* indexObj) {
     return list->head[index];
 }
 
+bool list_contains(PyList* list, PyObject* obj) {
+    debugPrint("list_contains(list: %p, obj: %p)\n", list, obj);
+    for (int i = 0; i < list->size; i++) {
+        if (pyObject_cmp(EQ, list->head[i], obj)) return true;
+    }
+    return false;
+}
+
 PyObject* list_next(Iterator* iterator) {
     debugPrint("list_next(iterator: %p)\n", iterator);
     PyList* list = (PyList*) iterator->iterable;

@@ -136,6 +136,8 @@ var +=
 True
 False
 False
+True
+False
 ----- Conditionals -----
 const true
 else const false

@@ -17,6 +17,8 @@ public static class Extensions
             case ComparisonOperators.LtE: return Comparison.LtE;
             case ComparisonOperators.Gt: return Comparison.Gt;
             case ComparisonOperators.GtE: return Comparison.GtE;
+            case ComparisonOperators.In: return Comparison.In;
+            case ComparisonOperators.NotIn: return Comparison.NotIn;
             default:
                 throw new NotImplementedException();
         }

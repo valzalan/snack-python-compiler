@@ -135,6 +135,10 @@ public static class PyObjectExtensions
                 return new ComparisonOperators.Gt();
             case "GtE":
                 return new ComparisonOperators.GtE();
+            case "In":
+                return new ComparisonOperators.In();
+            case "NotIn":
+                return new ComparisonOperators.NotIn();
 
             // SubscriptNodes
             case "Subscript":

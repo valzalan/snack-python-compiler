@@ -9,4 +9,12 @@ public enum Comparison
     LtE,
     Gt,
     GtE,
+    
+    //TODO: Remove when we have desugaring?
+    In,
+    NotIn,
+    
+    //TODO: What about these?
+    Is,
+    IsNot,
 }

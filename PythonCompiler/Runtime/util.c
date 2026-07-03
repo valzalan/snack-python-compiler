@@ -30,6 +30,7 @@ int convertToIndex(PyObject* obj, int size) {
     return index;
 }
 
+//TODO: Unused
 PyObject** createArray(int size, ...)
 {
     PyObject** arr = malloc(sizeof(PyObject*) * size);

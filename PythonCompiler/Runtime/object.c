@@ -381,11 +381,7 @@ bool pyObject_gte(PyObject* a, PyObject* b) {
 bool pyObject_in(PyObject* a, PyObject* b) {
     switch (b->type) {
         case LIST:
-            // return
-        case FLOAT:
-            return a->floatValue >= b->floatValue;
-        case BOOL:
-            return a->boolValue >= b->boolValue;
+            return list_contains((PyList*) b, a);
         default:
             printf("RUNTIME ERROR: Not yet implemented!\n");
             panic();

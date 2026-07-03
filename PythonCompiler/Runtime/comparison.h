@@ -10,6 +10,12 @@ enum Comparison
     LTE,
     GT,
     GTE,
+
+    //TODO: Not real comparisons, should be desugared later?
+    IN,
+    NOT_IN,
+    IS,
+    IS_NOT,
 };
 
 #endif //COMPARISON_H
