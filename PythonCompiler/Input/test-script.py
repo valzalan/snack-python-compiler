@@ -28,6 +28,11 @@
 # # (D, B, C, A, object)
 
 
+# class A:
+#     def hello(self):
+#         print("A.hello")
+# 
+# print(A)
 
 
 # if "asd" in fruits:

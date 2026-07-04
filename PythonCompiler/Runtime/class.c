@@ -38,3 +38,9 @@ PyObject* class_getAttributeOrNull(Class* cls, PyObject* attr) {
     if (cls->parent != NULL) return class_getAttribute(cls->parent, attr);
     return NULL;
 }
+
+void class_print(Class* cls) {
+    //eg.: <class '__main__.A'>
+    //TODO: Print actual module name too
+    printf("<class '__main__.%s'>", cls->name);
+}
