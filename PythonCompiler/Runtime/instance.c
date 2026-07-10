@@ -24,3 +24,9 @@ PyObject* instance_getAttribute(Instance* self, PyObject* attr) {
     if (instanceAttr != NULL) return instanceAttr;
     return class_getAttribute(self->class, attr);
 }
+
+void instance_print(Instance* obj) {
+    //eg.: <__main__.A object at 0x1059ef910>
+    //TODO: Print actual module name too
+    printf("<__main__.%s' object at %p>", obj->class->name, obj);
+}

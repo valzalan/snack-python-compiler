@@ -859,7 +859,7 @@ print("Captured class:")
 def captureClass():
     class C:
         name = "C"
-        pass
+        
     def make():
         return C()
     return make

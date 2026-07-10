@@ -39,6 +39,7 @@ PyObject* class_getAttributeOrNull(Class* cls, PyObject* attr) {
     return NULL;
 }
 
+//TODO: Inline maybe?
 void class_print(Class* cls) {
     //eg.: <class '__main__.A'>
     //TODO: Print actual module name too

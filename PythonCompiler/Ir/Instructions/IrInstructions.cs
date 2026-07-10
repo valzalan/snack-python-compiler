@@ -129,6 +129,7 @@ public class Fadd : IrInstruction
     }
 }
 
+//TODO: We have to rename these to something else!! "R" means "reflected" in python: __radd__ is a specific thing, and it's a real dunder method.
 public class Radd : IrInstruction
 {
     public Radd(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Radd, op1, op2, result)
