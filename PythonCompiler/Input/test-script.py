@@ -1,31 +1,50 @@
-# class A:
-#     def hello(self):
-#         print("A.hello")
-# 
-# class B(A):
-#     def hello(self):
-#         print("B.hello")
-#         super().hello()
-# 
-# class C(A):
-#     def hello(self):
-#         print("C.hello")
-#         super().hello()
-# 
-# class D(B, C):
-#     def hello(self):
-#         print("D.hello")
-#         super().hello()
-# 
-# 
-# D().hello()
-# # D.hello
-# # B.hello
-# # C.hello
-# # A.hello
-# 
+class A:
+    def hello(self):
+        print("A.hello")
+
+class B(A):
+    def hello(self):
+        print("B.hello")
+        # super().hello()
+
+class C(A):
+    def hello(self):
+        print("C.hello")
+        # super().hello()
+
+class D(B, C):
+    def hello(self):
+        print("D.hello")
+        # super().hello()
+
+print(D.__bases__)
+print(D.__mro__)
+
+D().hello()
+
+# d = D()
+
+# (<class '__main__.B'>, <class '__main__.C'>)
+# (<class '__main__.D'>, <class '__main__.B'>, <class '__main__.C'>, <class '__main__.A'>, <class 'object'>)
+# D.hello
+
+
+# sup = super(D, d)
+# st = type(sup)
+# print("printing st")
+# print(st)
+
+
+# D.hello
+# B.hello
+# C.hello
+# A.hello
+
 # print(D.__mro__)
-# # (D, B, C, A, object)
+# 
+# print(super(D, d))
+
+# (D, B, C, A, object)
 
 
 # class A:

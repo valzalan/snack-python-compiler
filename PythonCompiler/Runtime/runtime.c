@@ -62,8 +62,7 @@ void setGlobal(char* name, PyObject* obj) {
 PyObject* getGlobal(char* name) {
     PyObject* nameObj = pyObject_create_string(name);
     PyObject* global = dict_getItem(globals, nameObj, false);
-    if (global == NULL)
-    {
+    if (global == NULL) {
         printf("NameError: name '%s' is not defined\n", name);
         panic();
     }
@@ -392,6 +391,8 @@ PyDict* dict(Iterable* iterable) {
 }
 
 //TODO: proper multi-inheritance lookup (mro or something?)
+// This is also actually a constructor call? It return a new Super object.
 Class* super(Class* cls, Instance* self) {
-    return cls->parent;
+    //TODO:
+    // return cls->parent;
 }

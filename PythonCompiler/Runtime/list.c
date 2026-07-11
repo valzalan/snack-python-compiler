@@ -26,7 +26,8 @@ PyList* list_create(int size, ...) {
 }
 
 Class* list_initClass() {
-    Class* cls = class_create("list", NULL);
+    //TODO: Actual bases of list?
+    Class* cls = class_create("list", 0);
 
     PyObject* appendName = pyObject_create_string("append");
     PyObject* appendFunc = (PyObject*) function_create_native(list_append);

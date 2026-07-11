@@ -28,7 +28,8 @@ PySet* set_create(int argc, ...) {
 }
 
 Class* set_initClass() {
-    Class* cls = class_create("set", NULL);
+    //TODO: Actual bases of set?
+    Class* cls = class_create("set", 0);
 
     PyObject* addName = pyObject_create_string("add");
     PyObject* addFunc = (PyObject*) function_create_native(set_add);

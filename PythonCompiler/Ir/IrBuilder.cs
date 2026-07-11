@@ -250,14 +250,14 @@ public class IrBuilder
         var nameReg = new VirtualRegister(PyType.String);
         Emit(new Load(nameReg, classDef.Name));
 
-        var args = new List<IRegister>{nameReg};
+        var bases = new List<IRegister>();
         foreach (var baseName in classDef.Bases)
         {
-            args.Add(LoadVariable(baseName.Id));
+            bases.Add(LoadVariable(baseName.Id));
         }
 
         var clsReg = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.CreateClass, args, clsReg));
+        Emit(new Call(RuntimeFunctions.CreateClass, [nameReg], bases, clsReg));
         
         EmitStore(classVar, clsReg);
 
