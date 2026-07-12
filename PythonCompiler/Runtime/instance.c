@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "instance.h"
+#include "method.h"
 #include "runtime.h"
 
 Instance* instance_create(Class* cls) {
@@ -20,9 +21,9 @@ void instance_setAttribute(Instance* self, PyObject* attr, PyObject* value) {
 
 PyObject* instance_getAttribute(Instance* self, PyObject* attr) {
     debugPrint("instance_getAttribute(self: %p, attr: %p)\n", self, attr);
-    PyObject* instanceAttr = dict_getItem(self->attrs, attr, false);
-    if (instanceAttr != NULL) return instanceAttr;
-    return class_getAttribute(self->class, attr);
+    PyObject* obj = dict_getItem(self->attrs, attr, false);
+    if (obj != NULL) return obj;
+    return bindAttribute(class_getAttribute(self->class, attr), (PyObject*) self);
 }
 
 void instance_print(Instance* obj) {

@@ -866,3 +866,69 @@ def captureClass():
 
 m = captureClass()
 print(m().name)
+
+print("Multiple inheritance:")
+
+class Animal:
+    kingdom = "Animalia"
+    def describe(self):
+        print("an animal")
+    def move(self):
+        print("moves")
+
+class Swimmer(Animal):
+    def describe(self):
+        print("a swimmer")
+        super(Swimmer, self).describe()
+
+class Flyer(Animal):
+    def describe(self):
+        print("a flyer")
+        super(Flyer, self).describe()
+
+class Duck(Swimmer, Flyer):
+    def describe(self):
+        print("a duck")
+        super(Duck, self).describe()
+
+print(Duck.__bases__)
+print(Duck.__mro__)
+
+d = Duck()
+d.describe()
+d.move()
+print(Duck.kingdom)
+print(d.kingdom)
+m = d.describe
+m()
+
+print("Cooperative init:")
+
+class Config:
+    def __init__(self):
+        print("Config.init")
+        self.base = 1
+
+class Loggable(Config):
+    def __init__(self):
+        print("Loggable.init")
+        super(Loggable, self).__init__()
+        self.logged = 2
+
+class Serializable(Config):
+    def __init__(self):
+        print("Serializable.init")
+        super(Serializable, self).__init__()
+        self.serialized = 3
+
+class Service(Loggable, Serializable):
+    def __init__(self):
+        print("Service.init")
+        super(Service, self).__init__()
+        self.ready = 4
+
+s = Service()
+print(s.base)
+print(s.logged)
+print(s.serialized)
+print(s.ready)

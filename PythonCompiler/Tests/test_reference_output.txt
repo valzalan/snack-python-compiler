@@ -358,3 +358,26 @@ Captured function:
 b
 Captured class:
 C
+Multiple inheritance:
+(<class '__main__.Swimmer'>, <class '__main__.Flyer'>)
+(<class '__main__.Duck'>, <class '__main__.Swimmer'>, <class '__main__.Flyer'>, <class '__main__.Animal'>)
+a duck
+a swimmer
+a flyer
+an animal
+moves
+Animalia
+Animalia
+a duck
+a swimmer
+a flyer
+an animal
+Cooperative init:
+Service.init
+Loggable.init
+Serializable.init
+Config.init
+1
+2
+3
+4

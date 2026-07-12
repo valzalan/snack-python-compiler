@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "super.h"
 #include "extern.h"
+#include "method.h"
 #include "runtime.h"
 
 Super* super_create(Class* startClass, Instance* self) {
@@ -15,9 +16,7 @@ Super* super_create(Class* startClass, Instance* self) {
 
 PyObject* super_getAttribute(Super* super, PyObject* attr) {
     debugPrint("super_getAttribute(super: %p, attr: %p)\n", super, attr);
-
     PyTuple* mro = super->self->class->mro;
-
     int i = 0;
     while (i < mro->size && (Class*) mro->head[i] != super->startClass) {
         i++;
@@ -26,7 +25,9 @@ PyObject* super_getAttribute(Super* super, PyObject* attr) {
     for (i = i + 1; i < mro->size; i++) {
         Class* cls = (Class*) mro->head[i];
         PyObject* result = dict_getItem(cls->attrs, attr, false);
-        if (result != NULL) return result;
+        if (result != NULL) {
+            return bindAttribute(result, (PyObject*) super->self);
+        }
     }
 
     printf("RUNTIME ERROR: super object has no attribute \"%s\".\n", attr->stringValue);

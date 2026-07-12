@@ -614,17 +614,12 @@ public class IrBuilder
         // Method call
         else if (callNode.Func is Attribute attr)
         {
-            //TODO: Need to distinguish between user defined and builtin calls here as well.
-
+            //TODO: Need to distinguish between user defined and builtin calls here as well?
             var instance = LoadNode(attr.Value);
             var attrName = LoadNode(attr.Attr, null, true);
             var method = new VirtualRegister();
             Emit(new Call(RuntimeFunctions.GetAttribute, [instance, attrName], method));
-            //TODO: This won't work. First argument is not always the instance object (eg.: when calling super())
-            //TODO: These should be desugared to be explicit.
-            // binding happens in getattr, not at the call
-            // CPython's call site does not prepend anything
-            Emit(new Call(RuntimeFunctions.Call, [method], args.Prepend(instance).ToList(), result));
+            Emit(new Call(RuntimeFunctions.Call, [method], args, result));
         }
         else
         {

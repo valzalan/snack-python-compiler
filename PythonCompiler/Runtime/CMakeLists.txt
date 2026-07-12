@@ -39,4 +39,6 @@ add_executable(Runtime main.c
         cell.h
         super.c
         super.h
+        method.c
+        method.h
 )

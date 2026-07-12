@@ -10,6 +10,7 @@
 #include "function.h"
 #include "instance.h"
 #include "list.h"
+#include "method.h"
 #include "set.h"
 #include "super.h"
 #include "tuple.h"
@@ -132,33 +133,39 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
         case SUPER:
             return super_getAttribute((Super*) target, attr);
         case LIST:
-            return class_getAttribute(listClass, attr);
+            return bindAttribute(class_getAttribute(listClass, attr), target);
         case SET:
-            return class_getAttribute(setClass, attr);
+            return bindAttribute(class_getAttribute(setClass, attr), target);
         default:
             printf("RUNTIME ERROR: NOT IMPLEMENTED!\n");
             panic();
     }
 }
 
-PyObject* invokeMethod(Function* method, Instance* self, int argc, PyObject** argv) {
-    PyObject* bound[argc + 2];
-    bound[0] = (PyObject*) method->env;
-    bound[1] = (PyObject*) self;
-    for (int i = 0; i < argc; i++) bound[i + 2] = argv[i];
-    return call_native(method->ptr, argc + 2, bound);
-}
-
-PyObject* invokeFunction(Function* func, int argc, PyObject** argv) {
+// Closure vs native: prepends env for user functions
+PyObject* callFunction(Function* func, int argc, PyObject** argv) {
+    if (func->isNative) return call_native(func->ptr, argc, argv);
     PyObject* bound[argc + 1];
     bound[0] = (PyObject*) func->env;
     for (int i = 0; i < argc; i++) bound[i + 1] = argv[i];
     return call_native(func->ptr, argc + 1, bound);
 }
 
-PyObject* callFunction(Function* func, int argc, PyObject** argv) {
-    if (func->isNative) return call_native(func->ptr, argc, argv);
-    return invokeFunction(func, argc, argv);
+// Prepends self, then defer to callFunction.
+PyObject* callBound(Function* func, PyObject* self, int argc, PyObject** argv) {
+    PyObject* bound[argc + 1];
+    bound[0] = self;
+    for (int i = 0; i < argc; i++) bound[i + 1] = argv[i];
+    return callFunction(func, argc + 1, bound);
+}
+
+PyObject* instantiate(Class* cls, int argc, PyObject** argv) {
+    Instance* inst = instance_create(cls);
+    //TODO: Use string key only dict for attributes?
+    // Yes, but ALSO, just store the init func ptr on class struct and check that?
+    PyObject* init = class_getAttributeOrNull(cls, pyObject_create_string("__init__"));
+    if (init) callBound((Function*) init, (PyObject*) inst, argc, argv);
+    return (PyObject*) inst;
 }
 
 PyObject* callPyObject(PyObject* callable, int argc, ...) {
@@ -171,20 +178,12 @@ PyObject* callPyObject(PyObject* callable, int argc, ...) {
 
     switch (callable->type) {
         case FUNCTION:
-            Function* func = (Function*) callable;
-            if (func->isNative) {
-                return call_native(func->ptr, argc, argv);
-            }
-            return invokeFunction(func, argc, argv);
+            return callFunction((Function*) callable, argc, argv);
+        case METHOD:
+            Method* method = (Method*) callable;
+            return callBound(method->func, method->self, argc, argv);
         case CLASS:
-            Class* cls = (Class*) callable;
-            Instance* inst = instance_create(cls);
-            //TODO: Use string key only dict for attributes?
-            // Yes, but ALSO, just store the init func ptr on class struct and check that
-            PyObject* initAttr = pyObject_create_string("__init__");
-            PyObject* init = class_getAttributeOrNull(cls, initAttr);
-            if (init) invokeMethod((Function*) init, inst, argc, argv);
-            return (PyObject*) inst;
+            return instantiate((Class*) callable, argc, argv);
         default:
             printf("RUNTIME ERROR: Object type is not callable!\n");
             panic();
