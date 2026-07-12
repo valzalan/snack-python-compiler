@@ -71,7 +71,6 @@ public static class RuntimeFunctions
     public static ExternFunction Tuple = new("_tuple", 1);
     public static ExternFunction Set = new("_set", 1);
     public static ExternFunction Dict = new("_dict", 1);
-    public static ExternFunction Super = new("_super", 2);
 
     // List
     public static ExternFunction CreateList = new("_list_create", 0, true);
@@ -91,6 +90,7 @@ public static class RuntimeFunctions
     // Classes
     public static ExternFunction CreateClass = new("_class_create", 1, true);
     public static ExternFunction CreateInstance = new("_instance_create", 1);
+    public static ExternFunction CreateSuper = new("_super_create", 2);
     
     // Functions
     public static ExternFunction CreateFunction = new("_function_create", 1, true);
@@ -118,7 +118,7 @@ public static class RuntimeFunctions
         {"set", Set},
         {"dict", Dict},
         {"globals", Globals},
-        {"super", Super},
+        {"super", CreateSuper},
     };
 }
 

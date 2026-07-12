@@ -11,6 +11,7 @@
 #include "instance.h"
 #include "list.h"
 #include "set.h"
+#include "super.h"
 #include "tuple.h"
 
 //TODO: Was objectMap actually the globals dict all along? i think so, just with ids instead of names
@@ -128,6 +129,8 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
             return class_getAttribute((Class*) target, attr);
         case INSTANCE:
             return instance_getAttribute((Instance*) target, attr);
+        case SUPER:
+            return super_getAttribute((Super*) target, attr);
         case LIST:
             return class_getAttribute(listClass, attr);
         case SET:
@@ -388,11 +391,4 @@ PyDict* dict(Iterable* iterable) {
         item = iterator_next(iterator);
     }
     return dict;
-}
-
-//TODO: proper multi-inheritance lookup (mro or something?)
-// This is also actually a constructor call? It return a new Super object.
-Class* super(Class* cls, Instance* self) {
-    //TODO:
-    // return cls->parent;
 }

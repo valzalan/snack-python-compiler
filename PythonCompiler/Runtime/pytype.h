@@ -18,8 +18,9 @@ enum PyType {
 
     //TODO: This could actually be "type" type. print(type(MyClass) returns "type?
     CLASS,
-    //TODO?????? Maybe this does not make sense? It does but it might be called "OBJECT"
+    //TODO: What should this be called? Type? Object?
     INSTANCE,
+    SUPER,
 
     METHOD,
     FUNCTION

@@ -5,17 +5,17 @@ class A:
 class B(A):
     def hello(self):
         print("B.hello")
-        # super().hello()
+        super(B, self).hello()
 
 class C(A):
     def hello(self):
         print("C.hello")
-        # super().hello()
+        super(C, self).hello()
 
 class D(B, C):
     def hello(self):
         print("D.hello")
-        # super().hello()
+        super(D, self).hello()
 
 print(D.__bases__)
 print(D.__mro__)
@@ -30,8 +30,8 @@ D().hello()
 
 
 # sup = super(D, d)
+# print(sup)
 # st = type(sup)
-# print("printing st")
 # print(st)
 
 
