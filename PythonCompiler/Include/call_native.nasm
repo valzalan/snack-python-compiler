@@ -1,9 +1,9 @@
-global _call_func
+global _call_native
 
 section .text
-; PyObject* call_func(void* func, int64_t argc, PyObject** argv)
+; PyObject* call_native(void* func, int64_t argc, PyObject** argv)
 ; rdi=func, rsi=argc, rdx=argv.
-_call_func:
+_call_native:
     push rbp
     mov  rbp, rsp
     mov  r10, rdi

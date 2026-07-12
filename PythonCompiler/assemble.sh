@@ -15,7 +15,7 @@ build() {
 
     nasm -f macho64 Include/print.nasm -o "$out_dir/print.o"
     nasm -f macho64 Include/panic.nasm -o "$out_dir/panic.o"
-    nasm -f macho64 Include/call_func.nasm -o "$out_dir/call_func.o"
+    nasm -f macho64 Include/call_native.nasm -o "$out_dir/call_native.o"
     nasm -f macho64 Build/program.nasm -o "$out_dir/program.o"
 
     # Compile runtime c files to object files

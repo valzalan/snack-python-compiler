@@ -146,14 +146,19 @@ PyObject* invokeMethod(Function* method, Instance* self, int argc, PyObject** ar
     bound[0] = (PyObject*) method->env;
     bound[1] = (PyObject*) self;
     for (int i = 0; i < argc; i++) bound[i + 2] = argv[i];
-    return call_func(method->ptr, argc + 2, bound);
+    return call_native(method->ptr, argc + 2, bound);
 }
 
 PyObject* invokeFunction(Function* func, int argc, PyObject** argv) {
     PyObject* bound[argc + 1];
     bound[0] = (PyObject*) func->env;
     for (int i = 0; i < argc; i++) bound[i + 1] = argv[i];
-    return call_func(func->ptr, argc + 1, bound);
+    return call_native(func->ptr, argc + 1, bound);
+}
+
+PyObject* callFunction(Function* func, int argc, PyObject** argv) {
+    if (func->isNative) return call_native(func->ptr, argc, argv);
+    return invokeFunction(func, argc, argv);
 }
 
 PyObject* callPyObject(PyObject* callable, int argc, ...) {
@@ -168,7 +173,7 @@ PyObject* callPyObject(PyObject* callable, int argc, ...) {
         case FUNCTION:
             Function* func = (Function*) callable;
             if (func->isNative) {
-                return call_func(func->ptr, argc, argv);
+                return call_native(func->ptr, argc, argv);
             }
             return invokeFunction(func, argc, argv);
         case CLASS:
