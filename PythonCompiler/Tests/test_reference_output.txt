@@ -197,6 +197,14 @@ for i in range(0, 10) BREAK 3:
 7
 6
 5
+Noop while:
+While else branch:
+3
+2
+1
+While else
+While else skipped:
+Skipping else.
 ----- Builtin functions -----
 abs:
 5

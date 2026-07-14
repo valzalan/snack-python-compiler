@@ -337,11 +337,13 @@ public class IrBuilder
 
     public void BuildWhile(While whileNode)
     {
+        var hasOrElse = whileNode.OrElse.Count != 0;
         var testBlock = new BasicBlock(Context.GetNewLocalLabel());
         var bodyBlock = new BasicBlock(Context.GetNewLocalLabel());
-        var endBLock = new BasicBlock(Context.GetNewLocalLabel());
+        var elseBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var endBlock = new BasicBlock(Context.GetNewLocalLabel());
 
-        Context.CurrentLoopEndBlock = endBLock;
+        Context.CurrentLoopEndBlock = endBlock;
         Context.CurrentNextLoopBlock = testBlock;
 
         Emit(new Br(testBlock));
@@ -349,15 +351,26 @@ public class IrBuilder
 
         SetCurrentBlock(bodyBlock);
         BuildNodes(whileNode.Body);
-        Emit(new Br(testBlock));
-        CloseCurrentBlock();
+        if (!_currentBlock.IsClosed)
+        {
+            Emit(new Br(testBlock));
+            CloseCurrentBlock();
+        }
 
         SetCurrentBlock(testBlock);
         var testReg = LoadNode(whileNode.Test);
-        Emit(new Brif(testReg, bodyBlock, endBLock));
+        Emit(new Brif(testReg, bodyBlock, hasOrElse ? elseBlock : endBlock));
         CloseCurrentBlock();
 
-        SetCurrentBlock(endBLock);
+        if (hasOrElse)
+        {
+            SetCurrentBlock(elseBlock);
+            BuildNodes(whileNode.OrElse);
+            Emit(new Br(endBlock));
+            CloseCurrentBlock();
+        }
+
+        SetCurrentBlock(endBlock);
     }
 
     //TODO: We could also store the actual value of a variable in context when known, update it while we can,

@@ -460,6 +460,27 @@ while x >= 5:
     print(x)
     x = x - 1
 
+print("Noop while:")
+while True:
+    break
+    # TODO: What to do with these statements?
+    # print("I shouldn't print")
+
+print("While else branch:")
+count = 3
+while count > 0:
+    print(count)
+    count -= 1
+else:
+    print("While else")
+
+print("While else skipped:")
+while True:
+    print("Skipping else.")
+    break
+else:
+    print("I should be skipped!")
+
 print("----- Builtin functions -----")
 print("abs:")
 print(abs(-5))

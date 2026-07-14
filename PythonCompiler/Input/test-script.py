@@ -1,26 +1,40 @@
-class A:
-    def hello(self):
-        print("A.hello")
+count = 3
+while count > 0:
+    print(count)
+    count -= 1
+else:
+    print("While else")
 
-class B(A):
-    def hello(self):
-        print("B.hello")
-        super(B, self).hello()
+while True:
+    break
+else:
+    print("Skipped while else")
 
-class C(A):
-    def hello(self):
-        print("C.hello")
-        super(C, self).hello()
 
-class D(B, C):
-    def hello(self):
-        print("D.hello")
-        super(D, self).hello()
 
-print(D.__bases__)
-print(D.__mro__)
-
-D().hello()
+# class A:
+#     def hello(self):
+#         print("A.hello")
+# 
+# class B(A):
+#     def hello(self):
+#         print("B.hello")
+#         super(B, self).hello()
+# 
+# class C(A):
+#     def hello(self):
+#         print("C.hello")
+#         super(C, self).hello()
+# 
+# class D(B, C):
+#     def hello(self):
+#         print("D.hello")
+#         super(D, self).hello()
+# 
+# print(D.__bases__)
+# print(D.__mro__)
+# 
+# D().hello()
 
 # d = D()
 
