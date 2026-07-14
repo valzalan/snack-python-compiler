@@ -1,17 +1,6 @@
-count = 3
-while count > 0:
-    print(count)
-    count -= 1
-else:
-    print("While else")
-
-while True:
-    break
-else:
-    print("Skipped while else")
 
 
-
+    
 # class A:
 #     def hello(self):
 #         print("A.hello")

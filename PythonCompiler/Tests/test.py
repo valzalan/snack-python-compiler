@@ -448,6 +448,24 @@ for i in range(0, 10):
         break
     print(i)
 
+print("Skipped for loop else:")
+for n in range(5):
+    if n == 3:
+        print("Skipping for loop else.")
+        break
+else:
+    print("I shouldn't be printed!")
+
+print("For loop else branch:")
+for n in range(3):
+    print(n)
+else:
+    print("For else")
+
+print("Noop for loop:")
+for n in range(10):
+    break
+    
 print("----- While loops -----")
 
 x = 1
@@ -463,7 +481,8 @@ while x >= 5:
 print("Noop while:")
 while True:
     break
-    # TODO: What to do with these statements?
+    # TODO: This statement can't be compiled rn, because we throw when block is closed. Later we can just print warning instead,
+    # but keep the exception now for development
     # print("I shouldn't print")
 
 print("While else branch:")

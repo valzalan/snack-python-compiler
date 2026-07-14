@@ -186,6 +186,14 @@ for i in range(0, 10) BREAK 3:
 0
 1
 2
+Skipped for loop else:
+Skipping for loop else.
+For loop else branch:
+0
+1
+2
+For else
+Noop for loop:
 ----- While loops -----
 1
 2

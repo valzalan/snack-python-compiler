@@ -337,7 +337,7 @@ public class IrBuilder
 
     public void BuildWhile(While whileNode)
     {
-        var hasOrElse = whileNode.OrElse.Count != 0;
+        var hasElse = whileNode.OrElse.Count != 0;
         var testBlock = new BasicBlock(Context.GetNewLocalLabel());
         var bodyBlock = new BasicBlock(Context.GetNewLocalLabel());
         var elseBlock = new BasicBlock(Context.GetNewLocalLabel());
@@ -359,13 +359,14 @@ public class IrBuilder
 
         SetCurrentBlock(testBlock);
         var testReg = LoadNode(whileNode.Test);
-        Emit(new Brif(testReg, bodyBlock, hasOrElse ? elseBlock : endBlock));
+        Emit(new Brif(testReg, bodyBlock, hasElse ? elseBlock : endBlock));
         CloseCurrentBlock();
 
-        if (hasOrElse)
+        if (hasElse)
         {
             SetCurrentBlock(elseBlock);
             BuildNodes(whileNode.OrElse);
+            //TODO: Do we need to add an IsClosed guard here too?
             Emit(new Br(endBlock));
             CloseCurrentBlock();
         }
@@ -457,11 +458,13 @@ public class IrBuilder
 
     public void BuildFor(For forNode)
     {
+        var hasElse = forNode.OrElse.Count != 0;
         var testBlock = new BasicBlock(Context.GetNewLocalLabel());
         var bodyBlock = new BasicBlock(Context.GetNewLocalLabel());
-        var endBLock = new BasicBlock(Context.GetNewLocalLabel());
+        var elseBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var endBlock = new BasicBlock(Context.GetNewLocalLabel());
 
-        Context.CurrentLoopEndBlock = endBLock;
+        Context.CurrentLoopEndBlock = endBlock;
         Context.CurrentNextLoopBlock = testBlock;
 
         //TODO: Non-name targets?
@@ -477,17 +480,29 @@ public class IrBuilder
 
         SetCurrentBlock(bodyBlock);
         BuildNodes(forNode.Body);
-        Emit(new Br(testBlock));
-        CloseCurrentBlock();
+        if (!_currentBlock.IsClosed)
+        {
+            Emit(new Br(testBlock));
+            CloseCurrentBlock();
+        }
 
         SetCurrentBlock(testBlock);
         var item = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.IteratorNext, [iterator], item));
         EmitStore(loopVar, item);
-        Emit(new Brif(item, bodyBlock, endBLock));
+        Emit(new Brif(item, bodyBlock, hasElse ? elseBlock : endBlock));
         CloseCurrentBlock();
 
-        SetCurrentBlock(endBLock);
+        if (hasElse)
+        {
+            SetCurrentBlock(elseBlock);
+            BuildNodes(forNode.OrElse);
+            //TODO: Do we need to add an IsClosed guard here too?
+            Emit(new Br(endBlock));
+            CloseCurrentBlock();
+        }
+        
+        SetCurrentBlock(endBlock);
     }
 
     public void BuildIf(If node)
