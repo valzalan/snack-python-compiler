@@ -93,7 +93,10 @@ public static class RuntimeFunctions
     public static ExternFunction CreateSuper = new("_super_create", 2);
     
     // Functions
-    public static ExternFunction CreateFunction = new("_function_create", 1, true);
+    public static ExternFunction CreateFunction = new("_function_create", 4);
+    
+    // Util
+    public static ExternFunction AllocateArray = new("_allocate_ptr_array", 0, true);
 
     public static List<Label> GetAllLabels()
     {

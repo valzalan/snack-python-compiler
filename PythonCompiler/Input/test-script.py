@@ -1,6 +1,46 @@
 
+print("Default arguments:")
+def defargs(a = 1, b = 2, c = 3):
+    print(a,b,c)
 
-    
+defargs(9)
+
+print("Default arguments with expressions:")
+def def1():
+    return 1
+
+bdef = 2
+
+def defargse(a = def1(), b = bdef, c = (3+5)):
+    print(a,b,c)
+
+defargse()
+
+
+# def func(a, b, /, c, d):
+#     print("func:", a, b, c, d)
+# 
+# 
+# func(1,2,3,4)
+# func(1, 2, d = 4, c = 3)
+
+
+# def argsFunc(a, *args, b):
+#     print(a)
+#     print(args)
+#     
+# argsFunc(1, 2, 2, 3, 4)
+
+
+
+# TODO: !!!
+# for n in range(5):
+#     print(n)
+# 
+# print(n)
+
+
+
 # class A:
 #     def hello(self):
 #         print("A.hello")

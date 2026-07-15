@@ -99,18 +99,18 @@ public class IrBuilder
         Emit(new Store(_env.Name, Registers.RDI));
         
         // Register args
-        for (var i = 1; i < Math.Min(function.Arguments.Count + 1, 6); i++)
+        for (var i = 1; i < Math.Min(function.Arguments.Args.Count + 1, 6); i++)
         {
-            var arg = function.Arguments[i - 1];
+            var arg = function.Arguments.Args[i - 1];
             var symbol = Scope.GetSymbol(arg.Name);
             var argReg = Registers.GetArgRegister(i, AsmType.Pointer);
             Emit(new Store(symbol.Name, argReg));
         }
 
         // Spilled args
-        for (var i = 5; i < function.Arguments.Count; i++)
+        for (var i = 5; i < function.Arguments.Args.Count; i++)
         {
-            var arg = function.Arguments[i];
+            var arg = function.Arguments.Args[i];
             var symbol = Scope.GetSymbol(arg.Name);
             var addr = new MemoryAddress(Registers.RBP, 8, 16 + (i - 5) * 8);
             var argReg = new VirtualRegister();
@@ -131,7 +131,7 @@ public class IrBuilder
         foreach (var symbol in Scope.CellVars)
         {
             var cellReg = new VirtualRegister();
-            if (function.Arguments.Any(arg => arg.Name.Equals(symbol.Name)))
+            if (function.Arguments.Args.Any(arg => arg.Name.Equals(symbol.Name)))
             {
                 // Captured param
                 var valReg = new VirtualRegister();
@@ -227,16 +227,21 @@ public class IrBuilder
         var funcReg = new VirtualRegister();
         Emit(new Address(funcReg, new Label(func.MangledName, true)));
 
-        var varargs = new List<IRegister>();
-        foreach (var free in func.Scope.FreeVars)
-        {
-            var cellReg = new VirtualRegister();
-            Emit(new Load(cellReg, free, free.Type));
-            varargs.Add(cellReg);
-        }
+        var envArgs = LoadSymbols(func.Scope.FreeVars);
 
+        var env = new VirtualRegister();
+        Emit(new Call(RuntimeFunctions.AllocateArray, [], envArgs, env));
+        
+        var defaults = LoadNodes(func.Arguments.Defaults, true);
+        var defaultsReg = new VirtualRegister();
+        // Emit(new Call(RuntimeFunctions.AllocateArray, [], defaults, defaultsReg));
+        Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
+
+        var argCountReg = new VirtualRegister();
+        Emit(new Load(argCountReg, func.Arguments.Args.Count));
+        
         var resultReg = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg], varargs, resultReg));
+        Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, argCountReg], resultReg));
         
         var symbol = Scope.GetSymbol(funcDef.Name);
         EmitStore(symbol, resultReg);
@@ -277,16 +282,28 @@ public class IrBuilder
                     var funcReg = new VirtualRegister();
                     Emit(new Address(funcReg, new Label(methodName, true)));
                     
-                    var varargs = new List<IRegister>();
-                    foreach (var free in method.Scope.FreeVars)
-                    {
-                        var cellReg = new VirtualRegister();
-                        Emit(new Load(cellReg, free, free.Type));
-                        varargs.Add(cellReg);
-                    }
+                    // var varargs = new List<IRegister>();
+                    // foreach (var free in method.Scope.FreeVars)
+                    // {
+                    //     var cellReg = new VirtualRegister();
+                    //     Emit(new Load(cellReg, free, free.Type));
+                    //     varargs.Add(cellReg);
+                    // }
+                    
+                    var envArgs = LoadSymbols(method.Scope.FreeVars);
+
+                    var env = new VirtualRegister();
+                    Emit(new Call(RuntimeFunctions.AllocateArray, [], envArgs, env));
+        
+                    var defaults = LoadNodes(method.Arguments.Defaults, true);
+                    var defaultsReg = new VirtualRegister();
+                    Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
+                    
+                    var argCountReg = new VirtualRegister();
+                    Emit(new Load(argCountReg, method.Arguments.Args.Count));
                     
                     var value = new VirtualRegister();
-                    Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg], varargs, value));
+                    Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, argCountReg], value));
                     Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
                     break;
                 }
@@ -750,36 +767,16 @@ public class IrBuilder
     private IRegister LoadList(List listNode, IRegister? result = null)
     {
         result ??= new VirtualRegister(PyType.List);
-
-        var argRegs = new List<IRegister>();
-
-        for (var i = 0; i < listNode.Elements.Count; i++)
-        {
-            var itemNode = listNode.Elements[i];
-            var reg = LoadNode(itemNode, null, true);
-            argRegs.Add(reg);
-        }
-
+        var argRegs = LoadNodes(listNode.Elements, true);
         Emit(new Call(RuntimeFunctions.CreateList, [], argRegs, result));
-
         return result;
     }
 
     private IRegister LoadTuple(Tuple tupleNode, IRegister? result = null)
     {
         result ??= new VirtualRegister(PyType.Tuple);
-
-        var argRegs = new List<IRegister>();
-
-        for (var i = 0; i < tupleNode.Elements.Count; i++)
-        {
-            var itemNode = tupleNode.Elements[i];
-            var reg = LoadNode(itemNode, null, true);
-            argRegs.Add(reg);
-        }
-
+        var argRegs = LoadNodes(tupleNode.Elements, true);
         Emit(new Call(RuntimeFunctions.CreateTuple, [], argRegs, result));
-
         return result;
     }
 
@@ -807,18 +804,8 @@ public class IrBuilder
     private IRegister LoadSet(Set setNode, IRegister? result = null)
     {
         result ??= new VirtualRegister(PyType.Set);
-
-        var argRegs = new List<IRegister>();
-
-        for (var i = 0; i < setNode.Elements.Count; i++)
-        {
-            var node = setNode.Elements[i];
-            var reg = LoadNode(node, null, true);
-            argRegs.Add(reg);
-        }
-
+        var argRegs = LoadNodes(setNode.Elements, true);
         Emit(new Call(RuntimeFunctions.CreateSet, [], argRegs, result));
-
         return result;
     }
 
@@ -1149,6 +1136,25 @@ public class IrBuilder
         else
         {
             Emit(new Load(result, symbol, symbol.Type));
+        }
+        return result;
+    }
+    
+    //TODO: These might be confusing later, because we are not switching on the symbols's global or isCaptured props here. Maybe remove or IDK.
+    // This is for just emitting regular loads
+    public IRegister LoadSymbol(Symbol symbol, IRegister? result = null)
+    {
+        result ??= new VirtualRegister();
+        Emit(new Load(result, symbol, symbol.Type));
+        return result;
+    }
+
+    public List<IRegister> LoadSymbols(List<Symbol> symbols)
+    {
+        var result = new List<IRegister>();
+        foreach (var symbol in symbols)
+        {
+            result.Add(LoadSymbol(symbol));
         }
         return result;
     }

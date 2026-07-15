@@ -6,5 +6,6 @@ int max(int a, int b);
 int convertToIndex(PyObject* obj, int size);
 unsigned long hash_string(char* str);
 uint64_t hash_numeric(double canonicalValue);
+void** allocate_ptr_array(int count, ...);
 
 #endif //UTIL_H

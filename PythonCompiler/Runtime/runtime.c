@@ -144,11 +144,14 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
 
 // Closure vs native: prepends env for user functions
 PyObject* callFunction(Function* func, int argc, PyObject** argv) {
+    debugPrint("callFunction(func: %p, argc: %d, argv: %p)\n", func, argc, argv);
     if (func->isNative) return call_native(func->ptr, argc, argv);
-    PyObject* bound[argc + 1];
+    PyObject* bound[func->argCount + 1];
     bound[0] = (PyObject*) func->env;
-    for (int i = 0; i < argc; i++) bound[i + 1] = argv[i];
-    return call_native(func->ptr, argc + 1, bound);
+    for (int i = 0; i < func->argCount; i++) {
+        bound[i + 1] = i < argc ? argv[i] : func->defaultArgs->head[i - argc];
+    }
+    return call_native(func->ptr, func->argCount + 1, bound);
 }
 
 // Prepends self, then defer to callFunction.

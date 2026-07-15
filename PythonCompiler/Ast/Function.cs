@@ -4,14 +4,16 @@ namespace PythonCompiler.Ast;
 
 public class Function
 {
-    public Function(Ir.Module module, int id, string definedName, string mangledName, List<Node> body, List<Arg> args, Scope enclosingScope)
+    public Function(Ir.Module module, int id, string definedName, string mangledName, List<Node> body, Arguments arguments, Scope enclosingScope)
     {
         Module = module;
         DefinitionId = id;
         DefinedName = definedName;
         MangledName = mangledName;
         Body = body;
-        Arguments = args;
+        Arguments = arguments;
+        // Arguments = args;
+        // Vararg = vararg;
         Scope = new Scope(enclosingScope);
         
         foreach (var node in Body)
@@ -34,7 +36,9 @@ public class Function
     public Scope Scope;
     public Ir.Module Module;
     public List<Node> Body;
-    public List<Arg> Arguments;
+    public Arguments Arguments;
+    // public List<Arg> Arguments;
+    public Arg Vararg;
     public IrControlFlowGraph Cfg;
 
     public List<Function> NestedFunctions = [];
@@ -44,7 +48,7 @@ public class Function
     private void BuildFunctionDef(FunctionDef funcDef)
     {
         var mangledName = Module.MangleFunctionName(funcDef.Name);
-        var func = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope);
+        var func = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args, Scope);
         
         Module.AllFunctionsAndMethods.Add(func);
         NestedFunctions.Add(func);

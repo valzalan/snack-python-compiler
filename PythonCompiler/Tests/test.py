@@ -595,6 +595,23 @@ def spillArgs(n1, n2, n3, n4, n5, n6, n7, n8, n9):
 
 spillArgs(1, 2, 3, 4, 5, 6, 7, 8, 9)
 
+print("Default arguments:")
+def defargs(a = 1, b = 2, c = 3):
+    print(a,b,c)
+
+defargs(9)
+
+print("Default arguments with expressions:")
+def def1():
+    return 1
+
+bdef = 2
+
+def defargse(a = def1(), b = bdef, c = (3+5)):
+    print(a,b,c)
+
+defargse()
+
 print("----- Lists -----")
 
 arr = [1, 2, 3, 4]

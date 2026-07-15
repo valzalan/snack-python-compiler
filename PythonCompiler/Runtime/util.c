@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <stdarg.h>
 #include "util.h"
 #include "extern.h"
 #include "object.h"
@@ -48,4 +49,15 @@ uint64_t hash_numeric(double canonicalValue) {
     uint64_t bits;
     memcpy(&bits, &canonicalValue, sizeof(uint64_t));
     return bits;
+}
+
+void** allocate_ptr_array(int count, ...) {
+    void** arr = malloc(count * sizeof(void*));
+    va_list args;
+    va_start(args, count);
+    for(int i = 0; i < count; i++) {
+        arr[i] = va_arg(args, void*);
+    }
+    va_end(args);
+    return arr;
 }

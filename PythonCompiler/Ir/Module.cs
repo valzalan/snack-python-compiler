@@ -38,7 +38,7 @@ public class Module
     private void BuildFunctionDef(FunctionDef funcDef)
     {
         var mangledName = MangleFunctionName(funcDef.Name);
-        var func = new Function(this, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, Scope);
+        var func = new Function(this, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args, Scope);
         
         AllFunctionsAndMethods.Add(func);
         Functions.Add(func);

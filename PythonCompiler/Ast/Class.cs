@@ -35,6 +35,7 @@ public class Class
     public Scope EnclosingScope;
     
     public List<Node> Body;
+    //TODO: This is unused currently?
     public List<Class> Bases = [];
     
     //TODO:?
@@ -48,7 +49,7 @@ public class Class
         var mangledName = $"{MangledName}_{funcDef.Name}";
         MethodNames.Add(funcDef.Name, mangledName);
         
-        var method = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args.Args, EnclosingScope);
+        var method = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args, EnclosingScope);
         Module.AllFunctionsAndMethods.Add(method);
         Methods.Add(funcDef.Id, method);
         //TODO: Does this cause any problems?
