@@ -143,50 +143,76 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
 }
 
 // Closure vs native: prepends env for user functions
-PyObject* callFunction(Function* func, int argc, PyObject** argv) {
-    debugPrint("callFunction(func: %p, argc: %d, argv: %p)\n", func, argc, argv);
+PyObject* callFunction(Function* func, int argc, PyObject** argv, PyDict* kwargs) {
+    debugPrint("callFunction(func: %p, argc: %d, argv: %p, kwargs: %p)\n", func, argc, argv, kwargs);
+
     if (func->isNative) return call_native(func->ptr, argc, argv);
-    PyObject* bound[func->argCount + 1];
+
+    int argCount = func->parameters->size;
+
+    PyObject* bound[argCount + 1];
     bound[0] = (PyObject*) func->env;
-    for (int i = 0; i < func->argCount; i++) {
-        bound[i + 1] = i < argc ? argv[i] : func->defaultArgs->head[i - argc];
+
+    for (int i = 0; i < argCount; i++) bound[i + 1] = 0;
+
+    // Positional args
+    for (int i = 0; i < argc; i++) bound[i + 1] = argv[i];
+
+    // Keyword args
+    for (int i = 0; i < kwargs->size; i++)
+    {
+        int index = list_getIndex(func->parameters, kwargs->keys[i]);
+        if (bound[index + 1] != 0)
+        {
+            printf("TypeError: TBD EXACT ERROR STRING\n");
+            panic();
+        }
+        bound[index + 1] = kwargs->values[i];
     }
-    return call_native(func->ptr, func->argCount + 1, bound);
+
+    // Default args
+    for (int i = func->defaultArgs->size - 1; i >= 0; i--)
+    {
+        int slot = 1 + argCount - func->defaultArgs->size + i;
+        if (bound[slot] == 0)
+        {
+            bound[slot] = func->defaultArgs->head[i];
+        }
+    }
+
+    return call_native(func->ptr, argCount + 1, bound);
 }
 
 // Prepends self, then defer to callFunction.
-PyObject* callBound(Function* func, PyObject* self, int argc, PyObject** argv) {
+PyObject* callBound(Function* func, PyObject* self, int argc, PyObject** argv, PyDict* kwargs) {
+    debugPrint("callBound(func: %p, self: %p, argc: %d, argv: %p, kwargs: %p)\n", func, self, argc, argv, kwargs);
     PyObject* bound[argc + 1];
     bound[0] = self;
     for (int i = 0; i < argc; i++) bound[i + 1] = argv[i];
-    return callFunction(func, argc + 1, bound);
+    return callFunction(func, argc + 1, bound, kwargs);
 }
 
-PyObject* instantiate(Class* cls, int argc, PyObject** argv) {
+PyObject* instantiate(Class* cls, int argc, PyObject** argv, PyDict* kwargs) {
+    debugPrint("instantiate(cls: %p, argc: %d, argv: %p, kwargs: %p)\n", cls, argc, argv, kwargs);
     Instance* inst = instance_create(cls);
     //TODO: Use string key only dict for attributes?
     // Yes, but ALSO, just store the init func ptr on class struct and check that?
     PyObject* init = class_getAttributeOrNull(cls, pyObject_create_string("__init__"));
-    if (init) callBound((Function*) init, (PyObject*) inst, argc, argv);
+    if (init) callBound((Function*) init, (PyObject*) inst, argc, argv, kwargs);
     return (PyObject*) inst;
 }
 
-PyObject* callPyObject(PyObject* callable, int argc, ...) {
-    debugPrint("callPyObject(callable: %p, argc: %d)\n", callable, argc);
-    va_list args;
-    va_start(args, argc);
-    PyObject* argv[argc];
-    for (int i = 0; i < argc; i++) argv[i] = va_arg(args, PyObject*);
-    va_end(args);
+PyObject* callPyObject(PyObject* callable, int argc, PyObject** argv, PyDict* kwargs) {
+    debugPrint("callPyObject(callable: %p, argc: %d, argv: %p, kwargs: %p)\n", callable, argc, argv, kwargs);
 
     switch (callable->type) {
         case FUNCTION:
-            return callFunction((Function*) callable, argc, argv);
+            return callFunction((Function*) callable, argc, argv, kwargs);
         case METHOD:
             Method* method = (Method*) callable;
-            return callBound(method->func, method->self, argc, argv);
+            return callBound(method->func, method->self, argc, argv, kwargs);
         case CLASS:
-            return instantiate((Class*) callable, argc, argv);
+            return instantiate((Class*) callable, argc, argv, kwargs);
         default:
             printf("RUNTIME ERROR: Object type is not callable!\n");
             panic();

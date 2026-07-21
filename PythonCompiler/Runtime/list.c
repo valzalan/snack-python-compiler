@@ -71,6 +71,16 @@ PyObject* list_next(Iterator* iterator) {
     return NULL;
 }
 
+int list_getIndex(PyList* list, PyObject* obj)
+{
+    debugPrint("list_getIndex(list: %p, obj: %p)\n", list, obj);
+    for(int i = 0; i < list->size; i++)
+    {
+        if (pyObject_cmp(EQ, list->head[i], obj)) return i;
+    }
+    return -1;
+}
+
 void list_print(PyList* list) {
     printf("[");
     for(int i = 0; i < list->size; i++) {

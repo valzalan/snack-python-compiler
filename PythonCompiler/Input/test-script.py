@@ -1,20 +1,17 @@
 
-print("Default arguments:")
-def defargs(a = 1, b = 2, c = 3):
-    print(a,b,c)
+def func1(n1, n2, n3):
+    return n1 + n2 + n3
 
-defargs(9)
+print("simple function:")
+print(func1(1, 2, 3))
 
-print("Default arguments with expressions:")
-def def1():
-    return 1
 
-bdef = 2
-
-def defargse(a = def1(), b = bdef, c = (3+5)):
-    print(a,b,c)
-
-defargse()
+# def func(a, b):
+#     print(a,b)
+# 
+# x = func
+# 
+# x(b = 8, a = 7)
 
 
 # def func(a, b, /, c, d):

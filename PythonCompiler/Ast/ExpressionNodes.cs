@@ -153,13 +153,25 @@ public class Call : Node
     {
         Func = pyObject.GetAttr("func").ToNode();
         Args = pyObject.GetAttr("args").ToNodeList();
-        Keywords = pyObject.GetAttr("keywords").ToNodeList();
+        Keywords = pyObject.GetAttr("keywords").ToNodeList<Keyword>();
     }
     
     // NOTE: 'Name' or 'Attribute'
     public Node Func;
     public List<Node> Args;
-    public List<Node> Keywords;
+    public List<Keyword> Keywords;
+}
+
+public class Keyword : Node
+{
+    public Keyword(PyObject pyObject)
+    {
+        Name = pyObject.GetAttr("arg").ToNode().ToString();
+        Value = pyObject.GetAttr("value").ToNode();
+    }
+    
+    public string Name;
+    public Node Value;
 }
 
 public class IfExp : Node

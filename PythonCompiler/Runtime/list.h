@@ -20,6 +20,7 @@ PyObject* list_getItem(PyList* list, PyObject* index);
 void list_setItem(PyList* list, PyObject* index, PyObject* item);
 bool list_contains(PyList* list, PyObject* obj);
 PyObject* list_next(Iterator* iterator);
+int list_getIndex(PyList* list, PyObject* obj);
 void list_print(PyList* list);
 
 #endif //LIST_H

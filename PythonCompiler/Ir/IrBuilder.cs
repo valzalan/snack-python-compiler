@@ -234,14 +234,14 @@ public class IrBuilder
         
         var defaults = LoadNodes(func.Arguments.Defaults, true);
         var defaultsReg = new VirtualRegister();
-        // Emit(new Call(RuntimeFunctions.AllocateArray, [], defaults, defaultsReg));
         Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
 
-        var argCountReg = new VirtualRegister();
-        Emit(new Load(argCountReg, func.Arguments.Args.Count));
+        var parameters = LoadStrings(func.Arguments.Args.Select(arg => arg.Name), true);
+        var paramsReg = new VirtualRegister();
+        Emit(new Call(RuntimeFunctions.CreateList, [], parameters, paramsReg));
         
         var resultReg = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, argCountReg], resultReg));
+        Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg], resultReg));
         
         var symbol = Scope.GetSymbol(funcDef.Name);
         EmitStore(symbol, resultReg);
@@ -282,28 +282,21 @@ public class IrBuilder
                     var funcReg = new VirtualRegister();
                     Emit(new Address(funcReg, new Label(methodName, true)));
                     
-                    // var varargs = new List<IRegister>();
-                    // foreach (var free in method.Scope.FreeVars)
-                    // {
-                    //     var cellReg = new VirtualRegister();
-                    //     Emit(new Load(cellReg, free, free.Type));
-                    //     varargs.Add(cellReg);
-                    // }
-                    
                     var envArgs = LoadSymbols(method.Scope.FreeVars);
 
                     var env = new VirtualRegister();
                     Emit(new Call(RuntimeFunctions.AllocateArray, [], envArgs, env));
-        
+                    
                     var defaults = LoadNodes(method.Arguments.Defaults, true);
                     var defaultsReg = new VirtualRegister();
                     Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
-                    
-                    var argCountReg = new VirtualRegister();
-                    Emit(new Load(argCountReg, method.Arguments.Args.Count));
+
+                    var parameters = LoadStrings(method.Arguments.Args.Select(arg => arg.Name), true);
+                    var paramsReg = new VirtualRegister();
+                    Emit(new Call(RuntimeFunctions.CreateList, [], parameters, paramsReg));
                     
                     var value = new VirtualRegister();
-                    Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, argCountReg], value));
+                    Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg], value));
                     Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
                     break;
                 }
@@ -629,25 +622,65 @@ public class IrBuilder
         }
         return result;
     }
+    
+    private IRegister LoadString(string value, bool boxValue)
+    {
+        var reg = new VirtualRegister();
+        Emit(boxValue ? new Box(reg, value, PyType.String) : new Load(reg, value));
+        return reg;
+    }
+    
+    private List<IRegister> LoadStrings(IEnumerable<string> values, bool boxValues)
+    {
+        var result = new List<IRegister>();
+        foreach (var value in values)
+        {
+            result.Add(LoadString(value, boxValues));
+        }
+        return result;
+    }
 
     public IRegister BuildCall(Ast.Call callNode, IRegister? result = null)
     {
         result ??= new VirtualRegister();
 
-        var args = LoadNodes(callNode.Args, true);
+        var argc = new VirtualRegister();
+        Emit(new Load(argc, callNode.Args.Count));
+
+        var args = new VirtualRegister();
+        Emit(new Call(RuntimeFunctions.CreateList, [], LoadNodes(callNode.Args, true), args));
+        
+        var dictRegs = new List<IRegister>();
+        foreach (var keyword in callNode.Keywords)
+        {
+            dictRegs.Add(LoadString(keyword.Name, true));
+            dictRegs.Add(LoadNode(keyword.Value, null, true));
+        }
+
+        var kwargs = new VirtualRegister();
+        Emit(new Call(RuntimeFunctions.CreateDict, [], dictRegs, kwargs));
         
         if (callNode.Func is Name name)
         {
             if (Scope.HasSymbol(name.Id))
             {
                 var callable = LoadVariable(name.Id);
-                Emit(new Call(RuntimeFunctions.Call, [callable], args, result));
+                Emit(new Call(RuntimeFunctions.Call, [callable, argc, args, kwargs], result));
             }
             else if (RuntimeFunctions.Builtins.TryGetValue(name.Id, out var builtin))
             {
-                var fixedArgs = args.Take(builtin.ArgCount).ToList();
-                var varargs   = args.Skip(builtin.ArgCount).ToList();
-                Emit(new Call(builtin, fixedArgs, varargs, result));
+                //TODO: Builtin kwargs support
+                var builtinArgs = LoadNodes(callNode.Args, true);
+                if (builtin.IsVariadic)
+                {
+                    var fixedArgs = builtinArgs.Take(builtin.ArgCount).ToList();
+                    var varargs   = builtinArgs.Skip(builtin.ArgCount).ToList();
+                    Emit(new Call(builtin, fixedArgs, varargs, result));
+                }
+                else
+                {
+                    Emit(new Call(builtin, builtinArgs, result));
+                }
             }
             else
             {
@@ -664,13 +697,13 @@ public class IrBuilder
             var attrName = LoadNode(attr.Attr, null, true);
             var method = new VirtualRegister();
             Emit(new Call(RuntimeFunctions.GetAttribute, [instance, attrName], method));
-            Emit(new Call(RuntimeFunctions.Call, [method], args, result));
+            Emit(new Call(RuntimeFunctions.Call, [method, argc, args, kwargs], result));
         }
         else
         {
             //TODO: This can't happen?
             var callable = LoadNode(callNode.Func);
-            Emit(new Call(RuntimeFunctions.Call, [callable], args, result));
+            Emit(new Call(RuntimeFunctions.Call, [callable, argc, args, kwargs], result));
         }
 
         return result;
@@ -788,12 +821,8 @@ public class IrBuilder
 
         for (var i = 0; i < dictNode.Keys.Count; i++)
         {
-            var keyNode = dictNode.Keys[i];
-            var keyReg = LoadNode(keyNode, null, true);
-            argRegs.Add(keyReg);
-            var valueNode = dictNode.Values[i];
-            var valueReg = LoadNode(valueNode, null, true);
-            argRegs.Add(valueReg);
+            argRegs.Add(LoadNode(dictNode.Keys[i], null, true));
+            argRegs.Add(LoadNode(dictNode.Values[i], null, true));
         }
 
         Emit(new Call(RuntimeFunctions.CreateDict, [], argRegs, result));

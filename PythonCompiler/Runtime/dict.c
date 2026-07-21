@@ -33,7 +33,7 @@ PyObject* dict_next(Iterator* iterator) {
     return NULL;
 }
 
-int getKeyIndex(PyDict* dict, PyObject* key) {
+int dict_getKeyIndex(PyDict* dict, PyObject* key) {
     debugPrint("getKeyIndex(dict: %p, key: %p)\n", dict, key);
     for (int i = 0; i < dict->size; i++) {
         if (pyObject_hash(dict->keys[i]) == pyObject_hash(key)) {
@@ -45,7 +45,7 @@ int getKeyIndex(PyDict* dict, PyObject* key) {
 
 PyObject* dict_getItem(PyDict* dict, PyObject* key, bool throwError) {
     debugPrint("dict_getItem(dict: %p, key: %p)\n", dict, key);
-    int index = getKeyIndex(dict, key);
+    int index = dict_getKeyIndex(dict, key);
     if (index != -1) {
         return dict->values[index];
     }
@@ -60,7 +60,7 @@ PyObject* dict_getItem(PyDict* dict, PyObject* key, bool throwError) {
 
 void dict_setItem(PyDict* dict, PyObject* key, PyObject* value) {
     debugPrint("dict_setItem(dict: %p, key: %p, value: %p)\n", dict, key, value);
-    int index = getKeyIndex(dict, key);
+    int index = dict_getKeyIndex(dict, key);
     if (index != -1) {
         dict->values[index] = value;
     }

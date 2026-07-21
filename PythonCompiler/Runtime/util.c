@@ -11,6 +11,10 @@ int max(int a, int b) {
     return a > b ? a : b;
 }
 
+int min(int a, int b) {
+    return a < b ? a : b;
+}
+
 int convertToIndex(PyObject* obj, int size) {
     debugPrint("convertToIndex(obj: %p, size: %d)\n", obj, size)
     if (obj->type != INT) {

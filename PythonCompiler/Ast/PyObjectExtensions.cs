@@ -187,6 +187,8 @@ public static class PyObjectExtensions
                 return new Arguments(pyObject);
             case "arg":
                 return new Arg(pyObject);
+            case "keyword":
+                return new Keyword(pyObject);
             case "ClassDef":
                 return new ClassDef(pyObject);
 

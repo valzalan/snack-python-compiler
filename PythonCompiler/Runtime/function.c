@@ -4,15 +4,16 @@
 #include "runtime.h"
 #include "function.h"
 
-Function* function_create(void* ptr, Cell** env, PyList* defaultArgs, int argCount) {
-    debugPrint("function_create(ptr: %p, env: %p, defaultArgs: %p, argCount: %d)\n", ptr, env, defaultArgs, argCount);
+Function* function_create(void* ptr, Cell** env, PyList* defaultArgs, PyList* parameters) {
+    debugPrint("function_create(ptr: %p, env: %p, defaultArgs: %p, parameters: %p)\n", ptr, env, defaultArgs, parameters);
 
-    Function* function = calloc(1, sizeof(Function));
+    Function* function = malloc(sizeof(Function));
     function->base.type = FUNCTION;
     function->ptr = ptr;
+    function->isNative = false;
     function->env = env;
     function->defaultArgs = defaultArgs;
-    function->argCount = argCount;
+    function->parameters = parameters;
 
     debugPrint("function: %p\n", function);
     return function;
