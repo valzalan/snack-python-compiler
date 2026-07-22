@@ -648,7 +648,7 @@ public class IrBuilder
         Emit(new Load(argc, callNode.Args.Count));
 
         var args = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.CreateList, [], LoadNodes(callNode.Args, true), args));
+        Emit(new Call(RuntimeFunctions.AllocateArray, [], LoadNodes(callNode.Args, true), args));
         
         var dictRegs = new List<IRegister>();
         foreach (var keyword in callNode.Keywords)

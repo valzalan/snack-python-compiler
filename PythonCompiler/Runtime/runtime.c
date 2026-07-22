@@ -143,10 +143,10 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
 }
 
 // Closure vs native: prepends env for user functions
-PyObject* callFunction(Function* func, int argc, PyObject** argv, PyDict* kwargs) {
-    debugPrint("callFunction(func: %p, argc: %d, argv: %p, kwargs: %p)\n", func, argc, argv, kwargs);
+PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs) {
+    debugPrint("callFunction(func: %p, argc: %d, args: %p, kwargs: %p)\n", func, argc, args, kwargs);
 
-    if (func->isNative) return call_native(func->ptr, argc, argv);
+    if (func->isNative) return call_native(func->ptr, argc, args);
 
     int argCount = func->parameters->size;
 
@@ -156,7 +156,7 @@ PyObject* callFunction(Function* func, int argc, PyObject** argv, PyDict* kwargs
     for (int i = 0; i < argCount; i++) bound[i + 1] = 0;
 
     // Positional args
-    for (int i = 0; i < argc; i++) bound[i + 1] = argv[i];
+    for (int i = 0; i < argc; i++) bound[i + 1] = args[i];
 
     // Keyword args
     for (int i = 0; i < kwargs->size; i++)
@@ -184,35 +184,35 @@ PyObject* callFunction(Function* func, int argc, PyObject** argv, PyDict* kwargs
 }
 
 // Prepends self, then defer to callFunction.
-PyObject* callBound(Function* func, PyObject* self, int argc, PyObject** argv, PyDict* kwargs) {
-    debugPrint("callBound(func: %p, self: %p, argc: %d, argv: %p, kwargs: %p)\n", func, self, argc, argv, kwargs);
+PyObject* callBound(Function* func, PyObject* self, int argc, PyObject** args, PyDict* kwargs) {
+    debugPrint("callBound(func: %p, self: %p, argc: %d, argv: %p, kwargs: %p)\n", func, self, argc, args, kwargs);
     PyObject* bound[argc + 1];
     bound[0] = self;
-    for (int i = 0; i < argc; i++) bound[i + 1] = argv[i];
+    for (int i = 0; i < argc; i++) bound[i + 1] = args[i];
     return callFunction(func, argc + 1, bound, kwargs);
 }
 
-PyObject* instantiate(Class* cls, int argc, PyObject** argv, PyDict* kwargs) {
-    debugPrint("instantiate(cls: %p, argc: %d, argv: %p, kwargs: %p)\n", cls, argc, argv, kwargs);
+PyObject* instantiate(Class* cls, int argc, PyObject** args, PyDict* kwargs) {
+    debugPrint("instantiate(cls: %p, argc: %d, argv: %p, kwargs: %p)\n", cls, argc, args, kwargs);
     Instance* inst = instance_create(cls);
     //TODO: Use string key only dict for attributes?
     // Yes, but ALSO, just store the init func ptr on class struct and check that?
     PyObject* init = class_getAttributeOrNull(cls, pyObject_create_string("__init__"));
-    if (init) callBound((Function*) init, (PyObject*) inst, argc, argv, kwargs);
+    if (init) callBound((Function*) init, (PyObject*) inst, argc, args, kwargs);
     return (PyObject*) inst;
 }
 
-PyObject* callPyObject(PyObject* callable, int argc, PyObject** argv, PyDict* kwargs) {
-    debugPrint("callPyObject(callable: %p, argc: %d, argv: %p, kwargs: %p)\n", callable, argc, argv, kwargs);
+PyObject* callPyObject(PyObject* callable, int argc, PyObject** args, PyDict* kwargs) {
+    debugPrint("callPyObject(callable: %p, argc: %d, args: %p, kwargs: %p)\n", callable, argc, args, kwargs);
 
     switch (callable->type) {
         case FUNCTION:
-            return callFunction((Function*) callable, argc, argv, kwargs);
+            return callFunction((Function*) callable, argc, args, kwargs);
         case METHOD:
             Method* method = (Method*) callable;
-            return callBound(method->func, method->self, argc, argv, kwargs);
+            return callBound(method->func, method->self, argc, args, kwargs);
         case CLASS:
-            return instantiate((Class*) callable, argc, argv, kwargs);
+            return instantiate((Class*) callable, argc, args, kwargs);
         default:
             printf("RUNTIME ERROR: Object type is not callable!\n");
             panic();
