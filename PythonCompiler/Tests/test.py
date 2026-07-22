@@ -612,6 +612,14 @@ def defargse(a = def1(), b = bdef, c = (3+5)):
 
 defargse()
 
+print("Keyword arguments:")
+def keywords(a, b):
+    print(a, b)
+
+xk = keywords
+
+xk(b = 8, a = 7)
+
 print("----- Lists -----")
 
 arr = [1, 2, 3, 4]

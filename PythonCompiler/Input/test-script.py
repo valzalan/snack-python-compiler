@@ -1,17 +1,10 @@
 
-def func1(n1, n2, n3):
-    return n1 + n2 + n3
+def func(a, b):
+    print(a, b)
 
-print("simple function:")
-print(func1(1, 2, 3))
+x = func
 
-
-# def func(a, b):
-#     print(a,b)
-# 
-# x = func
-# 
-# x(b = 8, a = 7)
+x(b = 8, a = 7)
 
 
 # def func(a, b, /, c, d):

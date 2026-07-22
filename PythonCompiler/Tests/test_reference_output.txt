@@ -259,6 +259,8 @@ Default arguments:
 9 2 3
 Default arguments with expressions:
 1 2 8
+Keyword arguments:
+7 8
 ----- Lists -----
 1
 2
