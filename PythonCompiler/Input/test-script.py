@@ -1,10 +1,7 @@
-def keywords(a, b):
-    print(a, b)
+def func(a,b,c):
+    print(a,b,c)
 
-xk = keywords
-
-xk(b = 8, a = 7)
-
+func(1,2, a = 9)
 
 # def func1(**kwargs):
 #     print(kwargs)

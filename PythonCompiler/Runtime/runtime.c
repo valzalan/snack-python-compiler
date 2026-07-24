@@ -158,9 +158,6 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
     PyObject* bound[slotCount + 1];
     bound[0] = (PyObject*) func->env;
 
-    //TODO: EMIT ERROR FOR: If the slot is already filled, a TypeError exception is raised.
-    //(https://docs.python.org/3/reference/expressions.html#calls:~:text=If%20the%20slot%20is%20already%20filled%2C%20a%20TypeError%20exception%20is%20raised.)
-
     for (int i = 0; i < slotCount; i++) bound[i + 1] = 0;
 
     // Positional args
@@ -196,7 +193,8 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
         }
         else if (bound[index + 1] != 0)
         {
-            printf("TypeError: TBD EXACT ERROR STRING\n");
+            //(https://docs.python.org/3/reference/expressions.html#calls:~:text=If%20the%20slot%20is%20already%20filled%2C%20a%20TypeError%20exception%20is%20raised.)
+            printf("TypeError: <TODO: name> got multiple values for argument '%s'\n", func->fixedParameters->head[index]->stringValue);
             panic();
         }
         else
