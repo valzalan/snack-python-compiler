@@ -620,6 +620,19 @@ xk = keywords
 
 xk(b = 8, a = 7)
 
+print("*args:")
+def argsfunc(*args):
+    print(args)
+
+argsfunc(5,6,7,8)
+
+print("positional + *args:")
+def posandargs(a, b, *args):
+    print(a, b)
+    print(args)
+
+posandargs(15,16,17,18)
+
 print("----- Lists -----")
 
 arr = [1, 2, 3, 4]

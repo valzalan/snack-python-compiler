@@ -261,6 +261,11 @@ Default arguments with expressions:
 1 2 8
 Keyword arguments:
 7 8
+*args:
+(5, 6, 7, 8)
+positional + *args:
+15 16
+(17, 18)
 ----- Lists -----
 1
 2

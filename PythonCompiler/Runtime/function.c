@@ -4,7 +4,7 @@
 #include "runtime.h"
 #include "function.h"
 
-Function* function_create(void* ptr, Cell** env, PyList* defaultArgs, PyList* parameters) {
+Function* function_create(void* ptr, Cell** env, PyList* defaultArgs, PyList* parameters, char* vararg) {
     debugPrint("function_create(ptr: %p, env: %p, defaultArgs: %p, parameters: %p)\n", ptr, env, defaultArgs, parameters);
 
     Function* function = malloc(sizeof(Function));
@@ -13,7 +13,8 @@ Function* function_create(void* ptr, Cell** env, PyList* defaultArgs, PyList* pa
     function->isNative = false;
     function->env = env;
     function->defaultArgs = defaultArgs;
-    function->parameters = parameters;
+    function->fixedParameters = parameters;
+    function->vararg = vararg;
 
     debugPrint("function: %p\n", function);
     return function;

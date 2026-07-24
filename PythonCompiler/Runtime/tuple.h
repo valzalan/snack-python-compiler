@@ -12,6 +12,7 @@ typedef struct PyTuple {
 } PyTuple;
 
 PyTuple* tuple_create(int size, ...);
+PyTuple* tuple_createFromArray(int size, PyObject** items);
 void tuple_append(PyTuple* tuple, PyObject* item);
 PyObject* tuple_getItem(PyTuple* tuple, PyObject* indexObj);
 PyObject* tuple_next(Iterator* iterator);

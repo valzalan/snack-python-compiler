@@ -93,7 +93,7 @@ public static class RuntimeFunctions
     public static ExternFunction CreateSuper = new("_super_create", 2);
     
     // Functions
-    public static ExternFunction CreateFunction = new("_function_create", 4);
+    public static ExternFunction CreateFunction = new("_function_create", 5);
     
     // Util
     public static ExternFunction AllocateArray = new("_allocate_ptr_array", 0, true);

@@ -21,6 +21,18 @@ PyTuple* tuple_create(int size, ...) {
     return tuple;
 }
 
+PyTuple* tuple_createFromArray(int size, PyObject** items) {
+    PyTuple* tuple = malloc(sizeof(PyTuple));
+    tuple->base.base.type = TUPLE;
+    tuple->size = size;
+    tuple->base.next = tuple_next;
+    tuple->head = malloc(sizeof(PyObject*) * size);
+    for (int i = 0; i < size; i++) {
+        tuple->head[i] = items[i];
+    }
+    return tuple;
+}
+
 void tuple_append(PyTuple* tuple, PyObject* item) {
     tuple->head = realloc(tuple->head, (tuple->size + 1) * sizeof(PyObject*));
     tuple->size++;

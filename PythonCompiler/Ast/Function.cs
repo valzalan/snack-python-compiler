@@ -12,8 +12,16 @@ public class Function
         MangledName = mangledName;
         Body = body;
         Arguments = arguments;
-        // Arguments = args;
-        // Vararg = vararg;
+        
+        foreach (var arg in arguments.Args)
+        {
+            ParameterNames.Add(arg.Name);
+        }
+        if (arguments.VarArg is Arg vararg)
+        {
+           ParameterNames.Add(vararg.Name);
+        }
+        
         Scope = new Scope(enclosingScope);
         
         foreach (var node in Body)
@@ -37,8 +45,10 @@ public class Function
     public Ir.Module Module;
     public List<Node> Body;
     public Arguments Arguments;
-    // public List<Arg> Arguments;
-    public Arg Vararg;
+
+    public int ParameterCount => ParameterNames.Count;
+    public List<string> ParameterNames = [];
+    
     public IrControlFlowGraph Cfg;
 
     public List<Function> NestedFunctions = [];

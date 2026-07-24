@@ -1,10 +1,12 @@
 
-def func(a, b):
+# def func1():
+#     print("hi")
+#     
+def func(a, b, *args):
     print(a, b)
+    print(args)
 
-x = func
-
-x(b = 8, a = 7)
+func(15,16,17,18)
 
 
 # def func(a, b, /, c, d):

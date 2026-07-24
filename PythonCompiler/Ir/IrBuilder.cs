@@ -99,19 +99,20 @@ public class IrBuilder
         Emit(new Store(_env.Name, Registers.RDI));
         
         // Register args
-        for (var i = 1; i < Math.Min(function.Arguments.Args.Count + 1, 6); i++)
+        // NOTE: First actual arg is env, start with 1
+        for (var i = 1; i < Math.Min(function.ParameterCount + 1, 6); i++)
         {
-            var arg = function.Arguments.Args[i - 1];
-            var symbol = Scope.GetSymbol(arg.Name);
+            var argName = function.ParameterNames[i - 1];
+            var symbol = Scope.GetSymbol(argName);
             var argReg = Registers.GetArgRegister(i, AsmType.Pointer);
             Emit(new Store(symbol.Name, argReg));
         }
 
         // Spilled args
-        for (var i = 5; i < function.Arguments.Args.Count; i++)
+        for (var i = 5; i < function.ParameterCount; i++)
         {
-            var arg = function.Arguments.Args[i];
-            var symbol = Scope.GetSymbol(arg.Name);
+            var argName = function.ParameterNames[i];
+            var symbol = Scope.GetSymbol(argName);
             var addr = new MemoryAddress(Registers.RBP, 8, 16 + (i - 5) * 8);
             var argReg = new VirtualRegister();
             Emit(new Load(argReg, addr, symbol.Type));
@@ -131,7 +132,7 @@ public class IrBuilder
         foreach (var symbol in Scope.CellVars)
         {
             var cellReg = new VirtualRegister();
-            if (function.Arguments.Args.Any(arg => arg.Name.Equals(symbol.Name)))
+            if (function.ParameterNames.Any(name => name.Equals(symbol.Name)))
             {
                 // Captured param
                 var valReg = new VirtualRegister();
@@ -239,9 +240,19 @@ public class IrBuilder
         var parameters = LoadStrings(func.Arguments.Args.Select(arg => arg.Name), true);
         var paramsReg = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.CreateList, [], parameters, paramsReg));
+
+        var varargReg = new VirtualRegister();
+        if (func.Arguments.VarArg is Arg vararg)
+        {
+            Emit(new Load(varargReg, vararg.Name));
+        }
+        else
+        {
+            Emit(new Load(varargReg, 0));
+        }
         
         var resultReg = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg], resultReg));
+        Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg, varargReg], resultReg));
         
         var symbol = Scope.GetSymbol(funcDef.Name);
         EmitStore(symbol, resultReg);

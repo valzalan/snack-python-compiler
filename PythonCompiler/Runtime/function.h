@@ -10,10 +10,11 @@ typedef struct Function {
     bool isNative;
     Cell** env;
     PyList* defaultArgs;
-    PyList* parameters;
+    PyList* fixedParameters;
+    char* vararg;
 } Function;
 
-Function* function_create(void* ptr, Cell** env, PyList* defaultArgs, PyList* parameters);
+Function* function_create(void* ptr, Cell** env, PyList* defaultArgs, PyList* parameters, char* vararg);
 Function* function_create_native(void* ptr);
 
 #endif //FUNCTION_H

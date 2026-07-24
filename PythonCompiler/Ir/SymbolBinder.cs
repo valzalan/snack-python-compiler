@@ -40,9 +40,9 @@ public class SymbolBinder : AstVisitor
     {
         _scope = function.Scope;
 
-        foreach (var arg in function.Arguments.Args)
+        foreach (var paramName in function.ParameterNames)
         {
-            _scope.GetOrCreate(arg.Name);
+            _scope.GetOrCreate(paramName);
         }
 
         VisitNodes(function.Body);

@@ -14,6 +14,7 @@
 #include "set.h"
 #include "super.h"
 #include "tuple.h"
+#include "util.h"
 
 //TODO: Was objectMap actually the globals dict all along? i think so, just with ids instead of names
 // Also this is not used currently.
@@ -148,20 +149,34 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
 
     if (func->isNative) return call_native(func->ptr, argc, args);
 
-    int argCount = func->parameters->size;
+    // Fixed parameters
+    int fixedCount = func->fixedParameters->size;
+    bool hasVararg = func->vararg != NULL;
+    int slotCount  = fixedCount + (hasVararg ? 1 : 0);
 
-    PyObject* bound[argCount + 1];
+    PyObject* bound[slotCount + 1];
     bound[0] = (PyObject*) func->env;
 
-    for (int i = 0; i < argCount; i++) bound[i + 1] = 0;
+    //TODO: EMIT ERROR FOR: If the slot is already filled, a TypeError exception is raised.
+    //(https://docs.python.org/3/reference/expressions.html#calls:~:text=If%20the%20slot%20is%20already%20filled%2C%20a%20TypeError%20exception%20is%20raised.)
+
+    for (int i = 0; i < slotCount; i++) bound[i + 1] = 0;
 
     // Positional args
-    for (int i = 0; i < argc; i++) bound[i + 1] = args[i];
+    for (int i = 0; i < min(fixedCount, argc); i++) bound[i + 1] = args[i];
+
+    if (hasVararg)
+    {
+        int extra = argc > fixedCount ? argc - fixedCount : 0;
+        PyObject* varargs[extra];
+        for (int i = 0; i < extra; i++) varargs[i] = args[fixedCount + i];
+        bound[fixedCount + 1] = (PyObject*) tuple_createFromArray(extra, varargs);
+    }
 
     // Keyword args
     for (int i = 0; i < kwargs->size; i++)
     {
-        int index = list_getIndex(func->parameters, kwargs->keys[i]);
+        int index = list_getIndex(func->fixedParameters, kwargs->keys[i]);
         if (bound[index + 1] != 0)
         {
             printf("TypeError: TBD EXACT ERROR STRING\n");
@@ -173,14 +188,17 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
     // Default args
     for (int i = func->defaultArgs->size - 1; i >= 0; i--)
     {
-        int slot = 1 + argCount - func->defaultArgs->size + i;
+        int slot = 1 + fixedCount - func->defaultArgs->size + i;
         if (bound[slot] == 0)
         {
             bound[slot] = func->defaultArgs->head[i];
         }
     }
 
-    return call_native(func->ptr, argCount + 1, bound);
+    // TODO: Emit error:
+    // https://docs.python.org/3/reference/expressions.html#calls:~:text=If%20there%20are%20any%20unfilled%20slots%20for%20which%20no%20default%20value%20is%20specified%2C%20a%20TypeError%20exception%20is%20raised.
+
+    return call_native(func->ptr, slotCount + 1, bound);
 }
 
 // Prepends self, then defer to callFunction.
