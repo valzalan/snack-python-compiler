@@ -18,8 +18,14 @@ public class Function
             ParameterNames.Add(arg.Name);
         }
         if (arguments.VarArg is Arg vararg)
+        { 
+            ParameterNames.Add(vararg.Name);
+            VarargName = vararg.Name;
+        }
+        if (arguments.KwArg is Arg kwarg)
         {
-           ParameterNames.Add(vararg.Name);
+            ParameterNames.Add(kwarg.Name);
+            KwargName = kwarg.Name;
         }
         
         Scope = new Scope(enclosingScope);
@@ -48,6 +54,12 @@ public class Function
 
     public int ParameterCount => ParameterNames.Count;
     public List<string> ParameterNames = [];
+    
+    public string? VarargName;
+    public bool HasVararg => VarargName != null;
+    
+    public string? KwargName;
+    public bool HasKwarg => KwargName != null;
     
     public IrControlFlowGraph Cfg;
 

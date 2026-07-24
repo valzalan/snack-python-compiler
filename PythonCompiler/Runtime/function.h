@@ -12,9 +12,10 @@ typedef struct Function {
     PyList* defaultArgs;
     PyList* fixedParameters;
     char* vararg;
+    char* kwarg;
 } Function;
 
-Function* function_create(void* ptr, Cell** env, PyList* defaultArgs, PyList* parameters, char* vararg);
+Function* function_create(void* ptr, Cell** env, PyList* defaultArgs, PyList* parameters, char* vararg, char* kwarg);
 Function* function_create_native(void* ptr);
 
 #endif //FUNCTION_H

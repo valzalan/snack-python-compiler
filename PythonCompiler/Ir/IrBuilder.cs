@@ -242,17 +242,27 @@ public class IrBuilder
         Emit(new Call(RuntimeFunctions.CreateList, [], parameters, paramsReg));
 
         var varargReg = new VirtualRegister();
-        if (func.Arguments.VarArg is Arg vararg)
+        if (func.VarargName != null)
         {
-            Emit(new Load(varargReg, vararg.Name));
+            Emit(new Load(varargReg, func.VarargName));
         }
         else
         {
             Emit(new Load(varargReg, 0));
         }
+
+        var kwargReg = new VirtualRegister();
+        if (func.KwargName != null)
+        {
+            Emit(new Load(kwargReg, func.KwargName));
+        }
+        else
+        {
+            Emit(new Load(kwargReg, 0));
+        }
         
         var resultReg = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg, varargReg], resultReg));
+        Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg, varargReg, kwargReg], resultReg));
         
         var symbol = Scope.GetSymbol(funcDef.Name);
         EmitStore(symbol, resultReg);
@@ -306,8 +316,28 @@ public class IrBuilder
                     var paramsReg = new VirtualRegister();
                     Emit(new Call(RuntimeFunctions.CreateList, [], parameters, paramsReg));
                     
+                    var varargReg = new VirtualRegister();
+                    if (method.VarargName != null)
+                    {
+                        Emit(new Load(varargReg, method.VarargName));
+                    }
+                    else
+                    {
+                        Emit(new Load(varargReg, 0));
+                    }
+
+                    var kwargReg = new VirtualRegister();
+                    if (method.KwargName != null)
+                    {
+                        Emit(new Load(kwargReg, method.KwargName));
+                    }
+                    else
+                    {
+                        Emit(new Load(kwargReg, 0));
+                    }
+                    
                     var value = new VirtualRegister();
-                    Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg], value));
+                    Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg, varargReg, kwargReg], value));
                     Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
                     break;
                 }

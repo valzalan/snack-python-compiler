@@ -633,6 +633,19 @@ def posandargs(a, b, *args):
 
 posandargs(15,16,17,18)
 
+print("**kwargs:")
+def kwargs(**kwargs):
+    print(kwargs)
+
+kwargs(key1 = 1, key2 = 2)
+
+print("*args + **kwargs:")
+def argsandkwargs(*args, **kwargs):
+    print(args)
+    print(kwargs)
+
+argsandkwargs(1, 2, key1 = 3, key2 = 4)
+
 print("----- Lists -----")
 
 arr = [1, 2, 3, 4]

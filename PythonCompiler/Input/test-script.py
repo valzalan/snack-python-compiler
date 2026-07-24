@@ -1,13 +1,29 @@
-
-# def func1():
-#     print("hi")
-#     
-def func(a, b, *args):
+def keywords(a, b):
     print(a, b)
-    print(args)
 
-func(15,16,17,18)
+xk = keywords
 
+xk(b = 8, a = 7)
+
+
+# def func1(**kwargs):
+#     print(kwargs)
+# 
+# func1(key1 = 1, key2 = 2)
+# 
+# def func2(*args, **kwargs):
+#     print(args)
+#     print(kwargs)
+# 
+# func2(1, 2, key1 = 3, key2 = 4)
+
+# TODO:!!!
+# def func3(a, b, *args, **kwargs):
+#     print(a, b)
+#     print(args)
+#     print(kwargs)
+# 
+# func3(1, 2, 3, 4, key1 = 5, key2 = 6)
 
 # def func(a, b, /, c, d):
 #     print("func:", a, b, c, d)

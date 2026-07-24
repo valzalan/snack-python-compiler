@@ -266,6 +266,11 @@ Keyword arguments:
 positional + *args:
 15 16
 (17, 18)
+**kwargs:
+{'key1': 1, 'key2': 2}
+*args + **kwargs:
+(1, 2)
+{'key1': 3, 'key2': 4}
 ----- Lists -----
 1
 2

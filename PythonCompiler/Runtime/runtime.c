@@ -152,7 +152,8 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
     // Fixed parameters
     int fixedCount = func->fixedParameters->size;
     bool hasVararg = func->vararg != NULL;
-    int slotCount  = fixedCount + (hasVararg ? 1 : 0);
+    bool hasKwarg = func->kwarg != NULL;
+    int slotCount  = fixedCount + (hasVararg ? 1 : 0) + (hasKwarg ? 1 : 0);
 
     PyObject* bound[slotCount + 1];
     bound[0] = (PyObject*) func->env;
@@ -173,16 +174,35 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
         bound[fixedCount + 1] = (PyObject*) tuple_createFromArray(extra, varargs);
     }
 
+    PyDict* kwargDict;
+    if (hasKwarg)
+    {
+        kwargDict = dict_create(0);
+        bound[fixedCount + hasVararg ? 2 : 1] = (PyObject*) kwargDict;
+    }
+
     // Keyword args
     for (int i = 0; i < kwargs->size; i++)
     {
         int index = list_getIndex(func->fixedParameters, kwargs->keys[i]);
-        if (bound[index + 1] != 0)
+        if (index == -1 && hasKwarg)
+        {
+            dict_setItem(kwargDict, kwargs->keys[i], kwargs->values[i]);
+        }
+        else if(index == -1 && !hasKwarg)
+        {
+            printf("TypeError: TBD\n");
+            panic();
+        }
+        else if (bound[index + 1] != 0)
         {
             printf("TypeError: TBD EXACT ERROR STRING\n");
             panic();
         }
-        bound[index + 1] = kwargs->values[i];
+        else
+        {
+            bound[index + 1] = kwargs->values[i];
+        }
     }
 
     // Default args
