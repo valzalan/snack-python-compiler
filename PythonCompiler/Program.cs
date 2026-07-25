@@ -3,6 +3,7 @@ using PythonCompiler.Assembly;
 using PythonCompiler.Ast;
 using PythonCompiler.Codegen;
 using PythonCompiler.Ir;
+using PythonCompiler.Lexing;
 using Module = PythonCompiler.Ir.Module;
 
 namespace PythonCompiler;
@@ -33,6 +34,11 @@ public static class Program
         var outputNasmFilePath = args[1];
         Runtime.PythonDLL = args[2];
 
+        var code = File.ReadAllText("/Users/valzalan/Projects/python-compiler/PythonCompiler/Input/lexing_test.py");
+        var lexer = new Lexer();
+        var tokens = lexer.Tokenize(code);
+        
+        
         var astModule = GetPythonAst(scriptPath);
 
         var module = new Module(astModule);

@@ -175,7 +175,7 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
     if (hasKwarg)
     {
         kwargDict = dict_create(0);
-        bound[fixedCount + hasVararg ? 2 : 1] = (PyObject*) kwargDict;
+        bound[fixedCount + (hasVararg ? 2 : 1)] = (PyObject*) kwargDict;
     }
 
     // Keyword args

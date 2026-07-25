@@ -1,7 +1,12 @@
-def func(a,b,c):
-    print(a,b,c)
 
-func(1,2, a = 9)
+# longDict = {"1" : 1, "2" : 2, "3" : 3, "4" : 4, "5" : 5, "6" : 6, "7" : 7}
+# 
+# print(longDict)
+
+def func(a,b,c,d,e):
+    print(a,b,c,d,e)
+
+func(a=1,b=2,c=3,d=4,e=5)
 
 # def func1(**kwargs):
 #     print(kwargs)
