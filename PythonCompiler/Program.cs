@@ -4,6 +4,7 @@ using PythonCompiler.Ast;
 using PythonCompiler.Codegen;
 using PythonCompiler.Ir;
 using PythonCompiler.Lexing;
+using PythonCompiler.Parsing;
 using Module = PythonCompiler.Ir.Module;
 
 namespace PythonCompiler;
@@ -37,7 +38,8 @@ public static class Program
         var code = File.ReadAllText("/Users/valzalan/Projects/python-compiler/PythonCompiler/Input/lexing_test.py");
         var lexer = new Lexer();
         var tokens = lexer.Tokenize(code);
-        
+        var parser = new Parser();
+        var m = parser.Parse(tokens);
         
         var astModule = GetPythonAst(scriptPath);
 
