@@ -13,14 +13,6 @@ public class Lexer
 
         while (pos < code.Length)
         {
-            if (code[pos] == '\n')
-            {
-                line++;
-                pos++;
-                column = 0;
-                continue;
-            }
-
             if (code[pos] == ' ')
             {
                 pos++;
@@ -35,9 +27,18 @@ public class Lexer
                 if (match.Success)
                 {
                     tokens.Add(new Token(pair.Key, match.Value, line, column));
-                    pos += match.Length;
-                    column += match.Length;
                     matched = true;
+                    if (pair.Key == TokenType.NewLine)
+                    {
+                        pos++;
+                        column = 0;
+                        line++;
+                    }
+                    else
+                    {
+                        pos += match.Length;
+                        column += match.Length;
+                    }
                     break;
                 }
             }
@@ -47,13 +48,52 @@ public class Lexer
                 throw new Exception($"Unexpected character '{code[pos]}' at line: {line}, pos: {pos}, col: {column}.");
             }
         }
+        
+        tokens.Add(new Token(TokenType.EndOfFile, null, line, column));
+        
         return tokens;
     }
     
     private Dictionary<TokenType, Regex> _rules = new()
     {
+        // {TokenType.Keyword, new Regex(@"\G\b(?:continue|nonlocal|finally|assert|except|global|import|lambda|return|False|async|await|break|class|raise|while|yield|None|True|elif|else|from|pass|with|and|def|del|for|not|try|as|if|in|is|or)\b")},
+        {TokenType.Continue, new Regex(@"\Gcontinue")},
+        {TokenType.Nonlocal, new Regex(@"\Gnonlocal")},
+        {TokenType.Finally, new Regex(@"\Gfinally")},
+        {TokenType.Assert, new Regex(@"\Gassert")},
+        {TokenType.Except, new Regex(@"\Gexcept")},
+        {TokenType.Global, new Regex(@"\Gglobal")},
+        {TokenType.Import, new Regex(@"\Gimport")},
+        {TokenType.Lambda, new Regex(@"\Glambda")},
+        {TokenType.Return, new Regex(@"\Greturn")},
+        {TokenType.False, new Regex(@"\GFalse")},
+        {TokenType.Async, new Regex(@"\Gasync")},
+        {TokenType.Await, new Regex(@"\Gawait")},
+        {TokenType.Break, new Regex(@"\Gbreak")},
+        {TokenType.Class, new Regex(@"\Gclass")},
+        {TokenType.Raise, new Regex(@"\Graise")},
+        {TokenType.While, new Regex(@"\Gwhile")},
+        {TokenType.Yield, new Regex(@"\Gyield")},
+        {TokenType.None, new Regex(@"\GNone")},
+        {TokenType.True, new Regex(@"\GTrue")},
+        {TokenType.Elif, new Regex(@"\Gelif")},
+        {TokenType.Else, new Regex(@"\Gelse")},
+        {TokenType.From, new Regex(@"\Gfrom")},
+        {TokenType.Pass, new Regex(@"\Gpass")},
+        {TokenType.With, new Regex(@"\Gwith")},
+        {TokenType.And, new Regex(@"\Gand")},
+        {TokenType.Def, new Regex(@"\Gdef")},
+        {TokenType.Del, new Regex(@"\Gdel")},
+        {TokenType.For, new Regex(@"\Gfor")},
+        {TokenType.Not, new Regex(@"\Gnot")},
+        {TokenType.Try, new Regex(@"\Gtry")},
+        {TokenType.As, new Regex(@"\Gas")},
+        {TokenType.If, new Regex(@"\Gif")},
+        {TokenType.In, new Regex(@"\Gin")},
+        {TokenType.Is, new Regex(@"\Gis")},
+        {TokenType.Or, new Regex(@"\Gor")},
+        
         {TokenType.Identifier, new Regex(@"\G[A-Za-z_][A-Za-z0-9_]*")},
-        {TokenType.Keyword, new Regex(@"\G\b(?:continue|nonlocal|finally|assert|except|global|import|lambda|return|False|async|await|break|class|raise|while|yield|None|True|elif|else|from|pass|with|and|def|del|for|not|try|as|if|in|is|or)\b")},
         {TokenType.Number, new Regex(@"\G\d+(\.\d+)?")},
         {TokenType.String, new Regex(@"\G""[^""\n]*""")},
         
@@ -120,45 +160,7 @@ public class Lexer
         {TokenType.LBrace, new Regex(@"\G{")},
         {TokenType.RBrace, new Regex(@"\G}")},
         {TokenType.Tilde, new Regex(@"\G~")},
+        {TokenType.NewLine, new Regex(@"\G\r?\n")},
         
-    };
-    
-    private static Dictionary<string, Keyword> _keywords = new()
-    {
-        {"False", Keyword.False},
-        {"await", Keyword.Await},
-        {"else", Keyword.Else},
-        {"import", Keyword.Import},
-        {"pass", Keyword.Pass},
-        {"None", Keyword.None},
-        {"break", Keyword.Break},
-        {"except", Keyword.Except},
-        {"in", Keyword.In},
-        {"True", Keyword.True},
-        {"class", Keyword.Class},
-        {"finally", Keyword.Finally},
-        {"is", Keyword.Is},
-        {"return", Keyword.Return},
-        {"and", Keyword.And},
-        {"continue", Keyword.Continue},
-        {"for", Keyword.For},
-        {"lambda", Keyword.Lambda},
-        {"try", Keyword.Try},
-        {"as", Keyword.As},
-        {"def", Keyword.Def},
-        {"from", Keyword.From},
-        {"while", Keyword.While},
-        {"assert", Keyword.Assert},
-        {"del", Keyword.Del},
-        {"global", Keyword.Global},
-        {"not", Keyword.Not},
-        {"with", Keyword.With},
-        {"async", Keyword.Async},
-        {"elif", Keyword.Elif},
-        {"if", Keyword.If},
-        {"or", Keyword.Or},
-        {"yield", Keyword.Yield},
-        {"raise", Keyword.Raise},
-        {"nonlocal", Keyword.Nonlocal},
     };
 }

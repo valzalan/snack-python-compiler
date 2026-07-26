@@ -1,9 +1,45 @@
 namespace PythonCompiler.Lexing;
 
+//TODO: Maybe convert into a Flags enum?
 public enum TokenType
 {
     Identifier,
-    Keyword,
+    Continue,
+    Nonlocal,
+    Finally,
+    Assert,
+    Except,
+    Global,
+    Import,
+    Lambda,
+    Return,
+    False,
+    Async,
+    Await,
+    Break,
+    Class,
+    Raise,
+    While,
+    Yield,
+    None,
+    True,
+    Elif,
+    Else,
+    From,
+    Pass,
+    With,
+    And,
+    Def,
+    Del,
+    For,
+    Not,
+    Try,
+    As,
+    If,
+    In,
+    Is,
+    Or,
+   
     Number,
     String,
     // "("
@@ -102,4 +138,10 @@ public enum TokenType
     ColonEqual,
     // "!"
     Exclamation,
+    
+    NewLine,
+    Indent,
+    Dedent,
+    EndOfFile,
 }
+
