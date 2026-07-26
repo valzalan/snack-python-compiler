@@ -94,7 +94,22 @@ public class Parser
 
     private Expression ParseUnary()
     {
-        return null;
+        var op = ParseUnaryOp();
+        var operand = ParseExpression();
+        return new UnaryExpression(op, operand);
+    }
+
+    private UnaryOperator ParseUnaryOp()
+    {
+        var type = Advance().Type;
+        switch (type)
+        {
+            case TokenType.Plus: return UnaryOperator.Add;
+            case TokenType.Minus: return UnaryOperator.Sub;
+            case TokenType.Not: return UnaryOperator.Not;
+            case TokenType.Tilde: return UnaryOperator.Invert;
+            default: throw new Exception();
+        }
     }
     
     private AssignStatement ParseAssign()

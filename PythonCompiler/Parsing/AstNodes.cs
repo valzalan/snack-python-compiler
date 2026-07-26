@@ -15,6 +15,26 @@ public class Expression : Node
     
 }
 
+public class UnaryExpression : Expression
+{
+    public UnaryExpression(UnaryOperator op, Expression operand)
+    {
+        Operator = op;
+        Operand = operand;
+    }
+
+    public UnaryOperator Operator;
+    public Expression Operand;
+}
+
+public enum UnaryOperator
+{
+    Add,
+    Sub,
+    Not,
+    Invert
+}
+
 public class IntLiteral : Expression
 {
     public IntLiteral(int value)
