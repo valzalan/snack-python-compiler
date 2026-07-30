@@ -16,9 +16,10 @@ public class Lexer
         var atLineStart = true;
         
         var bracketDepth = 0;
-
+        
         while (pos < code.Length)
         {
+            // Indent & dedent handling
             if (atLineStart)
             {
                 var scan = pos;
@@ -47,7 +48,7 @@ public class Lexer
 
                         if (width != indents.Peek())
                         {
-                            throw new Exception($"Unindent does not match any outer indentation level at line: {line}.");
+                            throw new Exception("IndentationError: unindent does not match any outer indentation level");
                         }
                     }
                 }
@@ -57,7 +58,8 @@ public class Lexer
                 atLineStart = false;
                 continue;
             }
-
+            
+            // Skip white spaces mid-line, after indents have been generated
             if (code[pos] == ' ' || code[pos] == '\t')
             {
                 pos++;
@@ -65,10 +67,27 @@ public class Lexer
                 continue;
             }
             
+            // Comments
             if (code[pos] == '#')
             {
                 while (pos < code.Length && code[pos] != '\n') { pos++; column++; }
                 continue;
+            }
+            
+            // Line continuation
+            if (code[pos] == '\\')
+            {
+                var next = pos + 1;
+                if (next < code.Length && code[next] == '\r') next++;
+                if (next < code.Length && code[next] == '\n')
+                {
+                    pos = next + 1;
+                    line++;
+                    column = 0;
+                    continue;
+                }
+
+                throw new Exception("SyntaxError: unexpected character after line continuation character");
             }
 
             var matched = false;
