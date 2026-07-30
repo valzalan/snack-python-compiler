@@ -27,7 +27,7 @@ public class Lexer
                     scan++;
                 }
                 
-                var blank = scan >= code.Length || code[scan] == '\n' || code[scan] == '\r';
+                var blank = scan >= code.Length || code[scan] == '\n' || code[scan] == '\r' || code[scan] == '#';
                 if (!blank)
                 {
                     if (width > indents.Peek())
@@ -60,6 +60,12 @@ public class Lexer
             {
                 pos++;
                 column++;
+                continue;
+            }
+            
+            if (code[pos] == '#')
+            {
+                while (pos < code.Length && code[pos] != '\n') { pos++; column++; }
                 continue;
             }
 
