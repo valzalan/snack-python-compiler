@@ -11,15 +11,58 @@ public class Lexer
         var line = 0;
         var column = 0;
 
+        var indents = new Stack<int>();
+        indents.Push(0);
+        var atLineStart = true;
+
         while (pos < code.Length)
         {
+            if (atLineStart)
+            {
+                var scan = pos;
+                var width = 0;
+                while (scan < code.Length && (code[scan] == ' ' || code[scan] == '\t'))
+                {
+                    width += code[scan] == '\t' ? 8 - width % 8 : 1;
+                    scan++;
+                }
+                
+                var blank = scan >= code.Length || code[scan] == '\n' || code[scan] == '\r';
+                if (!blank)
+                {
+                    if (width > indents.Peek())
+                    {
+                        indents.Push(width);
+                        tokens.Add(new Token(TokenType.Indent, null, line, column));
+                    }
+                    else
+                    {
+                        while (width < indents.Peek())
+                        {
+                            indents.Pop();
+                            tokens.Add(new Token(TokenType.Dedent, null, line, column));
+                        }
+
+                        if (width != indents.Peek())
+                        {
+                            throw new Exception($"Unindent does not match any outer indentation level at line: {line}.");
+                        }
+                    }
+                }
+
+                column += scan - pos;
+                pos = scan;
+                atLineStart = false;
+                continue;
+            }
+
             if (code[pos] == ' ')
             {
                 pos++;
                 column++;
                 continue;
             }
-            
+
             var matched = false;
             foreach (var pair in _rules)
             {
@@ -30,9 +73,10 @@ public class Lexer
                     matched = true;
                     if (pair.Key == TokenType.NewLine)
                     {
-                        pos++;
+                        pos += match.Length;
                         column = 0;
                         line++;
+                        atLineStart = true;
                     }
                     else
                     {
@@ -49,8 +93,14 @@ public class Lexer
             }
         }
         
+        while (indents.Peek() > 0)
+        {
+            indents.Pop();
+            tokens.Add(new Token(TokenType.Dedent, null, line, column));
+        }
+
         tokens.Add(new Token(TokenType.EndOfFile, null, line, column));
-        
+
         return tokens;
     }
     
@@ -161,6 +211,5 @@ public class Lexer
         {TokenType.RBrace, new Regex(@"\G}")},
         {TokenType.Tilde, new Regex(@"\G~")},
         {TokenType.NewLine, new Regex(@"\G\r?\n")},
-        
     };
 }
