@@ -1,6 +1,5 @@
-x = 1
-if x:
-    y = 1
-    if y:
-        z = 2
-w = 3
+str = "abc"
+str2 = 'abc'
+str3 = 'asd"as"'
+str4 = "as'asd'"
+str5 = "\nas"

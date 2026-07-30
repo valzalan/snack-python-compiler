@@ -205,8 +205,11 @@ public class Lexer
             [jJ]?                                # optional imaginary suffix (3j)
         )", RegexOptions.IgnorePatternWhitespace)},
         
-        {TokenType.String, new Regex(@"\G""[^""\n]*""")},
+        // \x22: double-quote
+        //NOTE: Currently supports single line double and single quote strings with escaping
+        {TokenType.String, new Regex(@"\G(?:\x22(?:\\[^\n]|[^\x22\\\n])*\x22|'(?:\\[^\n]|[^'\\\n])*')")},
         
+        //TODO: Do these also need the \b?
         {TokenType.LessEqual, new Regex(@"\G<=")},
         {TokenType.LShiftEqual, new Regex(@"\G<<=")},
         {TokenType.LShift, new Regex(@"\G<<")},

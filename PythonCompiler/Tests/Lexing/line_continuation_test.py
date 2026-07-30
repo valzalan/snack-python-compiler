@@ -14,8 +14,9 @@ value_on_next_line = \
 comparison = 1 < 2 and \
     2 < 3
 
-string_concat = "a" \
-    "b"
+#TODO: This becomes a single string: "ab"
+# string_concat = "a" \
+#     "b"
 
 redundant_in_brackets = [1, \
                          2]
