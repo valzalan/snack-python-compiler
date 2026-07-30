@@ -14,6 +14,8 @@ public class Lexer
         var indents = new Stack<int>();
         indents.Push(0);
         var atLineStart = true;
+        
+        var bracketDepth = 0;
 
         while (pos < code.Length)
         {
@@ -56,7 +58,7 @@ public class Lexer
                 continue;
             }
 
-            if (code[pos] == ' ')
+            if (code[pos] == ' ' || code[pos] == '\t')
             {
                 pos++;
                 column++;
@@ -75,28 +77,47 @@ public class Lexer
                 var match = pair.Value.Match(code, pos);
                 if (match.Success)
                 {
-                    tokens.Add(new Token(pair.Key, match.Value, line, column));
                     matched = true;
+
+                    if (IsOpeningBracket(pair.Key))
+                    {
+                        bracketDepth++;
+                    }
+                    else if (IsClosingBracket(pair.Key) && bracketDepth > 0)
+                    {
+                        bracketDepth--;
+                    }
+                    
                     if (pair.Key == TokenType.NewLine)
                     {
-                        pos += match.Length;
-                        column = 0;
+                        if (bracketDepth == 0)
+                        {
+                            tokens.Add(new Token(pair.Key, match.Value, line, column));
+                            atLineStart = true;
+                        }
                         line++;
-                        atLineStart = true;
+                        column = 0;
                     }
                     else
                     {
-                        pos += match.Length;
+                        tokens.Add(new Token(pair.Key, match.Value, line, column));
                         column += match.Length;
                     }
+                    
+                    pos += match.Length;
                     break;
                 }
             }
 
             if (!matched)
             {
-                throw new Exception($"Unexpected character '{code[pos]}' at line: {line}, pos: {pos}, col: {column}.");
+                throw new Exception($"SyntaxError: Unexpected character '{code[pos]}' at line: {line}, pos: {pos}, col: {column}.");
             }
+        }
+
+        if (bracketDepth > 0)
+        {
+            throw new Exception("SyntaxError: Unexpected EOF: unclosed bracket.");
         }
         
         while (indents.Peek() > 0)
@@ -109,6 +130,9 @@ public class Lexer
 
         return tokens;
     }
+
+    private bool IsOpeningBracket(TokenType token) => token is TokenType.LParen or TokenType.LBracket or TokenType.LBrace;
+    private bool IsClosingBracket(TokenType token) => token is TokenType.RParen or TokenType.RBracket or TokenType.RBrace;
     
     private Dictionary<TokenType, Regex> _rules = new()
     {
