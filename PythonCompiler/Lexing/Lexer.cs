@@ -150,7 +150,18 @@ public class Lexer
         {TokenType.Or, new Regex(@"\Gor\b")},
         
         {TokenType.Identifier, new Regex(@"\G[A-Za-z_][A-Za-z0-9_]*")},
-        {TokenType.Number, new Regex(@"\G\d+(\.\d+)?")},
+        
+        {TokenType.Number, new Regex(@"\G(?:
+            0[xX] (?:_?[0-9a-fA-F])+             # hex:     0xFF
+            | 0[oO] (?:_?[0-7])+                 # octal:   0o17
+            | 0[bB] (?:_?[01])+                  # binary:  0b1010
+            | (?:[0-9](?:_?[0-9])*               # integer part (1, 1_000)
+              (?: \. (?:[0-9](?:_?[0-9])*)? )?   # optional fraction (5., 5.25)
+            | \. [0-9](?:_?[0-9])*)              # leading-dot float (.5)
+            (?: [eE][+-]? [0-9](?:_?[0-9])* )?   # optional exponent (e10, e-3)
+            [jJ]?                                # optional imaginary suffix (3j)
+        )", RegexOptions.IgnorePatternWhitespace)},
+        
         {TokenType.String, new Regex(@"\G""[^""\n]*""")},
         
         {TokenType.LessEqual, new Regex(@"\G<=")},
