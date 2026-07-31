@@ -121,7 +121,8 @@ public class Parser
         if (Peek().IsAugAssign())
         {
             var op = Advance().ToBinaryOperator();
-            ValidateTarget(first, false);
+            if (first is TupleLiteral) throw new Exception("Parse error: illegal target for augmented assignment.");
+            ValidateTarget(first);
             return new AugAssignStatement(first, op, ParseExpressionList());
         }
         
@@ -131,7 +132,7 @@ public class Parser
             while (Match(TokenType.Equal)) exprs.Add(ParseExpressionList());
         
             var targets = exprs[..^1];
-            foreach (var target in targets) ValidateTarget(target, true);
+            foreach (var target in targets) ValidateTarget(target);
             return new AssignStatement(targets, exprs[^1]);
         }
         
@@ -141,16 +142,19 @@ public class Parser
         return new ExpressionStatement(first);
     }
 
-    private void ValidateTarget(Expression target, bool allowTuple)
+    private void ValidateTarget(Expression target)
     {
         if (target is NameExpression) return;
-        if (target is TupleLiteral tuple && allowTuple)
+        if (target is AttributeExpression) return;
+        if (target is SubscriptExpression) return;
+        if (target is TupleLiteral tuple)
         {
-            foreach (var element in tuple.Elements) ValidateTarget(element, false);
+            foreach (var element in tuple.Elements) ValidateTarget(element);
+            return;
         }
         throw new Exception("Parse error: cannot assign to this expression.");
     }
-
+    
     private Statement ParseNonlocal()
     {
         Expect(TokenType.Nonlocal, "expected 'nonlocal'");
@@ -190,7 +194,7 @@ public class Parser
     {
         Advance();
         var target = ParseExpressionList();
-        ValidateTarget(target, true);
+        ValidateTarget(target);
         Expect(TokenType.In, "expected 'in'");
         var iter = ParseExpressionList();
         var body = ParseBlock();
