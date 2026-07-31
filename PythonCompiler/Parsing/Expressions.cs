@@ -36,6 +36,18 @@ public class SubscriptExpression : Expression
     public Expression Index;
 }
 
+public class CallExpression : Expression
+{
+    public CallExpression(Expression target, List<Expression> arguments)
+    {
+        Target = target;
+        Arguments = arguments;
+    }
+
+    public Expression Target;
+    public List<Expression> Arguments;
+}
+
 public class UnaryExpression : Expression
 {
     public UnaryExpression(UnaryOperator op, Expression operand)

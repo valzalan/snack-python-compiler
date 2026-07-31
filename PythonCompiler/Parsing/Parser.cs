@@ -336,6 +336,16 @@ public class Parser
             // Call
             if (Match(TokenType.LParen))
             {
+                var arguments = new List<Expression>();
+                if (!Check(TokenType.RParen))
+                {
+                    do
+                    {
+                        arguments.Add(ParseExpression());
+                    } while (Match(TokenType.Comma) && !Check(TokenType.RParen));
+                }
+                Expect(TokenType.RParen, "expected ')'");
+                expr = new CallExpression(expr, arguments);
                 continue;
             }
             // Subscript
