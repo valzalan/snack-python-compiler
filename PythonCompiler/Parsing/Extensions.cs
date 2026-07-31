@@ -4,124 +4,112 @@ namespace PythonCompiler.Parsing;
 
 public static class Extensions
 {
-    public static BinaryOperator ToBinaryOperator(this Token token)
+    public static UnaryOperator ToUnaryOp(this Token token)
     {
-        switch (token.Type)
+        return token.Type switch
         {
-            case TokenType.Plus: 
-            case TokenType.PlusEqual:
-                return BinaryOperator.Add;
-            case TokenType.Minus: 
-            case TokenType.MinusEqual:
-                return BinaryOperator.Sub;
-            case TokenType.Star:
-            case TokenType.StarEqual:
-                return BinaryOperator.Mult;
-            case TokenType.Slash:
-            case TokenType.SlashEqual:
-                return BinaryOperator.Div;
-            case TokenType.DoubleSlash:
-            case TokenType.DoubleSlashEqual:
-                return BinaryOperator.FloorDiv;
-            case TokenType.Percent:
-            case TokenType.PercentEqual:
-                return BinaryOperator.Mod;
-            case TokenType.DoubleStar:
-            case TokenType.DoubleStarEqual:
-                return BinaryOperator.Pow;
-            case TokenType.LShift:
-            case TokenType.LShiftEqual:
-                return BinaryOperator.LShift;
-            case TokenType.RShift:
-            case TokenType.RShiftEqual:
-                return BinaryOperator.RShift;
-            case TokenType.VBar:
-            case TokenType.VBarEqual:
-                return BinaryOperator.BitOr;
-            case TokenType.Caret:
-            case TokenType.CaretEqual:
-                return BinaryOperator.BitXor;
-            case TokenType.Amper:
-            case TokenType.AmperEqual:
-                return BinaryOperator.BitAnd;
-            case TokenType.At: return BinaryOperator.MatMult;
-            default: throw new Exception();
-        }
+            TokenType.Plus => UnaryOperator.Add,
+            TokenType.Minus => UnaryOperator.Sub,
+            TokenType.Tilde => UnaryOperator.Invert,
+            _ => throw new Exception($"Not a unary operator: {Enum.GetName(token.Type)}.")
+        };
     }
     
-    private static HashSet<TokenType> _comparisonOps =
-    [
-        TokenType.DoubleEqual,
-        TokenType.NotEqual,
-        TokenType.Less,
-        TokenType.LessEqual,
-        TokenType.Greater,
-        TokenType.GreaterEqual,
-        TokenType.Is,
-        TokenType.In,
-        TokenType.Not,
-    ];
-    public static bool IsComparisonOp(this Token token) => _comparisonOps.Contains(token.Type);
+    public static BinaryOperator ToBinaryOperator(this Token token)
+    {
+        return token.Type switch
+        {
+            TokenType.Plus or TokenType.PlusEqual => BinaryOperator.Add,
+            TokenType.Minus or TokenType.MinusEqual => BinaryOperator.Sub,
+            TokenType.Star or TokenType.StarEqual => BinaryOperator.Mult,
+            TokenType.Slash or TokenType.SlashEqual => BinaryOperator.Div,
+            TokenType.DoubleSlash or TokenType.DoubleSlashEqual => BinaryOperator.FloorDiv,
+            TokenType.Percent or TokenType.PercentEqual => BinaryOperator.Mod,
+            TokenType.DoubleStar or TokenType.DoubleStarEqual => BinaryOperator.Pow,
+            TokenType.LShift or TokenType.LShiftEqual => BinaryOperator.LShift,
+            TokenType.RShift or TokenType.RShiftEqual => BinaryOperator.RShift,
+            TokenType.VBar or TokenType.VBarEqual => BinaryOperator.BitOr,
+            TokenType.Caret or TokenType.CaretEqual => BinaryOperator.BitXor,
+            TokenType.Amper or TokenType.AmperEqual => BinaryOperator.BitAnd,
+            TokenType.At => BinaryOperator.MatMult,
+            _ => throw new Exception($"Can't convert to binary operator: {Enum.GetName(token.Type)}.")
+        };
+    }
     
-    private static HashSet<TokenType> _augAssigns =
-    [
-        TokenType.PlusEqual,
-        TokenType.MinusEqual,
-        TokenType.StarEqual,
-        TokenType.SlashEqual,
-        TokenType.DoubleSlashEqual,
-        TokenType.PercentEqual,
-        TokenType.DoubleStarEqual,
-        TokenType.AmperEqual,
-        TokenType.VBarEqual,
-        TokenType.CaretEqual,
-        TokenType.LShiftEqual,
-        TokenType.RShiftEqual,
-    ];
-    public static bool IsAugAssign(this Token token) => _augAssigns.Contains(token.Type);
-    
-    private static HashSet<TokenType> _unaryOps = [TokenType.Tilde,/* TokenType.Not,*/ TokenType.Plus, TokenType.Minus];
-    public static bool IsUnaryOp(this Token token) => _unaryOps.Contains(token.Type);
+    public static bool IsComparisonOp(this Token token)
+    {
+        return token.Type
+            is TokenType.DoubleEqual
+            or TokenType.NotEqual
+            or TokenType.Less
+            or TokenType.LessEqual
+            or TokenType.Greater
+            or TokenType.GreaterEqual
+            or TokenType.Is
+            or TokenType.In
+            or TokenType.Not;
+    }
 
-    private static HashSet<TokenType> _binaryOps =
-    [
-        TokenType.Plus,
-        TokenType.Minus,
-        TokenType.Star,
-        TokenType.Slash,
-        TokenType.DoubleSlash,
-        TokenType.Percent,
-        // TokenType.DoubleStar,
-        TokenType.LShift,
-        TokenType.RShift,
-        TokenType.Amper,
-        TokenType.VBar,
-        TokenType.Caret,
-        TokenType.At,
-    ];
-    public static bool IsBinaryOp(this Token token) => _binaryOps.Contains(token.Type);
-    
+    public static bool IsAugAssign(this Token token)
+    {
+        return token.Type
+            is TokenType.PlusEqual
+            or TokenType.MinusEqual
+            or TokenType.StarEqual
+            or TokenType.SlashEqual
+            or TokenType.DoubleSlashEqual
+            or TokenType.PercentEqual
+            or TokenType.DoubleStarEqual
+            or TokenType.AmperEqual
+            or TokenType.VBarEqual
+            or TokenType.CaretEqual
+            or TokenType.LShiftEqual
+            or TokenType.RShiftEqual;
+    }
+
+    public static bool IsUnaryOp(this Token token) => token.Type is TokenType.Tilde or TokenType.Plus or TokenType.Minus;
+
+    public static bool IsBinaryOp(this Token token)
+    {
+        return token.Type
+            is TokenType.Plus
+            or TokenType.Minus
+            or TokenType.Star
+            or TokenType.Slash
+            or TokenType.DoubleSlash
+            or TokenType.Percent
+            // TokenType.DoubleStar
+            or TokenType.LShift
+            or TokenType.RShift
+            or TokenType.Amper
+            or TokenType.VBar
+            or TokenType.Caret
+            or TokenType.At;
+    }
+
     public static int Precedence(this Token token)
     {
-        switch (token.Type)
+        return token.Type switch
         {
-            case TokenType.VBar: return 1;
-            case TokenType.Caret: return 2;
-            case TokenType.Amper: return 3;
-            case TokenType.LShift:
-            case TokenType.RShift:
-                return 4;
-            case TokenType.Plus:
-            case TokenType.Minus:
-                return 5;
-            case TokenType.Star:
-            case TokenType.Slash:
-            case TokenType.DoubleSlash:
-            case TokenType.Percent:
-            case TokenType.At:
-                return 6;
-            default:
-                throw new Exception($"Not a binary operator: {Enum.GetName(token.Type)}.");
-        }
+            TokenType.VBar or TokenType.Or => 1,
+            TokenType.Caret or TokenType.And => 2,
+            TokenType.Amper => 3,
+            TokenType.LShift or TokenType.RShift => 4,
+            TokenType.Plus or TokenType.Minus => 5,
+            TokenType.Star or TokenType.Slash or TokenType.DoubleSlash or TokenType.Percent or TokenType.At => 6,
+            _ => throw new Exception($"Not a binary operator: {Enum.GetName(token.Type)}.")
+        };
+    }
+
+    public static bool IsBooleanOperator(this Token token) => token.Type is TokenType.And or TokenType.Or;
+
+    public static BooleanOperator ToBooleanOperator(this Token token)
+    {
+        return token.Type switch
+        {
+            TokenType.And => BooleanOperator.And,
+            TokenType.Or => BooleanOperator.Or,
+            _ => throw new Exception("Not a boolean operator")
+        };
     }
 }

@@ -239,7 +239,7 @@ public class Parser
     {
         if (Peek().IsUnaryOp())
         {
-            var op = ParseUnaryOp();
+            var op = Advance().ToUnaryOp();
             return new UnaryExpression(op, ParseUnaryExpression());
         }
         return ParsePower();
@@ -256,25 +256,38 @@ public class Parser
         return atom;
     }
 
-    private UnaryOperator ParseUnaryOp()
+    private Expression ParseExpression() => ParseBoolean(0);
+    
+    private Expression ParseBoolean(int minPrecedence)
     {
-        var type = Advance().Type;
-        switch (type)
+        var left = ParseNot();
+        
+        while (Peek().IsBooleanOperator())
         {
-            case TokenType.Plus: return UnaryOperator.Add;
-            case TokenType.Minus: return UnaryOperator.Sub;
-            case TokenType.Not: return UnaryOperator.Not;
-            case TokenType.Tilde: return UnaryOperator.Invert;
-            default: throw new Exception();
+            var precedence = Peek().Precedence();
+            if (precedence < minPrecedence) break;
+
+            var op = Advance().ToBooleanOperator();
+            var right = ParseBoolean(precedence + 1);
+            left = new BooleanExpression(op, [left, right]);
         }
+
+        return left;
     }
 
-    private Expression ParseExpression() => ParseComparison();
+    private Expression ParseNot()
+    {
+        if (Match(TokenType.Not))
+        {
+            return new UnaryExpression(UnaryOperator.Not, ParseNot());
+        }
+        return ParseComparison();
+    }
     
     private Expression ParseBinaryExpression(int minPrecedence)
     {
         var left = ParseUnaryExpression();
-
+        
         while (Peek().IsBinaryOp())
         {
             var precedence = Peek().Precedence();
@@ -291,7 +304,7 @@ public class Parser
     private Expression ParseComparison()
     {
         var left = ParseBinaryExpression(0);
-
+        
         if (!Peek().IsComparisonOp()) return left;
 
         var operators = new List<ComparisonOperator>();
