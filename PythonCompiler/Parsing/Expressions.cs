@@ -37,3 +37,19 @@ public class BinaryExpression : Expression
     public Expression LeftOperand;
     public Expression RightOperand;
 }
+
+public class CompareExpression : Expression
+{
+    public CompareExpression(Node left, List<ComparisonOperator> operators, List<Node> comparators)
+    {
+        Left = left;
+        Operators = operators;
+        Comparators = comparators;
+    }
+
+    // NOTE: First value in the comparison
+    public Node Left;
+    public List<ComparisonOperator> Operators;
+    // NOTE: list of values after the first element in the comparison.
+    public List<Node> Comparators;
+}

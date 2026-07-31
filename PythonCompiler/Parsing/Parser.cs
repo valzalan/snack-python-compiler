@@ -289,7 +289,7 @@ public class Parser
         }
     }
 
-    private Expression ParseExpression() => ParseBinaryExpression(0);
+    private Expression ParseExpression() => ParseComparison();
     
     private Expression ParseBinaryExpression(int minPrecedence)
     {
@@ -329,6 +329,44 @@ public class Parser
             default: throw new Exception();
         }
     }
+
+    private Expression ParseComparison()
+    {
+        var left = ParseBinaryExpression(0);
+
+        if (!IsComparisonOp(Peek().Type)) return left;
+
+        var operators = new List<ComparisonOperator>();
+        var comparators = new List<Node>();
+        while (IsComparisonOp(Peek().Type))
+        {
+            operators.Add(ParseComparisonOperator());
+            comparators.Add(ParseBinaryExpression(0));
+        }
+        return new CompareExpression(left, operators, comparators);
+    }
+    
+    private ComparisonOperator ParseComparisonOperator()
+    {
+        var type = Advance().Type;
+        switch (type)
+        {
+            case TokenType.DoubleEqual:  return ComparisonOperator.Equal;
+            case TokenType.NotEqual:     return ComparisonOperator.NotEqual;
+            case TokenType.Less:         return ComparisonOperator.Less;
+            case TokenType.LessEqual:    return ComparisonOperator.LessOrEqual;
+            case TokenType.Greater:      return ComparisonOperator.Greater;
+            case TokenType.GreaterEqual: return ComparisonOperator.GreaterOrEqual;
+            case TokenType.In:           return ComparisonOperator.In;
+            case TokenType.Is:
+                return Match(TokenType.Not) ? ComparisonOperator.IsNot : ComparisonOperator.Is;
+            case TokenType.Not:
+                Expect(TokenType.In, "expected 'in' after 'not'");
+                return ComparisonOperator.NotIn;
+            default:
+                throw new Exception($"Not a comparison operator: {Enum.GetName(type)}.");
+        }
+    }
     
     private FunctionDef ParseFunctionDef()
     {
@@ -365,6 +403,20 @@ public class Parser
         TokenType.None,
         TokenType.True,
         TokenType.False
+    ];
+    
+    private bool IsComparisonOp(TokenType type) => _comparisonOps.Contains(type);
+    private HashSet<TokenType> _comparisonOps =
+    [
+        TokenType.DoubleEqual,
+        TokenType.NotEqual,
+        TokenType.Less,
+        TokenType.LessEqual,
+        TokenType.Greater,
+        TokenType.GreaterEqual,
+        TokenType.Is,
+        TokenType.In,
+        TokenType.Not,
     ];
 
     private bool IsAugAssign(TokenType type) => _augAssigns.Contains(type);
