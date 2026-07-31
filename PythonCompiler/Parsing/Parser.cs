@@ -193,7 +193,14 @@ public class Parser
     
     private Statement ParseWhile()
     {
-        return null;
+        Advance();
+        var test = ParseExpression();
+        var body = ParseBlock();
+        if (Match(TokenType.Else))
+        {
+            return new WhileStatement(test, body, ParseBlock());
+        }
+        return new WhileStatement(test, body, []);
     }
 
     private Statement ParseFor()

@@ -21,6 +21,20 @@ public class IfStatement : Statement
     public List<Statement> Else;
 }
 
+public class WhileStatement : Statement
+{
+    public WhileStatement(Expression test, List<Statement> body, List<Statement> elseBody)
+    {
+        Test = test;
+        Body = body;
+        Else = elseBody;
+    }
+
+    public Expression Test;
+    public List<Statement> Body;
+    public List<Statement> Else;
+}
+
 public class ReturnStatement : Statement
 {
     public ReturnStatement(Expression? value)
