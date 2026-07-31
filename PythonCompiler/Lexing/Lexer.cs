@@ -4,12 +4,15 @@ namespace PythonCompiler.Lexing;
 
 public class Lexer
 {
+    private string _code;
+    private List<Token> _tokens = [];
+    private int _pos;
+    private int _line;
+    private int _column;
+    
     public List<Token> Tokenize(string code)
     {
-        var tokens = new List<Token>();
-        var pos = 0;
-        var line = 0;
-        var column = 0;
+        _code = code;
 
         var indents = new Stack<int>();
         indents.Push(0);
@@ -17,12 +20,12 @@ public class Lexer
         
         var bracketDepth = 0;
         
-        while (pos < code.Length)
+        while (_pos < code.Length)
         {
             // Indent & dedent handling
             if (atLineStart)
             {
-                var scan = pos;
+                var scan = _pos;
                 var width = 0;
                 while (scan < code.Length && (code[scan] == ' ' || code[scan] == '\t'))
                 {
@@ -31,69 +34,60 @@ public class Lexer
                 }
                 
                 var blank = scan >= code.Length || code[scan] == '\n' || code[scan] == '\r' || code[scan] == '#';
-                if (!blank)
+                if (blank)
                 {
-                    if (width > indents.Peek())
+                    _pos = scan;
+                    ConsumeUntil(true, '\n');
+                    continue;
+                }
+                
+                if (width > indents.Peek())
+                {
+                    indents.Push(width);
+                    EmitToken(TokenType.Indent);
+                }
+                else
+                {
+                    while (width < indents.Peek())
                     {
-                        indents.Push(width);
-                        tokens.Add(new Token(TokenType.Indent, null, line, column));
+                        indents.Pop();
+                        EmitToken(TokenType.Dedent);
                     }
-                    else
-                    {
-                        while (width < indents.Peek())
-                        {
-                            indents.Pop();
-                            tokens.Add(new Token(TokenType.Dedent, null, line, column));
-                        }
 
-                        if (width != indents.Peek())
-                        {
-                            throw new Exception("IndentationError: unindent does not match any outer indentation level");
-                        }
+                    if (width != indents.Peek())
+                    {
+                        throw new Exception("IndentationError: unindent does not match any outer indentation level");
                     }
                 }
-
-                column += scan - pos;
-                pos = scan;
+                    
+                _column += scan - _pos;
+                _pos = scan;
                 atLineStart = false;
                 continue;
             }
             
             // Skip white spaces mid-line, after indents have been generated
-            if (code[pos] == ' ' || code[pos] == '\t')
-            {
-                pos++;
-                column++;
-                continue;
-            }
+            if (Match(' ', '\t')) continue;
             
             // Comments
-            if (code[pos] == '#')
+            if (Match('#'))
             {
-                while (pos < code.Length && code[pos] != '\n') { pos++; column++; }
+                ConsumeUntil(false, '\n');
                 continue;
             }
             
             // Line continuation
-            if (code[pos] == '\\')
+            if (Match('\\'))
             {
-                var next = pos + 1;
-                if (next < code.Length && code[next] == '\r') next++;
-                if (next < code.Length && code[next] == '\n')
-                {
-                    pos = next + 1;
-                    line++;
-                    column = 0;
-                    continue;
-                }
-
+                Match('\r');
+                if (Match('\n')) continue;
                 throw new Exception("SyntaxError: unexpected character after line continuation character");
             }
 
             var matched = false;
             foreach (var pair in _rules)
             {
-                var match = pair.Value.Match(code, pos);
+                var match = pair.Value.Match(code, _pos);
                 if (match.Success)
                 {
                     matched = true;
@@ -111,26 +105,26 @@ public class Lexer
                     {
                         if (bracketDepth == 0)
                         {
-                            tokens.Add(new Token(pair.Key, match.Value, line, column));
+                            EmitToken(pair.Key, match.Value);
                             atLineStart = true;
                         }
-                        line++;
-                        column = 0;
+                        _line++;
+                        _column = 0;
                     }
                     else
                     {
-                        tokens.Add(new Token(pair.Key, match.Value, line, column));
-                        column += match.Length;
+                        EmitToken(pair.Key, match.Value);
+                        _column += match.Length;
                     }
                     
-                    pos += match.Length;
+                    _pos += match.Length;
                     break;
                 }
             }
 
             if (!matched)
             {
-                throw new Exception($"SyntaxError: Unexpected character '{code[pos]}' at line: {line}, pos: {pos}, col: {column}.");
+                throw new Exception($"SyntaxError: Unexpected character '{code[_pos]}' at line: {_line}, pos: {_pos}, col: {_column}.");
             }
         }
 
@@ -142,14 +136,59 @@ public class Lexer
         while (indents.Peek() > 0)
         {
             indents.Pop();
-            tokens.Add(new Token(TokenType.Dedent, null, line, column));
+            EmitToken(TokenType.Dedent);
         }
 
-        tokens.Add(new Token(TokenType.EndOfFile, null, line, column));
+        EmitToken(TokenType.EndOfFile);
 
-        return tokens;
+        return _tokens;
     }
 
+    private void ConsumeUntil(bool include, params char[] chars)
+    {
+        var charSet = new HashSet<char>(chars);
+        while (_pos < _code.Length && !charSet.Contains(_code[_pos]))
+        {
+            Advance();
+        }
+        if (include && _pos < _code.Length)
+        {
+            Advance();
+        }
+    }
+
+    private void Advance()
+    {
+        if (_code[_pos] == '\n')
+        {
+            _column = 0;
+            _line++;
+        }
+        else
+        {
+            _column++;
+        }
+        _pos++;
+    }
+    
+    private bool Match(params char[] chars)
+    {
+        foreach (var c in chars)
+        {
+            if (_pos < _code.Length && _code[_pos] == c)
+            {
+                Advance();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void EmitToken(TokenType type, string value = null)
+    {
+        _tokens.Add(new Token(type, value, _line, _column));
+    }
+    
     private bool IsOpeningBracket(TokenType token) => token is TokenType.LParen or TokenType.LBracket or TokenType.LBrace;
     private bool IsClosingBracket(TokenType token) => token is TokenType.RParen or TokenType.RBracket or TokenType.RBrace;
     
