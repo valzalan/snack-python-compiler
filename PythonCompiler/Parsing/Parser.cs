@@ -313,14 +313,42 @@ public class Parser
     // The power operator has different precedence levels for left and right
     private Expression ParsePower()
     {
-        var atom = ParseAtom();
+        var primary = ParsePrimary();
         if (Match(TokenType.DoubleStar))
         {
-            return new BinaryExpression(BinaryOperator.Pow, atom, ParseUnaryExpression());
+            return new BinaryExpression(BinaryOperator.Pow, primary, ParseUnaryExpression());
         }
-        return atom;
+        return primary;
     }
 
+    private Expression ParsePrimary()
+    {
+        var expr = ParseAtom();
+        while (true)
+        {
+            // Attribute
+            if (Match(TokenType.Dot))
+            {
+                var name = Expect(TokenType.Identifier, "expected attribute name after '.'").Value;
+                expr = new AttributeExpression(expr, name);
+                continue;
+            }
+            // Call
+            if (Match(TokenType.LParen))
+            {
+                continue;
+            }
+            // Subscript
+            if (Match(TokenType.LBracket))
+            {
+                continue;
+            }
+            break;
+        }
+
+        return expr;
+    }
+    
     private Expression ParseExpressionList()
     {
         var first = ParseExpression();

@@ -12,6 +12,18 @@ public class NameExpression : Expression
     public string Name;
 }
 
+public class AttributeExpression : Expression
+{
+    public AttributeExpression(Expression target, string attribute)
+    {
+        Target = target;
+        Attribute = attribute;
+    }
+
+    public Expression Target;
+    public string Attribute;
+}
+
 public class UnaryExpression : Expression
 {
     public UnaryExpression(UnaryOperator op, Expression operand)
