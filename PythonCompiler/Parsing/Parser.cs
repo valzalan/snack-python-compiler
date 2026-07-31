@@ -97,6 +97,7 @@ public class Parser
             case TokenType.While: return ParseWhile();
             case TokenType.For: return ParseFor();
             case TokenType.Def: return ParseFunctionDef();
+            case TokenType.Class: return ParseClassDef();
             case TokenType.Return: return ParseReturn();
             case TokenType.Pass: return ParseKeywordStatement(new PassStatement());
             case TokenType.Break: return ParseKeywordStatement(new BreakStatement());
@@ -202,7 +203,24 @@ public class Parser
 
     private Statement ParseClassDef()
     {
-        return null;
+        Advance();
+        var name = Expect(TokenType.Identifier, "expected class name").Value;
+
+        var bases = new List<Expression>();
+        if (Match(TokenType.LParen))
+        {
+            if (!Check(TokenType.RParen))
+            {
+                do
+                {
+                    bases.Add(ParseExpression());
+                } while (Match(TokenType.Comma) && !Check(TokenType.RParen));
+            }
+            Expect(TokenType.RParen, "expected ')'");
+        }
+
+        var body = ParseBlock();
+        return new ClassDef(name, bases, body);
     }
     
     private Expression ParseAtom()

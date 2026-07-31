@@ -2,6 +2,20 @@ namespace PythonCompiler.Parsing;
 
 public class Statement : Node;
 
+public class ClassDef : Statement
+{
+    public ClassDef(string name, List<Expression> bases, List<Statement> body)
+    {
+        Name = name;
+        Bases = bases;
+        Body = body;
+    }
+
+    public string Name;
+    public List<Expression> Bases;
+    public List<Statement> Body;
+}
+
 public class FunctionDef : Statement
 {
     public FunctionDef(string name, List<Parameter> parameters, Parameter? varArg, Parameter? kwArg, List<Statement> body)
