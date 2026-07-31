@@ -341,6 +341,9 @@ public class Parser
             // Subscript
             if (Match(TokenType.LBracket))
             {
+                var index = ParseExpressionList();
+                Expect(TokenType.RBracket, "expected ']'");
+                expr = new SubscriptExpression(expr, index);
                 continue;
             }
             break;

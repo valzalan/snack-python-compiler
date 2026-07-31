@@ -24,6 +24,18 @@ public class AttributeExpression : Expression
     public string Attribute;
 }
 
+public class SubscriptExpression : Expression
+{
+    public SubscriptExpression(Expression target, Expression index)
+    {
+        Target = target;
+        Index = index;
+    }
+
+    public Expression Target;
+    public Expression Index;
+}
+
 public class UnaryExpression : Expression
 {
     public UnaryExpression(UnaryOperator op, Expression operand)
