@@ -205,7 +205,17 @@ public class Parser
 
     private Statement ParseFor()
     {
-        return null;
+        Advance();
+        var target = ParseExpression();
+        ValidateTarget(target);
+        Expect(TokenType.In, "expected 'in'");
+        var iter = ParseExpression();
+        var body = ParseBlock();
+        if (Match(TokenType.Else))
+        {
+            return new ForStatement(target, iter, body, ParseBlock());
+        }
+        return new ForStatement(target, iter, body, []);
     }
 
     private Statement ParseClassDef()

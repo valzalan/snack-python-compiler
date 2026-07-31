@@ -27,12 +27,31 @@ public class WhileStatement : Statement
     {
         Test = test;
         Body = body;
-        Else = elseBody;
+        ElseBody = elseBody;
     }
 
     public Expression Test;
     public List<Statement> Body;
-    public List<Statement> Else;
+    public List<Statement> ElseBody;
+}
+
+public class ForStatement : Statement
+{
+    public ForStatement(Node target, Node iter, List<Statement> body, List<Statement> elseBody)
+    {
+        Target = target;
+        Iter = iter;
+        Body = body;
+        ElseBody = elseBody;
+    }
+
+    // Holds the variable(s) the loop assigns to
+    public Node Target;
+    // Holds the item to be looped over
+    public Node Iter;
+    public List<Statement> Body;
+    // Executed if the loop finishes normally, rather than via a break statement.
+    public List<Statement> ElseBody;
 }
 
 public class ReturnStatement : Statement
