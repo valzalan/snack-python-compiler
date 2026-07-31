@@ -58,6 +58,36 @@ public class Parser
         if (Check(TokenType.EndOfFile)) return;
         Expect(TokenType.NewLine, message);
     }
+
+    private List<Statement> ParseBlock()
+    {
+        Expect(TokenType.Colon, "expected ':'");
+        if (Match(TokenType.NewLine))
+        {
+            Expect(TokenType.Indent, "expected an indented block");
+            var body = new List<Statement>();
+            while (!Check(TokenType.Dedent, TokenType.EndOfFile))
+            {
+                // skip blank lines
+                if (Match(TokenType.NewLine)) continue;
+                body.Add(ParseStatement());
+            }
+            Expect(TokenType.Dedent, "expected dedent");
+            return body;
+        }
+        else
+        {
+            // single-line suite: one or more simple statements separated by ';'
+            var body = new List<Statement>();
+            do
+            {
+                body.Add(ParseStatement());
+            } while (Match(TokenType.Semicolon) && !IsTerminated());
+
+            ExpectLineEnd("expected end of line after statement");
+            return body;
+        }
+    }
     
     private Statement ParseStatement()
     {
@@ -290,7 +320,18 @@ public class Parser
 
     private IfStatement ParseIf()
     {
-        return null;
+        Advance();
+        var test = ParseExpression();
+        var body = ParseBlock();
+        if (Check(TokenType.Elif))
+        {
+            return new IfStatement(test, body, [ParseIf()]);
+        }
+        if (Match(TokenType.Else))
+        {
+            return new IfStatement(test, body, ParseBlock());
+        }
+        return new IfStatement(test, body, []);
     }
 
     private ReturnStatement ParseReturn()

@@ -9,7 +9,16 @@ public class FunctionDef : Statement
 
 public class IfStatement : Statement
 {
-    
+    public IfStatement(Expression test, List<Statement> body, List<Statement> elseBody)
+    {
+        Test = test;
+        Body = body;
+        Else = elseBody;
+    }
+
+    public Expression Test;
+    public List<Statement> Body;
+    public List<Statement> Else;
 }
 
 public class ReturnStatement : Statement
