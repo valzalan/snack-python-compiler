@@ -476,10 +476,23 @@ public class Parser
         var parameters = new List<Parameter>();
         if (!Check(TokenType.RParen))
         {
+            var seenDefault = false;
             do
             {
                 var name = Expect(TokenType.Identifier, "expected parameter name").Value;
-                parameters.Add(new Parameter(name));
+
+                Expression? defaultValue = null;
+                if (Match(TokenType.Equal))
+                {
+                    defaultValue = ParseExpression();
+                    seenDefault = true;
+                }
+                else if (seenDefault)
+                {
+                    throw new Exception("Parse error: non-default parameter follows default parameter.");
+                }
+
+                parameters.Add(new Parameter(name, defaultValue));
             } while (Match(TokenType.Comma) && !Check(TokenType.RParen));
         }
         return parameters;

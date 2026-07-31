@@ -18,13 +18,14 @@ public class FunctionDef : Statement
 
 public class Parameter : Node
 {
-    public Parameter(string name)
+    public Parameter(string name, Expression? defaultValue = null)
     {
         Name = name;
+        Default = defaultValue;
     }
 
     public string Name;
-    // Expression? Default;
+    public Expression? Default;
 }
 
 public class IfStatement : Statement
