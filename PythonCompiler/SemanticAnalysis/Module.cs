@@ -1,6 +1,6 @@
 using PythonCompiler.Ast;
 
-namespace PythonCompiler.Ir;
+namespace PythonCompiler.SemanticAnalysis;
 
 public class Module
 {

@@ -1,6 +1,6 @@
-using PythonCompiler.Ast;
+using PythonCompiler.Ir;
 
-namespace PythonCompiler.Ir;
+namespace PythonCompiler.SemanticAnalysis;
 
 // NOTE: Name resolution order: LEGB (Local, Enclosing, Global, Builtin)
 public class Scope

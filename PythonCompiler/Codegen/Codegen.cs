@@ -1,5 +1,6 @@
 using PythonCompiler.Assembly;
 using PythonCompiler.Ir;
+using PythonCompiler.SemanticAnalysis;
 using Add = PythonCompiler.Assembly.Add;
 using And = PythonCompiler.Assembly.And;
 using Call = PythonCompiler.Assembly.Call;

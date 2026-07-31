@@ -1,7 +1,7 @@
 using PythonCompiler.Assembly;
-using PythonCompiler.Ast;
+using PythonCompiler.Ir;
 
-namespace PythonCompiler.Ir;
+namespace PythonCompiler.SemanticAnalysis;
 
 /// <summary>
 /// Class representing a symbol.

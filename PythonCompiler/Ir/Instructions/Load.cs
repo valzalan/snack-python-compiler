@@ -1,4 +1,5 @@
 using PythonCompiler.Assembly;
+using PythonCompiler.SemanticAnalysis;
 
 namespace PythonCompiler.Ir;
 

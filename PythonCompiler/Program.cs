@@ -5,7 +5,8 @@ using PythonCompiler.Codegen;
 using PythonCompiler.Ir;
 using PythonCompiler.Lexing;
 using PythonCompiler.Parsing;
-using Module = PythonCompiler.Ir.Module;
+using PythonCompiler.SemanticAnalysis;
+using Module = PythonCompiler.SemanticAnalysis.Module;
 
 namespace PythonCompiler;
 

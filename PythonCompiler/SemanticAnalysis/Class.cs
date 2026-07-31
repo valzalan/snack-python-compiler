@@ -1,10 +1,11 @@
-using PythonCompiler.Ir;
+using PythonCompiler.Ast;
 
-namespace PythonCompiler.Ast;
+namespace PythonCompiler.SemanticAnalysis;
 
+//TODO: This is apparently a scope tree / semantic model object. How do these fit into "SymbolTable"s?
 public class Class
 {
-    public Class(Ir.Module module, int id, string definedName, string mangledName, List<Node> body, List<Class> bases, Scope enclosingScope)
+    public Class(Module module, int id, string definedName, string mangledName, List<Node> body, List<Class> bases, Scope enclosingScope)
     {
         Module = module;
         DefinitionId = id;
@@ -28,7 +29,7 @@ public class Class
         }
     }
 
-    public Ir.Module Module;
+    public Module Module;
     public int DefinitionId;
     public string DefinedName;
     public string MangledName;
@@ -36,6 +37,7 @@ public class Class
     
     public List<Node> Body;
     //TODO: This is unused currently?
+    // Also we can't really know 100% statically, because expressions can appear eg.: MyClass(somExpr.Property)
     public List<Class> Bases = [];
     
     //TODO:?

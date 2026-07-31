@@ -1,10 +1,11 @@
+using PythonCompiler.Ast;
 using PythonCompiler.Ir;
 
-namespace PythonCompiler.Ast;
+namespace PythonCompiler.SemanticAnalysis;
 
 public class Function
 {
-    public Function(Ir.Module module, int id, string definedName, string mangledName, List<Node> body, Arguments arguments, Scope enclosingScope)
+    public Function(Module module, int id, string definedName, string mangledName, List<Node> body, Arguments arguments, Scope enclosingScope)
     {
         Module = module;
         DefinitionId = id;
@@ -48,7 +49,7 @@ public class Function
     public string MangledName;
     public int DefinitionId;
     public Scope Scope;
-    public Ir.Module Module;
+    public Module Module;
     public List<Node> Body;
     public Arguments Arguments;
 

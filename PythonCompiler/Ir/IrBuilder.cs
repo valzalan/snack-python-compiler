@@ -1,6 +1,8 @@
 using PythonCompiler.Assembly;
 using PythonCompiler.Ast;
+using PythonCompiler.SemanticAnalysis;
 using Attribute = PythonCompiler.Ast.Attribute;
+using Module = PythonCompiler.SemanticAnalysis.Module;
 using Tuple = PythonCompiler.Ast.Tuple;
 
 namespace PythonCompiler.Ir;

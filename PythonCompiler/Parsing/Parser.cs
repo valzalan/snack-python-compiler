@@ -20,6 +20,7 @@ public class Parser
         while (Peek().Type != TokenType.EndOfFile)
         {
             // blank lines
+            //TODO: There are no blank newLines?
             if (Match(TokenType.NewLine)) continue;
             body.Add(ParseStatement());
         }
