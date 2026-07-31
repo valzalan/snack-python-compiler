@@ -4,7 +4,27 @@ public class Statement : Node;
 
 public class FunctionDef : Statement
 {
-    
+    public FunctionDef(string name, List<Parameter> parameters, List<Statement> body)
+    {
+        Name = name;
+        Parameters = parameters;
+        Body = body;
+    }
+
+    public string Name;
+    public List<Parameter> Parameters;
+    public List<Statement> Body;
+}
+
+public class Parameter : Node
+{
+    public Parameter(string name)
+    {
+        Name = name;
+    }
+
+    public string Name;
+    // Expression? Default;
 }
 
 public class IfStatement : Statement

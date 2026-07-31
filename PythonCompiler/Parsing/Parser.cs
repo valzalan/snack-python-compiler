@@ -460,7 +460,29 @@ public class Parser
     
     private FunctionDef ParseFunctionDef()
     {
-        return null;
+        Advance();
+        var name = Expect(TokenType.Identifier, "expected function name").Value;
+
+        Expect(TokenType.LParen, "expected '(' after function name");
+        var parameters = ParseParameterList();
+        Expect(TokenType.RParen, "expected ')'");
+
+        var body = ParseBlock();
+        return new FunctionDef(name, parameters, body);
+    }
+    
+    private List<Parameter> ParseParameterList()
+    {
+        var parameters = new List<Parameter>();
+        if (!Check(TokenType.RParen))
+        {
+            do
+            {
+                var name = Expect(TokenType.Identifier, "expected parameter name").Value;
+                parameters.Add(new Parameter(name));
+            } while (Match(TokenType.Comma) && !Check(TokenType.RParen));
+        }
+        return parameters;
     }
 
     private IfStatement ParseIf()
