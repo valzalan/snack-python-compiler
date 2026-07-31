@@ -112,4 +112,22 @@ public static class Extensions
             _ => throw new Exception("Not a boolean operator")
         };
     }
+
+    public static bool CanStartExpression(this Token token)
+    {
+        return token.Type
+            is TokenType.Number 
+            or TokenType.String 
+            or TokenType.True 
+            or TokenType.False
+            or TokenType.None 
+            or TokenType.Identifier
+            or TokenType.LParen 
+            or TokenType.LBracket 
+            or TokenType.LBrace
+            or TokenType.Plus 
+            or TokenType.Minus 
+            or TokenType.Tilde 
+            or TokenType.Not;
+    }
 }
