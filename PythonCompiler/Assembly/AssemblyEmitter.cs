@@ -38,15 +38,15 @@ public static class AssemblyEmitter
 
         result += DataSectionStr;
         
-        foreach (var item in _allStaticStringData.Values)
+        foreach (var item in _allDeclaredStringData.Values)
         {
             result += GetDataDeclaration(item.Value, item.Name);
         }
-        foreach (var item in _allStaticFloatData.Values)
+        foreach (var item in _allDeclaredFloatData.Values)
         {
             result += GetDataDeclaration(item.Value, item.Name);
         }
-        foreach (var item in _allStaticIntData.Values)
+        foreach (var item in _allDeclaredIntData.Values)
         {
             result += GetDataDeclaration(item.Value, item.Name);
         }
@@ -59,55 +59,55 @@ public static class AssemblyEmitter
 
     public static readonly int SignBitMask32 = -2147483648;
 
-    private static Dictionary<string, StaticData<int>> _allStaticIntData = new();
-    private static Dictionary<int, string> _declaredInts = new();
+    private static Dictionary<string, DeclaredData<int>> _allDeclaredIntData = new();
+    private static Dictionary<int, string> _declaredIntValues = new();
 
     //TODO: Rename to double?
-    private static Dictionary<string, StaticData<double>> _allStaticFloatData = new();
-    private static Dictionary<double, string> _declaredFloats = new();
+    private static Dictionary<string, DeclaredData<double>> _allDeclaredFloatData = new();
+    private static Dictionary<double, string> _declaredFloatValues = new();
 
-    private static Dictionary<string, StaticData<string>> _allStaticStringData = new();
-    private static Dictionary<string, string> _declaredStrings = new();
+    private static Dictionary<string, DeclaredData<string>> _allDeclaredStringData = new();
+    private static Dictionary<string, string> _declaredStringValues = new();
 
-    public static StaticData<int> GetOrCreateStaticIntData(int value)
+    public static DeclaredData<int> DeclareIntData(int value)
     {
-        if (_declaredInts.TryGetValue(value, out var name))
+        if (_declaredIntValues.TryGetValue(value, out var name))
         {
-            return _allStaticIntData[name];
+            return _allDeclaredIntData[name];
         }
 
-        var newName = $"int{_declaredInts.Count}";
-        var newData = new StaticData<int>(newName, value, 4);
-        _declaredInts.Add(value, newName);
-        _allStaticIntData.Add(newName, newData);
+        var newName = $"int{_declaredIntValues.Count}";
+        var newData = new DeclaredData<int>(newName, value, 4);
+        _declaredIntValues.Add(value, newName);
+        _allDeclaredIntData.Add(newName, newData);
         return newData;
     }
 
-    public static StaticData<double> GetOrCreateStaticFloatData(double value)
+    public static DeclaredData<double> DeclareFloatData(double value)
     {
-        if (_declaredFloats.TryGetValue(value, out var name))
+        if (_declaredFloatValues.TryGetValue(value, out var name))
         {
-            return _allStaticFloatData[name];
+            return _allDeclaredFloatData[name];
         }
 
-        var newName = $"f{_declaredFloats.Count}";
-        var newData = new StaticData<double>(newName, value, 4);
-        _declaredFloats.Add(value, newName);
-        _allStaticFloatData.Add(newName, newData);
+        var newName = $"f{_declaredFloatValues.Count}";
+        var newData = new DeclaredData<double>(newName, value, 4);
+        _declaredFloatValues.Add(value, newName);
+        _allDeclaredFloatData.Add(newName, newData);
         return newData;
     }
 
-    public static StaticData<string> GetOrCreateStaticStringData(string value)
+    public static DeclaredData<string> DeclareStringData(string value)
     {
-        if (_declaredStrings.TryGetValue(value, out var name))
+        if (_declaredStringValues.TryGetValue(value, out var name))
         {
-            return _allStaticStringData[name];
+            return _allDeclaredStringData[name];
         }
 
-        var newName = $"str{_declaredStrings.Count}";
-        var newData = new StaticData<string>(newName, value, 1);
-        _declaredStrings.Add(value, newName);
-        _allStaticStringData.Add(newName, newData);
+        var newName = $"str{_declaredStringValues.Count}";
+        var newData = new DeclaredData<string>(newName, value, 1);
+        _declaredStringValues.Add(value, newName);
+        _allDeclaredStringData.Add(newName, newData);
         return newData;
     }
 

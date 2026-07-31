@@ -65,7 +65,7 @@ public class Ret : Instruction
 
 public class Lea : Instruction
 {
-    public Lea(IRegister op1, StaticData op2) : base(AsmOp.Lea, op1, op2)
+    public Lea(IRegister op1, DeclaredData op2) : base(AsmOp.Lea, op1, op2)
     {
     }
 

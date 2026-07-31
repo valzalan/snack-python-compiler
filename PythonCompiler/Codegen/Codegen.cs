@@ -321,7 +321,7 @@ public class CodeGenerator
             case PyType.Float:
                 if (ir.Operand1 is ValueOperand<double> f)
                 {
-                    var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(f.Value);
+                    var floatData = AssemblyEmitter.DeclareFloatData(f.Value);
                     Emit(new Movsd(Registers.Xmm0, floatData));
                 }
                 else
@@ -337,7 +337,7 @@ public class CodeGenerator
             case PyType.String:
                 if (ir.Operand1 is ValueOperand<string> str)
                 {
-                    var strData = AssemblyEmitter.GetOrCreateStaticStringData(str.Value);
+                    var strData = AssemblyEmitter.DeclareStringData(str.Value);
                     Emit(new Lea(Registers.RDI, strData));
                 }
                 else
@@ -795,14 +795,14 @@ public class CodeGenerator
                     Emit(new Mov(reg, immInt));
                     break;
                 case ValueOperand<double> floatImm:
-                    var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
+                    var floatData = AssemblyEmitter.DeclareFloatData(floatImm.Value);
                     Emit(new Movsd(reg, floatData));
                     break;
                 case ValueOperand<bool> boolImm:
                     Emit(new Mov(reg, boolImm));
                     break;
                 case ValueOperand<string> strImm:
-                    var strData = AssemblyEmitter.GetOrCreateStaticStringData(strImm.Value);
+                    var strData = AssemblyEmitter.DeclareStringData(strImm.Value);
                     Emit(new Lea(reg, strData));
                     break;
                 default:
@@ -837,7 +837,7 @@ public class CodeGenerator
 
     public void GenLoadGlobal(LoadGlobal ir)
     {
-        var nameStr = AssemblyEmitter.GetOrCreateStaticStringData(ir.Name);
+        var nameStr = AssemblyEmitter.DeclareStringData(ir.Name);
         Emit(new Lea(Registers.RDI, nameStr));
         Emit(new Call(RuntimeFunctions.GetGlobal));
         Emit(new Mov(ir.Result, Registers.RAX));
@@ -861,7 +861,7 @@ public class CodeGenerator
             case PyType.Float:
                 if (store.Operand1 is ValueOperand<double> floatImm)
                 {
-                    var floatData = AssemblyEmitter.GetOrCreateStaticFloatData(floatImm.Value);
+                    var floatData = AssemblyEmitter.DeclareFloatData(floatImm.Value);
                     Emit(new Movsd(Registers.Xmm0, floatData));
                 }
                 else
@@ -881,7 +881,7 @@ public class CodeGenerator
             case PyType.String:
                 if (store.Operand1 is ValueOperand<string> strImm)
                 {
-                    var strData = AssemblyEmitter.GetOrCreateStaticStringData(strImm.Value);
+                    var strData = AssemblyEmitter.DeclareStringData(strImm.Value);
                     Emit(new Lea(Registers.RDI, strData));
                 }
                 else
@@ -918,7 +918,7 @@ public class CodeGenerator
 
     public void GenStoreGlobal(StoreGlobal ir)
     {
-        var nameStr = AssemblyEmitter.GetOrCreateStaticStringData(ir.Name);
+        var nameStr = AssemblyEmitter.DeclareStringData(ir.Name);
         Emit(new Lea(Registers.RDI, nameStr));
         Emit(new Mov(Registers.RSI, ir.Operand1));
         Emit(new Call(RuntimeFunctions.SetGlobal));
