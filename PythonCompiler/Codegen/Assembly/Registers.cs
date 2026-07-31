@@ -1,4 +1,4 @@
-namespace PythonCompiler.Assembly;
+namespace PythonCompiler.Codegen.Assembly;
 
 public enum RegisterClass
 {

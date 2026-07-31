@@ -1,6 +1,4 @@
-using PythonCompiler.Codegen;
-
-namespace PythonCompiler.Assembly;
+namespace PythonCompiler.Codegen.Assembly;
 
 // TODO: Maybe rename to AsmFunction?
 public class Subroutine

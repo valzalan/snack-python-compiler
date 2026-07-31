@@ -1,5 +1,5 @@
-using PythonCompiler.Assembly;
 using PythonCompiler.Ast;
+using PythonCompiler.Codegen.Assembly;
 using PythonCompiler.SemanticAnalysis;
 using Attribute = PythonCompiler.Ast.Attribute;
 using Tuple = PythonCompiler.Ast.Tuple;

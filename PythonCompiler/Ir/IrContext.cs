@@ -1,5 +1,4 @@
-using PythonCompiler.Assembly;
-using PythonCompiler.Codegen;
+using PythonCompiler.Codegen.Assembly;
 
 namespace PythonCompiler.Ir;
 

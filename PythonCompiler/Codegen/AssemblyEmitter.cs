@@ -1,6 +1,7 @@
 using System.Globalization;
+using PythonCompiler.Codegen.Assembly;
 
-namespace PythonCompiler.Assembly;
+namespace PythonCompiler.Codegen;
 
 /// <summary>
 /// Constructs an x86 asm source file. External C functions and static data allocations are declared here.

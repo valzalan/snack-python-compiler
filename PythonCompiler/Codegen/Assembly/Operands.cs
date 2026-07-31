@@ -1,7 +1,7 @@
 using System.Globalization;
 using PythonCompiler.Ir;
 
-namespace PythonCompiler.Assembly;
+namespace PythonCompiler.Codegen.Assembly;
 
 /// <summary>
 /// Classes representing label and immediate operands for asm instructions.

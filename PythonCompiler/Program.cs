@@ -1,7 +1,7 @@
 ﻿using Python.Runtime;
-using PythonCompiler.Assembly;
 using PythonCompiler.Ast;
 using PythonCompiler.Codegen;
+using PythonCompiler.Codegen.Assembly;
 using PythonCompiler.Ir;
 using PythonCompiler.Lexing;
 using PythonCompiler.Parsing;

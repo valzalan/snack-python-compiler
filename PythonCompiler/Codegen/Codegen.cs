@@ -1,16 +1,16 @@
-using PythonCompiler.Assembly;
+using PythonCompiler.Codegen.Assembly;
 using PythonCompiler.Ir;
 using PythonCompiler.SemanticAnalysis;
-using Add = PythonCompiler.Assembly.Add;
-using And = PythonCompiler.Assembly.And;
-using Call = PythonCompiler.Assembly.Call;
-using Cmp = PythonCompiler.Assembly.Cmp;
+using Add = PythonCompiler.Codegen.Assembly.Add;
+using And = PythonCompiler.Codegen.Assembly.And;
+using Call = PythonCompiler.Codegen.Assembly.Call;
+using Cmp = PythonCompiler.Codegen.Assembly.Cmp;
 using Load = PythonCompiler.Ir.Load;
-using Neg = PythonCompiler.Assembly.Neg;
-using Not = PythonCompiler.Assembly.Not;
-using Or = PythonCompiler.Assembly.Or;
+using Neg = PythonCompiler.Codegen.Assembly.Neg;
+using Not = PythonCompiler.Codegen.Assembly.Not;
+using Or = PythonCompiler.Codegen.Assembly.Or;
 using Store = PythonCompiler.Ir.Store;
-using Sub = PythonCompiler.Assembly.Sub;
+using Sub = PythonCompiler.Codegen.Assembly.Sub;
 
 namespace PythonCompiler.Codegen;
 

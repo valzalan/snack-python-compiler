@@ -1,6 +1,4 @@
-using PythonCompiler.Codegen;
-
-namespace PythonCompiler.Assembly;
+namespace PythonCompiler.Codegen.Assembly;
 
 public class Call : Instruction
 {

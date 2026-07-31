@@ -1,4 +1,4 @@
-namespace PythonCompiler.Assembly;
+namespace PythonCompiler.Codegen.Assembly;
 
 [AttributeUsage(AttributeTargets.Property)]
 public class SizeConstraintAttribute : Attribute

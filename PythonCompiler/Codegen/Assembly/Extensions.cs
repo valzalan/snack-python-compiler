@@ -1,6 +1,6 @@
 using PythonCompiler.Ir;
 
-namespace PythonCompiler.Assembly;
+namespace PythonCompiler.Codegen.Assembly;
 
 public static class Extensions
 {
