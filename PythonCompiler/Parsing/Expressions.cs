@@ -38,6 +38,18 @@ public class BinaryExpression : Expression
     public Expression RightOperand;
 }
 
+public class BooleanExpression : Expression
+{
+    public BooleanExpression(BooleanOperator op, List<Expression> values)
+    {
+        Operator = op;
+        Values = values;
+    }
+
+    public BooleanOperator Operator;
+    public List<Expression> Values;
+}
+
 public class CompareExpression : Expression
 {
     public CompareExpression(Node left, List<ComparisonOperator> operators, List<Node> comparators)

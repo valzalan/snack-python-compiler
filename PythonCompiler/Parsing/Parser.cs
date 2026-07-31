@@ -117,9 +117,9 @@ public class Parser
     {
         var first = ParseExpression();
         
-        if (IsAugAssign(Peek().Type))
+        if (Peek().IsAugAssign())
         {
-            var op = ParseAugAssignOperator();
+            var op = Advance().ToBinaryOperator();
             ValidateTarget(first);
             return new AugAssignStatement(first, op, ParseExpression());
         }
@@ -145,26 +145,6 @@ public class Parser
         if (target is not NameExpression)
         {
             throw new Exception($"Parse error: cannot assign to this expression.");
-        }
-    }
-    
-    private BinaryOperator ParseAugAssignOperator()
-    {
-        switch (Advance().Type)
-        {
-            case TokenType.PlusEqual: return BinaryOperator.Add;
-            case TokenType.MinusEqual: return BinaryOperator.Sub;
-            case TokenType.StarEqual: return BinaryOperator.Mult;
-            case TokenType.SlashEqual: return BinaryOperator.Div;
-            case TokenType.DoubleSlashEqual: return BinaryOperator.FloorDiv;
-            case TokenType.PercentEqual: return BinaryOperator.Mod;
-            case TokenType.DoubleStarEqual: return BinaryOperator.Pow;
-            case TokenType.AmperEqual: return BinaryOperator.BitAnd;
-            case TokenType.VBarEqual: return BinaryOperator.BitOr;
-            case TokenType.CaretEqual: return BinaryOperator.BitXor;
-            case TokenType.LShiftEqual: return BinaryOperator.LShift;
-            case TokenType.RShiftEqual: return BinaryOperator.RShift;
-            default: throw new Exception();
         }
     }
 
@@ -257,7 +237,7 @@ public class Parser
     
     private Expression ParseUnaryExpression()
     {
-        if (IsUnaryOp(Peek().Type))
+        if (Peek().IsUnaryOp())
         {
             var op = ParseUnaryOp();
             return new UnaryExpression(op, ParseUnaryExpression());
@@ -295,12 +275,12 @@ public class Parser
     {
         var left = ParseUnaryExpression();
 
-        while (IsBinaryOp(Peek().Type))
+        while (Peek().IsBinaryOp())
         {
-            var precedence = Precedence(Peek().Type);
+            var precedence = Peek().Precedence();
             if (precedence < minPrecedence) break;
 
-            var op = ParseBinaryOperator();
+            var op = Advance().ToBinaryOperator();
             var right = ParseBinaryExpression(precedence + 1);
             left = new BinaryExpression(op, left, right);
         }
@@ -308,37 +288,15 @@ public class Parser
         return left;
     }
 
-    private BinaryOperator ParseBinaryOperator()
-    {
-        var type = Advance().Type;
-        switch (type)
-        {
-            case TokenType.Plus: return BinaryOperator.Add;
-            case TokenType.Minus: return BinaryOperator.Sub;
-            case TokenType.Star: return BinaryOperator.Mult;
-            case TokenType.Slash: return BinaryOperator.Div;
-            case TokenType.DoubleSlash: return BinaryOperator.FloorDiv;
-            case TokenType.Percent: return BinaryOperator.Mod;
-            case TokenType.DoubleStar: return BinaryOperator.Pow;
-            case TokenType.LShift: return BinaryOperator.LShift;
-            case TokenType.RShift: return BinaryOperator.RShift;
-            case TokenType.VBar: return BinaryOperator.BitOr;
-            case TokenType.Caret: return BinaryOperator.BitXor;
-            case TokenType.Amper: return BinaryOperator.BitAnd;
-            case TokenType.At: return BinaryOperator.MatMult;
-            default: throw new Exception();
-        }
-    }
-
     private Expression ParseComparison()
     {
         var left = ParseBinaryExpression(0);
 
-        if (!IsComparisonOp(Peek().Type)) return left;
+        if (!Peek().IsComparisonOp()) return left;
 
         var operators = new List<ComparisonOperator>();
         var comparators = new List<Node>();
-        while (IsComparisonOp(Peek().Type))
+        while (Peek().IsComparisonOp())
         {
             operators.Add(ParseComparisonOperator());
             comparators.Add(ParseBinaryExpression(0));
@@ -393,91 +351,5 @@ public class Parser
     {
         Advance();
         return new ReturnStatement(IsTerminated() ? null : ParseExpression());
-    }
-    
-    private bool IsAtom(TokenType type) => _atoms.Contains(type);
-    private HashSet<TokenType> _atoms = [
-        TokenType.Identifier,
-        TokenType.Number,
-        TokenType.String,
-        TokenType.None,
-        TokenType.True,
-        TokenType.False
-    ];
-    
-    private bool IsComparisonOp(TokenType type) => _comparisonOps.Contains(type);
-    private HashSet<TokenType> _comparisonOps =
-    [
-        TokenType.DoubleEqual,
-        TokenType.NotEqual,
-        TokenType.Less,
-        TokenType.LessEqual,
-        TokenType.Greater,
-        TokenType.GreaterEqual,
-        TokenType.Is,
-        TokenType.In,
-        TokenType.Not,
-    ];
-
-    private bool IsAugAssign(TokenType type) => _augAssigns.Contains(type);
-    private HashSet<TokenType> _augAssigns =
-    [
-        TokenType.PlusEqual,
-        TokenType.MinusEqual,
-        TokenType.StarEqual,
-        TokenType.SlashEqual,
-        TokenType.DoubleSlashEqual,
-        TokenType.PercentEqual,
-        TokenType.DoubleStarEqual,
-        TokenType.AmperEqual,
-        TokenType.VBarEqual,
-        TokenType.CaretEqual,
-        TokenType.LShiftEqual,
-        TokenType.RShiftEqual,
-    ];
-
-    private bool IsUnaryOp(TokenType type) => _unaryOps.Contains(type);
-    private HashSet<TokenType> _unaryOps = [TokenType.Tilde,/* TokenType.Not,*/ TokenType.Plus, TokenType.Minus];
-
-    private bool IsBinaryOp(TokenType type) => _binaryOps.Contains(type);
-    private HashSet<TokenType> _binaryOps =
-    [
-        TokenType.Plus,
-        TokenType.Minus,
-        TokenType.Star,
-        TokenType.Slash,
-        TokenType.DoubleSlash,
-        TokenType.Percent,
-        // TokenType.DoubleStar,
-        TokenType.LShift,
-        TokenType.RShift,
-        TokenType.Amper,
-        TokenType.VBar,
-        TokenType.Caret,
-        TokenType.At,
-    ];
-    
-    private int Precedence(TokenType type)
-    {
-        switch (type)
-        {
-            case TokenType.VBar: return 1;
-            case TokenType.Caret: return 2;
-            case TokenType.Amper: return 3;
-            case TokenType.LShift:
-            case TokenType.RShift:
-                return 4;
-            case TokenType.Plus:
-            case TokenType.Minus:
-                return 5;
-            case TokenType.Star:
-            case TokenType.Slash:
-            case TokenType.DoubleSlash:
-            case TokenType.Percent:
-            case TokenType.At:
-                return 6;
-            default:
-                throw new Exception($"Not a binary operator: {Enum.GetName(type)}.");
-        }
     }
 }
