@@ -4,27 +4,45 @@ public class Statement : Node;
 
 public class FunctionDef : Statement
 {
-    public FunctionDef(string name, List<Parameter> parameters, List<Statement> body)
+    public FunctionDef(string name, List<Parameter> parameters, Parameter? varArg, Parameter? kwArg, List<Statement> body)
     {
         Name = name;
         Parameters = parameters;
+        VarArg = varArg;
+        KwArg = kwArg;
         Body = body;
     }
 
     public string Name;
     public List<Parameter> Parameters;
+    public Parameter? VarArg;
+    public Parameter? KwArg;
     public List<Statement> Body;
+}
+
+public enum ParameterKind
+{
+    // before /
+    PositionalOnly,
+    // positional-or-keyword
+    Normal,
+    VarArg,
+    // after * or *args
+    KeywordOnly,
+    KwArg
 }
 
 public class Parameter : Node
 {
-    public Parameter(string name, Expression? defaultValue = null)
+    public Parameter(string name, ParameterKind kind, Expression? defaultValue = null)
     {
         Name = name;
+        Kind = kind;
         Default = defaultValue;
     }
 
     public string Name;
+    public ParameterKind Kind;
     public Expression? Default;
 }
 

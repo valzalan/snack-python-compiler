@@ -467,34 +467,92 @@ public class Parser
         var parameters = ParseParameterList();
         Expect(TokenType.RParen, "expected ')'");
 
+        var varArg = parameters.FirstOrDefault(p => p.Kind == ParameterKind.VarArg);
+        var kwArg  = parameters.FirstOrDefault(p => p.Kind == ParameterKind.KwArg);
+
         var body = ParseBlock();
-        return new FunctionDef(name, parameters, body);
+        return new FunctionDef(name, parameters, varArg, kwArg, body);
     }
     
     private List<Parameter> ParseParameterList()
     {
         var parameters = new List<Parameter>();
-        if (!Check(TokenType.RParen))
+        if (Check(TokenType.RParen)) return parameters;
+
+        // keyword-only section
+        var afterStar = false;
+        var seenStar = false;
+        var seenSlash = false;
+        var seenVarArg = false;
+        var seenPositionalDefault = false;
+
+        do
         {
-            var seenDefault = false;
-            do
+            // **kwargs — must be last
+            if (Match(TokenType.DoubleStar))
             {
-                var name = Expect(TokenType.Identifier, "expected parameter name").Value;
+                var kwName = Expect(TokenType.Identifier, "expected name after '**'").Value;
+                parameters.Add(new Parameter(kwName, ParameterKind.KwArg));
+                Match(TokenType.Comma);
+                break;
+            }
 
-                Expression? defaultValue = null;
-                if (Match(TokenType.Equal))
-                {
-                    defaultValue = ParseExpression();
-                    seenDefault = true;
-                }
-                else if (seenDefault)
-                {
-                    throw new Exception("Parse error: non-default parameter follows default parameter.");
-                }
+            // '*' — *args, or a bare '*' opening the keyword-only section
+            if (Match(TokenType.Star))
+            {
+                if (seenStar) throw new Exception("Syntax error: multiple '*' in parameter list.");
+                seenStar = true;
+                afterStar = true;
 
-                parameters.Add(new Parameter(name, defaultValue));
-            } while (Match(TokenType.Comma) && !Check(TokenType.RParen));
+                if (Check(TokenType.Identifier))
+                {
+                    var varArgName = Advance().Value;
+                    parameters.Add(new Parameter(varArgName, ParameterKind.VarArg));
+                    seenVarArg = true;
+                }
+                continue;
+            }
+
+            // '/' — everything before it becomes positional-only
+            if (Match(TokenType.Slash))
+            {
+                if (seenSlash) throw new Exception("Syntax error: multiple '/' in parameter list.");
+                if (seenStar)  throw new Exception("Syntax error: '/' must appear before '*'.");
+                if (parameters.Count == 0) throw new Exception("Syntax error: '/' with no preceding parameters.");
+                seenSlash = true;
+                foreach (var p in parameters) p.Kind = ParameterKind.PositionalOnly;
+                continue;
+            }
+
+            // a named parameter (positional or keyword-only)
+            var name = Expect(TokenType.Identifier, "expected parameter name").Value;
+            Expression? defaultValue = Match(TokenType.Equal) ? ParseExpression() : null;
+
+            if (afterStar)
+            {
+                parameters.Add(new Parameter(name, ParameterKind.KeywordOnly, defaultValue));
+            }
+            else
+            {
+                if (defaultValue != null)
+                {
+                    seenPositionalDefault = true;
+                }
+                else if (seenPositionalDefault)
+                {
+                    throw new Exception("Syntax error: non-default parameter follows default parameter.");
+                }
+                parameters.Add(new Parameter(name, ParameterKind.Normal, defaultValue));
+            }
         }
+        while (Match(TokenType.Comma) && !Check(TokenType.RParen));
+
+        // bare '*' must be followed by at least one keyword-only parameter
+        if (seenStar && !seenVarArg && parameters.All(p => p.Kind != ParameterKind.KeywordOnly))
+        {
+            throw new Exception("Syntax error: named arguments must follow bare '*'.");
+        }
+
         return parameters;
     }
 
