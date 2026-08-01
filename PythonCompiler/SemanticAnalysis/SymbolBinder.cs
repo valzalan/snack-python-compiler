@@ -57,35 +57,6 @@ public class SymbolBinder
             Bind(cls);
         }
     }
-
-    //TODO:????
-    // private bool TryGetOrCreateSymbol(Name name, out Symbol symbol)
-    // {
-    //     // switch (name.Ctx)
-    //     // {
-    //     //     case Ast.Load:
-    //     //         return _scope.TryGetSymbol(name.Id, out symbol);
-    //     //     case Ast.Store:
-    //     //         symbol = _scope.GetOrCreate(name.Id);
-    //     //         return true;
-    //     //     default:
-    //     //         //TODO: Del.
-    //     //         throw new NotImplementedException();
-    //     // }
-    // }
-    
-    //TODO:????
-    // private void BindNames(Node node)
-    // {
-    //     var names = node.CollectNames();
-    //     foreach (var name in names)
-    //     {
-    //         if (TryGetOrCreateSymbol(name, out var symbol) && _scope.IsNonlocal(symbol))
-    //         {
-    //             _scope.Capture(symbol);
-    //         }
-    //     }
-    // }
     
     private void BindTarget(Node target)
     {
@@ -124,7 +95,7 @@ public class SymbolBinder
     
     private void BindLoad(Node node)
     {
-        foreach (var name in AstExtensions.CollectNames(node))
+        foreach (var name in node.CollectNames())
         {
             if (_scope.TryGetSymbol(name.Id, out var symbol) && _scope.IsNonlocal(symbol))
             {
@@ -151,18 +122,12 @@ public class SymbolBinder
             case AugAssign augAssign:
                 Visit(augAssign);
                 break;
-            // case Break breakNode:
-            //     Visit(breakNode);
-            //     break;
             case Call call:
                 Visit(call);
                 break;
             case ClassDef classDef:
                 Visit(classDef);
                 break;
-            // case Continue continueNode:
-            //     Visit(continueNode);
-            //     break;
             case For forNode:
                 Visit(forNode);
                 break;
@@ -184,9 +149,6 @@ public class SymbolBinder
             case While whileNode:
                 Visit(whileNode);
                 break;
-            // case Expr expr:
-            //     Visit(expr);
-            //     break;
         }
     }
 
@@ -201,20 +163,22 @@ public class SymbolBinder
 
     private void Visit(AugAssign augAssign)
     {
-        // x += 1: the target is both loaded and stored; GetOrCreate covers the binding.
         BindLoad(augAssign.Value);
         BindTarget(augAssign.Target);
     }
 
     private void Visit(Call call)
     {
-        //TODO:!!!
+        BindLoad(call.Func);
+        foreach (var arg in call.Args)
+        {
+            BindLoad(arg);
+        }
+        foreach (var keyword in call.Keywords)
+        {
+            BindLoad(keyword.Value);
+        }
     }
-    
-    // public override void Visit(Expr expr)
-    // {
-    //     BindLoad(expr.Value);
-    // }
 
     private void Visit(For forNode)
     {
@@ -240,49 +204,8 @@ public class SymbolBinder
 
     private void Visit(Return ret)
     {
-        BindLoad(ret.Value);
+        if (ret.Value != null) BindLoad(ret.Value);
     }
-    
-    // public override void Visit(Assign assign)
-    // {
-    //     BindNames(assign);
-    // }
-    //
-    // public override void Visit(AugAssign augAssign)
-    // {
-    //     BindNames(augAssign);
-    // }
-    //
-    // public override void Visit(Expr expr)
-    // {
-    //     BindNames(expr);
-    // }
-    //
-    // public override void Visit(For forNode)
-    // {
-    //     BindNames(forNode);
-    //     VisitNodes(forNode.Body);
-    //     VisitNodes(forNode.OrElse);
-    // }
-    //
-    // public override void Visit(If ifNode)
-    // {
-    //     BindNames(ifNode);
-    //     VisitNodes(ifNode.Body);
-    //     VisitNodes(ifNode.OrElse);
-    // }
-    //
-    // public override void Visit(While whileNode)
-    // {
-    //     BindNames(whileNode);
-    //     VisitNodes(whileNode.Body);
-    //     VisitNodes(whileNode.OrElse);
-    // }
-    //
-    // public override void Visit(Return ret)
-    // {
-    //     BindNames(ret);
-    // }
 
     private void Visit(FunctionDef funcDef)
     {

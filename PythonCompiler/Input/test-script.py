@@ -1,8 +1,10 @@
+def basicClosureOuter():
+    def basicClosureInner():
+        print(y)
+    y = 1
+    basicClosureInner()
 
-
-for i in range(-10, 0):
-    print(i)
-    
+basicClosureOuter()
     
     
     
