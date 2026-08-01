@@ -16,8 +16,6 @@ public class Function
         
         foreach (var arg in parameters)
         {
-            ParameterNames.Add(arg.Name);
-            
             if (arg.Kind == ParameterKind.KwArg)
             {
                 KwargName = arg.Name;
@@ -25,6 +23,10 @@ public class Function
             else if(arg.Kind == ParameterKind.VarArg)
             {
                 VarargName = arg.Name;
+            }
+            else
+            {
+                FixedParamNames.Add(arg.Name);
             }
         }
         
@@ -50,12 +52,9 @@ public class Function
     public Scope Scope;
     public Module Module;
     public List<Node> Body;
+    
     public List<Parameter> Parameters;
-    // public Arguments Arguments;
-
-    public int ParameterCount => ParameterNames.Count;
-    //TODO: This might actually be redundant now that we have List<Parameter>
-    public List<string> ParameterNames = [];
+    public List<string> FixedParamNames = [];
     
     public string? VarargName;
     public bool HasVararg => VarargName != null;

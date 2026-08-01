@@ -97,18 +97,18 @@ public class IrBuilder
         
         // Register args
         // NOTE: First actual arg is env, start with 1
-        for (var i = 1; i < Math.Min(function.ParameterCount + 1, 6); i++)
+        for (var i = 1; i < Math.Min(function.Parameters.Count + 1, 6); i++)
         {
-            var argName = function.ParameterNames[i - 1];
+            var argName = function.Parameters[i - 1].Name;
             var symbol = Scope.GetSymbol(argName);
             var argReg = Registers.GetArgRegister(i, AsmType.Pointer);
             Emit(new Store(symbol.Name, argReg));
         }
 
         // Spilled args
-        for (var i = 5; i < function.ParameterCount; i++)
+        for (var i = 5; i < function.Parameters.Count; i++)
         {
-            var argName = function.ParameterNames[i];
+            var argName = function.Parameters[i].Name;
             var symbol = Scope.GetSymbol(argName);
             var addr = new MemoryAddress(Registers.RBP, 8, 16 + (i - 5) * 8);
             var argReg = new VirtualRegister();
@@ -129,7 +129,7 @@ public class IrBuilder
         foreach (var symbol in Scope.CellVars)
         {
             var cellReg = new VirtualRegister();
-            if (function.ParameterNames.Any(name => name.Equals(symbol.Name)))
+            if (function.Parameters.Any(p => p.Name.Equals(symbol.Name)))
             {
                 // Captured param
                 var valReg = new VirtualRegister();
@@ -234,10 +234,8 @@ public class IrBuilder
         var defaults = LoadNodes(defaultNodes, true);
         var defaultsReg = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
-
-        //TODO AST: Are we loading the right param names here? CHECK!!!
-        // var parameters = LoadStrings(func.Arguments.Args.Select(arg => arg.Name), true);
-        var parameters = LoadStrings(func.Parameters.Select(param => param.Name), true);
+        
+        var parameters = LoadStrings(func.FixedParamNames, true);
         var paramsReg = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.CreateList, [], parameters, paramsReg));
 
@@ -314,9 +312,7 @@ public class IrBuilder
                     var defaultsReg = new VirtualRegister();
                     Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
 
-                    //TODO: Are we loading the right argument names here??? CHECK!!!
-                    var parameters = LoadStrings(method.Parameters.Select(param => param.Name), true);
-                    // var parameters = LoadStrings(method.Arguments.Args.Select(arg => arg.Name), true);
+                    var parameters = LoadStrings(method.FixedParamNames, true);
                     var paramsReg = new VirtualRegister();
                     Emit(new Call(RuntimeFunctions.CreateList, [], parameters, paramsReg));
                     

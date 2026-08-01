@@ -40,9 +40,9 @@ public class SymbolBinder
     {
         _scope = function.Scope;
 
-        foreach (var paramName in function.ParameterNames)
+        foreach (var param in function.Parameters)
         {
-            _scope.GetOrCreate(paramName);
+            _scope.GetOrCreate(param.Name);
         }
 
         VisitNodes(function.Body);

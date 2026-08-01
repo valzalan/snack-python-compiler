@@ -1,11 +1,7 @@
-def basicClosureOuter():
-    def basicClosureInner():
-        print(y)
-    y = 1
-    basicClosureInner()
+def kwargs(**kwargs):
+    print(kwargs)
 
-basicClosureOuter()
-    
+kwargs(key1 = 1, key2 = 2)
     
     
 
