@@ -682,30 +682,34 @@ public class IrBuilder
         return result;
     }
 
-    public IRegister BuildCall(Parsing.Call callNode, IRegister? result = null)
+    private void LoadCallArguments(Parsing.Call call, VirtualRegister argc, VirtualRegister args, VirtualRegister kwargs)
     {
-        result ??= new VirtualRegister();
-
-        var argc = new VirtualRegister();
-        Emit(new Load(argc, callNode.Args.Count));
-
-        var args = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.AllocateArray, [], LoadNodes(callNode.Args, true), args));
+        Emit(new Load(argc, call.Args.Count));
+        Emit(new Call(RuntimeFunctions.AllocateArray, [], LoadNodes(call.Args, true), args));
         
         var dictRegs = new List<IRegister>();
-        foreach (var keyword in callNode.Keywords)
+        foreach (var keyword in call.Keywords)
         {
             dictRegs.Add(LoadString(keyword.Name, true));
             dictRegs.Add(LoadNode(keyword.Value, null, true));
         }
 
-        var kwargs = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.CreateDict, [], dictRegs, kwargs));
+    }
+    
+    public IRegister BuildCall(Parsing.Call callNode, IRegister? result = null)
+    {
+        result ??= new VirtualRegister();
+
+        var argc = new VirtualRegister();
+        var args = new VirtualRegister();
+        var kwargs = new VirtualRegister();
         
         if (callNode.Func is Name name)
         {
             if (Scope.HasSymbol(name.Id))
             {
+                LoadCallArguments(callNode, argc, args, kwargs);
                 var callable = LoadVariable(name.Id);
                 Emit(new Call(RuntimeFunctions.Call, [callable, argc, args, kwargs], result));
             }
@@ -734,6 +738,7 @@ public class IrBuilder
         // Method call
         else if (callNode.Func is Parsing.Attribute attr)
         {
+            LoadCallArguments(callNode, argc, args, kwargs);
             //TODO: Need to distinguish between user defined and builtin calls here as well?
             var instance = LoadNode(attr.Value);
             var attrName = LoadString(attr.Attr, true);
@@ -743,7 +748,8 @@ public class IrBuilder
         }
         else
         {
-            //TODO: This can't happen?
+            //TODO:!!! This can't happen?
+            LoadCallArguments(callNode, argc, args, kwargs);
             var callable = LoadNode(callNode.Func);
             Emit(new Call(RuntimeFunctions.Call, [callable, argc, args, kwargs], result));
         }
