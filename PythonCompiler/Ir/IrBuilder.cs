@@ -1,5 +1,6 @@
 using PythonCompiler.Ast;
 using PythonCompiler.Codegen.Assembly;
+using PythonCompiler.Runtime;
 using PythonCompiler.SemanticAnalysis;
 using Attribute = PythonCompiler.Ast.Attribute;
 using Module = PythonCompiler.SemanticAnalysis.Module;

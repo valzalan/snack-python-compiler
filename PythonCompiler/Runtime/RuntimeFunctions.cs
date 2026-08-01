@@ -1,6 +1,7 @@
 using System.Reflection;
+using PythonCompiler.Codegen.Assembly;
 
-namespace PythonCompiler.Codegen.Assembly;
+namespace PythonCompiler.Runtime;
 
 public static class RuntimeFunctions
 {
