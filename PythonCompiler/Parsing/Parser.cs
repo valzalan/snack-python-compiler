@@ -359,17 +359,7 @@ public class Parser
             // Call
             if (Match(TokenType.LParen))
             {
-                var arguments = new List<Node>();
-                if (!Check(TokenType.RParen))
-                {
-                    do
-                    {
-                        arguments.Add(ParseExpression());
-                    } while (Match(TokenType.Comma) && !Check(TokenType.RParen));
-                }
-                Expect(TokenType.RParen, "expected ')'");
-                //TODO: Parse keywords
-                expr = new Call(expr, arguments, []);
+                expr = ParseCall(expr);
                 continue;
             }
             // Subscript
@@ -384,6 +374,47 @@ public class Parser
         }
 
         return expr;
+    }
+
+    private Call ParseCall(Node func)
+    {
+        var arguments = new List<Node>();
+        var keywords = new List<Keyword>();
+
+        var keywordSeen = false;
+        
+        if (!Check(TokenType.RParen))
+        {
+            do
+            {
+                var arg = ParseExpression();
+                if (Peek().Type == TokenType.Equal)
+                {
+                    if (arg is Name name)
+                    {
+                        Advance();
+                        var keywordName = name.Id;
+                        var keywordValue = ParseExpression();
+                        keywords.Add(new Keyword(keywordName, keywordValue));
+                        keywordSeen = true;
+                    }
+                    else
+                    {
+                        throw new Exception("Syntax error: Keyword argument name must be an identifier");
+                    }
+                }
+                else if(keywordSeen)
+                {
+                    throw new Exception("Syntax error: positional argument follows keyword argument.");
+                }
+                else
+                {
+                    arguments.Add(arg);
+                }
+            } while (Match(TokenType.Comma) && !Check(TokenType.RParen));
+        }
+        Expect(TokenType.RParen, "expected ')'");
+        return new Call(func, arguments, keywords);
     }
     
     private Node ParseTargetList()
