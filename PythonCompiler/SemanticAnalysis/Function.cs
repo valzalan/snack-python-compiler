@@ -1,32 +1,31 @@
-using PythonCompiler.Ast;
 using PythonCompiler.Ir;
+using PythonCompiler.Parsing;
 
 namespace PythonCompiler.SemanticAnalysis;
 
 public class Function
 {
-    public Function(Module module, int id, string definedName, string mangledName, List<Node> body, Arguments arguments, Scope enclosingScope)
+    public Function(Module module, int id, string definedName, string mangledName, List<Node> body, List<Parameter> parameters, Scope enclosingScope)
     {
         Module = module;
         DefinitionId = id;
         DefinedName = definedName;
         MangledName = mangledName;
         Body = body;
-        Arguments = arguments;
+        Parameters = parameters;
         
-        foreach (var arg in arguments.Args)
+        foreach (var arg in parameters)
         {
             ParameterNames.Add(arg.Name);
-        }
-        if (arguments.VarArg is Arg vararg)
-        { 
-            ParameterNames.Add(vararg.Name);
-            VarargName = vararg.Name;
-        }
-        if (arguments.KwArg is Arg kwarg)
-        {
-            ParameterNames.Add(kwarg.Name);
-            KwargName = kwarg.Name;
+            
+            if (arg.Kind == ParameterKind.KwArg)
+            {
+                KwargName = arg.Name;
+            }
+            else if(arg.Kind == ParameterKind.VarArg)
+            {
+                VarargName = arg.Name;
+            }
         }
         
         Scope = new Scope(enclosingScope);
@@ -51,9 +50,11 @@ public class Function
     public Scope Scope;
     public Module Module;
     public List<Node> Body;
-    public Arguments Arguments;
+    public List<Parameter> Parameters;
+    // public Arguments Arguments;
 
     public int ParameterCount => ParameterNames.Count;
+    //TODO: This might actually be redundant now that we have List<Parameter>
     public List<string> ParameterNames = [];
     
     public string? VarargName;
@@ -71,7 +72,7 @@ public class Function
     private void BuildFunctionDef(FunctionDef funcDef)
     {
         var mangledName = Module.MangleFunctionName(funcDef.Name);
-        var func = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args, Scope);
+        var func = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Parameters, Scope);
         
         Module.AllFunctionsAndMethods.Add(func);
         NestedFunctions.Add(func);

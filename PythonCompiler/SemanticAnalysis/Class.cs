@@ -1,4 +1,4 @@
-using PythonCompiler.Ast;
+using PythonCompiler.Parsing;
 
 namespace PythonCompiler.SemanticAnalysis;
 
@@ -51,7 +51,7 @@ public class Class
         var mangledName = $"{MangledName}_{funcDef.Name}";
         MethodNames.Add(funcDef.Name, mangledName);
         
-        var method = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args, EnclosingScope);
+        var method = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Parameters, EnclosingScope);
         Module.AllFunctionsAndMethods.Add(method);
         Methods.Add(funcDef.Id, method);
         //TODO: Does this cause any problems?

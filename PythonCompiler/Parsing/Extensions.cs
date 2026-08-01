@@ -8,8 +8,8 @@ public static class Extensions
     {
         return token.Type switch
         {
-            TokenType.Plus => UnaryOperator.Add,
-            TokenType.Minus => UnaryOperator.Sub,
+            TokenType.Plus => UnaryOperator.UAdd,
+            TokenType.Minus => UnaryOperator.USub,
             TokenType.Tilde => UnaryOperator.Invert,
             _ => throw new Exception($"Not a unary operator: {Enum.GetName(token.Type)}.")
         };

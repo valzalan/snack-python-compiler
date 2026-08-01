@@ -1,8 +1,7 @@
 using PythonCompiler.Ir;
 
-namespace PythonCompiler.Ast;
+namespace PythonCompiler.Parsing;
 
-//TODO: Maybe these belong to IR actually
 public static class AstExtensions
 {
     public static bool TryComputeValue(this Node node, out object value, out PyType type)
@@ -44,15 +43,15 @@ public static class AstExtensions
     {
         switch (node)
         {
-            case IntConstant i:
+            case IntLiteral i:
                 value = i.Value;
                 return true;
-            case BoolConstant b:
+            case BoolLiteral b:
                 value = b.Value ? 1 : 0;
                 return coerce;
-            case Constant c:
-                return c.Value.TryGetIntValue(out value, coerce);
-            case BinOp b:
+            // case Constant c:
+            //     return c.Value.TryGetIntValue(out value, coerce);
+            case BinaryExpr b:
                 var left = b.Left.TryGetIntValue(out var leftVal, true);
                 var right = b.Right.TryGetIntValue(out var rightVal, true);
                 if (left && right)
@@ -61,7 +60,7 @@ public static class AstExtensions
                     return true;
                 }
                 break;
-            case UnaryOp u:
+            case UnaryExpr u:
                 if (u.Operand.TryGetIntValue(out var intVal))
                 {
                     value = ComputeIntUnaryOp(u.Operator, intVal);
@@ -78,18 +77,18 @@ public static class AstExtensions
     {
         switch (node)
         {
-            case FloatConstant f:
+            case FloatLiteral f:
                 value = f.Value;
                 return true;
-            case IntConstant i:
+            case IntLiteral i:
                 value = i.Value;
                 return coerce;
-            case BoolConstant b:
+            case BoolLiteral b:
                 value = b.Value ? 1 : 0;
                 return coerce;
-            case Constant c:
-                return c.Value.TryGetFloatValue(out value, coerce);
-            case BinOp b:
+            // case Constant c:
+            //     return c.Value.TryGetFloatValue(out value, coerce);
+            case BinaryExpr b:
                 var left = b.Left.TryGetFloatValue(out var leftVal, true);
                 var right = b.Right.TryGetFloatValue(out var rightVal, true);
                 if (left && right)
@@ -98,7 +97,7 @@ public static class AstExtensions
                     return true;
                 }
                 break;
-            case UnaryOp u:
+            case UnaryExpr u:
                 if (u.Operand.TryGetFloatValue(out var floatVal))
                 {
                     value = ComputeFloatUnaryOp(u.Operator, floatVal);
@@ -115,28 +114,28 @@ public static class AstExtensions
     {
         switch (node)
         {
-            case StringConstant s:
+            case StringLiteral s:
                 value = s.Value;
                 return true;
-            case Constant c:
-                return c.Value.TryGetStringValue(out value);
-            case BinOp b:
+            // case Constant c:
+            //     return c.Value.TryGetStringValue(out value);
+            case BinaryExpr b:
                 var leftStr = b.Left.TryGetStringValue(out var leftStrVal);
                 var leftInt = b.Left.TryGetIntValue(out var leftIntVal);
                 var rightStr = b.Right.TryGetStringValue(out var rightStrVal);
                 var rightInt = b.Right.TryGetIntValue(out var rightIntVal);
 
-                if (leftStr && rightStr && b.Operator is BinaryOperators.Add)
+                if (leftStr && rightStr && b.Operator == BinaryOperator.Add)
                 {
                     value = leftStrVal + rightStrVal;
                     return true;
                 }
-                if (leftStr && rightInt && b.Operator is BinaryOperators.Mult)
+                if (leftStr && rightInt && b.Operator == BinaryOperator.Mult)
                 {
                     value = MultiplyStringConstant(leftStrVal, rightIntVal);
                     return true;
                 }
-                if (leftInt && rightStr && b.Operator is BinaryOperators.Mult)
+                if (leftInt && rightStr && b.Operator == BinaryOperator.Mult)
                 {
                     value = MultiplyStringConstant(rightStrVal, leftIntVal);
                     return true;
@@ -152,14 +151,14 @@ public static class AstExtensions
     {
         switch (node)
         {
-            case BoolConstant b:
+            case BoolLiteral b:
                 value = b.Value;
                 return true;
-            case Constant c:
-                return c.Value.TryGetBoolValue(out value);
-            case BoolOp boolOp:
+            // case Constant c:
+            //     return c.Value.TryGetBoolValue(out value);
+            case BooleanExpr boolOp:
                 return boolOp.TryGetBoolValue(out value);
-            case UnaryOp unaryOp:
+            case UnaryExpr unaryOp:
                 return unaryOp.TryGetBoolValue(out value);
             case Compare compare:
                 //TODO:
@@ -170,7 +169,7 @@ public static class AstExtensions
         }
     }
     
-    private static bool TryGetBoolValue(this BoolOp boolOp, out bool value)
+    private static bool TryGetBoolValue(this BooleanExpr boolOp, out bool value)
     {
         bool result;
         if (boolOp.Values[0].TryGetBoolValue(out var firstVal))
@@ -189,10 +188,10 @@ public static class AstExtensions
             {
                 switch (boolOp.Operator)
                 {
-                    case BooleanOperators.And:
+                    case BooleanOperator.And:
                         result = result && itemVal;
                         break;
-                    case BooleanOperators.Or:
+                    case BooleanOperator.Or:
                         result = result || itemVal;
                         break;
                 }
@@ -208,12 +207,12 @@ public static class AstExtensions
         return true;
     }
 
-    private static bool TryGetBoolValue(this UnaryOp unaryOp, out bool value)
+    private static bool TryGetBoolValue(this UnaryExpr unaryOp, out bool value)
     {
         value = false;
         switch (unaryOp.Operator)
         {
-            case UnaryOperators.Not:
+            case UnaryOperator.Not:
                 if (unaryOp.Operand.TryGetBoolValue(out var unaryVal))
                 {
                     value = !unaryVal;
@@ -229,29 +228,29 @@ public static class AstExtensions
     {
         switch (op)
         {
-            case BinaryOperators.Add:
+            case BinaryOperator.Add:
                 return a + b;
-            case BinaryOperators.Sub:
+            case BinaryOperator.Sub:
                 return a - b;
-            case BinaryOperators.Mult:
+            case BinaryOperator.Mult:
                 return a * b;
-            case BinaryOperators.Div:
+            case BinaryOperator.Div:
                 return a / b;
-            case BinaryOperators.Mod:
+            case BinaryOperator.Mod:
                 return a % b;
-            case BinaryOperators.Pow:
+            case BinaryOperator.Pow:
                 return (int) Math.Pow(a, b);
-            case BinaryOperators.FloorDiv:
+            case BinaryOperator.FloorDiv:
                 return a / b;
-            case BinaryOperators.BitAnd:
+            case BinaryOperator.BitAnd:
                 return a & b;
-            case BinaryOperators.BitOr:
+            case BinaryOperator.BitOr:
                 return a | b;
-            case BinaryOperators.BitXor:
+            case BinaryOperator.BitXor:
                 return a ^ b;
-            case BinaryOperators.LShift:
+            case BinaryOperator.LShift:
                 return a << b;
-            case BinaryOperators.RShift:
+            case BinaryOperator.RShift:
                 return a >> b;
             default:
                 throw new Exception($"Binary operator {op} not defined for ints.");
@@ -262,21 +261,21 @@ public static class AstExtensions
     {
         switch (op)
         {
-            case BinaryOperators.Add:
+            case BinaryOperator.Add:
                 return a + b;
-            case BinaryOperators.Sub:
+            case BinaryOperator.Sub:
                 return a - b;
-            case BinaryOperators.Mult:
+            case BinaryOperator.Mult:
                 return a * b;
             //TODO:?
-            case BinaryOperators.Div:
+            case BinaryOperator.Div:
                 return a / b;
-            case BinaryOperators.Mod:
+            case BinaryOperator.Mod:
                 return a % b;
-            case BinaryOperators.Pow:
+            case BinaryOperator.Pow:
                 return Math.Pow(a, b);
             //TODO:?
-            case BinaryOperators.FloorDiv:
+            case BinaryOperator.FloorDiv:
                 return a / b;
             default:
                 throw new Exception($"Binary operator {op} not defined for floats.");
@@ -287,11 +286,11 @@ public static class AstExtensions
     {
         switch (op)
         {
-            case UnaryOperators.USub:
+            case UnaryOperator.USub:
                 return a * -1;
-            case UnaryOperators.UAdd:
+            case UnaryOperator.UAdd:
                 return Math.Abs(a);
-            case UnaryOperators.Invert:
+            case UnaryOperator.Invert:
                 return -(a + 1);
             default:
                 throw new Exception($"Unary operator {op} not defined for integers.");
@@ -302,11 +301,11 @@ public static class AstExtensions
     {
         switch (op)
         {
-            case UnaryOperators.USub:
+            case UnaryOperator.USub:
                 return a * -1;
-            case UnaryOperators.UAdd:
+            case UnaryOperator.UAdd:
                 return Math.Abs(a);
-            case UnaryOperators.Invert:
+            case UnaryOperator.Invert:
                 return -(a + 1);
             default:
                 throw new Exception($"Unary operator {op} not defined for floats.");
@@ -353,14 +352,14 @@ public static class AstExtensions
             case Name name:
                 result.Add(name);
                 return;
-            case BinOp binOp:
+            case BinaryExpr binOp:
                 CollectNamesInto(binOp.Left, result);
                 CollectNamesInto(binOp.Right, result);
                 return;
-            case UnaryOp unaryOp:
+            case UnaryExpr unaryOp:
                 CollectNamesInto(unaryOp.Operand, result);
                 return;
-            case BoolOp boolOp:
+            case BooleanExpr boolOp:
                 foreach (var value in boolOp.Values) CollectNamesInto(value, result);
                 return;
             case Compare compare:
@@ -383,11 +382,12 @@ public static class AstExtensions
                 CollectNamesInto(slice.Lower, result);
                 CollectNamesInto(slice.Upper, result);
                 return;
-            case IfExp ifExp:
-                CollectNamesInto(ifExp.Test, result);
-                CollectNamesInto(ifExp.Body, result);
-                CollectNamesInto(ifExp.OrElse, result);
-                return;
+            //TODO:
+            // case IfExp ifExp:
+            //     CollectNamesInto(ifExp.Test, result);
+            //     CollectNamesInto(ifExp.Body, result);
+            //     CollectNamesInto(ifExp.OrElse, result);
+            //     return;
             case For forNode:
                 CollectNamesInto(forNode.Target, result);
                 CollectNamesInto(forNode.Iter, result);
@@ -411,9 +411,9 @@ public static class AstExtensions
                 foreach (var key in dict.Keys) CollectNamesInto(key, result);
                 foreach (var value in dict.Values) CollectNamesInto(value, result);
                 return;
-            case Expr expr:
-                CollectNamesInto(expr.Value, result);
-                return;
+            // case Expr expr:
+            //     CollectNamesInto(expr.Value, result);
+            //     return;
             case Assign assign:
                 foreach (var target in assign.Targets) CollectNamesInto(target, result);
                 CollectNamesInto(assign.Value, result);
@@ -454,40 +454,40 @@ public static class AstExtensions
         return res;
     }
     
-    public static RangeValues GetRangeValues(this Call rangeCallNode)
-    {
-        if (rangeCallNode.Func is Name funcName && funcName.Id == "range")
-        {
-            var args = rangeCallNode.Args;
-
-            var result = new RangeValues();
-        
-            if (args.Count == 1)
-            {
-                result.End = args[0];
-                return result;
-            }
-
-            if (args.Count == 2)
-            {
-                result.Start = args[0];
-                result.End = args[1];
-                return result;
-            }
-
-            if (args.Count == 3)
-            {
-                result.Start = args[0];
-                result.End = args[1];
-                result.Increment = args[2];
-                return result;
-            }
-            
-            throw new NotImplementedException();
-        }
-        else
-        {
-            throw new ArgumentException();
-        }
-    }
+    // public static RangeValues GetRangeValues(this Ast.Call rangeCallNode)
+    // {
+    //     if (rangeCallNode.Func is Ast.Name funcName && funcName.Id == "range")
+    //     {
+    //         var args = rangeCallNode.Args;
+    //
+    //         var result = new RangeValues();
+    //     
+    //         if (args.Count == 1)
+    //         {
+    //             result.End = args[0];
+    //             return result;
+    //         }
+    //
+    //         if (args.Count == 2)
+    //         {
+    //             result.Start = args[0];
+    //             result.End = args[1];
+    //             return result;
+    //         }
+    //
+    //         if (args.Count == 3)
+    //         {
+    //             result.Start = args[0];
+    //             result.End = args[1];
+    //             result.Increment = args[2];
+    //             return result;
+    //         }
+    //         
+    //         throw new NotImplementedException();
+    //     }
+    //     else
+    //     {
+    //         throw new ArgumentException();
+    //     }
+    // }
 }

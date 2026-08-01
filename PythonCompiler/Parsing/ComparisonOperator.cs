@@ -2,12 +2,12 @@ namespace PythonCompiler.Parsing;
 
 public enum ComparisonOperator
 {
-    Equal,
-    NotEqual,
-    Less,
-    LessOrEqual,
-    Greater,
-    GreaterOrEqual,
+    Eq,
+    NotEq,
+    Lt,
+    LtE,
+    Gt,
+    GtE,
     Is,
     IsNot,
     In,

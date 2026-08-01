@@ -1,8 +1,6 @@
-using PythonCompiler.Ast;
 using PythonCompiler.Codegen.Assembly;
+using PythonCompiler.Parsing;
 using PythonCompiler.SemanticAnalysis;
-using Attribute = PythonCompiler.Ast.Attribute;
-using Tuple = PythonCompiler.Ast.Tuple;
 
 namespace PythonCompiler.Ir;
 
@@ -12,14 +10,14 @@ public static class Extensions
     {
         switch (op)
         {
-            case ComparisonOperators.Eq: return Comparison.Eq;
-            case ComparisonOperators.NotEq: return Comparison.NotEq;
-            case ComparisonOperators.Lt: return Comparison.Lt;
-            case ComparisonOperators.LtE: return Comparison.LtE;
-            case ComparisonOperators.Gt: return Comparison.Gt;
-            case ComparisonOperators.GtE: return Comparison.GtE;
-            case ComparisonOperators.In: return Comparison.In;
-            case ComparisonOperators.NotIn: return Comparison.NotIn;
+            case ComparisonOperator.Eq: return Comparison.Eq;
+            case ComparisonOperator.NotEq: return Comparison.NotEq;
+            case ComparisonOperator.Lt: return Comparison.Lt;
+            case ComparisonOperator.LtE: return Comparison.LtE;
+            case ComparisonOperator.Gt: return Comparison.Gt;
+            case ComparisonOperator.GtE: return Comparison.GtE;
+            case ComparisonOperator.In: return Comparison.In;
+            case ComparisonOperator.NotIn: return Comparison.NotIn;
             default:
                 throw new NotImplementedException();
         }
@@ -60,15 +58,15 @@ public static class Extensions
                 // var variable = scope.GetVariable(name.Id);
                 // return variable.Type;
             }
-            case Constant constant:
-                return constant.Value.GetNodeType(scope);
-            case IntConstant:
+            // case Constant constant:
+            //     return constant.Value.GetNodeType(scope);
+            case IntLiteral:
                 return PyType.Int;
-            case FloatConstant:
+            case FloatLiteral:
                 return PyType.Float;
-            case StringConstant:
+            case StringLiteral:
                 return PyType.String;
-            case BoolConstant:
+            case BoolLiteral:
                 return PyType.Boolean;
             case Assign assign:
                 return assign.Value.GetNodeType(scope);
@@ -76,17 +74,17 @@ public static class Extensions
             {
                 var leftType = augAssign.Target.GetNodeType(scope);
                 var rightType = augAssign.Value.GetNodeType(scope);
-                return GetBinOpResultType(augAssign.Operation, leftType, rightType);
+                return GetBinOpResultType(augAssign.Operator, leftType, rightType);
             }
-            case BinOp binOp:
+            case BinaryExpr binOp:
             {
                 var leftType = binOp.Left.GetNodeType(scope);
                 var rightType = binOp.Right.GetNodeType(scope);
                 return GetBinOpResultType(binOp.Operator, leftType, rightType);
             }
-            case UnaryOp unaryOp:
+            case UnaryExpr unaryOp:
                 return unaryOp.Operand.GetNodeType(scope);
-            case BoolOp boolOp:
+            case BooleanExpr boolOp:
             {
                 var types = boolOp.Values.Select(value => value.GetNodeType(scope)).ToList();
                 if (types.All(v => v == PyType.Boolean)) return PyType.Boolean;
@@ -94,11 +92,11 @@ public static class Extensions
             }
             case Compare:
                 return PyType.Boolean;
-            case Ast.Call:
+            case Parsing.Call:
                 return PyType.Unknown;
             case List:
                 return PyType.List;
-            case Tuple:
+            case Parsing.Tuple:
                 return PyType.Tuple;
             case Dict:
                 return PyType.Dict;
@@ -122,7 +120,7 @@ public static class Extensions
                 //     // throw new NotImplementedException();
                 // }
             }
-            case Attribute:
+            case Parsing.Attribute:
                 return PyType.Unknown;
             default:
                 throw new NotImplementedException();
@@ -134,7 +132,7 @@ public static class Extensions
     {
         if (leftType == PyType.Unknown || rightType == PyType.Unknown) return PyType.Unknown;
 
-        if (op is BinaryOperators.Div) return PyType.Float;
+        if (op == BinaryOperator.Div) return PyType.Float;
 
         if (leftType == rightType) return leftType;
         if (leftType == PyType.Float || rightType == PyType.Float) return PyType.Float;
@@ -148,9 +146,9 @@ public static class Extensions
     {
         switch (boolOp)
         {
-            case BooleanOperators.And:
+            case BooleanOperator.And:
                 return IrOp.And;
-            case BooleanOperators.Or:
+            case BooleanOperator.Or:
                 return IrOp.Or;
             default:
                 throw new NotImplementedException();
@@ -161,56 +159,56 @@ public static class Extensions
     {
         switch (binOp)
         {
-            case BinaryOperators.Add:
+            case BinaryOperator.Add:
                 if (type == PyType.Int) return IrOp.Add;
                 if (type == PyType.Float) return IrOp.Fadd;
                 if (type == PyType.Unknown) return IrOp.Radd;
                 break;
-            case BinaryOperators.Sub:
+            case BinaryOperator.Sub:
                 if (type == PyType.Int) return IrOp.Sub;
                 if (type == PyType.Float) return IrOp.Fsub;
                 if (type == PyType.Unknown) return IrOp.Rsub;
                 break;
-            case BinaryOperators.Mult:
+            case BinaryOperator.Mult:
                 if (type == PyType.Int) return IrOp.Mult;
                 if (type == PyType.Float) return IrOp.Fmult;
                 if (type == PyType.Unknown) return IrOp.Rmult;
                 break;
-            case BinaryOperators.Div:
+            case BinaryOperator.Div:
                 if (type == PyType.Int) return IrOp.Div;
                 if (type == PyType.Float) return IrOp.Fdiv;
                 if (type == PyType.Unknown) return IrOp.Rdiv;
                 break;
-            case BinaryOperators.Mod:
+            case BinaryOperator.Mod:
                 return IrOp.Mod;
-            // case BinaryOperators.Pow:
+            // case BinaryOperator.Pow:
             //     Emit(Operation.Convert, [VirtualRegister.FloatArg1, leftReg, PyType.Double, leftType]);
             //     Emit(Operation.Convert, [VirtualRegister.FloatArg2, rightReg, PyType.Double, rightType]);
             //     Emit(Operation.Call, [Generator.PowLabel]);
             //     Emit(Operation.Convert, [register, VirtualRegister.FloatReturn, resultType, PyType.Double]);
             //     break;
             // //TODO: Check
-            // case BinaryOperators.FloorDiv:
+            // case BinaryOperator.FloorDiv:
             //     Emit(new Instructions.Mov(Registers.RAX, leftReg));
             //     Emit(new Instructions.Cdq());
             //     Emit(new Instructions.Idiv(rightReg));
             //     return Registers.RAX;
-            // case BinaryOperators.MatMult:
+            // case BinaryOperator.MatMult:
             //     throw new NotImplementedException();
             // &
-            case BinaryOperators.BitAnd:
+            case BinaryOperator.BitAnd:
                 return IrOp.BitAnd;
             // |
-            case BinaryOperators.BitOr:
+            case BinaryOperator.BitOr:
                 return IrOp.BitOr;
             // ^
-            case BinaryOperators.BitXor:
+            case BinaryOperator.BitXor:
                 return IrOp.BitXor;
             // <<
-            case BinaryOperators.LShift:
+            case BinaryOperator.LShift:
                 return IrOp.Lshift;
             // >>
-            case BinaryOperators.RShift:
+            case BinaryOperator.RShift:
                 return IrOp.Rshift;
             default:
                 throw new NotImplementedException();

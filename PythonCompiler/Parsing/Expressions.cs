@@ -10,6 +10,7 @@ public class Name : Node
     public string Id;
 }
 
+//TODO: Rename to AttrExpr? or AttributeExpr?
 public class Attribute : Node
 {
     public Attribute(Node value, string attr)
@@ -24,17 +25,30 @@ public class Attribute : Node
 
 public class Subscript : Node
 {
-    public Subscript(Node value, Node index)
+    public Subscript(Node value, Node slice)
     {
         Value = value;
-        Index = index;
+        Slice = slice;
     }
 
     public Node Value;
     //TODO: Slice?
-    public Node Index;
+    public Node Slice;
 }
 
+public class Slice : Node
+{
+    public Slice(Node lower, Node upper)
+    {
+        Lower = lower;
+        Upper = upper;
+    }
+
+    public Node Lower;
+    public Node Upper;
+}
+
+//TODO: Rename to CallExpr?
 public class Call : Node
 {
     public Call(Node func, List<Node> args, List<Keyword> keywords)
@@ -80,13 +94,13 @@ public class BinaryExpr : Node
     public BinaryExpr(BinaryOperator op, Node left, Node right)
     {
         Operator = op;
-        LeftOperand = left;
-        RightOperand = right;
+        Left = left;
+        Right = right;
     }
 
     public BinaryOperator Operator;
-    public Node LeftOperand;
-    public Node RightOperand;
+    public Node Left;
+    public Node Right;
 }
 
 public class BooleanExpr : Node

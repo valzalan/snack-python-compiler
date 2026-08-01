@@ -19,15 +19,16 @@ public static class Program
         var outputNasmFilePath = args[1];
         Python.Runtime.Runtime.PythonDLL = args[2];
 
-        var code = File.ReadAllText("/Users/valzalan/Projects/python-compiler/PythonCompiler/Input/lexing_test.py");
+        // var code = File.ReadAllText("/Users/valzalan/Projects/python-compiler/PythonCompiler/Input/lexing_test.py");
+        var code = File.ReadAllText(scriptPath);
         var lexer = new Lexer();
         var tokens = lexer.Tokenize(code);
         var parser = new Parser();
         var m = parser.Parse(tokens);
         
-        var astModule = GetPythonAst(scriptPath);
+        // var astModule = GetPythonAst(scriptPath);
 
-        var module = new Module(astModule);
+        var module = new Module(m.Body);
 
         var binder = new SymbolBinder();
         binder.Bind(module);

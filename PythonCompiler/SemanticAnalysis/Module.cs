@@ -1,14 +1,13 @@
-using PythonCompiler.Ast;
+using PythonCompiler.Parsing;
 
 namespace PythonCompiler.SemanticAnalysis;
 
 public class Module
 {
-    public Module(Ast.Module astModule)
+    public Module(List<Node> body)
     {
         Scope = new Scope();
-        
-        Body.AddRange(astModule.Body);
+        Body.AddRange(body);
 
         foreach (var node in Body)
         {
@@ -38,7 +37,7 @@ public class Module
     private void BuildFunctionDef(FunctionDef funcDef)
     {
         var mangledName = MangleFunctionName(funcDef.Name);
-        var func = new Function(this, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Args, Scope);
+        var func = new Function(this, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Parameters, Scope);
         
         AllFunctionsAndMethods.Add(func);
         Functions.Add(func);

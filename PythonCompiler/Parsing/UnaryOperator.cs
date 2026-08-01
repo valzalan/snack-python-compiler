@@ -2,8 +2,8 @@ namespace PythonCompiler.Parsing;
 
 public enum UnaryOperator
 {
-    Add,
-    Sub,
+    UAdd,
+    USub,
     Not,
     Invert
 }

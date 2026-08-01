@@ -1,10 +1,8 @@
-using PythonCompiler.Ast;
 using PythonCompiler.Codegen.Assembly;
+using PythonCompiler.Parsing;
 using PythonCompiler.Runtime;
 using PythonCompiler.SemanticAnalysis;
-using Attribute = PythonCompiler.Ast.Attribute;
 using Module = PythonCompiler.SemanticAnalysis.Module;
-using Tuple = PythonCompiler.Ast.Tuple;
 
 namespace PythonCompiler.Ir;
 
@@ -34,10 +32,7 @@ public class IrBuilder
 
     public void Build(Node node)
     {
-        var target = node;
-        if (node is Expr expr) target = expr.Value;
-        
-        switch (target)
+        switch (node)
         {
             case Assign assign:
                 BuildAssign(assign);
@@ -60,7 +55,7 @@ public class IrBuilder
             case Continue:
                 BuildContinue();
                 break;
-            case Ast.Call call:
+            case Parsing.Call call:
                 BuildCall(call);
                 break;
             case Return ret:
@@ -74,7 +69,6 @@ public class IrBuilder
                 break;
             case Global:
             case Nonlocal:
-            case Constant:
                 // Ignored
                 break;
             default:
@@ -236,11 +230,14 @@ public class IrBuilder
         var env = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.AllocateArray, [], envArgs, env));
         
-        var defaults = LoadNodes(func.Arguments.Defaults, true);
-        var defaultsReg = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
+        //TODO AST: Load default arguments!!!!
+        // var defaults = LoadNodes(func.Arguments.Defaults, true);
+        // var defaultsReg = new VirtualRegister();
+        // Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
 
-        var parameters = LoadStrings(func.Arguments.Args.Select(arg => arg.Name), true);
+        //TODO AST: Are we loading the right param names here? CHECK!!!
+        // var parameters = LoadStrings(func.Arguments.Args.Select(arg => arg.Name), true);
+        var parameters = LoadStrings(func.Parameters.Select(param => param.Name), true);
         var paramsReg = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.CreateList, [], parameters, paramsReg));
 
@@ -265,7 +262,8 @@ public class IrBuilder
         }
         
         var resultReg = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg, varargReg, kwargReg], resultReg));
+        //TODO AST:!!!!
+        // Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg, varargReg, kwargReg], resultReg));
         
         var symbol = Scope.GetSymbol(funcDef.Name);
         EmitStore(symbol, resultReg);
@@ -280,8 +278,9 @@ public class IrBuilder
         Emit(new Load(nameReg, classDef.Name));
 
         var bases = new List<IRegister>();
-        foreach (var baseName in classDef.Bases)
+        foreach (var baseNode in classDef.Bases)
         {
+            var baseName = baseNode as Name;
             bases.Add(LoadVariable(baseName.Id));
         }
 
@@ -311,11 +310,14 @@ public class IrBuilder
                     var env = new VirtualRegister();
                     Emit(new Call(RuntimeFunctions.AllocateArray, [], envArgs, env));
                     
-                    var defaults = LoadNodes(method.Arguments.Defaults, true);
-                    var defaultsReg = new VirtualRegister();
-                    Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
+                    //TODO: Get argument defaults!!!
+                    // var defaults = LoadNodes(method.Arguments.Defaults, true);
+                    // var defaultsReg = new VirtualRegister();
+                    // Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
 
-                    var parameters = LoadStrings(method.Arguments.Args.Select(arg => arg.Name), true);
+                    //TODO: Are we loading the right argument names here??? CHECK!!!
+                    var parameters = LoadStrings(method.Parameters.Select(param => param.Name), true);
+                    // var parameters = LoadStrings(method.Arguments.Args.Select(arg => arg.Name), true);
                     var paramsReg = new VirtualRegister();
                     Emit(new Call(RuntimeFunctions.CreateList, [], parameters, paramsReg));
                     
@@ -340,7 +342,8 @@ public class IrBuilder
                     }
                     
                     var value = new VirtualRegister();
-                    Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg, varargReg, kwargReg], value));
+                    //TODO:!!!!
+                    // Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg, varargReg, kwargReg], value));
                     Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
                     break;
                 }
@@ -378,11 +381,12 @@ public class IrBuilder
 
     public void BuildReturn(Return ret)
     {
-        if (ret.Value is not NoneConstant)
+        //TODO AST: ret.Value might be NULL instead of NoneLiteral. Def. check later.
+        if (ret.Value is not NoneLiteral)
         {
             _hasNonVoidReturn = true;
             var value = LoadNode(ret.Value, null, true);
-            Emit(new Store(_returnVar.Name, value, PyType.Unknown));
+            Emit(new Store(_returnVar.Name, value));
         }
 
         Emit(new Br(_exitBlock));
@@ -391,7 +395,7 @@ public class IrBuilder
 
     public void BuildWhile(While whileNode)
     {
-        var hasElse = whileNode.OrElse.Count != 0;
+        var hasElse = whileNode.ElseBody.Count != 0;
         var testBlock = new BasicBlock(Context.GetNewLocalLabel());
         var bodyBlock = new BasicBlock(Context.GetNewLocalLabel());
         var elseBlock = new BasicBlock(Context.GetNewLocalLabel());
@@ -419,7 +423,7 @@ public class IrBuilder
         if (hasElse)
         {
             SetCurrentBlock(elseBlock);
-            BuildNodes(whileNode.OrElse);
+            BuildNodes(whileNode.ElseBody);
             //TODO: Do we need to add an IsClosed guard here too?
             Emit(new Br(endBlock));
             CloseCurrentBlock();
@@ -437,9 +441,9 @@ public class IrBuilder
             case Name name:
                 Store(node.Value, name.Id);
                 break;
-            case Tuple tuple:
+            case Parsing.Tuple tuple:
             {
-                if (node.Value is Tuple valueTuple)
+                if (node.Value is Parsing.Tuple valueTuple)
                 {
                     for (var i = 0; i < tuple.Elements.Count; i++)
                     {
@@ -465,11 +469,11 @@ public class IrBuilder
                 Emit(new Call(RuntimeFunctions.SetItem, [container, index, item]));
                 break;
             }
-            case Attribute attribute:
+            case Parsing.Attribute attribute:
             {
                 //TODO: THIS WILL NEED TO BE A LOADNODE AS WELL!!?
                 var target = LoadVariable(attribute.Value.GetName());
-                var attrName = LoadNode(attribute.Attr, null, true);
+                var attrName = LoadString(attribute.Attr, true);
                 var value = LoadNode(node.Value, null, true);
                 Emit(new Call(RuntimeFunctions.SetAttribute, [target, attrName, value]));
                 break;
@@ -482,14 +486,14 @@ public class IrBuilder
     public void BuildAugAssign(AugAssign node)
     {
         var type = node.GetNodeType(Scope);
-        var reg = LoadBinOp(node.Operation, node.Target, node.Value, type);
+        var reg = LoadBinOp(node.Operator, node.Target, node.Value, type);
 
         switch (node.Target)
         {
-            case Attribute attribute:
+            case Parsing.Attribute attribute:
             {
                 var target = LoadVariable(attribute.Value.GetName());
-                var attrName = LoadNode(attribute.Attr, null, true);
+                var attrName = LoadString(attribute.Attr, true);
                 Emit(new Call(RuntimeFunctions.SetAttribute, [target, attrName, reg]));
                 break;
             }
@@ -512,7 +516,7 @@ public class IrBuilder
 
     public void BuildFor(For forNode)
     {
-        var hasElse = forNode.OrElse.Count != 0;
+        var hasElse = forNode.ElseBody.Count != 0;
         var testBlock = new BasicBlock(Context.GetNewLocalLabel());
         var bodyBlock = new BasicBlock(Context.GetNewLocalLabel());
         var elseBlock = new BasicBlock(Context.GetNewLocalLabel());
@@ -550,7 +554,7 @@ public class IrBuilder
         if (hasElse)
         {
             SetCurrentBlock(elseBlock);
-            BuildNodes(forNode.OrElse);
+            BuildNodes(forNode.ElseBody);
             //TODO: Do we need to add an IsClosed guard here too?
             Emit(new Br(endBlock));
             CloseCurrentBlock();
@@ -561,7 +565,7 @@ public class IrBuilder
 
     public void BuildIf(If node)
     {
-        var hasOrElse = node.OrElse.Count != 0;
+        var hasOrElse = node.ElseBody.Count != 0;
         var prevBlock = _currentBlock;
         var bodyBlock = new BasicBlock(Context.GetNewLocalLabel());
         var endBlock = new BasicBlock(Context.GetNewLocalLabel());
@@ -588,7 +592,7 @@ public class IrBuilder
         {
             var elseBlock = new BasicBlock(Context.GetNewLocalLabel());
             SetCurrentBlock(elseBlock);
-            BuildNodes(node.OrElse);
+            BuildNodes(node.ElseBody);
             if (!elseBlock.IsClosed)
             {
                 elseBlock.Emit(new Br(endBlock));
@@ -684,7 +688,7 @@ public class IrBuilder
         return result;
     }
 
-    public IRegister BuildCall(Ast.Call callNode, IRegister? result = null)
+    public IRegister BuildCall(Parsing.Call callNode, IRegister? result = null)
     {
         result ??= new VirtualRegister();
 
@@ -734,11 +738,11 @@ public class IrBuilder
             }
         }
         // Method call
-        else if (callNode.Func is Attribute attr)
+        else if (callNode.Func is Parsing.Attribute attr)
         {
             //TODO: Need to distinguish between user defined and builtin calls here as well?
             var instance = LoadNode(attr.Value);
-            var attrName = LoadNode(attr.Attr, null, true);
+            var attrName = LoadString(attr.Attr, true);
             var method = new VirtualRegister();
             Emit(new Call(RuntimeFunctions.GetAttribute, [instance, attrName], method));
             Emit(new Call(RuntimeFunctions.Call, [method, argc, args, kwargs], result));
@@ -789,15 +793,15 @@ public class IrBuilder
                     loadReg = LoadVariable(name.Id, loadReg);
                     break;
                 case AugAssign augAssign:
-                    loadReg = LoadBinOp(augAssign.Operation, augAssign.Target, augAssign.Value, nodeType, loadReg);
+                    loadReg = LoadBinOp(augAssign.Operator, augAssign.Target, augAssign.Value, nodeType, loadReg);
                     break;
-                case BinOp binOp:
+                case BinaryExpr binOp:
                     loadReg = LoadBinOp(binOp.Operator, binOp.Left, binOp.Right, nodeType, loadReg);
                     break;
-                case UnaryOp unaryOp:
+                case UnaryExpr unaryOp:
                     loadReg = LoadUnaryOp(unaryOp, loadReg);
                     break;
-                case BoolOp boolOp:
+                case BooleanExpr boolOp:
                     loadReg = LoadBoolOp(boolOp, loadReg);
                     break;
                 case Compare compare:
@@ -806,7 +810,7 @@ public class IrBuilder
                 case List list:
                     loadReg = LoadList(list, loadReg);
                     break;
-                case Tuple tuple:
+                case Parsing.Tuple tuple:
                     loadReg = LoadTuple(tuple, loadReg);
                     break;
                 case Dict dict:
@@ -818,10 +822,10 @@ public class IrBuilder
                 case Subscript subscript:
                     loadReg = LoadSubscript(subscript, loadReg);
                     break;
-                case Ast.Call call:
+                case Parsing.Call call:
                     loadReg = BuildCall(call, loadReg);
                     break;
-                case Attribute attr:
+                case Parsing.Attribute attr:
                     loadReg = LoadAttribute(attr);
                     break;
                 default:
@@ -832,11 +836,11 @@ public class IrBuilder
         return loadReg;
     }
 
-    private IRegister LoadAttribute(Attribute attribute, IRegister? result = null)
+    private IRegister LoadAttribute(Parsing.Attribute attribute, IRegister? result = null)
     {
         result ??= new VirtualRegister();
         var target = LoadNode(attribute.Value);
-        var attrName = LoadNode(attribute.Attr, null, true);
+        var attrName = LoadString(attribute.Attr, true);
         Emit(new Call(RuntimeFunctions.GetAttribute, [target, attrName], result));
         return result;
     }
@@ -849,7 +853,7 @@ public class IrBuilder
         return result;
     }
 
-    private IRegister LoadTuple(Tuple tupleNode, IRegister? result = null)
+    private IRegister LoadTuple(Parsing.Tuple tupleNode, IRegister? result = null)
     {
         result ??= new VirtualRegister(PyType.Tuple);
         var argRegs = LoadNodes(tupleNode.Elements, true);
@@ -894,7 +898,7 @@ public class IrBuilder
     }
 
     //TODO: Implement short-circuiting!!!!
-    private IRegister LoadBoolOp(BoolOp boolOp, IRegister? result = null)
+    private IRegister LoadBoolOp(BooleanExpr boolOp, IRegister? result = null)
     {
         // In the context of Boolean operations, and also when expressions are used by control flow statements,
         // the following values are interpreted as false: False, None, numeric zero of all types, and empty strings
@@ -917,7 +921,7 @@ public class IrBuilder
             var reg2 = LoadNode(boolOp.Values[i]);
             switch (boolOp.Operator)
             {
-                case BooleanOperators.And:
+                case BooleanOperator.And:
                     if (isUnknown)
                     {
                         Emit(new Rand(result, reg1, reg2));
@@ -927,7 +931,7 @@ public class IrBuilder
                         Emit(new And(result, reg1, reg2));
                     }
                     break;
-                case BooleanOperators.Or:
+                case BooleanOperator.Or:
                     if (isUnknown)
                     {
                         Emit(new Ror(result, reg1, reg2));
@@ -943,7 +947,7 @@ public class IrBuilder
         return result;
     }
 
-    private IRegister LoadUnaryOp(UnaryOp unaryOp, IRegister? result = null)
+    private IRegister LoadUnaryOp(UnaryExpr unaryOp, IRegister? result = null)
     {
         var type = unaryOp.Operand.GetNodeType(Scope);
 
@@ -954,7 +958,7 @@ public class IrBuilder
         switch (unaryOp.Operator)
         {
             // -
-            case UnaryOperators.USub:
+            case UnaryOperator.USub:
             {
                 if (type == PyType.Unknown)
                 {
@@ -971,12 +975,12 @@ public class IrBuilder
                 break;
             }
             // +
-            case UnaryOperators.UAdd:
+            case UnaryOperator.UAdd:
                 //TODO:?
                 // The unary + (plus) operator yields its numeric argument unchanged
                 break;
             // not
-            case UnaryOperators.Not:
+            case UnaryOperator.Not:
             {
                 if (type == PyType.Unknown)
                 {
@@ -989,7 +993,7 @@ public class IrBuilder
                 break;
             }
             // ~
-            case UnaryOperators.Invert:
+            case UnaryOperator.Invert:
                 if (type == PyType.Unknown)
                 {
                     Emit(new RInvert(result, value));
@@ -1025,7 +1029,7 @@ public class IrBuilder
         var boxLeft = isUnknown && leftType != PyType.Unknown;
         var boxRight = isUnknown && rightType != PyType.Unknown;
 
-        var isDiv = binOp is BinaryOperators.Div;
+        var isDiv = binOp is BinaryOperator.Div;
 
         var leftReg = LoadNode(leftNode, null, boxLeft);
         // For division, we convert any int values to floats
@@ -1044,7 +1048,7 @@ public class IrBuilder
 
         switch (binOp)
         {
-            case BinaryOperators.Add:
+            case BinaryOperator.Add:
                 if (isUnknown)
                 {
                     Emit(new Radd(result, leftReg, rightReg));
@@ -1058,7 +1062,7 @@ public class IrBuilder
                     Emit(new Add(result, leftReg, rightReg));
                 }
                 break;
-            case BinaryOperators.Sub:
+            case BinaryOperator.Sub:
                 if (isUnknown)
                 {
                     Emit(new Rsub(result, leftReg, rightReg));
@@ -1072,7 +1076,7 @@ public class IrBuilder
                     Emit(new Sub(result, leftReg, rightReg));
                 }
                 break;
-            case BinaryOperators.Mult:
+            case BinaryOperator.Mult:
                 if (isUnknown)
                 {
                     Emit(new Rmult(result, leftReg, rightReg));
@@ -1087,7 +1091,7 @@ public class IrBuilder
                 }
                 break;
 
-            case BinaryOperators.Div:
+            case BinaryOperator.Div:
                 if (isUnknown)
                 {
                     Emit(new Rdiv(result, leftReg, rightReg));
@@ -1098,7 +1102,7 @@ public class IrBuilder
                     Emit(new Fdiv(result, leftReg, rightReg));
                 }
                 break;
-            case BinaryOperators.FloorDiv:
+            case BinaryOperator.FloorDiv:
                 if (isUnknown)
                 {
                     Emit(new FloorDiv(result, leftReg, rightReg));
@@ -1108,7 +1112,7 @@ public class IrBuilder
                     Emit(new Div(result, leftReg, rightReg));
                 }
                 break;
-            case BinaryOperators.Mod:
+            case BinaryOperator.Mod:
                 if (isUnknown)
                 {
                     Emit(new Rmod(result, leftReg, rightReg));
@@ -1122,13 +1126,13 @@ public class IrBuilder
                     Emit(new Mod(result, leftReg, rightReg));
                 }
                 break;
-            case BinaryOperators.Pow:
+            case BinaryOperator.Pow:
                 Emit(new Pow(result, leftReg, rightReg));
                 break;
-            case BinaryOperators.MatMult:
+            case BinaryOperator.MatMult:
                 throw new NotImplementedException();
                 break;
-            case BinaryOperators.BitAnd:
+            case BinaryOperator.BitAnd:
                 if (isUnknown)
                 {
                     Emit(new RBitAnd(result, leftReg, rightReg));
@@ -1138,7 +1142,7 @@ public class IrBuilder
                     Emit(new BitAnd(result, leftReg, rightReg));
                 }
                 break;
-            case BinaryOperators.BitOr:
+            case BinaryOperator.BitOr:
                 if (isUnknown)
                 {
                     Emit(new RBitOr(result, leftReg, rightReg));
@@ -1148,7 +1152,7 @@ public class IrBuilder
                     Emit(new BitOr(result, leftReg, rightReg));
                 }
                 break;
-            case BinaryOperators.BitXor:
+            case BinaryOperator.BitXor:
                 if (isUnknown)
                 {
                     Emit(new RBitXor(result, leftReg, rightReg));
@@ -1158,7 +1162,7 @@ public class IrBuilder
                     Emit(new BitXor(result, leftReg, rightReg));
                 }
                 break;
-            case BinaryOperators.LShift:
+            case BinaryOperator.LShift:
                 if (isUnknown)
                 {
                     Emit(new RLshift(result, leftReg, rightReg));
@@ -1168,7 +1172,7 @@ public class IrBuilder
                     Emit(new Lshift(result, leftReg, rightReg));
                 }
                 break;
-            case BinaryOperators.RShift:
+            case BinaryOperator.RShift:
                 if (isUnknown)
                 {
                     Emit(new RRshift(result, leftReg, rightReg));

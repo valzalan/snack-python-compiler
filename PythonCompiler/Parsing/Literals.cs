@@ -42,6 +42,7 @@ public class IntLiteral : Node
     public int Value { get; }
 }
 
+//TODO: Rename to ListLiteral
 public class List : Node
 {
     public List(List<Node> elements)
@@ -52,6 +53,7 @@ public class List : Node
     public List<Node> Elements;
 }
 
+//TODO: Rename to SetLiteral
 public class Set : Node
 {
     public Set(List<Node> elements)
@@ -62,6 +64,7 @@ public class Set : Node
     public List<Node> Elements;
 }
 
+//TODO: Rename to DictLiteral
 public class Dict : Node
 {
     public Dict(List<Node> keys, List<Node> values)
@@ -74,6 +77,7 @@ public class Dict : Node
     public List<Node> Values;
 }
 
+//TODO: Rename to TupleLiteral
 public class Tuple : Node
 {
     public Tuple(List<Node> elements)

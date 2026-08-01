@@ -194,7 +194,7 @@ public class Parser
     private For ParseFor()
     {
         Advance();
-        var target = ParseExpressionList();
+        var target = ParseTargetList();
         ValidateTarget(target);
         Expect(TokenType.In, "expected 'in'");
         var iter = ParseExpressionList();
@@ -386,6 +386,19 @@ public class Parser
         return expr;
     }
     
+    private Node ParseTargetList()
+    {
+        var first = ParsePrimary();
+        if (!Check(TokenType.Comma)) return first;
+
+        var elements = new List<Node> { first };
+        while (Match(TokenType.Comma) && Peek().CanStartExpression())
+        {
+            elements.Add(ParsePrimary());
+        }
+        return new Tuple(elements);
+    }
+    
     private Node ParseExpressionList()
     {
         var first = ParseExpression();
@@ -465,12 +478,12 @@ public class Parser
         var type = Advance().Type;
         switch (type)
         {
-            case TokenType.DoubleEqual:  return ComparisonOperator.Equal;
-            case TokenType.NotEqual:     return ComparisonOperator.NotEqual;
-            case TokenType.Less:         return ComparisonOperator.Less;
-            case TokenType.LessEqual:    return ComparisonOperator.LessOrEqual;
-            case TokenType.Greater:      return ComparisonOperator.Greater;
-            case TokenType.GreaterEqual: return ComparisonOperator.GreaterOrEqual;
+            case TokenType.DoubleEqual:  return ComparisonOperator.Eq;
+            case TokenType.NotEqual:     return ComparisonOperator.NotEq;
+            case TokenType.Less:         return ComparisonOperator.Lt;
+            case TokenType.LessEqual:    return ComparisonOperator.LtE;
+            case TokenType.Greater:      return ComparisonOperator.Gt;
+            case TokenType.GreaterEqual: return ComparisonOperator.GtE;
             case TokenType.In:           return ComparisonOperator.In;
             case TokenType.Is:
                 return Match(TokenType.Not) ? ComparisonOperator.IsNot : ComparisonOperator.Is;
