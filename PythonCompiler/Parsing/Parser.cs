@@ -277,18 +277,56 @@ public class Parser
         return new IntLiteral(int.Parse(token.Value, CultureInfo.InvariantCulture));
     }
     
-    private List ParseList()
+    private Node ParseList()
     {
-        var elements = new List<Node>();
-        if (!Check(TokenType.RBracket))
+        // Empty list
+        if (Check(TokenType.RBracket))
         {
-            do
-            {
-                elements.Add(ParseExpression());
-            } while (Match(TokenType.Comma) && !Check(TokenType.RBracket));
+            Advance();
+            return new List([]);
+        }
+
+        var first = ParseExpression();
+
+        // List comprehension
+        if (Check(TokenType.For))
+        {
+            var generators = ParseComprehensions();
+            Expect(TokenType.RBracket, "expected ']'");
+            return new ListComprehension(first, generators);
+        }
+
+        // Plain list
+        var elements = new List<Node> { first };
+        while (Match(TokenType.Comma) && !Check(TokenType.RBracket))
+        {
+            elements.Add(ParseExpression());
         }
         Expect(TokenType.RBracket, "expected ']'");
         return new List(elements);
+    }
+
+    private List<Comprehension> ParseComprehensions()
+    {
+        var result = new List<Comprehension>();
+        while (Match(TokenType.For))
+        {
+            var target = ParseTargetList();
+            ValidateTarget(target);
+            
+            Expect(TokenType.In, "expected 'in'");
+            
+            var iterable = ParseExpression();
+            
+            var ifs = new List<Node>();
+            while (Match(TokenType.If))
+            {
+                ifs.Add(ParseExpression());
+            }
+            
+            result.Add(new Comprehension(target, iterable, ifs));
+        }
+        return result;
     }
     
     private Set ParseSet(Node first)

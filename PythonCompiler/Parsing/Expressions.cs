@@ -130,3 +130,30 @@ public class Compare : Node
     // NOTE: list of values after the first element in the comparison.
     public List<Node> Comparators;
 }
+
+public class Comprehension : Node
+{
+    public Comprehension(Node target, Node iterable, List<Node> ifs)
+    {
+        Target = target;
+        Iterable = iterable;
+        Ifs = ifs;
+    }
+
+    //NOTE: Typically Name or Tuple
+    public Node Target;
+    public Node Iterable;
+    public List<Node> Ifs;
+}
+
+public class ListComprehension : Node
+{
+    public ListComprehension(Node element, List<Comprehension> generators)
+    {
+        Element = element;
+        Generators = generators;
+    }
+
+    public Node Element;
+    public List<Comprehension> Generators;
+}

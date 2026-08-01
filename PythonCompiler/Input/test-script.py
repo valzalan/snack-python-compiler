@@ -1,4 +1,18 @@
 
+a = [2, 3, 4, 5]
+
+
+res = [val ** 2 for val in a]
+print(res)
+
+res = []
+for val in a:
+    res.append(val ** 2)
+print(res)
+
+
+
+
 #TODO: !!!
 # //////////
 # matrix = [[1, 2], [3, 4]]
