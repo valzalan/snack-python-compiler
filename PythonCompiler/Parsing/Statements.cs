@@ -1,25 +1,55 @@
 namespace PythonCompiler.Parsing;
 
-public class Statement : Node;
-
-public class ClassDef : Statement
+public class Assign : Node
 {
-    public ClassDef(string name, List<Expression> bases, List<Statement> body)
+    public Assign(List<Node> targets, Node value)
     {
+        Targets = targets;
+        Value = value;
+    }
+    
+    public List<Node> Targets;
+    public Node Value;
+}
+
+public class AugAssign : Node
+{
+    public AugAssign(Node target, BinaryOperator op, Node value)
+    {
+        Target = target;
+        Operator = op;
+        Value = value;
+    }
+
+    public Node Target;
+    public BinaryOperator Operator;
+    public Node Value;
+}
+
+public class ClassDef : Node
+{
+    private static int _idCounter;
+    
+    public ClassDef(string name, List<Node> bases, List<Node> body)
+    {
+        Id = _idCounter++;
         Name = name;
         Bases = bases;
         Body = body;
     }
-
+    
+    public int Id;
     public string Name;
-    public List<Expression> Bases;
-    public List<Statement> Body;
+    public List<Node> Bases;
+    public List<Node> Body;
 }
 
-public class FunctionDef : Statement
+public class FunctionDef : Node
 {
-    public FunctionDef(string name, List<Parameter> parameters, Parameter? varArg, Parameter? kwArg, List<Statement> body)
+    private static int _idCounter;
+    public FunctionDef(string name, List<Parameter> parameters, Parameter? varArg, Parameter? kwArg, List<Node> body)
     {
+        Id = _idCounter++;
         Name = name;
         Parameters = parameters;
         VarArg = varArg;
@@ -27,11 +57,12 @@ public class FunctionDef : Statement
         Body = body;
     }
 
+    public int Id;
     public string Name;
     public List<Parameter> Parameters;
     public Parameter? VarArg;
     public Parameter? KwArg;
-    public List<Statement> Body;
+    public List<Node> Body;
 }
 
 public enum ParameterKind
@@ -48,7 +79,7 @@ public enum ParameterKind
 
 public class Parameter : Node
 {
-    public Parameter(string name, ParameterKind kind, Expression? defaultValue = null)
+    public Parameter(string name, ParameterKind kind, Node? defaultValue = null)
     {
         Name = name;
         Kind = kind;
@@ -57,40 +88,40 @@ public class Parameter : Node
 
     public string Name;
     public ParameterKind Kind;
-    public Expression? Default;
+    public Node? Default;
 }
 
-public class IfStatement : Statement
+public class If : Node
 {
-    public IfStatement(Expression test, List<Statement> body, List<Statement> elseBody)
-    {
-        Test = test;
-        Body = body;
-        Else = elseBody;
-    }
-
-    public Expression Test;
-    public List<Statement> Body;
-    public List<Statement> Else;
-}
-
-public class WhileStatement : Statement
-{
-    public WhileStatement(Expression test, List<Statement> body, List<Statement> elseBody)
+    public If(Node test, List<Node> body, List<Node> elseBody)
     {
         Test = test;
         Body = body;
         ElseBody = elseBody;
     }
 
-    public Expression Test;
-    public List<Statement> Body;
-    public List<Statement> ElseBody;
+    public Node Test;
+    public List<Node> Body;
+    public List<Node> ElseBody;
 }
 
-public class ForStatement : Statement
+public class While : Node
 {
-    public ForStatement(Node target, Node iter, List<Statement> body, List<Statement> elseBody)
+    public While(Node test, List<Node> body, List<Node> elseBody)
+    {
+        Test = test;
+        Body = body;
+        ElseBody = elseBody;
+    }
+
+    public Node Test;
+    public List<Node> Body;
+    public List<Node> ElseBody;
+}
+
+public class For : Node
+{
+    public For(Node target, Node iter, List<Node> body, List<Node> elseBody)
     {
         Target = target;
         Iter = iter;
@@ -102,28 +133,28 @@ public class ForStatement : Statement
     public Node Target;
     // Holds the item to be looped over
     public Node Iter;
-    public List<Statement> Body;
+    public List<Node> Body;
     // Executed if the loop finishes normally, rather than via a break statement.
-    public List<Statement> ElseBody;
+    public List<Node> ElseBody;
 }
 
-public class ReturnStatement : Statement
+public class Return : Node
 {
-    public ReturnStatement(Expression? value)
+    public Return(Node? value)
     {
         Value = value;
     }
 
-    public Expression? Value { get; }
+    public Node? Value { get; }
 }
 
-public class PassStatement : Statement;
-public class BreakStatement : Statement;
-public class ContinueStatement : Statement;
+public class Pass : Node;
+public class Break : Node;
+public class Continue : Node;
 
-public class GlobalStatement : Statement
+public class Global : Node
 {
-    public GlobalStatement(List<string> names)
+    public Global(List<string> names)
     {
         Names = names;
     }
@@ -131,48 +162,12 @@ public class GlobalStatement : Statement
     public List<string> Names;
 }
 
-public class NonlocalStatement : Statement
+public class Nonlocal : Node
 {
-    public NonlocalStatement(List<string> names)
+    public Nonlocal(List<string> names)
     {
         Names = names;
     }
 
     public List<string> Names;
-}
-
-public class AssignStatement : Statement
-{
-    public AssignStatement(List<Expression> targets, Expression value)
-    {
-        Targets = targets;
-        Value = value;
-    }
-    
-    public List<Expression> Targets;
-    public Expression Value;
-}
-
-public class AugAssignStatement : Statement
-{
-    public AugAssignStatement(Expression target, BinaryOperator op, Expression value)
-    {
-        Target = target;
-        Operator = op;
-        Value = value;
-    }
-
-    public Expression Target;
-    public BinaryOperator Operator;
-    public Expression Value;
-}
-
-public class ExpressionStatement : Statement
-{
-    public ExpressionStatement(Expression expression)
-    {
-        Expression = expression;
-    }
-
-    public Expression Expression;
 }

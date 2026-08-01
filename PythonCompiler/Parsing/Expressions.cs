@@ -1,69 +1,83 @@
 namespace PythonCompiler.Parsing;
 
-public class Expression : Node;
-
-public class NameExpression : Expression
+public class Name : Node
 {
-    public NameExpression(string name)
+    public Name(string id)
     {
-        Name = name;
+        Id = id;
     }
-
-    //TODO: Rename to Id for now
-    public string Name;
+    
+    public string Id;
 }
 
-public class AttributeExpression : Expression
+public class Attribute : Node
 {
-    public AttributeExpression(Expression target, string attribute)
+    public Attribute(Node value, string attr)
     {
-        Target = target;
-        Attribute = attribute;
+        Value = value;
+        Attr = attr;
     }
 
-    public Expression Target;
-    public string Attribute;
+    public Node Value;
+    public string Attr;
 }
 
-public class SubscriptExpression : Expression
+public class Subscript : Node
 {
-    public SubscriptExpression(Expression target, Expression index)
+    public Subscript(Node value, Node index)
     {
-        Target = target;
+        Value = value;
         Index = index;
     }
 
-    public Expression Target;
-    public Expression Index;
+    public Node Value;
+    //TODO: Slice?
+    public Node Index;
 }
 
-public class CallExpression : Expression
+public class Call : Node
 {
-    public CallExpression(Expression target, List<Expression> arguments)
+    public Call(Node func, List<Node> args, List<Keyword> keywords)
     {
-        Target = target;
-        Arguments = arguments;
+        Func = func;
+        Args = args;
+        Keywords = keywords;
+    }
+    
+    public Node Func;
+    public List<Node> Args;
+    //TODO: Implement in parsing!
+    public List<Keyword> Keywords;
+}
+
+public class Keyword : Node
+{
+    public Keyword(string name, Node value)
+    {
+        Name = name;
+        Value = value;
     }
 
-    public Expression Target;
-    public List<Expression> Arguments;
+    public string Name;
+    public Node Value;
 }
 
-public class UnaryExpression : Expression
+
+public class UnaryExpr : Node
 {
-    public UnaryExpression(UnaryOperator op, Expression operand)
+    public UnaryExpr(UnaryOperator op, Node operand)
     {
         Operator = op;
         Operand = operand;
     }
 
     public UnaryOperator Operator;
-    public Expression Operand;
+    public Node Operand;
 }
 
-public class BinaryExpression : Expression
+public class BinaryExpr : Node
 {
-    public BinaryExpression(BinaryOperator op, Expression left, Expression right)
+    public BinaryExpr(BinaryOperator op, Node left, Node right)
     {
         Operator = op;
         LeftOperand = left;
@@ -71,25 +85,25 @@ public class BinaryExpression : Expression
     }
 
     public BinaryOperator Operator;
-    public Expression LeftOperand;
-    public Expression RightOperand;
+    public Node LeftOperand;
+    public Node RightOperand;
 }
 
-public class BooleanExpression : Expression
+public class BooleanExpr : Node
 {
-    public BooleanExpression(BooleanOperator op, List<Expression> values)
+    public BooleanExpr(BooleanOperator op, List<Node> values)
     {
         Operator = op;
         Values = values;
     }
 
     public BooleanOperator Operator;
-    public List<Expression> Values;
+    public List<Node> Values;
 }
 
-public class CompareExpression : Expression
+public class Compare : Node
 {
-    public CompareExpression(Node left, List<ComparisonOperator> operators, List<Node> comparators)
+    public Compare(Node left, List<ComparisonOperator> operators, List<Node> comparators)
     {
         Left = left;
         Operators = operators;

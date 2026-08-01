@@ -2,14 +2,14 @@ namespace PythonCompiler.Parsing;
 
 public class Node;
 
-public class Module
+public class Module : Node
 {
-    public Module(string name, List<Statement> body)
+    public Module(string name, List<Node> body)
     {
         Name = name;
         Body = body;
     }
 
     public string Name;
-    public List<Statement> Body;
+    public List<Node> Body;
 }

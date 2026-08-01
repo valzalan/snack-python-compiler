@@ -16,7 +16,7 @@ public class Parser
         _tokens = tokens;
         _pos = 0;
 
-        var body = new List<Statement>();
+        var body = new List<Node>();
         while (Peek().Type != TokenType.EndOfFile)
         {
             // blank lines
@@ -60,13 +60,13 @@ public class Parser
         Expect(TokenType.NewLine, message);
     }
 
-    private List<Statement> ParseBlock()
+    private List<Node> ParseBlock()
     {
         Expect(TokenType.Colon, "expected ':'");
         if (Match(TokenType.NewLine))
         {
             Expect(TokenType.Indent, "expected an indented block");
-            var body = new List<Statement>();
+            var body = new List<Node>();
             while (!Check(TokenType.Dedent, TokenType.EndOfFile))
             {
                 // skip blank lines
@@ -79,7 +79,7 @@ public class Parser
         else
         {
             // single-line suite: one or more simple statements separated by ';'
-            var body = new List<Statement>();
+            var body = new List<Node>();
             do
             {
                 body.Add(ParseStatement());
@@ -90,7 +90,7 @@ public class Parser
         }
     }
     
-    private Statement ParseStatement()
+    private Node ParseStatement()
     {
         switch (Peek().Type)
         {
@@ -100,55 +100,55 @@ public class Parser
             case TokenType.Def: return ParseFunctionDef();
             case TokenType.Class: return ParseClassDef();
             case TokenType.Return: return ParseReturn();
-            case TokenType.Pass: return ParseKeywordStatement(new PassStatement());
-            case TokenType.Break: return ParseKeywordStatement(new BreakStatement());
-            case TokenType.Continue: return ParseKeywordStatement(new ContinueStatement());
+            case TokenType.Pass: return ParseKeywordStatement(new Pass());
+            case TokenType.Break: return ParseKeywordStatement(new Break());
+            case TokenType.Continue: return ParseKeywordStatement(new Continue());
             case TokenType.Nonlocal: return ParseNonlocal();
             case TokenType.Global: return ParseGlobal();
             default: return ParseExprStatement();
         }
     }
     
-    private Statement ParseKeywordStatement(Statement statement)
+    private Node ParseKeywordStatement(Node statement)
     {
         Advance();
         return statement;
     }
 
-    private Statement ParseExprStatement()
+    private Node ParseExprStatement()
     {
         var first = ParseExpressionList();
         
         if (Peek().IsAugAssign())
         {
             var op = Advance().ToBinaryOperator();
-            if (first is TupleLiteral) throw new Exception("Parse error: illegal target for augmented assignment.");
+            if (first is Tuple) throw new Exception("Parse error: illegal target for augmented assignment.");
             ValidateTarget(first);
-            return new AugAssignStatement(first, op, ParseExpressionList());
+            return new AugAssign(first, op, ParseExpressionList());
         }
         
         if (Check(TokenType.Equal))
         {
-            var exprs = new List<Expression> { first };
+            var exprs = new List<Node> { first };
             while (Match(TokenType.Equal)) exprs.Add(ParseExpressionList());
         
             var targets = exprs[..^1];
             foreach (var target in targets) ValidateTarget(target);
-            return new AssignStatement(targets, exprs[^1]);
+            return new Assign(targets, exprs[^1]);
         }
         
         //TODO: AnnAssign
         if (Check(TokenType.Colon)) throw new NotImplementedException();
-        
-        return new ExpressionStatement(first);
+
+        return first;
     }
 
-    private void ValidateTarget(Expression target)
+    private void ValidateTarget(Node target)
     {
-        if (target is NameExpression) return;
-        if (target is AttributeExpression) return;
-        if (target is SubscriptExpression) return;
-        if (target is TupleLiteral tuple)
+        if (target is Name) return;
+        if (target is Attribute) return;
+        if (target is Subscript) return;
+        if (target is Tuple tuple)
         {
             foreach (var element in tuple.Elements) ValidateTarget(element);
             return;
@@ -156,16 +156,16 @@ public class Parser
         throw new Exception("Parse error: cannot assign to this expression.");
     }
     
-    private Statement ParseNonlocal()
+    private Nonlocal ParseNonlocal()
     {
         Expect(TokenType.Nonlocal, "expected 'nonlocal'");
-        return new NonlocalStatement(ParseNameList());
+        return new Nonlocal(ParseNameList());
     }
 
-    private Statement ParseGlobal()
+    private Global ParseGlobal()
     {
         Expect(TokenType.Global, "expected 'global'");
-        return new GlobalStatement(ParseNameList());
+        return new Global(ParseNameList());
     }
     
     private List<string> ParseNameList()
@@ -179,19 +179,19 @@ public class Parser
         return names;
     }
     
-    private Statement ParseWhile()
+    private While ParseWhile()
     {
         Advance();
         var test = ParseExpression();
         var body = ParseBlock();
         if (Match(TokenType.Else))
         {
-            return new WhileStatement(test, body, ParseBlock());
+            return new While(test, body, ParseBlock());
         }
-        return new WhileStatement(test, body, []);
+        return new While(test, body, []);
     }
 
-    private Statement ParseFor()
+    private For ParseFor()
     {
         Advance();
         var target = ParseExpressionList();
@@ -201,17 +201,17 @@ public class Parser
         var body = ParseBlock();
         if (Match(TokenType.Else))
         {
-            return new ForStatement(target, iter, body, ParseBlock());
+            return new For(target, iter, body, ParseBlock());
         }
-        return new ForStatement(target, iter, body, []);
+        return new For(target, iter, body, []);
     }
 
-    private Statement ParseClassDef()
+    private ClassDef ParseClassDef()
     {
         Advance();
         var name = Expect(TokenType.Identifier, "expected class name").Value;
 
-        var bases = new List<Expression>();
+        var bases = new List<Node>();
         if (Match(TokenType.LParen))
         {
             if (!Check(TokenType.RParen))
@@ -228,38 +228,38 @@ public class Parser
         return new ClassDef(name, bases, body);
     }
     
-    private Expression ParseAtom()
+    private Node ParseAtom()
     {
         if (Match(TokenType.Number))     return ParseNumberLiteral(Previous());
         if (Match(TokenType.String))     return new StringLiteral(Unquote(Previous().Value));
         if (Match(TokenType.True))       return new BoolLiteral(true);
         if (Match(TokenType.False))      return new BoolLiteral(false);
         if (Match(TokenType.None))       return new NoneLiteral();
-        if (Match(TokenType.Identifier)) return new NameExpression(Previous().Value);
+        if (Match(TokenType.Identifier)) return new Name(Previous().Value);
         if (Match(TokenType.LBracket))   return ParseList();
         if (Match(TokenType.LBrace))
         {
             // Empty braces are an empty dict; there is no empty-set literal.
-            if (Match(TokenType.RBrace)) return new DictLiteral([], []);
+            if (Match(TokenType.RBrace)) return new Dict([], []);
             var first = ParseExpression();
             return Check(TokenType.Colon) ? ParseDict(first) : ParseSet(first);
         }
         
         if (Match(TokenType.LParen))
         {
-            if (Match(TokenType.RParen)) return new TupleLiteral([]);
+            if (Match(TokenType.RParen)) return new Tuple([]);
             
             var first = ParseExpression();
             // Simple grouping
             if (Match(TokenType.RParen)) return first;
 
-            var elements = new List<Expression> { first };
+            var elements = new List<Node> { first };
             while (Match(TokenType.Comma) && !Check(TokenType.RParen))
             {
                 elements.Add(ParseExpression());
             }
             Expect(TokenType.RParen, "expected ')'");
-            return new TupleLiteral(elements);
+            return new Tuple(elements);
         }
 
         var token = Peek();
@@ -268,7 +268,7 @@ public class Parser
 
     private string Unquote(string value) => value[1..^1];
     
-    private Expression ParseNumberLiteral(Token token)
+    private Node ParseNumberLiteral(Token token)
     {
         if (token.Value.Contains('.'))
         {
@@ -277,9 +277,9 @@ public class Parser
         return new IntLiteral(int.Parse(token.Value, CultureInfo.InvariantCulture));
     }
     
-    private Expression ParseList()
+    private List ParseList()
     {
-        var elements = new List<Expression>();
+        var elements = new List<Node>();
         if (!Check(TokenType.RBracket))
         {
             do
@@ -288,12 +288,12 @@ public class Parser
             } while (Match(TokenType.Comma) && !Check(TokenType.RBracket));
         }
         Expect(TokenType.RBracket, "expected ']'");
-        return new ListLiteral(elements);
+        return new List(elements);
     }
     
-    private Expression ParseSet(Expression first)
+    private Set ParseSet(Node first)
     {
-        var elements = new List<Expression> { first };
+        var elements = new List<Node> { first };
 
         while (Match(TokenType.Comma) && !Check(TokenType.RBrace))
         {
@@ -301,13 +301,13 @@ public class Parser
         }
 
         Expect(TokenType.RBrace, "expected '}'");
-        return new SetLiteral(elements);
+        return new Set(elements);
     }
     
-    private Expression ParseDict(Expression firstKey)
+    private Dict ParseDict(Node firstKey)
     {
-        var keys = new List<Expression> { firstKey };
-        var values = new List<Expression>();
+        var keys = new List<Node> { firstKey };
+        var values = new List<Node>();
 
         Expect(TokenType.Colon, "expected ':' in dict entry");
         values.Add(ParseExpression());
@@ -320,31 +320,31 @@ public class Parser
         }
 
         Expect(TokenType.RBrace, "expected '}'");
-        return new DictLiteral(keys, values);
+        return new Dict(keys, values);
     }
     
-    private Expression ParseUnaryExpression()
+    private Node ParseUnaryExpression()
     {
         if (Peek().IsUnaryOp())
         {
             var op = Advance().ToUnaryOp();
-            return new UnaryExpression(op, ParseUnaryExpression());
+            return new UnaryExpr(op, ParseUnaryExpression());
         }
         return ParsePower();
     }
     
     // The power operator has different precedence levels for left and right
-    private Expression ParsePower()
+    private Node ParsePower()
     {
         var primary = ParsePrimary();
         if (Match(TokenType.DoubleStar))
         {
-            return new BinaryExpression(BinaryOperator.Pow, primary, ParseUnaryExpression());
+            return new BinaryExpr(BinaryOperator.Pow, primary, ParseUnaryExpression());
         }
         return primary;
     }
 
-    private Expression ParsePrimary()
+    private Node ParsePrimary()
     {
         var expr = ParseAtom();
         while (true)
@@ -353,13 +353,13 @@ public class Parser
             if (Match(TokenType.Dot))
             {
                 var name = Expect(TokenType.Identifier, "expected attribute name after '.'").Value;
-                expr = new AttributeExpression(expr, name);
+                expr = new Attribute(expr, name);
                 continue;
             }
             // Call
             if (Match(TokenType.LParen))
             {
-                var arguments = new List<Expression>();
+                var arguments = new List<Node>();
                 if (!Check(TokenType.RParen))
                 {
                     do
@@ -368,7 +368,8 @@ public class Parser
                     } while (Match(TokenType.Comma) && !Check(TokenType.RParen));
                 }
                 Expect(TokenType.RParen, "expected ')'");
-                expr = new CallExpression(expr, arguments);
+                //TODO: Parse keywords
+                expr = new Call(expr, arguments, []);
                 continue;
             }
             // Subscript
@@ -376,7 +377,7 @@ public class Parser
             {
                 var index = ParseExpressionList();
                 Expect(TokenType.RBracket, "expected ']'");
-                expr = new SubscriptExpression(expr, index);
+                expr = new Subscript(expr, index);
                 continue;
             }
             break;
@@ -385,22 +386,22 @@ public class Parser
         return expr;
     }
     
-    private Expression ParseExpressionList()
+    private Node ParseExpressionList()
     {
         var first = ParseExpression();
         if (!Check(TokenType.Comma)) return first;
 
-        var elements = new List<Expression> { first };
+        var elements = new List<Node> { first };
         while (Match(TokenType.Comma) && Peek().CanStartExpression())
         {
             elements.Add(ParseExpression());
         }
-        return new TupleLiteral(elements);
+        return new Tuple(elements);
     }
     
-    private Expression ParseExpression() => ParseBoolean(0);
+    private Node ParseExpression() => ParseBoolean(0);
     
-    private Expression ParseBoolean(int minPrecedence)
+    private Node ParseBoolean(int minPrecedence)
     {
         var left = ParseNot();
         
@@ -411,22 +412,22 @@ public class Parser
 
             var op = Advance().ToBooleanOperator();
             var right = ParseBoolean(precedence + 1);
-            left = new BooleanExpression(op, [left, right]);
+            left = new BooleanExpr(op, [left, right]);
         }
 
         return left;
     }
 
-    private Expression ParseNot()
+    private Node ParseNot()
     {
         if (Match(TokenType.Not))
         {
-            return new UnaryExpression(UnaryOperator.Not, ParseNot());
+            return new UnaryExpr(UnaryOperator.Not, ParseNot());
         }
         return ParseComparison();
     }
     
-    private Expression ParseBinaryExpression(int minPrecedence)
+    private Node ParseBinaryExpression(int minPrecedence)
     {
         var left = ParseUnaryExpression();
         
@@ -437,13 +438,13 @@ public class Parser
 
             var op = Advance().ToBinaryOperator();
             var right = ParseBinaryExpression(precedence + 1);
-            left = new BinaryExpression(op, left, right);
+            left = new BinaryExpr(op, left, right);
         }
 
         return left;
     }
 
-    private Expression ParseComparison()
+    private Node ParseComparison()
     {
         var left = ParseBinaryExpression(0);
         
@@ -456,7 +457,7 @@ public class Parser
             operators.Add(ParseComparisonOperator());
             comparators.Add(ParseBinaryExpression(0));
         }
-        return new CompareExpression(left, operators, comparators);
+        return new Compare(left, operators, comparators);
     }
     
     private ComparisonOperator ParseComparisonOperator()
@@ -549,7 +550,7 @@ public class Parser
 
             // a named parameter (positional or keyword-only)
             var name = Expect(TokenType.Identifier, "expected parameter name").Value;
-            Expression? defaultValue = Match(TokenType.Equal) ? ParseExpression() : null;
+            var defaultValue = Match(TokenType.Equal) ? ParseExpression() : null;
 
             if (afterStar)
             {
@@ -579,25 +580,25 @@ public class Parser
         return parameters;
     }
 
-    private IfStatement ParseIf()
+    private If ParseIf()
     {
         Advance();
         var test = ParseExpression();
         var body = ParseBlock();
         if (Check(TokenType.Elif))
         {
-            return new IfStatement(test, body, [ParseIf()]);
+            return new If(test, body, [ParseIf()]);
         }
         if (Match(TokenType.Else))
         {
-            return new IfStatement(test, body, ParseBlock());
+            return new If(test, body, ParseBlock());
         }
-        return new IfStatement(test, body, []);
+        return new If(test, body, []);
     }
 
-    private ReturnStatement ParseReturn()
+    private Return ParseReturn()
     {
         Advance();
-        return new ReturnStatement(IsTerminated() ? null : ParseExpressionList());
+        return new Return(IsTerminated() ? null : ParseExpressionList());
     }
 }

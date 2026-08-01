@@ -1,8 +1,8 @@
 namespace PythonCompiler.Parsing;
 
-public class NoneLiteral : Expression;
+public class NoneLiteral : Node;
 
-public class BoolLiteral : Expression
+public class BoolLiteral : Node
 {
     public BoolLiteral(bool value)
     {
@@ -12,7 +12,7 @@ public class BoolLiteral : Expression
     public bool Value;
 }
 
-public class StringLiteral : Expression
+public class StringLiteral : Node
 {
     public StringLiteral(string value)
     {
@@ -22,7 +22,7 @@ public class StringLiteral : Expression
     public string Value;
 }
 
-public class FloatLiteral : Expression
+public class FloatLiteral : Node
 {
     public FloatLiteral(double value)
     {
@@ -32,7 +32,7 @@ public class FloatLiteral : Expression
     public double Value;
 }
 
-public class IntLiteral : Expression
+public class IntLiteral : Node
 {
     public IntLiteral(int value)
     {
@@ -42,44 +42,44 @@ public class IntLiteral : Expression
     public int Value { get; }
 }
 
-public class ListLiteral : Expression
+public class List : Node
 {
-    public ListLiteral(List<Expression> elements)
+    public List(List<Node> elements)
     {
         Elements = elements;
     }
 
-    public List<Expression> Elements;
+    public List<Node> Elements;
 }
 
-public class SetLiteral : Expression
+public class Set : Node
 {
-    public SetLiteral(List<Expression> elements)
+    public Set(List<Node> elements)
     {
         Elements = elements;
     }
 
-    public List<Expression> Elements;
+    public List<Node> Elements;
 }
 
-public class DictLiteral : Expression
+public class Dict : Node
 {
-    public DictLiteral(List<Expression> keys, List<Expression> values)
+    public Dict(List<Node> keys, List<Node> values)
     {
         Keys = keys;
         Values = values;
     }
 
-    public List<Expression> Keys;
-    public List<Expression> Values;
+    public List<Node> Keys;
+    public List<Node> Values;
 }
 
-public class TupleLiteral : Expression
+public class Tuple : Node
 {
-    public TupleLiteral(List<Expression> elements)
+    public Tuple(List<Node> elements)
     {
         Elements = elements;
     }
 
-    public List<Expression> Elements;
+    public List<Node> Elements;
 }
