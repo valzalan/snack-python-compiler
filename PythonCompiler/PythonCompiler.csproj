@@ -8,8 +8,4 @@
         <LangVersion>13</LangVersion>
     </PropertyGroup>
 
-    <ItemGroup>
-      <PackageReference Include="pythonnet" Version="3.1.0" />
-    </ItemGroup>
-
 </Project>

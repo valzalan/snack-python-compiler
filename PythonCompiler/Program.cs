@@ -1,6 +1,4 @@
-﻿using Python.Runtime;
-using PythonCompiler.Ast;
-using PythonCompiler.Codegen;
+﻿using PythonCompiler.Codegen;
 using PythonCompiler.Codegen.Assembly;
 using PythonCompiler.Ir;
 using PythonCompiler.Lexing;
@@ -17,18 +15,15 @@ public static class Program
     {
         var scriptPath = args[0];
         var outputNasmFilePath = args[1];
-        Python.Runtime.Runtime.PythonDLL = args[2];
 
-        // var code = File.ReadAllText("/Users/valzalan/Projects/python-compiler/PythonCompiler/Input/lexing_test.py");
         var code = File.ReadAllText(scriptPath);
+        
         var lexer = new Lexer();
         var tokens = lexer.Tokenize(code);
-        var parser = new Parser();
-        var m = parser.Parse(tokens);
         
-        // var astModule = GetPythonAst(scriptPath);
-
-        var module = new Module(m.Body);
+        var parser = new Parser();
+        var astModule = parser.Parse(tokens);
+        var module = new Module(astModule.Body);
 
         var binder = new SymbolBinder();
         binder.Bind(module);
@@ -52,8 +47,6 @@ public static class Program
         var assemblyFileContent = AssemblyEmitter.GenerateAssemblyFileContent(mainSubroutine, subroutines);
         Console.Write(assemblyFileContent);
         File.WriteAllText(outputNasmFilePath, assemblyFileContent);
-        
-        PythonEngine.Shutdown();
     }
 
     private static List<Subroutine> GenerateSubroutines(List<Function> functions)
@@ -106,27 +99,5 @@ public static class Program
         xmmRegalloc.Allocate(cfg, codegen.StackFrame);
 
         return codegen;
-    }
-    
-    public static Ast.Module GetPythonAst(string scriptPath)
-    {
-        PyObject result;
-        PythonEngine.Initialize();
-        using (Py.GIL())
-        {
-            using var scope = Py.CreateScope();
-            {
-                var readAstPyCode = @$"
-import ast
-
-path = ""{scriptPath}""
-file = open(path, ""r"")
-content = file.read()
-astResult = ast.parse(content)";
-                scope.Exec(readAstPyCode);
-                result = scope.Get<PyObject>("astResult");
-            }
-        }
-        return result.ToNode<Ast.Module>();
     }
 }

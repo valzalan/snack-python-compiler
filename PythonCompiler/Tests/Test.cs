@@ -11,8 +11,7 @@ public class Test
         Console.WriteLine("Running test");
 
         Program.Main([Path.Combine(ProjectDir, "Tests/test.py"),
-            Path.Combine(ProjectDir, "Build/program.nasm"),
-            Path.Combine(ProjectDir, "Include/Bin/Python314")]);
+            Path.Combine(ProjectDir, "Build/program.nasm")]);
         
         AssembleTest();
 
