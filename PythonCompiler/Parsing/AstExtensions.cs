@@ -49,8 +49,6 @@ public static class AstExtensions
             case BoolLiteral b:
                 value = b.Value ? 1 : 0;
                 return coerce;
-            // case Constant c:
-            //     return c.Value.TryGetIntValue(out value, coerce);
             case BinaryExpr b:
                 var left = b.Left.TryGetIntValue(out var leftVal, true);
                 var right = b.Right.TryGetIntValue(out var rightVal, true);
@@ -86,8 +84,6 @@ public static class AstExtensions
             case BoolLiteral b:
                 value = b.Value ? 1 : 0;
                 return coerce;
-            // case Constant c:
-            //     return c.Value.TryGetFloatValue(out value, coerce);
             case BinaryExpr b:
                 var left = b.Left.TryGetFloatValue(out var leftVal, true);
                 var right = b.Right.TryGetFloatValue(out var rightVal, true);
@@ -117,8 +113,6 @@ public static class AstExtensions
             case StringLiteral s:
                 value = s.Value;
                 return true;
-            // case Constant c:
-            //     return c.Value.TryGetStringValue(out value);
             case BinaryExpr b:
                 var leftStr = b.Left.TryGetStringValue(out var leftStrVal);
                 var leftInt = b.Left.TryGetIntValue(out var leftIntVal);
@@ -154,8 +148,6 @@ public static class AstExtensions
             case BoolLiteral b:
                 value = b.Value;
                 return true;
-            // case Constant c:
-            //     return c.Value.TryGetBoolValue(out value);
             case BooleanExpr boolOp:
                 return boolOp.TryGetBoolValue(out value);
             case UnaryExpr unaryOp:
@@ -411,9 +403,6 @@ public static class AstExtensions
                 foreach (var key in dict.Keys) CollectNamesInto(key, result);
                 foreach (var value in dict.Values) CollectNamesInto(value, result);
                 return;
-            // case Expr expr:
-            //     CollectNamesInto(expr.Value, result);
-            //     return;
             case Assign assign:
                 foreach (var target in assign.Targets) CollectNamesInto(target, result);
                 CollectNamesInto(assign.Value, result);
@@ -453,41 +442,4 @@ public static class AstExtensions
         }
         return res;
     }
-    
-    // public static RangeValues GetRangeValues(this Ast.Call rangeCallNode)
-    // {
-    //     if (rangeCallNode.Func is Ast.Name funcName && funcName.Id == "range")
-    //     {
-    //         var args = rangeCallNode.Args;
-    //
-    //         var result = new RangeValues();
-    //     
-    //         if (args.Count == 1)
-    //         {
-    //             result.End = args[0];
-    //             return result;
-    //         }
-    //
-    //         if (args.Count == 2)
-    //         {
-    //             result.Start = args[0];
-    //             result.End = args[1];
-    //             return result;
-    //         }
-    //
-    //         if (args.Count == 3)
-    //         {
-    //             result.Start = args[0];
-    //             result.End = args[1];
-    //             result.Increment = args[2];
-    //             return result;
-    //         }
-    //         
-    //         throw new NotImplementedException();
-    //     }
-    //     else
-    //     {
-    //         throw new ArgumentException();
-    //     }
-    // }
 }

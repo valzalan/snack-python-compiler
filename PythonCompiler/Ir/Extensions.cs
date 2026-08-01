@@ -58,8 +58,6 @@ public static class Extensions
                 // var variable = scope.GetVariable(name.Id);
                 // return variable.Type;
             }
-            // case Constant constant:
-            //     return constant.Value.GetNodeType(scope);
             case IntLiteral:
                 return PyType.Int;
             case FloatLiteral:
