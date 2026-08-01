@@ -381,8 +381,8 @@ public class IrBuilder
 
     public void BuildReturn(Return ret)
     {
-        //TODO AST: ret.Value might be NULL instead of NoneLiteral. Def. check later.
-        if (ret.Value is not NoneLiteral)
+        //TODO: Should we actually return NoneLiteral pointers???
+        if (ret.Value != null && ret.Value is not NoneLiteral)
         {
             _hasNonVoidReturn = true;
             var value = LoadNode(ret.Value, null, true);
