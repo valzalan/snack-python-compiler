@@ -465,6 +465,11 @@ else:
 print("Noop for loop:")
 for n in range(10):
     break
+
+print("loop variable is not erased after loop:")
+for keepme in range(3):
+    pass
+print(keepme)
     
 print("----- While loops -----")
 
@@ -645,6 +650,14 @@ def argsandkwargs(*args, **kwargs):
     print(kwargs)
 
 argsandkwargs(1, 2, key1 = 3, key2 = 4)
+
+print("positional + *args + **kwargs:")
+def mixedArgs(a, b, *args, **kwargs):
+    print(a, b)
+    print(args)
+    print(kwargs)
+
+mixedArgs(1, 2, 3, 4, key1 = 5, key2 = 6)
 
 print("----- Lists -----")
 

@@ -194,6 +194,8 @@ For loop else branch:
 2
 For else
 Noop for loop:
+loop variable is not erased after loop:
+2
 ----- While loops -----
 1
 2
@@ -271,6 +273,10 @@ positional + *args:
 *args + **kwargs:
 (1, 2)
 {'key1': 3, 'key2': 4}
+positional + *args + **kwargs:
+1 2
+(3, 4)
+{'key1': 5, 'key2': 6}
 ----- Lists -----
 1
 2

@@ -519,7 +519,7 @@ public class IrBuilder
         Context.CurrentLoopEndBlock = endBlock;
         Context.CurrentNextLoopBlock = testBlock;
 
-        //TODO: Non-name targets?
+        //TODO: Tuple targets! what else?
         var name = (forNode.Target as Name).Id;
         var loopVar = Scope.GetSymbol(name);
 
@@ -527,10 +527,13 @@ public class IrBuilder
         var iterator = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.IteratorCreate, [iterable], iterator));
 
+        var item = new VirtualRegister();
+        
         Emit(new Br(testBlock));
         CloseCurrentBlock();
 
         SetCurrentBlock(bodyBlock);
+        EmitStore(loopVar, item);
         BuildNodes(forNode.Body);
         if (!_currentBlock.IsClosed)
         {
@@ -539,9 +542,7 @@ public class IrBuilder
         }
 
         SetCurrentBlock(testBlock);
-        var item = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.IteratorNext, [iterator], item));
-        EmitStore(loopVar, item);
         Emit(new Brif(item, bodyBlock, hasElse ? elseBlock : endBlock));
         CloseCurrentBlock();
 

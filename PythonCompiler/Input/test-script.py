@@ -1,9 +1,13 @@
-def kwargs(**kwargs):
-    print(kwargs)
 
-kwargs(key1 = 1, key2 = 2)
-    
-    
+#TODO: !!!
+# //////////
+# matrix = [[1, 2], [3, 4]]
+# newrow = [0, 0]
+# 
+# for newrow[0], newrow[1] in matrix:   # subscript targets in a tuple
+#     print(newrow)
+# ////////
+
 
 # longDict = {"1" : 1, "2" : 2, "3" : 3, "4" : 4, "5" : 5, "6" : 6, "7" : 7}
 # 
@@ -25,14 +29,6 @@ kwargs(key1 = 1, key2 = 2)
 # 
 # func2(1, 2, key1 = 3, key2 = 4)
 
-# TODO:!!!
-# def func3(a, b, *args, **kwargs):
-#     print(a, b)
-#     print(args)
-#     print(kwargs)
-# 
-# func3(1, 2, 3, 4, key1 = 5, key2 = 6)
-
 # def func(a, b, /, c, d):
 #     print("func:", a, b, c, d)
 # 
@@ -46,15 +42,6 @@ kwargs(key1 = 1, key2 = 2)
 #     print(args)
 #     
 # argsFunc(1, 2, 2, 3, 4)
-
-
-
-# TODO: !!!
-# for n in range(5):
-#     print(n)
-# 
-# print(n)
-
 
 
 # class A:
