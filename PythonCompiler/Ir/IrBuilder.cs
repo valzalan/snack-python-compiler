@@ -230,10 +230,10 @@ public class IrBuilder
         var env = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.AllocateArray, [], envArgs, env));
         
-        //TODO AST: Load default arguments!!!!
-        // var defaults = LoadNodes(func.Arguments.Defaults, true);
-        // var defaultsReg = new VirtualRegister();
-        // Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
+        var defaultNodes = func.Parameters.Where(p => p.Default != null).Select(p => p.Default).ToList();
+        var defaults = LoadNodes(defaultNodes, true);
+        var defaultsReg = new VirtualRegister();
+        Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
 
         //TODO AST: Are we loading the right param names here? CHECK!!!
         // var parameters = LoadStrings(func.Arguments.Args.Select(arg => arg.Name), true);
@@ -262,8 +262,7 @@ public class IrBuilder
         }
         
         var resultReg = new VirtualRegister();
-        //TODO AST:!!!!
-        // Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg, varargReg, kwargReg], resultReg));
+        Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg, varargReg, kwargReg], resultReg));
         
         var symbol = Scope.GetSymbol(funcDef.Name);
         EmitStore(symbol, resultReg);
@@ -310,10 +309,10 @@ public class IrBuilder
                     var env = new VirtualRegister();
                     Emit(new Call(RuntimeFunctions.AllocateArray, [], envArgs, env));
                     
-                    //TODO: Get argument defaults!!!
-                    // var defaults = LoadNodes(method.Arguments.Defaults, true);
-                    // var defaultsReg = new VirtualRegister();
-                    // Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
+                    var defaultNodes = method.Parameters.Where(p => p.Default != null).Select(p => p.Default).ToList();
+                    var defaults = LoadNodes(defaultNodes, true);
+                    var defaultsReg = new VirtualRegister();
+                    Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
 
                     //TODO: Are we loading the right argument names here??? CHECK!!!
                     var parameters = LoadStrings(method.Parameters.Select(param => param.Name), true);
@@ -342,8 +341,7 @@ public class IrBuilder
                     }
                     
                     var value = new VirtualRegister();
-                    //TODO:!!!!
-                    // Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg, varargReg, kwargReg], value));
+                    Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg, varargReg, kwargReg], value));
                     Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
                     break;
                 }
