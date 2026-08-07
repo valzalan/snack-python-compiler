@@ -92,13 +92,13 @@ public static class Extensions
                 return PyType.Boolean;
             case Parsing.Call:
                 return PyType.Unknown;
-            case List:
+            case ListLiteral:
                 return PyType.List;
-            case Parsing.Tuple:
+            case TupleLiteral:
                 return PyType.Tuple;
-            case Dict:
+            case DictLiteral:
                 return PyType.Dict;
-            case Set:
+            case SetLiteral:
                 return PyType.Set;
             case Subscript subscript:
             {

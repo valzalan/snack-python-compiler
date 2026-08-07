@@ -122,7 +122,7 @@ public class Parser
         if (Peek().IsAugAssign())
         {
             var op = Advance().ToBinaryOperator();
-            if (first is Tuple) throw new Exception("Parse error: illegal target for augmented assignment.");
+            if (first is TupleLiteral) throw new Exception("Parse error: illegal target for augmented assignment.");
             ValidateTarget(first);
             return new AugAssign(first, op, ParseExpressionList());
         }
@@ -148,7 +148,7 @@ public class Parser
         if (target is Name) return;
         if (target is Attribute) return;
         if (target is Subscript) return;
-        if (target is Tuple tuple)
+        if (target is TupleLiteral tuple)
         {
             foreach (var element in tuple.Elements) ValidateTarget(element);
             return;
@@ -240,14 +240,14 @@ public class Parser
         if (Match(TokenType.LBrace))
         {
             // Empty braces are an empty dict; there is no empty-set literal.
-            if (Match(TokenType.RBrace)) return new Dict([], []);
+            if (Match(TokenType.RBrace)) return new DictLiteral([], []);
             var first = ParseExpression();
             return Check(TokenType.Colon) ? ParseDict(first) : ParseSet(first);
         }
         
         if (Match(TokenType.LParen))
         {
-            if (Match(TokenType.RParen)) return new Tuple([]);
+            if (Match(TokenType.RParen)) return new TupleLiteral([]);
             
             var first = ParseExpression();
             // Simple grouping
@@ -259,7 +259,7 @@ public class Parser
                 elements.Add(ParseExpression());
             }
             Expect(TokenType.RParen, "expected ')'");
-            return new Tuple(elements);
+            return new TupleLiteral(elements);
         }
 
         var token = Peek();
@@ -283,7 +283,7 @@ public class Parser
         if (Check(TokenType.RBracket))
         {
             Advance();
-            return new List([]);
+            return new ListLiteral([]);
         }
 
         var first = ParseExpression();
@@ -303,7 +303,7 @@ public class Parser
             elements.Add(ParseExpression());
         }
         Expect(TokenType.RBracket, "expected ']'");
-        return new List(elements);
+        return new ListLiteral(elements);
     }
 
     private List<Comprehension> ParseComprehensions()
@@ -329,7 +329,7 @@ public class Parser
         return result;
     }
     
-    private Set ParseSet(Node first)
+    private SetLiteral ParseSet(Node first)
     {
         var elements = new List<Node> { first };
 
@@ -339,10 +339,10 @@ public class Parser
         }
 
         Expect(TokenType.RBrace, "expected '}'");
-        return new Set(elements);
+        return new SetLiteral(elements);
     }
     
-    private Dict ParseDict(Node firstKey)
+    private DictLiteral ParseDict(Node firstKey)
     {
         var keys = new List<Node> { firstKey };
         var values = new List<Node>();
@@ -358,7 +358,7 @@ public class Parser
         }
 
         Expect(TokenType.RBrace, "expected '}'");
-        return new Dict(keys, values);
+        return new DictLiteral(keys, values);
     }
     
     private Node ParseUnaryExpression()
@@ -465,7 +465,7 @@ public class Parser
         {
             elements.Add(ParsePrimary());
         }
-        return new Tuple(elements);
+        return new TupleLiteral(elements);
     }
     
     private Node ParseExpressionList()
@@ -478,7 +478,7 @@ public class Parser
         {
             elements.Add(ParseExpression());
         }
-        return new Tuple(elements);
+        return new TupleLiteral(elements);
     }
     
     private Node ParseExpression() => ParseBoolean(0);

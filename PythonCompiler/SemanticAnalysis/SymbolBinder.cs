@@ -71,10 +71,10 @@ public class SymbolBinder
                 break;
 
             // Unpacking: a, b = ...  /  [a, b] = ...
-            case Parsing.Tuple tuple:
+            case TupleLiteral tuple:
                 foreach (var element in tuple.Elements) BindTarget(element);
                 break;
-            case List list:
+            case ListLiteral list:
                 foreach (var element in list.Elements) BindTarget(element);
                 break;
 

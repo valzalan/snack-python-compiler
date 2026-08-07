@@ -390,16 +390,16 @@ public static class AstExtensions
             case While whileNode:
                 CollectNamesInto(whileNode.Test, result);
                 return;
-            case List list:
+            case ListLiteral list:
                 foreach (var element in list.Elements) CollectNamesInto(element, result);
                 return;
-            case Tuple tuple:
+            case TupleLiteral tuple:
                 foreach (var element in tuple.Elements) CollectNamesInto(element, result);
                 return;
-            case Set set:
+            case SetLiteral set:
                 foreach (var element in set.Elements) CollectNamesInto(element, result);
                 return;
-            case Dict dict:
+            case DictLiteral dict:
                 foreach (var key in dict.Keys) CollectNamesInto(key, result);
                 foreach (var value in dict.Values) CollectNamesInto(value, result);
                 return;

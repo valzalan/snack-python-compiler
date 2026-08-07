@@ -69,6 +69,7 @@ public class IrBuilder
                 break;
             case Global:
             case Nonlocal:
+            case Pass:
                 // Ignored
                 break;
             default:
@@ -435,9 +436,9 @@ public class IrBuilder
             case Name name:
                 Store(node.Value, name.Id);
                 break;
-            case Parsing.Tuple tuple:
+            case TupleLiteral tuple:
             {
-                if (node.Value is Parsing.Tuple valueTuple)
+                if (node.Value is TupleLiteral valueTuple)
                 {
                     for (var i = 0; i < tuple.Elements.Count; i++)
                     {
@@ -808,16 +809,16 @@ public class IrBuilder
                 case Compare compare:
                     loadReg = BuildCompare(compare, boxValue);
                     break;
-                case List list:
+                case ListLiteral list:
                     loadReg = LoadList(list, loadReg);
                     break;
-                case Parsing.Tuple tuple:
+                case TupleLiteral tuple:
                     loadReg = LoadTuple(tuple, loadReg);
                     break;
-                case Dict dict:
+                case DictLiteral dict:
                     loadReg = LoadDict(dict, loadReg);
                     break;
-                case Set set:
+                case SetLiteral set:
                     loadReg = LoadSet(set, loadReg);
                     break;
                 case Subscript subscript:
@@ -846,7 +847,7 @@ public class IrBuilder
         return result;
     }
 
-    private IRegister LoadList(List listNode, IRegister? result = null)
+    private IRegister LoadList(ListLiteral listNode, IRegister? result = null)
     {
         result ??= new VirtualRegister(PyType.List);
         var argRegs = LoadNodes(listNode.Elements, true);
@@ -854,7 +855,7 @@ public class IrBuilder
         return result;
     }
 
-    private IRegister LoadTuple(Parsing.Tuple tupleNode, IRegister? result = null)
+    private IRegister LoadTuple(TupleLiteral tupleNode, IRegister? result = null)
     {
         result ??= new VirtualRegister(PyType.Tuple);
         var argRegs = LoadNodes(tupleNode.Elements, true);
@@ -862,7 +863,7 @@ public class IrBuilder
         return result;
     }
 
-    private IRegister LoadDict(Dict dictNode, IRegister? result = null)
+    private IRegister LoadDict(DictLiteral dictNode, IRegister? result = null)
     {
         result ??= new VirtualRegister(PyType.Dict);
 
@@ -879,7 +880,7 @@ public class IrBuilder
         return result;
     }
 
-    private IRegister LoadSet(Set setNode, IRegister? result = null)
+    private IRegister LoadSet(SetLiteral setNode, IRegister? result = null)
     {
         result ??= new VirtualRegister(PyType.Set);
         var argRegs = LoadNodes(setNode.Elements, true);
