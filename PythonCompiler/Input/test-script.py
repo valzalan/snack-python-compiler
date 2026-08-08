@@ -1,16 +1,18 @@
 
-a = [2, 3, 4, 5]
 
 
-res = [val ** 2 for val in a]
+
+a = [-2, -1, 0, 1, 2]
+res = [x for x in a if x > 0]
 print(res)
 
-res = []
-for val in a:
-    res.append(val ** 2)
-print(res)
+# [x for x in xs if x > 0]
 
-
+# a = [2, 3, 4, 5]
+# res = []
+# for val in a:
+#     res.append(val ** 2)
+# print(res)
 
 
 #TODO: !!!

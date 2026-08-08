@@ -49,6 +49,10 @@ public class ListLiteral : Node
         Elements = elements;
     }
 
+    public ListLiteral() : this([])
+    {
+    }
+
     public List<Node> Elements;
 }
 

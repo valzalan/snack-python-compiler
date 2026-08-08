@@ -5,6 +5,7 @@ using PythonCompiler.Lexing;
 using PythonCompiler.Parsing;
 using PythonCompiler.Runtime;
 using PythonCompiler.SemanticAnalysis;
+using PythonCompiler.Transforms;
 using Module = PythonCompiler.SemanticAnalysis.Module;
 
 namespace PythonCompiler;
@@ -23,8 +24,14 @@ public static class Program
         
         var parser = new Parser();
         var astModule = parser.Parse(tokens);
+        
+        var desugarer = new Desugarer();
+        desugarer.Run(astModule);
+        
         var module = new Module(astModule.Body);
 
+        
+        
         var binder = new SymbolBinder();
         binder.Bind(module);
 

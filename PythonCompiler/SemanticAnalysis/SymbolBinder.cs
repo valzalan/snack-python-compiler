@@ -2,6 +2,7 @@ using PythonCompiler.Parsing;
 
 namespace PythonCompiler.SemanticAnalysis;
 
+//TODO: Exhaustive tests are needed for this: closure capturing, proper error handling etc.
 public class SymbolBinder
 {
     private Scope _scope;

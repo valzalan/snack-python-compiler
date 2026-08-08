@@ -292,6 +292,8 @@ positional + *args + **kwargs:
 22
 33
 19
+----- List comprehensions -----
+[4, 9, 16, 25]
 ----- Tuples -----
 1
 3

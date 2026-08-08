@@ -699,6 +699,12 @@ y[1] = z[2]
 
 print(x[1])
 
+print("----- List comprehensions -----")
+
+a = [2, 3, 4, 5]
+res = [val ** 2 for val in a]
+print(res)
+
 print("----- Tuples -----")
 t = (1, 2, 3)
 print(t[0])

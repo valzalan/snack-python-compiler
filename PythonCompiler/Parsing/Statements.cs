@@ -8,6 +8,10 @@ public class Assign : Node
         Value = value;
     }
     
+    public Assign(Node target, Node value) : this([target], value)
+    {
+    }
+    
     public List<Node> Targets;
     public Node Value;
 }
@@ -100,9 +104,14 @@ public class If : Node
         ElseBody = elseBody;
     }
 
+    public If(Node test, List<Node> body) : this(test, body, [])
+    {
+    }
+
     public Node Test;
     public List<Node> Body;
     public List<Node> ElseBody;
+    public bool HasElse => ElseBody?.Count > 0;
 }
 
 public class While : Node
@@ -119,6 +128,7 @@ public class While : Node
     public List<Node> ElseBody;
 }
 
+//TODO: Rename to ForLoop?
 public class For : Node
 {
     public For(Node target, Node iter, List<Node> body, List<Node> elseBody)
@@ -128,6 +138,10 @@ public class For : Node
         Body = body;
         ElseBody = elseBody;
     }
+    
+    public For(Node target, Node iter, List<Node> body) : this(target, iter, body, [])
+    {
+    }
 
     // Holds the variable(s) the loop assigns to
     public Node Target;
@@ -136,6 +150,7 @@ public class For : Node
     public List<Node> Body;
     // Executed if the loop finishes normally, rather than via a break statement.
     public List<Node> ElseBody;
+    public bool HasElse => ElseBody.Count > 0;
 }
 
 public class Return : Node
@@ -145,6 +160,7 @@ public class Return : Node
         Value = value;
     }
 
+    //TODO: Maybe it should never be null but None?
     public Node? Value { get; }
 }
 

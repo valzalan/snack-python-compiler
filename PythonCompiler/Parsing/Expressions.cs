@@ -58,6 +58,10 @@ public class Call : Node
         Keywords = keywords;
     }
     
+    public Call(Node func, List<Node> args) : this(func, args, [])
+    {
+    }
+    
     public Node Func;
     public List<Node> Args;
     //TODO: Implement in parsing!
