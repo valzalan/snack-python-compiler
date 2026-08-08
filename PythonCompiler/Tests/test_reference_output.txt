@@ -293,7 +293,10 @@ positional + *args + **kwargs:
 33
 19
 ----- List comprehensions -----
+simple list comprehension:
 [4, 9, 16, 25]
+list comp with single if:
+[1, 2]
 ----- Tuples -----
 1
 3

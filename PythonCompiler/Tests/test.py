@@ -701,8 +701,14 @@ print(x[1])
 
 print("----- List comprehensions -----")
 
+print("simple list comprehension:")
 a = [2, 3, 4, 5]
 res = [val ** 2 for val in a]
+print(res)
+
+print("list comp with single if:")
+a = [-2, -1, 0, 1, 2]
+res = [x for x in a if x > 0]
 print(res)
 
 print("----- Tuples -----")
