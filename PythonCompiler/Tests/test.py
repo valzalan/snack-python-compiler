@@ -711,6 +711,15 @@ a = [-2, -1, 0, 1, 2]
 res = [x for x in a if x > 0]
 print(res)
 
+print("list comp with multiple ifs:")
+res = [x for x in range(20) if x % 2 == 0 if x > 5]
+print(res)
+
+print("list comp with multiple generators:")
+grid = [[1, 2], [3, 4], [5]]
+res = [x for row in grid for x in row]
+print(res)
+
 print("----- Tuples -----")
 t = (1, 2, 3)
 print(t[0])

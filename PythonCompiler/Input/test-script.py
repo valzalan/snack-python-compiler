@@ -1,10 +1,12 @@
 
 
 
-
-a = [-2, -1, 0, 1, 2]
-res = [x for x in a if x > 0]
+grid = [[1, 2], [3, 4], [5]]
+res = [x for row in grid for x in row]
 print(res)
+
+# result == [1, 2, 3, 4, 5]
+
 
 # [x for x in xs if x > 0]
 

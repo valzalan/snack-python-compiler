@@ -59,29 +59,26 @@ public class Desugarer
     //   This solves the shadowing issue
     // - In class bodies we will have to synthesize a nested function instead, because the comp shouldn't be able to read class variables.
     
-    
+    //TODO: We shouldn't pass down the actual target.
+    // We should synthesize a temp and when it's an assign, just assign the temp to the actual target?
     private List<Node> DesugarListComprehension(Node target, ListComprehension listComp)
     {
-        var result = new List<Node>();
-        result.Add(new Assign(target, new ListLiteral()));
-        foreach (var generator in listComp.Generators)
+        Node body = new Call(new Attribute(target, "append"), [listComp.Element]);
+        
+        for (var i = listComp.Generators.Count - 1; i >= 0; i--)
         {
-            var forBody = new List<Node>();
-            var appendStmt = new Call(new Attribute(target, "append"), [listComp.Element]);
-            if (generator.Ifs.Count > 0)
+            var generator = listComp.Generators[i];
+            for (var j = generator.Ifs.Count - 1; j >= 0; j--)
             {
-                foreach (var test in generator.Ifs)
-                {
-                    forBody.Add(new If(test, [appendStmt]));
-                }
+                body = new If(generator.Ifs[j], [body]);
             }
-            else
-            {
-                forBody.Add(appendStmt);
-            }
-            
-            result.Add(new For(generator.Target, generator.Iterable, forBody));
+            body = new For(generator.Target, generator.Iterable, [body]);
         }
-        return result;
+
+        return
+        [
+            new Assign(target, new ListLiteral()),
+            body,
+        ];
     }
 }
