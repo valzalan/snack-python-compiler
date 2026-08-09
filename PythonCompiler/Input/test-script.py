@@ -1,9 +1,26 @@
+a = [1,2,3,4,5]
+
+def f(x, p=[i for i in a]):
+    print("x: ", x)
+    print("p: ", p)
+
+def fsfunc():
+    print("fsfunc")
+fs = [fsfunc]
+([f for f in fs][0])()
+
+print("Call.Keywords:")
+f(x=[i for i in a])
+
+
+# fsfunc
+# Call.Keywords:
+# x:  [1, 2, 3, 4, 5]
+# p:  [1, 2, 3, 4, 5]
 
 
 
-grid = [[1, 2], [3, 4], [5]]
-res = [x for row in grid for x in row]
-print(res)
+# print([x for x in range(5)])
 
 # result == [1, 2, 3, 4, 5]
 

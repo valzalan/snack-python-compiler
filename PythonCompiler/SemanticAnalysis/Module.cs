@@ -9,6 +9,7 @@ public class Module
         Scope = new Scope();
         Body.AddRange(body);
 
+        //TODO: Add proper AST walking, bc eg.: func defs inside if bodies are not registered currently.
         foreach (var node in Body)
         {
             switch (node)

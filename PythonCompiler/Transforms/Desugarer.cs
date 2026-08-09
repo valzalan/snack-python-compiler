@@ -5,44 +5,174 @@ namespace PythonCompiler.Transforms;
 
 public class Desugarer
 {
-    private List<Node> _nodes = [];
+    private List<Node> _insertTarget;
+    
+    private int _tempCounter;
+    private string CreateNewTargetName() => $"$compTemp{_tempCounter++}";
+
+    private int _funcCounter;
+    private string CreateNewFuncName() => $"$compFunc{_funcCounter++}";
     
     public void Run(Module module)
     {
-        VisitNodes(module.Body);
-        module.Body = _nodes;
+        module.Body = RewriteBody(module.Body);
     }
     
-    private void VisitNodes(List<Node> nodes)
+    public List<Node> RewriteBody(List<Node> body)
     {
-        foreach (var node in nodes)
+        var result = new List<Node>();
+        foreach (var node in body)
         {
-            VisitNode(node);
+            _insertTarget = result;
+            result.Add(RewriteStatement(node));
         }
+        return result;
     }
-
-    private void VisitNode(Node node)
+    
+    public Node RewriteStatement(Node node)
     {
         switch (node)
         {
-            case Assign assign: 
-                VisitAssign(assign);
-                break;
+            case Assign a:
+                a.Value = RewriteExpression(a.Value);
+                return a;
+            case AugAssign a:
+                a.Value = RewriteExpression(a.Value);
+                return a;
+            case Return r:
+                if (r.Value != null) r.Value = RewriteExpression(r.Value);
+                return r;
+            case If i:
+                //TODO: Insert target might be wrong for this case?
+                i.Test = RewriteExpression(i.Test);
+                i.Body = RewriteBody(i.Body);
+                i.ElseBody = RewriteBody(i.ElseBody);
+                return i;
+            case While w:
+                //TODO: Re-eval semantics lost here?
+                w.Test = RewriteExpression(w.Test);
+                w.Body = RewriteBody(w.Body);
+                w.ElseBody = RewriteBody(w.ElseBody);
+                return w;
+            case For f:
+                f.Iter = RewriteExpression(f.Iter);
+                f.Body = RewriteBody(f.Body);
+                f.ElseBody = RewriteBody(f.ElseBody);
+                return f;
+            case FunctionDef fn:
+                foreach (var p in fn.Parameters)
+                {
+                    if (p.Default != null) p.Default = RewriteExpression(p.Default);
+                }
+                fn.Body = RewriteBody(fn.Body);
+                return fn;
+            case ClassDef c:
+                for (var k = 0; k < c.Bases.Count; k++)
+                {
+                    c.Bases[k] = RewriteExpression(c.Bases[k]);
+                }
+                //TODO: Comprehension scope shouldn't see class vars?
+                c.Body = RewriteBody(c.Body);
+                return c;
+            case Pass:
+            case Break:
+            case Continue:
+            case Global:
+            case Nonlocal:
+                return node;
             default:
-                _nodes.Add(node);
-                break;
+                // Console.WriteLine($"(Desugarer) CHECK: Implicitly handled node type: {node.GetType()}");
+                return RewriteExpression(node);
         }
     }
 
-    private void VisitAssign(Assign assign)
+    public Node RewriteExpression(Node node)
     {
-        if (assign.Value is ListComprehension listComp)
+        switch (node)
         {
-            _nodes.AddRange(DesugarListComprehension(assign.Targets[0], listComp));
-        }
-        else
-        {
-            _nodes.Add(assign);
+            case UnaryExpr u:
+                u.Operand = RewriteExpression(u.Operand);
+                return u;
+            case BinaryExpr b:
+                b.Left = RewriteExpression(b.Left);
+                b.Right = RewriteExpression(b.Right);
+                return b;
+            case BooleanExpr b:
+                for (var i = 0; i < b.Values.Count; i++)
+                {
+                    b.Values[i] = RewriteExpression(b.Values[i]);
+                }
+                return b;
+            case Compare c:
+                c.Left = RewriteExpression(c.Left);
+                for (var i = 0; i < c.Comparators.Count; i++)
+                {
+                    c.Comparators[i] = RewriteExpression(c.Comparators[i]);
+                }
+                return c;
+            case Call c:
+                c.Func = RewriteExpression(c.Func);
+                for (var i = 0; i < c.Args.Count; i++)
+                {
+                    c.Args[i] = RewriteExpression(c.Args[i]);
+                }
+                for (var i = 0; i < c.Keywords.Count; i++)
+                {
+                    c.Keywords[i] = (Keyword) RewriteExpression(c.Keywords[i]);
+                }
+                return c;
+            // TODO: Evaluating the hoisted list comp before the other args with possible side effects can cause problems!!!!
+            case Keyword k:
+                k.Value = RewriteExpression(k.Value);
+                return k;
+            case Attribute a:
+                a.Value = RewriteExpression(a.Value);
+                return a;
+            case Subscript s:
+                s.Value = RewriteExpression(s.Value);
+                s.Slice = RewriteExpression(s.Slice);
+                return s;
+            //TODO: Is this needed here? For the general class later, yes.
+            // case Comprehension c:
+            //     c.Target = RewriteExpression(c.Target);
+            //     c.Iterable = RewriteExpression(c.Iterable);
+            //     for (var i = 0; i < c.Ifs.Count; i++)
+            //     {
+            //         c.Ifs[i] = RewriteExpression(c.Ifs[i]);
+            //     }
+            //     return c;
+            case ListComprehension listComp:
+                var temp = new Name(CreateNewTargetName());
+                _insertTarget.AddRange(DesugarListComprehension(temp, listComp));
+                return temp;
+            case ListLiteral l:
+                for (var i = 0; i < l.Elements.Count; i++)
+                {
+                    l.Elements[i] = RewriteExpression(l.Elements[i]);
+                }
+                return l;
+            case SetLiteral s:
+                for (var i = 0; i < s.Elements.Count; i++)
+                {
+                    s.Elements[i] = RewriteExpression(s.Elements[i]);
+                }
+                return s;
+            case DictLiteral d:
+                for (var i = 0; i < d.Keys.Count; i++)
+                {
+                    d.Keys[i] = RewriteExpression(d.Keys[i]);
+                    d.Values[i] = RewriteExpression(d.Values[i]);
+                }
+                return d;
+            case TupleLiteral t:
+                for (var i = 0; i < t.Elements.Count; i++)
+                {
+                    t.Elements[i] = RewriteExpression(t.Elements[i]);
+                }
+                return t;
+            default:
+                // Console.WriteLine($"(Desugarer) CHECK: default case handled node type: {node.GetType()}");
+                return node;
         }
     }
     
@@ -52,18 +182,18 @@ public class Desugarer
     // - Return statements: return [row for row in rows if row.active]
     // - Inside other collection literals / nested comps: [[...] for ... ] or flattening [x for row in grid for x in row]
     // - Loop iterables and conditions: for item in [x for x in xs if pred(x)]:
-    //TODO: List comprehensions can appear anywhere an expression can appear. We have to handle every scenario eventually
     
     //NOTE: Comprehensions have their own scope:
-    // - Generally do inline rewrites, and rename the target to something that is not a valid python id (eg.: "._listComp0" or "_comp$0").
-    //   This solves the shadowing issue
-    // - In class bodies we will have to synthesize a nested function instead, because the comp shouldn't be able to read class variables.
+    // - Should generally do inline rewrites and rename the target to something that is not a valid python id (eg.: "._listComp0" or "_comp$0").
+    //   We also have to rename the targets inside the comprehensions, so it's not that simple.
+    // - In class bodies we will have to synthesize a nested function instead, because the comp shouldn't be able to read class variables?
     
-    //TODO: We shouldn't pass down the actual target.
-    // We should synthesize a temp and when it's an assign, just assign the temp to the actual target?
     private List<Node> DesugarListComprehension(Node target, ListComprehension listComp)
     {
-        Node body = new Call(new Attribute(target, "append"), [listComp.Element]);
+        var list = new Name(CreateNewTargetName());
+        var paramName = CreateNewTargetName();
+        
+        Node body = new Call(new Attribute(list, "append"), [listComp.Element]);
         
         for (var i = listComp.Generators.Count - 1; i >= 0; i--)
         {
@@ -72,13 +202,23 @@ public class Desugarer
             {
                 body = new If(generator.Ifs[j], [body]);
             }
-            body = new For(generator.Target, generator.Iterable, [body]);
+            var iter = i == 0 ? new Name(paramName) : generator.Iterable;
+            body = new For(generator.Target, iter, [body]);
         }
 
+        var funcBody = new List<Node>
+        {
+            new Assign(list, new ListLiteral()),
+            body,
+            new Return(list)
+        };
+
+        var funcName = CreateNewFuncName();
+        var outerIterable = listComp.Generators[0].Iterable;
         return
         [
-            new Assign(target, new ListLiteral()),
-            body,
+            new FunctionDef(funcName, funcBody, [new Parameter(paramName)]),
+            new Assign(target, new Call(new Name(funcName), [outerIterable]))
         ];
     }
 }
