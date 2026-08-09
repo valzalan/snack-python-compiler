@@ -70,6 +70,7 @@ public class IrBuilder
             case Global:
             case Nonlocal:
             case Pass:
+            case Parsing.Name:
                 // Ignored
                 break;
             default:
