@@ -51,22 +51,22 @@ public class ClassDef : Node
 public class FunctionDef : Node
 {
     private static int _idCounter;
-    public FunctionDef(string name, List<Parameter> parameters, Parameter? varArg, Parameter? kwArg, List<Node> body)
+    public FunctionDef(string name, List<Node> body, List<Parameter> parameters, Parameter? varArg = null, Parameter? kwArg = null)
     {
         Id = _idCounter++;
         Name = name;
+        Body = body;
         Parameters = parameters;
         VarArg = varArg;
         KwArg = kwArg;
-        Body = body;
     }
 
     public int Id;
     public string Name;
+    public List<Node> Body;
     public List<Parameter> Parameters;
     public Parameter? VarArg;
     public Parameter? KwArg;
-    public List<Node> Body;
 }
 
 public enum ParameterKind
@@ -83,7 +83,7 @@ public enum ParameterKind
 
 public class Parameter : Node
 {
-    public Parameter(string name, ParameterKind kind, Node? defaultValue = null)
+    public Parameter(string name, ParameterKind kind = ParameterKind.Normal, Node? defaultValue = null)
     {
         Name = name;
         Kind = kind;
@@ -161,7 +161,7 @@ public class Return : Node
     }
 
     //TODO: Maybe it should never be null but None?
-    public Node? Value { get; }
+    public Node? Value;
 }
 
 public class Pass : Node;

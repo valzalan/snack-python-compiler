@@ -577,7 +577,7 @@ public class Parser
         var kwArg  = parameters.FirstOrDefault(p => p.Kind == ParameterKind.KwArg);
 
         var body = ParseBlock();
-        return new FunctionDef(name, parameters, varArg, kwArg, body);
+        return new FunctionDef(name, body, parameters, varArg, kwArg);
     }
     
     private List<Parameter> ParseParameterList()

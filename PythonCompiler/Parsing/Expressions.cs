@@ -1,5 +1,6 @@
 namespace PythonCompiler.Parsing;
 
+//TODO: Rename maybe?
 public class Name : Node
 {
     public Name(string id)
@@ -79,7 +80,6 @@ public class Keyword : Node
     public string Name;
     public Node Value;
 }
-
 
 public class UnaryExpr : Node
 {
