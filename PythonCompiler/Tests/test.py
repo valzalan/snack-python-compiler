@@ -703,22 +703,18 @@ print("----- List comprehensions -----")
 
 print("simple list comprehension:")
 a = [2, 3, 4, 5]
-res = [val ** 2 for val in a]
-print(res)
+print([val ** 2 for val in a])
 
 print("list comp with single if:")
 a = [-2, -1, 0, 1, 2]
-res = [x for x in a if x > 0]
-print(res)
+print([x for x in a if x > 0])
 
 print("list comp with multiple ifs:")
-res = [x for x in range(20) if x % 2 == 0 if x > 5]
-print(res)
+print([x for x in range(20) if x % 2 == 0 if x > 5])
 
 print("list comp with multiple generators:")
 grid = [[1, 2], [3, 4], [5]]
-res = [x for row in grid for x in row]
-print(res)
+print([x for row in grid for x in row])
 
 print("----- Tuples -----")
 t = (1, 2, 3)
@@ -739,6 +735,14 @@ print(s)
 s.remove(2)
 print(s)
 print(set([7, 7, 8]))
+
+print("----- Set comprehensions -----")
+
+print({x * x for x in range(5)})
+print({x for x in range(10) if x % 2 == 0})
+print({x + y for x in range(3) for y in range(3) if x != y if x + y > 1})
+# TODO: (string iteration)
+# print({c for word in ["ab", "cd"] for c in word})
 
 print("----- Dicts -----")
 m = {"a": 1, "b": 2}

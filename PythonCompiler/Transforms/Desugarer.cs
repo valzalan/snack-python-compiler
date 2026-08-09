@@ -13,11 +13,6 @@ public class Desugarer
     private int _funcCounter;
     private string CreateNewFuncName() => $"$compFunc{_funcCounter++}";
     
-    public void Run(Module module)
-    {
-        module.Body = RewriteBody(module.Body);
-    }
-    
     public List<Node> RewriteBody(List<Node> body)
     {
         var result = new List<Node>();
@@ -132,7 +127,7 @@ public class Desugarer
                 s.Value = RewriteExpression(s.Value);
                 s.Slice = RewriteExpression(s.Slice);
                 return s;
-            //TODO: Is this needed here? For the general class later, yes.
+            //TODO: Is this needed here? For the general class later, yes?
             // case Comprehension c:
             //     c.Target = RewriteExpression(c.Target);
             //     c.Iterable = RewriteExpression(c.Iterable);
@@ -142,9 +137,17 @@ public class Desugarer
             //     }
             //     return c;
             case ListComprehension listComp:
+            {
                 var temp = new Name(CreateNewTargetName());
                 _insertTarget.AddRange(DesugarListComprehension(temp, listComp));
                 return temp;
+            }
+            case SetComprehension setComp:
+            {
+                var temp = new Name(CreateNewTargetName());
+                _insertTarget.AddRange(DesugarSetComprehension(temp, setComp));
+                return temp;
+            }
             case ListLiteral l:
                 for (var i = 0; i < l.Elements.Count; i++)
                 {
@@ -215,6 +218,40 @@ public class Desugarer
 
         var funcName = CreateNewFuncName();
         var outerIterable = listComp.Generators[0].Iterable;
+        return
+        [
+            new FunctionDef(funcName, funcBody, [new Parameter(paramName)]),
+            new Assign(target, new Call(new Name(funcName), [outerIterable]))
+        ];
+    }
+    
+    private List<Node> DesugarSetComprehension(Node target, SetComprehension setComp)
+    {
+        var set = new Name(CreateNewTargetName());
+        var paramName = CreateNewTargetName();
+        
+        Node body = new Call(new Attribute(set, "add"), [setComp.Element]);
+        
+        for (var i = setComp.Generators.Count - 1; i >= 0; i--)
+        {
+            var generator = setComp.Generators[i];
+            for (var j = generator.Ifs.Count - 1; j >= 0; j--)
+            {
+                body = new If(generator.Ifs[j], [body]);
+            }
+            var iter = i == 0 ? new Name(paramName) : generator.Iterable;
+            body = new For(generator.Target, iter, [body]);
+        }
+
+        var funcBody = new List<Node>
+        {
+            new Assign(set, new SetLiteral()),
+            body,
+            new Return(set)
+        };
+
+        var funcName = CreateNewFuncName();
+        var outerIterable = setComp.Generators[0].Iterable;
         return
         [
             new FunctionDef(funcName, funcBody, [new Parameter(paramName)]),

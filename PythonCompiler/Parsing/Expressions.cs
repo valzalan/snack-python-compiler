@@ -161,3 +161,15 @@ public class ListComprehension : Node
     public Node Element;
     public List<Comprehension> Generators;
 }
+
+public class SetComprehension : Node
+{
+    public SetComprehension(Node element, List<Comprehension> generators)
+    {
+        Element = element;
+        Generators = generators;
+    }
+
+    public Node Element;
+    public List<Comprehension> Generators;
+}

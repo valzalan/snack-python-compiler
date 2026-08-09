@@ -63,6 +63,10 @@ public class SetLiteral : Node
         Elements = elements;
     }
 
+    public SetLiteral() : this([])
+    {
+    }
+
     public List<Node> Elements;
 }
 

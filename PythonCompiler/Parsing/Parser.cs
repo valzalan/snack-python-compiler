@@ -329,10 +329,18 @@ public class Parser
         return result;
     }
     
-    private SetLiteral ParseSet(Node first)
+    private Node ParseSet(Node first)
     {
-        var elements = new List<Node> { first };
+        // Set comprehension
+        if (Check(TokenType.For))
+        {
+            var generators = ParseComprehensions();
+            Expect(TokenType.RBrace, "expected '}'");
+            return new SetComprehension(first, generators);
+        }
 
+        // Plain set
+        var elements = new List<Node> { first };
         while (Match(TokenType.Comma) && !Check(TokenType.RBrace))
         {
             elements.Add(ParseExpression());

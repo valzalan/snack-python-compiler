@@ -1,23 +1,14 @@
-a = [1,2,3,4,5]
 
-def f(x, p=[i for i in a]):
-    print("x: ", x)
-    print("p: ", p)
-
-def fsfunc():
-    print("fsfunc")
-fs = [fsfunc]
-([f for f in fs][0])()
-
-print("Call.Keywords:")
-f(x=[i for i in a])
+# {0, 1, 4, 9, 16}
+# {0, 2, 4, 6, 8}
+# {2, 3}
+# {'b', 'a', 'd', 'c'}
 
 
-# fsfunc
-# Call.Keywords:
-# x:  [1, 2, 3, 4, 5]
-# p:  [1, 2, 3, 4, 5]
-
+# print({x * x for x in range(5)})
+# print({x for x in range(10) if x % 2 == 0})
+# print({x + y for x in range(3) for y in range(3) if x != y if x + y > 1})
+# print({c for word in ["ab", "cd"] for c in word})
 
 
 # print([x for x in range(5)])

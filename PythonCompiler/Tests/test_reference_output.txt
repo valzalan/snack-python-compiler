@@ -310,6 +310,10 @@ list comp with multiple generators:
 {4, 3, 2, 1}
 {4, 3, 1}
 {8, 7}
+----- Set comprehensions -----
+{0, 1, 4, 9, 16}
+{0, 2, 4, 6, 8}
+{2, 3}
 ----- Dicts -----
 1
 3

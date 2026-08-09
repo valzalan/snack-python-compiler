@@ -15,6 +15,8 @@ public static class Program
     public static void Main(string[] args)
     {
         var scriptPath = args[0];
+        // var scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/Desugaring/list_comprehensions.py";
+            
         var outputNasmFilePath = args[1];
 
         var code = File.ReadAllText(scriptPath);
@@ -26,11 +28,11 @@ public static class Program
         var astModule = parser.Parse(tokens);
         
         var desugarer = new Desugarer();
-        desugarer.Run(astModule);
+        astModule.Body = desugarer.RewriteBody(astModule.Body);
         
+        //TODO: This does not make sense.
         var module = new Module(astModule.Body);
 
-        
         
         var binder = new SymbolBinder();
         binder.Bind(module);
