@@ -350,14 +350,23 @@ public class Parser
         return new SetLiteral(elements);
     }
     
-    private DictLiteral ParseDict(Node firstKey)
+    private Node ParseDict(Node firstKey)
     {
-        var keys = new List<Node> { firstKey };
-        var values = new List<Node>();
-
         Expect(TokenType.Colon, "expected ':' in dict entry");
-        values.Add(ParseExpression());
+        
+        var firstValue = ParseExpression();
 
+        // Dict comprehension
+        if (Check(TokenType.For))
+        {
+            var generators = ParseComprehensions();
+            Expect(TokenType.RBrace, "expected '}'");
+            return new DictComprehension(firstKey, firstValue, generators);
+        }
+        
+        // Plain dict
+        var keys = new List<Node> { firstKey };
+        var values = new List<Node> { firstValue };
         while (Match(TokenType.Comma) && !Check(TokenType.RBrace))
         {
             keys.Add(ParseExpression());

@@ -148,6 +148,12 @@ public class Desugarer
                 _insertTarget.AddRange(DesugarSetComprehension(temp, setComp));
                 return temp;
             }
+            case DictComprehension dictComp:
+            {
+                var temp = new Name(CreateNewTargetName());
+                _insertTarget.AddRange(DesugarDictComprehension(temp, dictComp));
+                return temp;
+            }
             case ListLiteral l:
                 for (var i = 0; i < l.Elements.Count; i++)
                 {
@@ -252,6 +258,40 @@ public class Desugarer
 
         var funcName = CreateNewFuncName();
         var outerIterable = setComp.Generators[0].Iterable;
+        return
+        [
+            new FunctionDef(funcName, funcBody, [new Parameter(paramName)]),
+            new Assign(target, new Call(new Name(funcName), [outerIterable]))
+        ];
+    }
+    
+    private List<Node> DesugarDictComprehension(Node target, DictComprehension dictComp)
+    {
+        var dict = new Name(CreateNewTargetName());
+        var paramName = CreateNewTargetName();
+        
+        Node body = new Assign(new Subscript(dict, dictComp.KeyExpr), dictComp.ValueExpr);
+        
+        for (var i = dictComp.Generators.Count - 1; i >= 0; i--)
+        {
+            var generator = dictComp.Generators[i];
+            for (var j = generator.Ifs.Count - 1; j >= 0; j--)
+            {
+                body = new If(generator.Ifs[j], [body]);
+            }
+            var iter = i == 0 ? new Name(paramName) : generator.Iterable;
+            body = new For(generator.Target, iter, [body]);
+        }
+    
+        var funcBody = new List<Node>
+        {
+            new Assign(dict, new DictLiteral()),
+            body,
+            new Return(dict)
+        };
+    
+        var funcName = CreateNewFuncName();
+        var outerIterable = dictComp.Generators[0].Iterable;
         return
         [
             new FunctionDef(funcName, funcBody, [new Parameter(paramName)]),

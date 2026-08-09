@@ -1,14 +1,26 @@
 
-# {0, 1, 4, 9, 16}
-# {0, 2, 4, 6, 8}
-# {2, 3}
-# {'b', 'a', 'd', 'c'}
+# {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}
+# {0: 0, 2: 4, 4: 16, 6: 36, 8: 64}
+# {'a': 1, 'b': 2}
+# {(0, 0): 0, (0, 1): 0, (0, 2): 0, (1, 0): 0, (1, 1): 1, (1, 2): 2, (2, 0): 0, (2, 1): 2, (2, 2): 4}
 
+# square each number
+print({x: x * x for x in range(5)})
 
-# print({x * x for x in range(5)})
-# print({x for x in range(10) if x % 2 == 0})
-# print({x + y for x in range(3) for y in range(3) if x != y if x + y > 1})
-# print({c for word in ["ab", "cd"] for c in word})
+# with a filter
+print({x: x * x for x in range(10) if x % 2 == 0})
+
+# TODO: .items() is not implemented yet!
+# invert a dict (swap keys and values)
+# print({v: k for k, v in {"a": 1, "b": 2}.items()})
+
+# TODO: Tuple for target is not implemented yet!
+# build from two sequences
+# print({k: v for k, v in zip(["a", "b"], [1, 2])})
+
+# TODO: Tuple hashing is not yet implemented!!
+# multiple fors
+# print({(x, y): x * y for x in range(3) for y in range(3)})
 
 
 # print([x for x in range(5)])

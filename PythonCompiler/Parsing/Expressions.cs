@@ -158,6 +158,7 @@ public class ListComprehension : Node
         Generators = generators;
     }
 
+    //TODO: Rename to Expression maybe? It's definitely not an "element"
     public Node Element;
     public List<Comprehension> Generators;
 }
@@ -170,6 +171,21 @@ public class SetComprehension : Node
         Generators = generators;
     }
 
+    //TODO: Rename to Expression maybe? It's definitely not an "element"
     public Node Element;
+    public List<Comprehension> Generators;
+}
+
+public class DictComprehension : Node
+{
+    public DictComprehension(Node keyExpr, Node valueExpr, List<Comprehension> generators)
+    {
+        KeyExpr = keyExpr;
+        ValueExpr = valueExpr;
+        Generators = generators;
+    }
+
+    public Node KeyExpr;
+    public Node ValueExpr;
     public List<Comprehension> Generators;
 }

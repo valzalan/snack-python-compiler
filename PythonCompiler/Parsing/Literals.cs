@@ -78,6 +78,10 @@ public class DictLiteral : Node
         Values = values;
     }
 
+    public DictLiteral() : this([], [])
+    {
+    }
+
     public List<Node> Keys;
     public List<Node> Values;
 }

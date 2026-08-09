@@ -751,6 +751,11 @@ m["c"] = 3
 print(m["c"])
 print(dict())
 
+print("----- Dict comprehensions -----")
+
+print({x: x * x for x in range(5)})
+print({x: x * x for x in range(10) if x % 2 == 0})
+
 
 print("------ locals, globals and nonlocals -------")
 def printGlobal():
