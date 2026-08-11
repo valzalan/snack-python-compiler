@@ -33,7 +33,6 @@ public class Subscript : Node
     }
 
     public Node Value;
-    //TODO: Slice?
     public Node Slice;
 }
 
@@ -65,7 +64,6 @@ public class Call : Node
     
     public Node Func;
     public List<Node> Args;
-    //TODO: Implement in parsing!
     public List<Keyword> Keywords;
 }
 

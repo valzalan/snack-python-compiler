@@ -1,0 +1,1 @@
+nonlocal q    # SyntaxError: nonlocal declaration not allowed at module level

@@ -192,11 +192,12 @@ public class Desugarer
     // - Inside other collection literals / nested comps: [[...] for ... ] or flattening [x for row in grid for x in row]
     // - Loop iterables and conditions: for item in [x for x in xs if pred(x)]:
     
-    //NOTE: Comprehensions have their own scope:
+    // NOTE: Comprehensions have their own scope:
     // - Should generally do inline rewrites and rename the target to something that is not a valid python id (eg.: "._listComp0" or "_comp$0").
     //   We also have to rename the targets inside the comprehensions, so it's not that simple.
     // - In class bodies we will have to synthesize a nested function instead, because the comp shouldn't be able to read class variables?
     
+    // TODO: These could be refactored maybe, have lots of common parts
     private List<Node> DesugarListComprehension(Node target, ListComprehension listComp)
     {
         var list = new Name(CreateNewTargetName());

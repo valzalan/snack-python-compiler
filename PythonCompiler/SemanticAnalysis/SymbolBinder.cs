@@ -1,3 +1,4 @@
+using PythonCompiler.Lexing;
 using PythonCompiler.Parsing;
 
 namespace PythonCompiler.SemanticAnalysis;
@@ -70,7 +71,6 @@ public class SymbolBinder
                     _scope.Capture(symbol);
                 }
                 break;
-
             // Unpacking: a, b = ...  /  [a, b] = ...
             case TupleLiteral tuple:
                 foreach (var element in tuple.Elements) BindTarget(element);
@@ -78,18 +78,15 @@ public class SymbolBinder
             case ListLiteral list:
                 foreach (var element in list.Elements) BindTarget(element);
                 break;
-
             // a.b = ...   -> 'a' is LOADED, not stored
             case Parsing.Attribute attribute:
                 BindLoad(attribute.Value);
                 break;
-
             // a[i] = ...  -> 'a' and 'i' are LOADED, not stored
             case Subscript subscript:
                 BindLoad(subscript.Value);
                 BindLoad(subscript.Slice);
                 break;
-
             // case Starred starred:
         }
     }
@@ -224,7 +221,7 @@ public class SymbolBinder
         {
             if (_scope.LocalExists(name))
             {
-                throw new Exception($"SyntaxError: name '{name}' is assigned to before global declaration");
+                throw new SyntaxError($"name '{name}' is assigned to before global declaration");
             }
             _scope.AddGlobalDirective(name);
         }
@@ -234,19 +231,19 @@ public class SymbolBinder
     {
         if (_scope.IsTopLevel)
         {
-            throw new Exception("SyntaxError: nonlocal declaration not allowed at module level");
+            throw new SyntaxError("nonlocal declaration not allowed at module level");
         }
 
         foreach (var name in nonlocal.Names)
         {
             if (_scope.LocalExists(name))
             {
-                throw new Exception($"SyntaxError: name '{name}' is assigned to before nonlocal declaration");
+                throw new SyntaxError($"name '{name}' is assigned to before nonlocal declaration");
             }
 
             if (!_scope.EnclosingScope!.LocalExists(name))
             {
-                throw new Exception($"SyntaxError: no binding for nonlocal '{name}' found");
+                throw new SyntaxError($"no binding for nonlocal '{name}' found");
             }
 
             _scope.AddNonlocalDirective(name);

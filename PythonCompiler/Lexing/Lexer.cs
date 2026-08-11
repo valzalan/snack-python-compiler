@@ -81,7 +81,7 @@ public class Lexer
             {
                 Match('\r');
                 if (Match('\n')) continue;
-                throw new Exception("SyntaxError: unexpected character after line continuation character");
+                throw new SyntaxError("unexpected character after line continuation character");
             }
 
             var matched = false;
@@ -124,13 +124,13 @@ public class Lexer
 
             if (!matched)
             {
-                throw new Exception($"SyntaxError: Unexpected character '{code[_pos]}' at line: {_line}, pos: {_pos}, col: {_column}.");
+                throw new SyntaxError($"Unexpected character '{code[_pos]}' at line: {_line}, pos: {_pos}, col: {_column}.");
             }
         }
 
         if (bracketDepth > 0)
         {
-            throw new Exception("SyntaxError: Unexpected EOF: unclosed bracket.");
+            throw new SyntaxError("Unexpected EOF: unclosed bracket.");
         }
         
         while (indents.Peek() > 0)
