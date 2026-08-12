@@ -5,8 +5,14 @@ namespace PythonCompiler.SemanticAnalysis;
 public class SymbolTableBuilder : AstVisitor
 {
     private SymbolTable _symbolTable;
-   
-    private Scope CurrentScope => IsInModuleScope ? _module.Scope : _currentFunction.Scope;
+
+    private Scope GetCurrentScope()
+    {
+        if (IsInModuleScope) return _module.Scope;
+        if (IsInFunctionScope) return _currentFunction.Scope;
+        
+        return _currentFunction != null ? _currentFunction.Scope : _module.Scope;
+    }
 
     private Module _module;
     
@@ -56,7 +62,8 @@ public class SymbolTableBuilder : AstVisitor
     
     public SymbolTable Build(AstModule astModule)
     {
-        _symbolTable = new SymbolTable(new Module(astModule.Body));
+        _module = new Module(astModule.Body);
+        _symbolTable = new SymbolTable(_module);
         VisitNodes(astModule.Body);
         return _symbolTable;
     }
@@ -66,7 +73,7 @@ public class SymbolTableBuilder : AstVisitor
         var prevFunction = _currentFunction;
         
         var mangledName = _symbolTable.MangleFunctionName(funcDef.Name);
-        var func = new Function(funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Parameters, CurrentScope);
+        var func = new Function(funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Parameters, GetCurrentScope());
         RegisterFunction(func);
         
         _currentFunction = func;
@@ -78,7 +85,7 @@ public class SymbolTableBuilder : AstVisitor
     {
         var prevClass = _currentClass;
         var mangledName = _symbolTable.MangleClassName(classDef.Name);
-        var cls = new Class(classDef.Id, classDef.Name, mangledName, classDef.Body, [], CurrentScope);
+        var cls = new Class(classDef.Id, classDef.Name, mangledName, classDef.Body, [], GetCurrentScope());
         RegisterClass(cls);
         
         _currentClass = cls;

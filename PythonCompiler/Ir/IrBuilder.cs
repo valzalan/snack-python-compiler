@@ -12,10 +12,10 @@ namespace PythonCompiler.Ir;
 
 public class IrBuilder
 {
-    public IrBuilder()
+    public IrBuilder(SymbolTable symbolTable)
     {
         Context = new IrContext();
-
+        SymbolTable = symbolTable;
         var entryBlock = new BasicBlock();
         _exitBlock = new BasicBlock(Context.GetNewLocalLabel());
         _cfg = new IrControlFlowGraph(entryBlock, _exitBlock);
@@ -78,12 +78,11 @@ public class IrBuilder
         }
     }
 
-    public void Build(Module module, SymbolTable symbolTable)
+    public void Build(Module module)
     {
         //TODO: TEMP?
         Name = "_main";
         Scope = module.Scope;
-        SymbolTable = symbolTable;
         BuildNodes(module.Body);
     }
 

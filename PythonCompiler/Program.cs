@@ -41,9 +41,9 @@ public static class Program
         var binder = new SymbolBinder();
         binder.Bind(module);
         
-        var mainBuilder = new IrBuilder();
+        var mainBuilder = new IrBuilder(symbolTable);
         mainBuilder.Emit(new Ir.Call(RuntimeFunctions.StartRuntime));
-        mainBuilder.Build(module, symbolTable);
+        mainBuilder.Build(module);
         mainBuilder.Emit(new Ir.Call(RuntimeFunctions.StopRuntime));
 
         mainBuilder.Print();
@@ -55,14 +55,14 @@ public static class Program
         mainSubroutine.IsMain = true;
         mainSubroutine.BuildStackFrame();
 
-        var subroutines = GenerateSubroutines(symbolTable.Functions.Values.ToList());
+        var subroutines = GenerateSubroutines(symbolTable.Functions.Values.ToList(), symbolTable);
 
         var assemblyFileContent = AssemblyEmitter.GenerateAssemblyFileContent(mainSubroutine, subroutines);
         Console.Write(assemblyFileContent);
         File.WriteAllText(outputNasmFilePath, assemblyFileContent);
     }
 
-    private static List<Subroutine> GenerateSubroutines(List<Function> functions)
+    private static List<Subroutine> GenerateSubroutines(List<Function> functions, SymbolTable symbolTable)
     {
         var result = new List<Subroutine>();
         
@@ -71,7 +71,7 @@ public static class Program
         
         foreach (var func in ordered)
         {
-            var funcBuilder = new IrBuilder();
+            var funcBuilder = new IrBuilder(symbolTable);
             funcBuilder.Build(func);
             funcBuilder.Print();
             func.Cfg = funcBuilder.FinalizeCfg();
