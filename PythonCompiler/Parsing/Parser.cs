@@ -11,7 +11,7 @@ public class Parser
     private List<Token> _tokens = [];
     private int _pos;
 
-    public Module Parse(List<Token> tokens)
+    public AstModule Parse(List<Token> tokens)
     {
         _tokens = tokens;
         _pos = 0;
@@ -25,7 +25,7 @@ public class Parser
             body.Add(ParseStatement());
         }
 
-        return new Module("main", body);
+        return new AstModule("main", body);
     }
     
     private Token Peek() => _tokens[_pos];

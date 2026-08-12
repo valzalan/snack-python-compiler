@@ -1,0 +1,45 @@
+namespace PythonCompiler.SemanticAnalysis;
+
+public class SymbolTable
+{
+    public SymbolTable(Module module)
+    {
+        Module = module;
+    }
+
+    public Dictionary<int, Function> Functions = [];
+    public Dictionary<int, Class> Classes = [];
+    public Module Module;
+    
+    // NOTE: Name and count for mangling
+    private Dictionary<string, int> _functionNames = [];
+    public string MangleFunctionName(string definedName)
+    {
+        if (_functionNames.ContainsKey(definedName))
+        {
+            _functionNames[definedName]++;
+        }
+        else
+        {
+            _functionNames[definedName] = 0;
+        }
+    
+        return $"{definedName}_{_functionNames[definedName]}";
+    }
+    
+    // NOTE: Name and count for mangling
+    private Dictionary<string, int> _classNames = [];
+    public string MangleClassName(string definedName)
+    {
+        if (_classNames.ContainsKey(definedName))
+        {
+            _classNames[definedName]++;
+        }
+        else
+        {
+            _classNames[definedName] = 0;
+        }
+    
+        return $"{definedName}_{_classNames[definedName]}";
+    }
+}

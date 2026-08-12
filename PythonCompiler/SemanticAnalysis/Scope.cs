@@ -31,8 +31,8 @@ public class Scope
 
     //TODO: Add StorageClass enum? Store on Symbol?
 
-    public Dictionary<int, Function> Functions = [];
-    public Dictionary<int, Class> Classes = [];
+    // public Dictionary<int, Function> Functions = [];
+    // public Dictionary<int, Class> Classes = [];
 
     public List<string> GetLocalNames()
     {

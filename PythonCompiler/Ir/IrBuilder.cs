@@ -78,11 +78,12 @@ public class IrBuilder
         }
     }
 
-    public void Build(Module module)
+    public void Build(Module module, SymbolTable symbolTable)
     {
         //TODO: TEMP?
         Name = "_main";
         Scope = module.Scope;
+        SymbolTable = symbolTable;
         BuildNodes(module.Body);
     }
 
@@ -153,6 +154,7 @@ public class IrBuilder
 
     public IrContext Context;
     public Scope Scope;
+    public SymbolTable SymbolTable;
 
     private Symbol _env;
     private Symbol _returnVar;
@@ -222,7 +224,8 @@ public class IrBuilder
 
     public void BuildFunctionDef(FunctionDef funcDef)
     {
-        var func = Scope.Functions[funcDef.Id];
+        // var func = Scope.Functions[funcDef.Id];
+        var func = SymbolTable.Functions[funcDef.Id];
 
         var funcReg = new VirtualRegister();
         Emit(new Address(funcReg, new Label(func.MangledName, true)));
@@ -270,7 +273,9 @@ public class IrBuilder
 
     public void BuildClassDef(ClassDef classDef)
     {
-        var cls = Scope.Classes[classDef.Id];
+        // var cls = Scope.Classes[classDef.Id];
+        // var cls = SymbolTable.Classes[classDef.Id];
+
         var classVar = Scope.GetSymbol(classDef.Name);
 
         var nameReg = new VirtualRegister(PyType.String);
@@ -295,14 +300,15 @@ public class IrBuilder
                 case FunctionDef funcDef:
                 {
                     //TODO: Call BuildFunctionDef instead?
-                    var methodName = cls.MethodNames[funcDef.Name];
-                    var method = cls.Methods[funcDef.Id];
-                    
+                    // var methodName = cls.MethodNames[funcDef.Name];
+                    // var method = cls.Methods[funcDef.Id];
+                    var method = SymbolTable.Functions[funcDef.Id];
+
                     var attr = new VirtualRegister();
                     Emit(new Box(attr, funcDef.Name));
 
                     var funcReg = new VirtualRegister();
-                    Emit(new Address(funcReg, new Label(methodName, true)));
+                    Emit(new Address(funcReg, new Label(method.MangledName, true)));
                     
                     var envArgs = LoadSymbols(method.Scope.FreeVars);
 

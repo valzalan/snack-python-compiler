@@ -5,10 +5,9 @@ namespace PythonCompiler.SemanticAnalysis;
 
 public class Function
 {
-    public Function(Module module, int id, string definedName, string mangledName, List<Node> body, List<Parameter> parameters, Scope enclosingScope)
+    public Function(int id, string definedName, string mangledName, List<Node> body, List<Parameter> parameters, Scope enclosingScope)
     {
-        Module = module;
-        DefinitionId = id;
+        Id = id;
         DefinedName = definedName;
         MangledName = mangledName;
         Body = body;
@@ -31,29 +30,16 @@ public class Function
         }
         
         Scope = new Scope(enclosingScope);
-        
-        //TODO: Add proper AST walking, bc eg.: func defs inside if bodies are not registered currently.
-        foreach (var node in Body)
-        {
-            switch (node)
-            {
-                case FunctionDef funcDef:
-                    BuildFunctionDef(funcDef);
-                    break;
-                case ClassDef classDef:
-                    BuildClassDef(classDef);
-                    break;
-            }
-        }
     }
 
+    public int Id;
     public string DefinedName;
     public string MangledName;
-    public int DefinitionId;
-    public Scope Scope;
-    public Module Module;
-    public List<Node> Body;
     
+    public Scope Scope;
+    public List<Node> Body;
+    public IrControlFlowGraph Cfg;
+
     public List<Parameter> Parameters;
     public List<string> FixedParamNames = [];
     
@@ -63,33 +49,7 @@ public class Function
     public string? KwargName;
     public bool HasKwarg => KwargName != null;
     
-    public IrControlFlowGraph Cfg;
 
     public List<Function> NestedFunctions = [];
     public List<Class> Classes = [];
-
-    //TODO: This is also duplicated in Module, we might add an ast generation pass? Do it like with symbolResolver? Merge Ir.Module and Ast.Module?
-    private void BuildFunctionDef(FunctionDef funcDef)
-    {
-        var mangledName = Module.MangleFunctionName(funcDef.Name);
-        var func = new Function(Module, funcDef.Id, funcDef.Name, mangledName, funcDef.Body, funcDef.Parameters, Scope);
-        
-        Module.AllFunctionsAndMethods.Add(func);
-        NestedFunctions.Add(func);
-        Scope.Functions[funcDef.Id] = func;
-    }
-    
-    private void BuildClassDef(ClassDef classDef)
-    {
-        // var bases = new List<Class>();
-        // foreach (var node in classDef.Bases)
-        // {
-        //     bases.Add(_definedClasses[node.Id].Last());
-        // }
-
-        var mangledName = Module.MangleClassName(classDef.Name);
-        var cls = new Class(Module, classDef.Id, classDef.Name, mangledName, classDef.Body, [], Scope);
-        Classes.Add(cls);
-        Scope.Classes[classDef.Id] = cls;
-    }
 }

@@ -15,7 +15,7 @@ public static class Program
     public static void Main(string[] args)
     {
         var scriptPath = args[0];
-        // var scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/Desugaring/list_comprehensions.py";
+        // var scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/Binding/assigned_before_nonlocal.py";
             
         var outputNasmFilePath = args[1];
 
@@ -31,15 +31,19 @@ public static class Program
         astModule.Body = desugarer.RewriteBody(astModule.Body);
         
         //TODO: This does not make sense.
-        var module = new Module(astModule.Body);
+        // var module = new Module(astModule.Body);
 
+        var symbolTableBuilder = new SymbolTableBuilder();
+        var symbolTable = symbolTableBuilder.Build(astModule);
         
+        var module = symbolTable.Module;
+
         var binder = new SymbolBinder();
         binder.Bind(module);
-
+        
         var mainBuilder = new IrBuilder();
         mainBuilder.Emit(new Ir.Call(RuntimeFunctions.StartRuntime));
-        mainBuilder.Build(module);
+        mainBuilder.Build(module, symbolTable);
         mainBuilder.Emit(new Ir.Call(RuntimeFunctions.StopRuntime));
 
         mainBuilder.Print();
@@ -51,7 +55,7 @@ public static class Program
         mainSubroutine.IsMain = true;
         mainSubroutine.BuildStackFrame();
 
-        var subroutines = GenerateSubroutines(module.AllFunctionsAndMethods);
+        var subroutines = GenerateSubroutines(symbolTable.Functions.Values.ToList());
 
         var assemblyFileContent = AssemblyEmitter.GenerateAssemblyFileContent(mainSubroutine, subroutines);
         Console.Write(assemblyFileContent);
