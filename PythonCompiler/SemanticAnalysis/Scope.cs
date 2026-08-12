@@ -25,6 +25,7 @@ public class Scope
     private static Dictionary<string, Symbol> _globals = [];
     //TODO: We could add a list here, so insertion order is preserved maybe?
     private Dictionary<string, Symbol> _locals = [];
+    private HashSet<string> _uses = [];
     
     public List<Symbol> CellVars = [];
     public List<Symbol> FreeVars = [];
@@ -98,6 +99,16 @@ public class Scope
         FreeVars.Add(symbol);
     }
 
+    public void MarkUsed(string name)
+    {
+        _uses.Add(name);
+    }
+
+    public bool IsUsed(string name)
+    {
+        return _uses.Contains(name);
+    }
+    
     // NOTE: At the module level, we treat the globals as the scope's locals
     public bool LocalExists(string name)
     {
@@ -181,10 +192,20 @@ public class Scope
         }
     }
 
+    public bool HasGlobalDirective(string name)
+    {
+        return _globalDirectives.Contains(name);
+    }
+
     private HashSet<string> _nonlocalDirectives = [];
 
     public void AddNonlocalDirective(string name)
     {
         _nonlocalDirectives.Add(name);
+    }
+
+    public bool HasNonlocalDirective(string name)
+    {
+        return _nonlocalDirectives.Contains(name);
     }
 }

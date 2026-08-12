@@ -95,6 +95,7 @@ public class SymbolBinder
     {
         foreach (var name in node.CollectNames())
         {
+            _scope.MarkUsed(name.Id);
             if (_scope.TryGetSymbol(name.Id, out var symbol) && _scope.IsNonlocal(symbol))
             {
                 _scope.Capture(symbol);
@@ -219,10 +220,21 @@ public class SymbolBinder
     {
         foreach (var name in global.Names)
         {
+            if (_scope.IsUsed(name))
+            {
+                throw new SyntaxError($"name '{name}' is used prior to global declaration");
+            }
+            
             if (_scope.LocalExists(name))
             {
                 throw new SyntaxError($"name '{name}' is assigned to before global declaration");
             }
+
+            if (_scope.HasNonlocalDirective(name))
+            {
+                throw new SyntaxError($"name '{name}' is nonlocal and global");
+            }
+            
             _scope.AddGlobalDirective(name);
         }
     }
@@ -236,11 +248,21 @@ public class SymbolBinder
 
         foreach (var name in nonlocal.Names)
         {
+            if (_scope.IsUsed(name))
+            {
+                throw new SyntaxError($"name '{name}' is used prior to nonlocal declaration");
+            }
+            
             if (_scope.LocalExists(name))
             {
                 throw new SyntaxError($"name '{name}' is assigned to before nonlocal declaration");
             }
 
+            if (_scope.HasGlobalDirective(name))
+            {
+                throw new SyntaxError($"name '{name}' is nonlocal and global");
+            }
+            
             if (!_scope.EnclosingScope!.LocalExists(name))
             {
                 throw new SyntaxError($"no binding for nonlocal '{name}' found");

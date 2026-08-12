@@ -29,9 +29,6 @@ public static class Program
         
         var desugarer = new Desugarer();
         astModule.Body = desugarer.RewriteBody(astModule.Body);
-        
-        //TODO: This does not make sense.
-        // var module = new Module(astModule.Body);
 
         var symbolTableBuilder = new SymbolTableBuilder();
         var symbolTable = symbolTableBuilder.Build(astModule);
