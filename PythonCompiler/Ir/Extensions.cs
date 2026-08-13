@@ -8,19 +8,20 @@ public static class Extensions
 {
     public static Comparison ToComparison(this ComparisonOperator op)
     {
-        switch (op)
+        return op switch
         {
-            case ComparisonOperator.Eq: return Comparison.Eq;
-            case ComparisonOperator.NotEq: return Comparison.NotEq;
-            case ComparisonOperator.Lt: return Comparison.Lt;
-            case ComparisonOperator.LtE: return Comparison.LtE;
-            case ComparisonOperator.Gt: return Comparison.Gt;
-            case ComparisonOperator.GtE: return Comparison.GtE;
-            case ComparisonOperator.In: return Comparison.In;
-            case ComparisonOperator.NotIn: return Comparison.NotIn;
-            default:
-                throw new NotImplementedException();
-        }
+            ComparisonOperator.Eq => Comparison.Eq,
+            ComparisonOperator.NotEq => Comparison.NotEq,
+            ComparisonOperator.Lt => Comparison.Lt,
+            ComparisonOperator.LtE => Comparison.LtE,
+            ComparisonOperator.Gt => Comparison.Gt,
+            ComparisonOperator.GtE => Comparison.GtE,
+            ComparisonOperator.In => Comparison.In,
+            ComparisonOperator.NotIn => Comparison.NotIn,
+            ComparisonOperator.Is => Comparison.Is,
+            ComparisonOperator.IsNot => Comparison.IsNot,
+            _ => throw new NotImplementedException()
+        };
     }
 
     public static AsmType ToAsmType(this PyType type)
