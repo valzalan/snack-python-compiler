@@ -26,6 +26,8 @@ PyDict* globals;
 Class* listClass;
 Class* setClass;
 
+PyObject* noneObject;
+
 // NOTE: It seems like this attribute is not needed anymore
 // __attribute__((force_align_arg_pointer))
 
@@ -35,7 +37,8 @@ void startRuntime() {
 
     debugPrint("runtime.c:startRuntime\n");
 
-    // objectMap = calloc(1, sizeof(Map));
+    noneObject = calloc(1, sizeof(PyObject));
+    noneObject->type = NONE;
 
     globals = dict_create(0);
 
@@ -49,6 +52,7 @@ void stopRuntime() {
     // TODO: What to do here? something at some point maybe
 }
 
+//TODO: We could drop these functions with direct offset access later.
 uint64_t unbox(PyObject* obj) {
     return obj->rawBits;
 }
@@ -74,6 +78,7 @@ PyObject* getGlobal(char* name) {
 
 PyDict* getGlobals() {
     //TODO: Is there a way to just somehow *know* the address and bake it in? this function call seems redundant.
+    //TODO:  YESSS SAME WITH NONEOBJECT
     return globals;
 }
 
@@ -260,6 +265,7 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
     switch (obj->type) {
         case NONE:
             printf("None");
+            break;
         case INT:
             printf("%d", obj->intValue);
             break;

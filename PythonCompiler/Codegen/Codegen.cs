@@ -19,7 +19,6 @@ namespace PythonCompiler.Codegen;
 /// Generates x86-64 instructions from a list of IR instructions.
 /// </summary>
 
-//TODO: This should be called InstructionSelector! 
 public class CodeGenerator
 {
     public Context Context = new();
@@ -822,9 +821,13 @@ public class CodeGenerator
             var movOp = Util.GetMoveOp(load.Type);
             Emit(movOp, reg, addr);
         }
+        else if(load.Operand1 is Label label)
+        {
+            Emit(new Mov(reg, label));
+        }
         else
         {
-            throw new Exception();
+            throw new NotImplementedException();
         }
     }
     

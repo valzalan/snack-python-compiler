@@ -120,6 +120,8 @@ public static class Extensions
             }
             case Parsing.Attribute:
                 return PyType.Unknown;
+            case NoneLiteral:
+                return PyType.None;
             default:
                 throw new NotImplementedException();
         }

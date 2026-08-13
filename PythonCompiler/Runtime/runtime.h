@@ -28,6 +28,7 @@ PyObject* setPyObject_int(int id, int value);
 PyObject* setPyObject_float(int id, double value);
 PyObject* setPyObject_bool(int id, bool value);
 PyObject* setPyObject_string(int id, char* value);
+PyObject* getNoneObject();
 
 uint64_t unbox(PyObject* obj);
 

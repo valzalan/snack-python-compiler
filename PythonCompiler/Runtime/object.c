@@ -299,6 +299,7 @@ double pyObject_cast_float(PyObject* obj) {
 }
 
 uint64_t pyObject_cast_bool(PyObject* obj) {
+    if (obj->type == NONE) return false;
     if (obj->type == FLOAT) {
         //NOTE: -0.0 is considered false, but it has the sign bit set, so rawBits != 0 would fail
         return obj->floatValue != 0.0;
@@ -307,6 +308,9 @@ uint64_t pyObject_cast_bool(PyObject* obj) {
 }
 
 bool pyObject_eq(PyObject* a, PyObject* b) {
+    if (a->type == NONE || b->type == NONE) {
+        return a->type == b->type;
+    }
     switch (a->type) {
         case INT:
             return a->intValue == b->intValue;
@@ -406,6 +410,10 @@ uint64_t pyObject_cmp(enum Comparison cmp, PyObject* a, PyObject* b) {
             return pyObject_in(a, b);
         case NOT_IN:
             return !pyObject_in(a, b);
+        case IS:
+            return a == b;
+        case IS_NOT:
+            return a != b;
         default:
             printf("RUNTIME ERROR: Invalid Comparison value!\n");
             panic();

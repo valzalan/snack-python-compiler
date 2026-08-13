@@ -1,14 +1,20 @@
 
-# {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}
-# {0: 0, 2: 4, 4: 16, 6: 36, 8: 64}
-# {'a': 1, 'b': 2}
-# {(0, 0): 0, (0, 1): 0, (0, 2): 0, (1, 0): 0, (1, 1): 1, (1, 2): 2, (2, 0): 0, (2, 1): 2, (2, 2): 4}
+
+x = None
+if x:
+    print("ohno")
+else:
+    print("yay")
+    
+    
+print(x is None)
+
 
 # square each number
-print({x: x * x for x in range(5)})
+# print({x: x * x for x in range(5)})
 
 # with a filter
-print({x: x * x for x in range(10) if x % 2 == 0})
+# print({x: x * x for x in range(10) if x % 2 == 0})
 
 # TODO: .items() is not implemented yet!
 # invert a dict (swap keys and values)

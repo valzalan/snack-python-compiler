@@ -836,6 +836,9 @@ public class IrBuilder
                 case Parsing.Attribute attr:
                     loadReg = LoadAttribute(attr);
                     break;
+                case NoneLiteral:
+                    Emit(new Load(loadReg, new Label("_noneObject", true), PyType.None));
+                    break;
                 default:
                     throw new NotImplementedException();
             }

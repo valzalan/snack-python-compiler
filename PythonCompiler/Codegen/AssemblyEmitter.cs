@@ -23,6 +23,9 @@ public static class AssemblyEmitter
         {
             result += $"extern {label.Name}\n";
         }
+
+        result += "extern _noneObject\n";
+        
         result += "\n";
 
         result += "default rel\n\n";
