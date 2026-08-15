@@ -1,13 +1,52 @@
 
+a[x]        # index          -> not a Slice
+a[x:y]      # Slice(x, y, null)
+a[:y]       # Slice(null, y, null)
+a[x:]       # Slice(x, null, null)
+a[:]        # Slice(null, null, null)
+a[::]       # Slice(null, null, null)
+a[x:y:z]    # Slice(x, y, z)
+a[::z]      # Slice(null, null, z)
+# a[]         # SyntaxError
 
-x = None
-if x:
-    print("ohno")
-else:
-    print("yay")
+
+
+# s = "stringy"
+# print(s[1])      # "t"
+# print(s[1:4])    # "tri"
+# print(s[0:3])    # "str"
+# print(s[2:2])    # ""      (empty, start == stop)
+# print(s[2:100])  # "ringy"  (stop past end clamps)
+# 
+# xs = [10, 20, 30, 40, 50]
+# print(xs[1:3])   # [20, 30]
+# print(xs[0:1])   # [10]
+
+
+
+# x = 1
+# type(x)
+
+
+# a = [None]
+# if None in a:
+#     print("None in a!!")
+# else:
+#     print("failed")
+#     
+
+# x = 123123123
+# 
+# if x is 123123123:
+#     print("hmmm")
     
-    
-print(x is None)
+# if x:
+#     print("ohno")
+# else:
+#     print("yay")
+#     
+#     
+# print(x is not None)
 
 
 # square each number
@@ -569,16 +608,6 @@ print(x is None)
 #     return a+b+c+d+e+f+g+h+i+j
 #
 # x = func(1,2,3,4,5,6,7,8,9,10)
-# print(x)
-
-# TODO: !!!
-# a = "loop"
-# print(a[1])
-# str = "stringy"
-# TODO: !!!
-# a = 0
-# b = "stringystring"[0]
-# x = "stringy"[2]
 # print(x)
 
 

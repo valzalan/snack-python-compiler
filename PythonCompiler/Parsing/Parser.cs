@@ -420,7 +420,7 @@ public class Parser
             // Subscript
             if (Match(TokenType.LBracket))
             {
-                var index = ParseExpressionList();
+                var index = ParseSubscriptItem();
                 Expect(TokenType.RBracket, "expected ']'");
                 expr = new Subscript(expr, index);
                 continue;
@@ -429,6 +429,36 @@ public class Parser
         }
 
         return expr;
+    }
+    
+    private Node ParseSubscriptItem()
+    {
+        Node? lower = null;
+        if (!Check(TokenType.Colon) && !Check(TokenType.RBracket))
+        {
+            lower = ParseExpression();
+        }
+        
+        if (!Match(TokenType.Colon))
+        {
+            if (lower == null) throw new SyntaxError("expected an expression in subscript");
+            // Simple index case
+            return lower;
+        }
+        
+        Node? upper = null;
+        if (!Check(TokenType.Colon) && !Check(TokenType.RBracket))
+        {
+            upper = ParseExpression();
+        }
+        
+        Node? step = null;
+        if (Match(TokenType.Colon) && !Check(TokenType.RBracket))
+        {
+            step = ParseExpression();
+        }
+
+        return new Slice(lower, upper, step);
     }
 
     private Call ParseCall(Node func)
