@@ -9,9 +9,9 @@
 # a[x:y:z]    # Slice(x, y, z)
 # a[::z]      # Slice(null, null, z)
 # a[]         # SyntaxError
+# None = 3
 
-
-print(slice(1, 10))
+# print(slice(1, 10))
 
 # print(type(slice(1, 10)))
 

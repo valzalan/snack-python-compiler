@@ -1,8 +1,16 @@
 namespace PythonCompiler.Parsing;
 
-public class NoneLiteral : Node;
+public abstract class Literal : Node
+{
+    public override string ToString() => "literal";
+}
 
-public class BoolLiteral : Node
+public class NoneLiteral : Literal
+{
+    public override string ToString() => "None";
+}
+
+public class BoolLiteral : Literal
 {
     public BoolLiteral(bool value)
     {
@@ -10,9 +18,11 @@ public class BoolLiteral : Node
     }
 
     public bool Value;
+
+    public override string ToString() => Value ? "True" : "False";
 }
 
-public class StringLiteral : Node
+public class StringLiteral : Literal
 {
     public StringLiteral(string value)
     {
@@ -22,7 +32,7 @@ public class StringLiteral : Node
     public string Value;
 }
 
-public class FloatLiteral : Node
+public class FloatLiteral : Literal
 {
     public FloatLiteral(double value)
     {
@@ -32,7 +42,7 @@ public class FloatLiteral : Node
     public double Value;
 }
 
-public class IntLiteral : Node
+public class IntLiteral : Literal
 {
     public IntLiteral(int value)
     {
@@ -42,7 +52,7 @@ public class IntLiteral : Node
     public int Value { get; }
 }
 
-public class ListLiteral : Node
+public class ListLiteral : Literal
 {
     public ListLiteral(List<Node> elements)
     {
@@ -56,7 +66,7 @@ public class ListLiteral : Node
     public List<Node> Elements;
 }
 
-public class SetLiteral : Node
+public class SetLiteral : Literal
 {
     public SetLiteral(List<Node> elements)
     {
@@ -70,7 +80,7 @@ public class SetLiteral : Node
     public List<Node> Elements;
 }
 
-public class DictLiteral : Node
+public class DictLiteral : Literal
 {
     public DictLiteral(List<Node> keys, List<Node> values)
     {
@@ -86,7 +96,7 @@ public class DictLiteral : Node
     public List<Node> Values;
 }
 
-public class TupleLiteral : Node
+public class TupleLiteral : Literal
 {
     public TupleLiteral(List<Node> elements)
     {

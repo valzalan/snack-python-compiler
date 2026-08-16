@@ -382,7 +382,7 @@ public class IrBuilder
 
     public void BuildReturn(Return ret)
     {
-        //TODO: Should we actually return NoneLiteral pointers???
+        //TODO: Should we actually return NoneLiterals? Yes i think so. Python spec says that None is returned otherwise.
         if (ret.Value != null && ret.Value is not NoneLiteral)
         {
             _hasNonVoidReturn = true;

@@ -60,8 +60,7 @@ PyObject* pyObject_add(PyObject* a, PyObject* b) {
     if (hasFloat) {
         result->type = FLOAT;
         result->floatValue = pyObject_cast_float(a) + pyObject_cast_float(b);
-    }
-    else {
+    } else {
         result->type = INT;
         result->intValue = pyObject_cast_int(a) + pyObject_cast_int(b);
     }
@@ -75,8 +74,7 @@ PyObject* pyObject_sub(PyObject* a, PyObject* b) {
     if (hasFloat) {
         result->type = FLOAT;
         result->floatValue = pyObject_cast_float(a) - pyObject_cast_float(b);
-    }
-    else {
+    } else {
         result->type = INT;
         result->intValue = pyObject_cast_int(a) - pyObject_cast_int(b);
     }
@@ -197,8 +195,7 @@ PyObject* pyObject_neg(PyObject* obj) {
     if (obj->type == INT) {
         result->type = INT;
         result->intValue = -obj->intValue;
-    }
-    else if(obj->type == FLOAT) {
+    } else if(obj->type == FLOAT) {
         result->type = FLOAT;
         result->floatValue = -obj->floatValue;
     }

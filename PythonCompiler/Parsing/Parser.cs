@@ -153,7 +153,7 @@ public class Parser
             foreach (var element in tuple.Elements) ValidateTarget(element);
             return;
         }
-        throw new Exception("Parse error: cannot assign to this expression.");
+        throw new SyntaxError($"cannot assign to {target}");
     }
     
     private Nonlocal ParseNonlocal()
