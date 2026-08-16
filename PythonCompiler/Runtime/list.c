@@ -56,7 +56,7 @@ PyObject* list_getItem(PyList* list, PyObject* indexObj) {
 }
 
 PyList* list_slice(PyList* list, PyObject* start, PyObject* end, PyObject* step) {
-    debugPrint("list_getSlice(list: %p, start: %p, end: %p, step: %p)\n", list, start, end, step);
+    debugPrint("list_slice(list: %p, start: %p, end: %p, step: %p)\n", list, start, end, step);
 
     Slice slice;
     normalizeSlice(&slice, list->size, start, end, step);

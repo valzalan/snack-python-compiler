@@ -66,6 +66,13 @@ void normalizeSlice(Slice* result, int size, PyObject* start, PyObject* end, PyO
     result->step = stepIndex;
 }
 
+int sizeOfSlice_int(int start, int end, int step) {
+    return (max(start, end) - min(start, end)) / step;
+}
+
+int sizeOfSlice(Slice* slice) {
+    return sizeOfSlice_int(slice->start, slice->end, slice->step);
+}
 
 unsigned long hash_string(char* str) {
     unsigned long hash = 5381;

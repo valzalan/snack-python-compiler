@@ -45,9 +45,7 @@ PyObject* str_slice(PyObject* str, PyObject* start, PyObject* end, PyObject* ste
 
     Slice slice;
     normalizeSlice(&slice, strlen(str->stringValue), start, end, step);
-
-    int resultSize = (max(slice.start, slice.end) - min(slice.start, slice.end)) % slice.step;
-    char* resultStr = malloc(sizeof(char) * (resultSize + 1));
+    char* resultStr = malloc(sizeof(char) * (sizeOfSlice(&slice) + 1));
 
     int j = 0;
     if (slice.step < 0) {

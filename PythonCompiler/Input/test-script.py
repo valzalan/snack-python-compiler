@@ -10,38 +10,47 @@
 # a[::z]      # Slice(null, null, z)
 # a[]         # SyntaxError
 
-# (2, 3, 4)
-# (1, 2, 3)
-# ()
-# (3, 4, 5)
-# (1, 2, 3)
-# (4, 5)
-# (1, 2, 3, 4, 5)
-# (1, 2, 3, 4, 5)
-# (3, 4, 5)
-# (1, 2, 3)
-# (2, 3, 4)
-# (1, 3, 5)
-# (2, 4)
-# (5, 4, 3, 2, 1)
-# (5, 4, 3, 2)
+# range(2, 5)
+# range(1, 4)
+# range(3, 3)
+# range(3, 6)
+# range(1, 4)
+# range(4, 6)
+# range(1, 6)
+# range(1, 6)
+# range(3, 6)
+# range(1, 4)
+# range(2, 5)
+# range(1, 6, 2)
+# range(2, 6, 2)
+# range(5, 0, -1)
+# range(5, 1, -1)
 
-ts = (1, 2, 3, 4, 5)
-print(ts[1:4])
-print(ts[0:3])
-print(ts[2:2])
-print(ts[2:100])
-print(ts[:3])
-print(ts[3:])
-print(ts[:])
-print(ts[::])
-print(ts[-3:])
-print(ts[:-2])
-print(ts[-4:-1])
-print(ts[::2])
-print(ts[1:6:2])
-print(ts[::-1])
-print(ts[5:0:-1])
+
+
+rs = range(1,6)
+
+print(rs[1:4])
+print(rs[0:3])
+print(rs[2:2])
+print(rs[2:100])
+print(rs[:3])
+print(rs[3:])
+print(rs[:])
+print(rs[::])
+print(rs[-3:])
+print(rs[:-2])
+print(rs[-4:-1])
+print(rs[::2])
+print(rs[1:6:2])
+print(rs[::-1])
+print(rs[5:0:-1])
+
+
+
+
+
+
 
 # x = 1
 # type(x)

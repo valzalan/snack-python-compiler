@@ -54,7 +54,7 @@ PyObject* tuple_next(Iterator* iterator) {
 }
 
 PyTuple* tuple_slice(PyTuple* tuple, PyObject* start, PyObject* end, PyObject* step) {
-    debugPrint("list_getSlice(list: %p, start: %p, end: %p, step: %p)\n", list, start, end, step);
+    debugPrint("tuple_slice(tuple: %p, start: %p, end: %p, step: %p)\n", list, start, end, step);
 
     Slice slice;
     normalizeSlice(&slice, tuple->size, start, end, step);

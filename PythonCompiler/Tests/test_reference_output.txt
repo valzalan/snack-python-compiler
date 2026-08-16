@@ -360,6 +360,22 @@ tri
 str
 
 ringy
+----- Range slicing -----
+range(2, 5)
+range(1, 4)
+range(3, 3)
+range(3, 6)
+range(1, 4)
+range(4, 6)
+range(1, 6)
+range(1, 6)
+range(3, 6)
+range(1, 4)
+range(2, 5)
+range(1, 6, 2)
+range(2, 6, 2)
+range(5, 0, -1)
+range(5, 1, -1)
 ------ locals, globals and nonlocals -------
 5
 8

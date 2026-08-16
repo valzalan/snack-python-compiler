@@ -39,16 +39,21 @@ int main(void)
 {
     startRuntime();
 
-    PyList* list = createIntList(5, 1,2,3,4,5);
+    // PyList* list = createIntList(5, 1,2,3,4,5);
 // # 14. [::-1]
 // # [5, 4, 3, 2, 1]
 // # 15. [5:0:-1]
 // # [5, 4, 3, 2]
 
-    PyList* l1 = testSlice(list, 5, 0, -1);
-    printPyObject((PyObject*) l1, false);
-    PyList* l2 = list_slice(list, noneObject, noneObject, pyObject_create_int(-1));
-    printPyObject((PyObject*) l2, false);
+    // PyList* l1 = testSlice(list, 5, 0, -1);
+    // printPyObject((PyObject*) l1, false);
+    // PyList* l2 = list_slice(list, noneObject, noneObject, pyObject_create_int(-1));
+    // printPyObject((PyObject*) l2, false);
+
+    // rs = range(1,6)
+    // print(rs[1:4])
+    Range* range = range_create(2, pyObject_create_int(1), pyObject_create_int(6));
+    Range* r1 = range_slice(range, pyObject_create_int(1), pyObject_create_int(4), noneObject);
 
     // PyObject* n1 = pyObject_create_float(1.0);
     // PyObject* n2 = pyObject_create_float(1.2);

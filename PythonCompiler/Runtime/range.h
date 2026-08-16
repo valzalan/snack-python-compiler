@@ -14,5 +14,7 @@ typedef struct Range {
 
 Range* range_create(int argc, ...);
 PyObject* range_next(Iterator* iterator);
+Range* range_slice(Range* range, PyObject* start, PyObject* end, PyObject* step);
+void range_print(Range* range);
 
 #endif //RANGE_H

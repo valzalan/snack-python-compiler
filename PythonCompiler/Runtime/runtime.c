@@ -126,10 +126,8 @@ PyObject* getSlice(PyObject* container, PyObject* start, PyObject* end, PyObject
             return (PyObject*) list_slice((PyList*) container, start, end, step);
         case TUPLE:
             return (PyObject*) tuple_slice((PyTuple*) container, start, end, step);
-            break;
         case RANGE:
-            // range_getSlice((Range*) container, start, end, step);
-            break;
+            return (PyObject*) range_slice((Range*) container, start, end, step);
         case STRING:
             return str_slice(container, start, end, step);
         default:
@@ -284,6 +282,7 @@ PyObject* callPyObject(PyObject* callable, int argc, PyObject** args, PyDict* kw
     }
 }
 
+//TODO: Function pointer on PyObject maybe?
 void printPyObject(PyObject* obj, bool quoteStrings) {
     debugPrint("printPyObject(obj: %p, quoteStrings: %d)\n", obj, quoteStrings);
     switch (obj->type) {
@@ -313,6 +312,9 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             break;
         case SET:
             set_print((PySet*) obj);
+            break;
+        case RANGE:
+            range_print((Range*) obj);
             break;
         case CLASS:
             class_print((Class*) obj);
