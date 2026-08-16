@@ -47,4 +47,6 @@ add_executable(Runtime main.c
         super.h
         method.c
         method.h
+        strings.c
+        strings.h
 )

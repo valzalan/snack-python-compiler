@@ -6,6 +6,7 @@
 #include "runtime.h"
 #include "comparison.h"
 #include "extern.h"
+#include "strings.h"
 #include "util.h"
 
 PyObject* pyObject_create_int(int value) {
@@ -49,40 +50,9 @@ PyObject* pyObject_create_ptr(void* value) {
     return result;
 }
 
-PyObject* pyObject_str_concat(PyObject* a, PyObject* b) {
-    if (a->type != STRING || b->type != STRING) {
-        printf("RUNTIME ERROR: String concatenation requires both types to be strings!");
-        panic();
-    }
-    PyObject* result = malloc(sizeof(PyObject));
-    result->type = STRING;
-    result->stringValue = malloc(strlen(a->stringValue) + strlen(b->stringValue) + 1);
-    strcpy(result->stringValue, a->stringValue);
-    strcat(result->stringValue, b->stringValue);
-    return result;
-}
-
-PyObject* pyObject_str_multiply(PyObject* a, int n) {
-    PyObject* result = malloc(sizeof(PyObject));
-    result->type = STRING;
-    result->stringValue = malloc(strlen(a->stringValue) * n + 1);
-    for (int i = 0; i < n; i++) {
-        strcat(result->stringValue, a->stringValue);
-    }
-    return result;
-}
-
-PyObject* pyObject_str_charAt(PyObject* strObj, PyObject* indexObj) {
-    int index = convertToIndex(indexObj, strlen(strObj->stringValue), false);
-    char* charStr = malloc(sizeof(char) * 2);
-    charStr[0] = strObj->stringValue[index];
-    charStr[1] = '\0';
-    return pyObject_create_string(charStr);
-}
-
 PyObject* pyObject_add(PyObject* a, PyObject* b) {
     if (a->type == STRING || b->type == STRING) {
-        return pyObject_str_concat(a, b);
+        return str_concat(a, b);
     }
 
     PyObject* result = malloc(sizeof(PyObject));
@@ -115,10 +85,10 @@ PyObject* pyObject_sub(PyObject* a, PyObject* b) {
 
 PyObject* pyObject_mult(PyObject* a, PyObject* b) {
     if (a->type == STRING) {
-        return pyObject_str_multiply(a, pyObject_cast_int(b));
+        return str_multiply(a, pyObject_cast_int(b));
     }
     if (b->type == STRING) {
-        return pyObject_str_multiply(b, pyObject_cast_int(a));
+        return str_multiply(b, pyObject_cast_int(a));
     }
 
     PyObject* result = malloc(sizeof(PyObject));

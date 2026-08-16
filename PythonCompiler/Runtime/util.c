@@ -36,6 +36,37 @@ int convertToIndex(PyObject* obj, int size, bool clamp) {
     return index;
 }
 
+void normalizeSlice(Slice* result, int size, PyObject* start, PyObject* end, PyObject* step) {
+    debugPrint("normalizeSlice(size: %d, start: %p, end: %p, step: %p)\n", size, start, end, step);
+    bool isReverse = step->type == INT && step->intValue < 0;
+
+    int startIndex = isReverse ? size - 1 : 0;
+    if (start->type != NONE) startIndex = convertToIndex(start, size, true);
+    result->start = startIndex;
+
+    int endIndex = isReverse ? -1 : size;
+    if (end->type == INT) {
+        //NOTE: Clamping larger values to index would be 1 short, those should stay list->size
+        if (end->intValue < size) {
+            endIndex = convertToIndex(end, size, true);
+        }
+    } else if (end->type != NONE) {
+        printf("RUNTIME ERROR: end must be an integer!\n");
+        panic();
+    }
+    result->end = endIndex;
+
+    int stepIndex = 1;
+    if (step->type == INT) {
+        stepIndex = step->intValue;
+    } else if (step->type != NONE) {
+        printf("RUNTIME ERROR: step must be an integer!\n");
+        panic();
+    }
+    result->step = stepIndex;
+}
+
+
 unsigned long hash_string(char* str) {
     unsigned long hash = 5381;
     int c;

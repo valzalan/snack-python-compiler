@@ -32,7 +32,7 @@ PyList* testSlice(PyList* list, int start, int end, int step)
     PyObject* startObj = pyObject_create_int(start);
     PyObject* endObj = pyObject_create_int(end);
     PyObject* stepObj = pyObject_create_int(step);
-    return list_getSlice(list, startObj, endObj, stepObj);
+    return list_slice(list, startObj, endObj, stepObj);
 }
 
 int main(void)
@@ -47,7 +47,7 @@ int main(void)
 
     PyList* l1 = testSlice(list, 5, 0, -1);
     printPyObject((PyObject*) l1, false);
-    PyList* l2 = list_getSlice(list, noneObject, noneObject, pyObject_create_int(-1));
+    PyList* l2 = list_slice(list, noneObject, noneObject, pyObject_create_int(-1));
     printPyObject((PyObject*) l2, false);
 
     // PyObject* n1 = pyObject_create_float(1.0);

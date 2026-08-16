@@ -55,42 +55,21 @@ PyObject* list_getItem(PyList* list, PyObject* indexObj) {
     return list->head[index];
 }
 
-PyList* list_getSlice(PyList* list, PyObject* start, PyObject* end, PyObject* step) {
+PyList* list_slice(PyList* list, PyObject* start, PyObject* end, PyObject* step) {
     debugPrint("list_getSlice(list: %p, start: %p, end: %p, step: %p)\n", list, start, end, step);
 
-    bool isReverse = step->type == INT && step->intValue < 0;
-
-    int startIndex = isReverse ? list->size - 1 : 0;
-    if (start->type != NONE) startIndex = convertToIndex(start, list->size, true);
-
-    int endIndex = isReverse ? -1 : list->size;
-    if (end->type == INT) {
-        //NOTE: Clamping larger values to index would be 1 short, those should stay list->size
-        if (end->intValue < list->size) {
-            endIndex = convertToIndex(end, list->size, true);
-        }
-    } else if (end->type != NONE) {
-        printf("RUNTIME ERROR: end must be an integer!\n");
-        panic();
-    }
-
-    int stepIndex = 1;
-    if (step->type == INT) {
-        stepIndex = step->intValue;
-    } else if (step->type != NONE) {
-        printf("RUNTIME ERROR: step must be an integer!\n");
-        panic();
-    }
+    Slice slice;
+    normalizeSlice(&slice, list->size, start, end, step);
 
     PyList* result = list_create(0);
 
-    if (isReverse) {
-        for(int i = startIndex; i > endIndex; i += stepIndex) {
+    if (slice.step < 0) {
+        for(int i = slice.start; i > slice.end; i += slice.step) {
             list_append(result, list->head[i]);
         }
     }
     else {
-        for(int i = startIndex; i < endIndex; i += stepIndex) {
+        for(int i = slice.start; i < slice.end; i += slice.step) {
             list_append(result, list->head[i]);
         }
     }

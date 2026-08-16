@@ -10,112 +10,18 @@
 # a[::z]      # Slice(null, null, z)
 # a[]         # SyntaxError
 
-
-# 1. [1:4]
-# [20, 30, 40]
-# 2. [0:3]
-# [10, 20, 30]
-# 3. [2:2]
-# []
-# 4. [2:100]
-# [30, 40, 50]
-# 5. [:3]
-# [10, 20, 30]
-# 6. [3:]
-# [40, 50]
-# 7. [:]
-# [10, 20, 30, 40, 50]
-# 8. [::]
-# [10, 20, 30, 40, 50]
-# 9. [-3:]
-# [30, 40, 50]
-# 10. [:-2]
-# [10, 20, 30]
-# 11. [-4:-1]
-# [20, 30, 40]
-# 12. [::2]
-# [10, 30, 50]
-# 13. [1:6:2]
-# [20, 40]
-# 14. [::-1]
-# [50, 40, 30, 20, 10]
-# 15. [5:0:-1]
-# [50, 40, 30, 20]
-
-print("list slicing:")
-xs = [1, 2, 3, 4, 5]
-print(xs[1:4])
-print(xs[0:3])
-print(xs[2:2])
-print(xs[2:100])
-print(xs[:3])
-print(xs[3:])
-print(xs[:])
-print(xs[::])
-print(xs[-3:])
-print(xs[:-2])
-print(xs[-4:-1])
-print(xs[::2])
-print(xs[1:6:2])
-print(xs[::-1])
-print(xs[5:0:-1])
-
-
-# print(xs[5:0:-1])
-# print(xs[:-3])
-
-print("1. [1:4]")
-print(xs[1:4])
-print("2. [0:3]")
-print(xs[0:3])
-print("3. [2:2]")
-print(xs[2:2])
-print("4. [2:100]")
-print(xs[2:100])
-print("5. [:3]")
-print(xs[:3])
-print("6. [3:]")
-print(xs[3:])
-print("7. [:]")
-print(xs[:])
-print("8. [::]")
-print(xs[::])
-print("9. [-3:]")
-print(xs[-3:])
-print("10. [:-2]")
-print(xs[:-2])
-print("11. [-4:-1]")
-print(xs[-4:-1])
-print("12. [::2]")
-print(xs[::2])
-print("13. [1:6:2]")
-print(xs[1:6:2])
-print("14. [::-1]")
-print(xs[::-1])
-print("15. [5:0:-1]")
-print(xs[5:0:-1])
-
-
-
-# xs = [0, 1, 2, 3, 4, 5, 6, 7]
-# print(xs[::2])    # [0, 2, 4, 6]
-# print(xs[::-1])   # [7, 6, 5, 4, 3, 2, 1, 0]
-# xs = [10, 20, 30, 40, 50]
-# print(xs[:2])    # [10, 20]
-# print(xs[-2:])   # [40, 50]
-
-
-# s = "stringy"
-# print(s[1])      # "t"
-# print(s[1:4])    # "tri"
-# print(s[0:3])    # "str"
-# print(s[2:2])    # ""      (empty, start == stop)
-# print(s[2:100])  # "ringy"  (stop past end clamps)
+# t
+# tri
+# str
 # 
-# xs = [10, 20, 30, 40, 50]
-# print(xs[1:3])   # [20, 30]
-# print(xs[0:1])   # [10]
+# ringy
 
+s = "stringy"
+print(s[1])      # "t"
+print(s[1:4])    # "tri"
+print(s[0:3])    # "str"
+print(s[2:2])    # ""      (empty, start == stop)
+print(s[2:100])  # "ringy"  (stop past end clamps)
 
 
 # x = 1

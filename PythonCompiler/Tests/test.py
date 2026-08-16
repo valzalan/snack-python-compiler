@@ -774,6 +774,14 @@ print("----- Dict comprehensions -----")
 print({x: x * x for x in range(5)})
 print({x: x * x for x in range(10) if x % 2 == 0})
 
+print("----- Strings -----")
+print("string slicing:")
+s = "stringy"
+print(s[1])
+print(s[1:4])
+print(s[0:3])
+print(s[2:2])
+print(s[2:100])
 
 print("------ locals, globals and nonlocals -------")
 def printGlobal():

@@ -337,6 +337,13 @@ list comp with multiple generators:
 ----- Dict comprehensions -----
 {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}
 {0: 0, 2: 4, 4: 16, 6: 36, 8: 64}
+----- Strings -----
+string slicing:
+t
+tri
+str
+
+ringy
 ------ locals, globals and nonlocals -------
 5
 8

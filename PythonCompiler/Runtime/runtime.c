@@ -13,6 +13,7 @@
 #include "method.h"
 #include "range.h"
 #include "set.h"
+#include "strings.h"
 #include "super.h"
 #include "tuple.h"
 #include "util.h"
@@ -95,7 +96,7 @@ PyObject* getItem(PyObject* container, PyObject* subscript) {
         case TUPLE:
             return tuple_getItem((PyTuple*) container, subscript);
         case STRING:
-            return pyObject_str_charAt(container, subscript);
+            return str_charAt(container, subscript);
         default:
             printf("RUNTIME ERROR: %d type does not support subscripting!", container->type);
             panic();
@@ -122,7 +123,7 @@ PyObject* getSlice(PyObject* container, PyObject* start, PyObject* end, PyObject
     debugPrint("getSlice(container: %p, start: %p, end: %p, step: %p)\n", container, start, end, step);
     switch (container->type) {
         case LIST:
-            return (PyObject*) list_getSlice((PyList*) container, start, end, step);
+            return (PyObject*) list_slice((PyList*) container, start, end, step);
         case TUPLE:
             // tuple_getSlice((PyTuple*) container, start, end, step);
             break;
@@ -130,8 +131,7 @@ PyObject* getSlice(PyObject* container, PyObject* start, PyObject* end, PyObject
             // range_getSlice((Range*) container, start, end, step);
             break;
         case STRING:
-            // string_getSlice(container, start, end, step);
-            break;
+            return str_slice(container, start, end, step);
         default:
             printf("RUNTEIM ERROR: %d type does not support slicing!", container->type);
             panic();
