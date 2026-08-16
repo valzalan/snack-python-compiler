@@ -1,10 +1,16 @@
 cmake_minimum_required(VERSION 3.29.6)
-project(Runtime C)
+
+set(CMAKE_OSX_ARCHITECTURES x86_64)
+
+project(Runtime C ASM_NASM)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_ASM_NASM_OBJECT_FORMAT macho64)
 
 add_executable(Runtime main.c
+        ../Include/call_native.nasm
+        ../Include/panic.nasm
         runtime.c
         runtime.h
         map.c
