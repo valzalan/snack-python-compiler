@@ -16,6 +16,7 @@ PyTuple* tuple_createFromArray(int size, PyObject** items);
 void tuple_append(PyTuple* tuple, PyObject* item);
 PyObject* tuple_getItem(PyTuple* tuple, PyObject* indexObj);
 PyObject* tuple_next(Iterator* iterator);
+PyTuple* tuple_slice(PyTuple* tuple, PyObject* start, PyObject* end, PyObject* step);
 void tuple_print(PyTuple* tuple);
 
 #endif //TUPLE_H

@@ -53,6 +53,28 @@ PyObject* tuple_next(Iterator* iterator) {
     return NULL;
 }
 
+PyTuple* tuple_slice(PyTuple* tuple, PyObject* start, PyObject* end, PyObject* step) {
+    debugPrint("list_getSlice(list: %p, start: %p, end: %p, step: %p)\n", list, start, end, step);
+
+    Slice slice;
+    normalizeSlice(&slice, tuple->size, start, end, step);
+
+    PyTuple* result = tuple_create(0);
+
+    if (slice.step < 0) {
+        for(int i = slice.start; i > slice.end; i += slice.step) {
+            tuple_append(result, tuple->head[i]);
+        }
+    }
+    else {
+        for(int i = slice.start; i < slice.end; i += slice.step) {
+            tuple_append(result, tuple->head[i]);
+        }
+    }
+
+    return result;
+}
+
 void tuple_print(PyTuple* tuple) {
     printf("(");
     for(int i = 0; i < tuple->size; i++) {

@@ -10,19 +10,38 @@
 # a[::z]      # Slice(null, null, z)
 # a[]         # SyntaxError
 
-# t
-# tri
-# str
-# 
-# ringy
+# (2, 3, 4)
+# (1, 2, 3)
+# ()
+# (3, 4, 5)
+# (1, 2, 3)
+# (4, 5)
+# (1, 2, 3, 4, 5)
+# (1, 2, 3, 4, 5)
+# (3, 4, 5)
+# (1, 2, 3)
+# (2, 3, 4)
+# (1, 3, 5)
+# (2, 4)
+# (5, 4, 3, 2, 1)
+# (5, 4, 3, 2)
 
-s = "stringy"
-print(s[1])      # "t"
-print(s[1:4])    # "tri"
-print(s[0:3])    # "str"
-print(s[2:2])    # ""      (empty, start == stop)
-print(s[2:100])  # "ringy"  (stop past end clamps)
-
+ts = (1, 2, 3, 4, 5)
+print(ts[1:4])
+print(ts[0:3])
+print(ts[2:2])
+print(ts[2:100])
+print(ts[:3])
+print(ts[3:])
+print(ts[:])
+print(ts[::])
+print(ts[-3:])
+print(ts[:-2])
+print(ts[-4:-1])
+print(ts[::2])
+print(ts[1:6:2])
+print(ts[::-1])
+print(ts[5:0:-1])
 
 # x = 1
 # type(x)

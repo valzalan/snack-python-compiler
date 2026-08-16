@@ -125,7 +125,7 @@ PyObject* getSlice(PyObject* container, PyObject* start, PyObject* end, PyObject
         case LIST:
             return (PyObject*) list_slice((PyList*) container, start, end, step);
         case TUPLE:
-            // tuple_getSlice((PyTuple*) container, start, end, step);
+            return (PyObject*) tuple_slice((PyTuple*) container, start, end, step);
             break;
         case RANGE:
             // range_getSlice((Range*) container, start, end, step);
