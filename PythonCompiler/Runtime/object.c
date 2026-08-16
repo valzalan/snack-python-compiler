@@ -73,7 +73,7 @@ PyObject* pyObject_str_multiply(PyObject* a, int n) {
 }
 
 PyObject* pyObject_str_charAt(PyObject* strObj, PyObject* indexObj) {
-    int index = convertToIndex(indexObj, strlen(strObj->stringValue));
+    int index = convertToIndex(indexObj, strlen(strObj->stringValue), false);
     char* charStr = malloc(sizeof(char) * 2);
     charStr[0] = strObj->stringValue[index];
     charStr[1] = '\0';

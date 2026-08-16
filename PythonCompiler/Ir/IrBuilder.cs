@@ -902,9 +902,18 @@ public class IrBuilder
         result ??= new VirtualRegister();
 
         var target = LoadNode(subscript.Value, null, true);
-        var index = LoadNode(subscript.Slice, null, true);
-        Emit(new Call(RuntimeFunctions.GetItem, [target, index], result));
-
+        if (subscript.Slice is Slice slice)
+        {
+            var start = LoadNode(slice.Lower, null, true);
+            var end = LoadNode(slice.Upper, null, true);
+            var step = LoadNode(slice.Step, null, true);
+            Emit(new Call(RuntimeFunctions.GetSlice, [target, start, end, step], result));
+        }
+        else
+        {
+            var index = LoadNode(subscript.Slice, null, true);
+            Emit(new Call(RuntimeFunctions.GetItem, [target, index], result));
+        }
         return result;
     }
 

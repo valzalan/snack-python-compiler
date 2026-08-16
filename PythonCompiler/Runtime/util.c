@@ -15,16 +15,19 @@ int min(int a, int b) {
     return a < b ? a : b;
 }
 
-int convertToIndex(PyObject* obj, int size) {
-    debugPrint("convertToIndex(obj: %p, size: %d)\n", obj, size)
+int convertToIndex(PyObject* obj, int size, bool clamp) {
+    debugPrint("convertToIndex(obj: %p, size: %d, clamp: %d)\n", obj, size, clamp);
     if (obj->type != INT) {
         printf("RUNTIME ERROR: Index must be an integer!\n");
         panic();
     }
     int index = obj->intValue;
     if (index < 0) {
-        index = size + index;
+        index = clamp ? max(size + index, 0) : size + index;
     }
+
+    if (clamp) index = min(index, size - 1);
+
     if (index < 0 || index >= size) {
         printf("RUNTIME ERROR: Index %d is out of bounds.\n", index);
         panic();

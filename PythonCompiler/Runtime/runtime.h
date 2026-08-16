@@ -15,6 +15,8 @@
 
 #define debugPrint(...) if(DEBUG) printf(__VA_ARGS__);
 
+extern PyObject* noneObject;
+
 void startRuntime();
 void stopRuntime();
 

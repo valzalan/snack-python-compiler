@@ -38,16 +38,16 @@ public class Subscript : Node
 
 public class Slice : Node
 {
-    public Slice(Node? lower, Node? upper, Node? step)
+    public Slice(Node lower, Node upper, Node step)
     {
         Lower = lower;
         Upper = upper;
         Step = step;
     }
 
-    public Node? Lower;
-    public Node? Upper;
-    public Node? Step;
+    public Node Lower;
+    public Node Upper;
+    public Node Step;
 }
 
 //TODO: Rename to CallExpr?

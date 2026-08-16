@@ -699,6 +699,24 @@ y[1] = z[2]
 
 print(x[1])
 
+print("----- List slicing -----")
+xs = [1, 2, 3, 4, 5]
+print(xs[1:4])
+print(xs[0:3])
+print(xs[2:2])
+print(xs[2:100])
+print(xs[:3])
+print(xs[3:])
+print(xs[:])
+print(xs[::])
+print(xs[-3:])
+print(xs[:-2])
+print(xs[-4:-1])
+print(xs[::2])
+print(xs[1:6:2])
+print(xs[::-1])
+print(xs[5:0:-1])
+
 print("----- List comprehensions -----")
 
 print("simple list comprehension:")

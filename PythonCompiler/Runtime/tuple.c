@@ -41,7 +41,7 @@ void tuple_append(PyTuple* tuple, PyObject* item) {
 
 PyObject* tuple_getItem(PyTuple* tuple, PyObject* indexObj) {
     debugPrint("list_getItem(list: %p, indexObj: %p)\n", list, indexObj);
-    int index = convertToIndex(indexObj, tuple->size);
+    int index = convertToIndex(indexObj, tuple->size, false);
     return tuple->head[index];
 }
 

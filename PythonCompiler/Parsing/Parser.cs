@@ -458,7 +458,7 @@ public class Parser
             step = ParseExpression();
         }
 
-        return new Slice(lower, upper, step);
+        return new Slice(lower ?? new NoneLiteral(), upper ?? new NoneLiteral(), step ?? new NoneLiteral());
     }
 
     private Call ParseCall(Node func)

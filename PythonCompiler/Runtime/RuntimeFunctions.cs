@@ -55,6 +55,7 @@ public static class RuntimeFunctions
     // Dispatching operations
     public static ExternFunction GetItem = new("_getItem", 2);
     public static ExternFunction SetItem = new("_setItem", 3);
+    public static ExternFunction GetSlice = new("_getSlice", 4);
     public static ExternFunction SetAttribute = new("_setAttribute", 3);
     public static ExternFunction GetAttribute = new("_getAttribute", 2);
     public static ExternFunction Call = new("_callPyObject", 4);

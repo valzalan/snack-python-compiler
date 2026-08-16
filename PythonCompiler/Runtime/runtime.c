@@ -11,6 +11,7 @@
 #include "instance.h"
 #include "list.h"
 #include "method.h"
+#include "range.h"
 #include "set.h"
 #include "super.h"
 #include "tuple.h"
@@ -39,6 +40,8 @@ void startRuntime() {
 
     noneObject = calloc(1, sizeof(PyObject));
     noneObject->type = NONE;
+
+    debugPrint("noneObject: %p\n", noneObject);
 
     globals = dict_create(0);
 
@@ -110,6 +113,27 @@ void setItem(PyObject* container, PyObject* subscript, PyObject* value) {
             break;
         default:
             printf("RUNTIME ERROR: %d type does not support subscripting!", container->type);
+            panic();
+    }
+}
+
+PyObject* getSlice(PyObject* container, PyObject* start, PyObject* end, PyObject* step)
+{
+    debugPrint("getSlice(container: %p, start: %p, end: %p, step: %p)\n", container, start, end, step);
+    switch (container->type) {
+        case LIST:
+            return (PyObject*) list_getSlice((PyList*) container, start, end, step);
+        case TUPLE:
+            // tuple_getSlice((PyTuple*) container, start, end, step);
+            break;
+        case RANGE:
+            // range_getSlice((Range*) container, start, end, step);
+            break;
+        case STRING:
+            // string_getSlice(container, start, end, step);
+            break;
+        default:
+            printf("RUNTEIM ERROR: %d type does not support slicing!", container->type);
             panic();
     }
 }

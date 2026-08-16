@@ -27,9 +27,28 @@ PyList* createIntList(int size, ...) {
     return list;
 }
 
+PyList* testSlice(PyList* list, int start, int end, int step)
+{
+    PyObject* startObj = pyObject_create_int(start);
+    PyObject* endObj = pyObject_create_int(end);
+    PyObject* stepObj = pyObject_create_int(step);
+    return list_getSlice(list, startObj, endObj, stepObj);
+}
+
 int main(void)
 {
     startRuntime();
+
+    PyList* list = createIntList(5, 1,2,3,4,5);
+// # 14. [::-1]
+// # [5, 4, 3, 2, 1]
+// # 15. [5:0:-1]
+// # [5, 4, 3, 2]
+
+    PyList* l1 = testSlice(list, 5, 0, -1);
+    printPyObject((PyObject*) l1, false);
+    PyList* l2 = list_getSlice(list, noneObject, noneObject, pyObject_create_int(-1));
+    printPyObject((PyObject*) l2, false);
 
     // PyObject* n1 = pyObject_create_float(1.0);
     // PyObject* n2 = pyObject_create_float(1.2);
@@ -45,20 +64,20 @@ int main(void)
     // uint64_t r5 = pyObject_hash(n5);
     // uint64_t r6 = pyObject_hash(n6);
 
-    PySet* set = set_create(3, pyObject_create_int(1), pyObject_create_int(2), pyObject_create_int(3));
-    set_add(set, pyObject_create_int(4));
-    set_add(set, pyObject_create_int(5));
-    set_add(set, pyObject_create_int(6));
-    set_add(set, pyObject_create_int(7));
-    set_add(set, pyObject_create_int(8));
-    set_add(set, pyObject_create_int(9));
-    set_add(set, pyObject_create_int(10));
-    set_add(set, pyObject_create_int(11));
-    set_add(set, pyObject_create_int(12));
-    set_add(set, pyObject_create_int(13));
-    set_add(set, pyObject_create_int(14));
+    // PySet* set = set_create(3, pyObject_create_int(1), pyObject_create_int(2), pyObject_create_int(3));
+    // set_add(set, pyObject_create_int(4));
+    // set_add(set, pyObject_create_int(5));
+    // set_add(set, pyObject_create_int(6));
+    // set_add(set, pyObject_create_int(7));
+    // set_add(set, pyObject_create_int(8));
+    // set_add(set, pyObject_create_int(9));
+    // set_add(set, pyObject_create_int(10));
+    // set_add(set, pyObject_create_int(11));
+    // set_add(set, pyObject_create_int(12));
+    // set_add(set, pyObject_create_int(13));
+    // set_add(set, pyObject_create_int(14));
 
-    set_print(set);
+    // set_print(set);
     // PyList* list1 = list(0);
     // PyObject* n = pyObject_create_int(1);
     // list_append(list1, n);
