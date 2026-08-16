@@ -25,12 +25,9 @@ PyObject* pyObject_create_float(double value) {
     return result;
 }
 
-PyObject* pyObject_create_bool(bool value) {
-    PyObject* result = malloc(sizeof(PyObject));
-    result->type = BOOL;
-    result->boolValue = value;
-    return result;
-}
+// PyObject* pyObject_create_bool(bool value) {
+//     return value ? trueObject : falseObject;
+// }
 
 PyObject* pyObject_create_string(char* value) {
     debugPrint("pyObject_create_string(value: %p)\n", value);

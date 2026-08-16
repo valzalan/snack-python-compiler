@@ -2,84 +2,50 @@ namespace PythonCompiler.Codegen.Assembly;
 
 public static class Util
 {
-    public static AsmOp GetAsmOpForSetcc(Condition condition)
-    {
-        switch (condition)
-        {
-            case Condition.Above: return AsmOp.Seta;
-            case Condition.AboveOrEqual: return AsmOp.Setae;
-            case Condition.Below: return AsmOp.Setb;
-            case Condition.BelowOrEqual: return AsmOp.Setbe;
-            case Condition.Carry: return AsmOp.Setc;
-            case Condition.Equal: return AsmOp.Sete;
-            case Condition.Greater: return AsmOp.Setg;
-            case Condition.GreaterOrEqual: return AsmOp.Setge;
-            case Condition.Less: return AsmOp.Setl;
-            case Condition.LessOrEqual: return AsmOp.Setle;
-            case Condition.NotAbove: return AsmOp.Setna;
-            case Condition.NotAboveOrEqual: return AsmOp.Setnae;
-            case Condition.NotBelow: return AsmOp.Setnb;
-            case Condition.NotBelowOrEqual: return AsmOp.Setnbe;
-            case Condition.NotCarry: return AsmOp.Setnc;
-            case Condition.NotEqual: return AsmOp.Setne;
-            case Condition.NotGreater: return AsmOp.Setng;
-            case Condition.NotGreaterOrEqual: return AsmOp.Setnge;
-            case Condition.NotLess: return AsmOp.Setnl;
-            case Condition.NotLessOrEqual: return AsmOp.Setnle;
-            case Condition.NotOverflow: return AsmOp.Setno;
-            case Condition.NotParity: return AsmOp.Setnp;
-            case Condition.NotSign: return AsmOp.Setns;
-            case Condition.NotZero: return AsmOp.Setnz;
-            case Condition.Overflow: return AsmOp.Seto;
-            case Condition.Parity: return AsmOp.Setp;
-            case Condition.ParityEven: return AsmOp.Setpe;
-            case Condition.ParityOdd: return AsmOp.Setpo;
-            case Condition.Sign: return AsmOp.Sets;
-            case Condition.Zero: return AsmOp.Setz;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(condition), condition, null);
-        }
-    }
+    public static AsmOp GetAsmOpForCmovcc(Condition condition) => Enum.Parse<AsmOp>($"Cmov{GetSuffixForCC(condition)}");
+    
+    public static AsmOp GetAsmOpForSetcc(Condition condition) => Enum.Parse<AsmOp>($"Set{GetSuffixForCC(condition)}");
 
-    public static AsmOp GetAsmOpForJmpcc(Condition condition)
-    {
-        switch (condition)
-        {
-            case Condition.Above: return AsmOp.Ja;
-            case Condition.AboveOrEqual: return AsmOp.Jae;
-            case Condition.Below: return AsmOp.Jb;
-            case Condition.BelowOrEqual: return AsmOp.Jbe;
-            // case Condition.Carry: return AsmOp.Jc;
-            case Condition.Equal: return AsmOp.Je;
-            case Condition.Greater: return AsmOp.Jg;
-            case Condition.GreaterOrEqual: return AsmOp.Jge;
-            case Condition.Less: return AsmOp.Jl;
-            case Condition.LessOrEqual: return AsmOp.Jle;
-            // case Condition.NotAbove: return AsmOp.Jna;
-            // case Condition.NotAboveOrEqual: return AsmOp.Jnae;
-            // case Condition.NotBelow: return AsmOp.Jnb;
-            // case Condition.NotBelowOrEqual: return AsmOp.Jnbe;
-            // case Condition.NotCarry: return AsmOp.Jnc;
-            case Condition.NotEqual: return AsmOp.Jne;
-            // case Condition.NotGreater: return AsmOp.Jng;
-            // case Condition.NotGreaterOrEqual: return AsmOp.Jnge;
-            // case Condition.NotLess: return AsmOp.Jnl;
-            // case Condition.NotLessOrEqual: return AsmOp.Jnle;
-            // case Condition.NotOverflow: return AsmOp.Jno;
-            case Condition.NotParity: return AsmOp.Jnp;
-            // case Condition.NotSign: return AsmOp.Jns;
-            // case Condition.NotZero: return AsmOp.Jnz;
-            // case Condition.Overflow: return AsmOp.Jo;
-            case Condition.Parity: return AsmOp.Jp;
-            // case Condition.ParityEven: return AsmOp.Jpe;
-            // case Condition.ParityOdd: return AsmOp.Jpo;
-            // case Condition.Sign: return AsmOp.Js;
-            // case Condition.Zero: return AsmOp.Jz;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(condition), condition, null);
-        }
-    }
+    public static AsmOp GetAsmOpForJmpcc(Condition condition) => Enum.Parse<AsmOp>($"J{GetSuffixForCC(condition)}");
 
+    public static string GetSuffixForCC(Condition condition)
+    {
+        return condition switch
+        {
+            Condition.Above => "a",
+            Condition.AboveOrEqual => "ae",
+            Condition.Below => "b",
+            Condition.BelowOrEqual => "be",
+            Condition.Carry => "c",
+            Condition.Equal => "e",
+            Condition.Greater => "g",
+            Condition.GreaterOrEqual => "ge",
+            Condition.Less => "l",
+            Condition.LessOrEqual => "le",
+            Condition.NotAbove => "na",
+            Condition.NotAboveOrEqual => "nae",
+            Condition.NotBelow => "nb",
+            Condition.NotBelowOrEqual => "nbe",
+            Condition.NotCarry => "nc",
+            Condition.NotEqual => "ne",
+            Condition.NotGreater => "ng",
+            Condition.NotGreaterOrEqual => "nge",
+            Condition.NotLess => "nl",
+            Condition.NotLessOrEqual => "nle",
+            Condition.NotOverflow => "no",
+            Condition.NotParity => "np",
+            Condition.NotSign => "ns",
+            Condition.NotZero => "nz",
+            Condition.Overflow => "o",
+            Condition.Parity => "p",
+            Condition.ParityEven => "pe",
+            Condition.ParityOdd => "po",
+            Condition.Sign => "s",
+            Condition.Zero => "z",
+            _ => throw new ArgumentOutOfRangeException(nameof(condition), condition, null)
+        };
+    }
+    
     /*
      * %rax %eax %ax %al
        %rcx %ecx %cx %cl

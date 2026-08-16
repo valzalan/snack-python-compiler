@@ -31,6 +31,8 @@ Class* listClass;
 Class* setClass;
 
 PyObject* noneObject;
+PyObject* trueObject;
+PyObject* falseObject;
 
 // NOTE: It seems like this attribute is not needed anymore
 // __attribute__((force_align_arg_pointer))
@@ -43,8 +45,17 @@ void startRuntime() {
 
     noneObject = calloc(1, sizeof(PyObject));
     noneObject->type = NONE;
-
     debugPrint("noneObject: %p\n", noneObject);
+
+    trueObject = calloc(1, sizeof(PyObject));
+    trueObject->type = BOOL;
+    trueObject->boolValue = true;
+    debugPrint("trueObject: %p\n", trueObject);
+
+    falseObject = calloc(1, sizeof(PyObject));
+    falseObject->type = BOOL;
+    falseObject->boolValue = false;
+    debugPrint("falseObject: %p\n", falseObject);
 
     globals = dict_create(0);
 
@@ -410,11 +421,11 @@ PyObject* all(Iterable* iterable) {
     PyObject* item = iterator_next(iterator);
     while(item != NULL) {
         if(!pyObject_cast_bool(item)) {
-            return pyObject_create_bool(false);
+            return falseObject;
         }
         item = iterator_next(iterator);
     }
-    return pyObject_create_bool(true);
+    return trueObject;
 }
 
 PyObject* any(Iterable* iterable) {
@@ -422,11 +433,11 @@ PyObject* any(Iterable* iterable) {
     PyObject* item = iterator_next(iterator);
     while(item != NULL) {
         if(pyObject_cast_bool(item)) {
-            return pyObject_create_bool(true);
+            return trueObject;
         }
         item = iterator_next(iterator);
     }
-    return pyObject_create_bool(false);
+    return falseObject;
 }
 
 // PyObject* py_bool(PyObject* obj) {

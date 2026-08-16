@@ -892,3 +892,25 @@ public class Setcc : Instruction
         set => base.Operand1 = value;
     }
 }
+
+public class Cmovcc : Instruction
+{
+    public Cmovcc(Condition condition, IOperand operand1, IOperand operand2) : base(Util.GetAsmOpForCmovcc(condition),
+        operand1, operand2)
+    {
+    }
+    
+    [Defines]
+    public override IOperand Operand1
+    {
+        get => base.Operand1!;
+        set => base.Operand1 = value;
+    }
+    
+    [Uses]
+    public override IOperand Operand2
+    {
+        get => base.Operand2!;
+        set => base.Operand2 = value;
+    }
+}

@@ -24,8 +24,10 @@ public static class AssemblyEmitter
             result += $"extern {label.Name}\n";
         }
 
-        result += "extern _noneObject\n";
-        
+        result += $"extern {NoneObject.Name}\n";
+        result += $"extern {TrueObject.Name}\n";
+        result += $"extern {FalseObject.Name}\n";
+
         result += "\n";
 
         result += "default rel\n\n";
@@ -63,6 +65,10 @@ public static class AssemblyEmitter
     public static string DataSectionStr = "section .data\n";
 
     public static readonly int SignBitMask32 = -2147483648;
+
+    public static readonly Label NoneObject = new("_noneObject", true);
+    public static readonly Label TrueObject = new("_trueObject", true);
+    public static readonly Label FalseObject = new("_falseObject", true);
 
     private static Dictionary<string, DeclaredData<int>> _allDeclaredIntData = new();
     private static Dictionary<int, string> _declaredIntValues = new();

@@ -318,6 +318,7 @@ public class CodeGenerator
             case PyType.Int:
                 Emit(new Mov(Registers.RDI, ir.Operand1));
                 Emit(new Call(RuntimeFunctions.BoxInt));
+                Emit(new Mov(ir.Result, Registers.RAX));
                 break;
             case PyType.Float:
                 if (ir.Operand1 is ValueOperand<double> f)
@@ -330,10 +331,19 @@ public class CodeGenerator
                     Emit(new Movsd(Registers.Xmm0, ir.Operand1));
                 }
                 Emit(new Call(RuntimeFunctions.BoxFloat));
+                Emit(new Mov(ir.Result, Registers.RAX));
                 break;
             case PyType.Boolean:
-                Emit(new Mov(Registers.RDI, ir.Operand1));
-                Emit(new Call(RuntimeFunctions.BoxBool));
+                if (ir.Operand1 is ValueOperand<bool> boolVal)
+                {
+                    Emit(new Mov(ir.Result, boolVal.Value ? AssemblyEmitter.TrueObject : AssemblyEmitter.FalseObject));
+                }
+                else
+                {
+                    Emit(new Cmp(ir.Operand1, new ValueOperand<int>(0)));
+                    Emit(new Cmovcc(Condition.Equal, ir.Result, AssemblyEmitter.FalseObject));
+                    Emit(new Cmovcc(Condition.NotEqual, ir.Result, AssemblyEmitter.TrueObject));
+                }
                 break;
             case PyType.String:
                 if (ir.Operand1 is ValueOperand<string> str)
@@ -346,16 +356,16 @@ public class CodeGenerator
                     Emit(new Mov(Registers.RDI, ir.Operand1));
                 }
                 Emit(new Call(RuntimeFunctions.BoxString));
+                Emit(new Mov(ir.Result, Registers.RAX));
                 break;
             case PyType.Function:
                 Emit(new Mov(Registers.RDI, ir.Operand1));
                 Emit(new Call(RuntimeFunctions.BoxPtr));
+                Emit(new Mov(ir.Result, Registers.RAX));
                 break;
             default:
                 throw new NotImplementedException();
         }
-
-        Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     private void GenUnbox(Unbox ir)
@@ -853,15 +863,12 @@ public class CodeGenerator
         var name = store.Name;
         var slot = StackFrame.GetSlot(name);
 
-        IOperand target;
-
         switch (store.Type)
         {
             case PyType.Int:
                 Emit(new Mov(Registers.RDI, store.Operand1));
                 Emit(new Call(RuntimeFunctions.BoxInt));
-                // Emit(new Mov(slot, Registers.RAX));
-                target = Registers.RAX;
+                Emit(new Mov(slot, Registers.RAX));
                 break;
             case PyType.Float:
                 if (store.Operand1 is ValueOperand<double> floatImm)
@@ -874,14 +881,20 @@ public class CodeGenerator
                     Emit(new Movsd(Registers.Xmm0, store.Operand1));
                 }
                 Emit(new Call(RuntimeFunctions.BoxFloat));
-                // Emit(new Mov(slot, Registers.RAX));
-                target = Registers.RAX;
+                Emit(new Mov(slot, Registers.RAX));
                 break;
             case PyType.Boolean:
-                Emit(new Mov(Registers.RDI, store.Operand1));
-                Emit(new Call(RuntimeFunctions.BoxBool));
-                // Emit(new Mov(slot, Registers.RAX));
-                target = Registers.RAX;
+                if (store.Operand1 is ValueOperand<bool> boolVal)
+                {
+                    Emit(new Mov(store.Result, boolVal.Value ? AssemblyEmitter.TrueObject : AssemblyEmitter.FalseObject));
+                }
+                else
+                {
+                    //TODO: Can this case even happen???
+                    Emit(new Cmp(store.Operand1, new ValueOperand<int>(0)));
+                    Emit(new Cmovcc(Condition.Equal, store.Result, AssemblyEmitter.FalseObject));
+                    Emit(new Cmovcc(Condition.NotEqual, store.Result, AssemblyEmitter.TrueObject));
+                }
                 break;
             case PyType.String:
                 if (store.Operand1 is ValueOperand<string> strImm)
@@ -894,22 +907,18 @@ public class CodeGenerator
                     Emit(new Mov(Registers.RDI, store.Operand1));
                 }
                 Emit(new Call(RuntimeFunctions.BoxString));
-                // Emit(new Mov(slot, Registers.RAX));
-                target = Registers.RAX;
+                Emit(new Mov(slot, Registers.RAX));
                 break;
             case PyType.Unknown:
             case PyType.Dict:
             case PyType.List:
             case PyType.Set:
-                target = store.Operand1;
                 //TODO: Maybe this is actually the default case, but keep the exception for now so we can check
-                // Emit(new Mov(slot, store.Operand1));
+                Emit(new Mov(slot, store.Operand1));
                 break;
             default:
                 throw new NotImplementedException();
         }
-
-        Emit(new Mov(slot, target));
     }
     
     private void GenStoreCell(StoreCell storeCell)
