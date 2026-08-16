@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include "dict.h"
 #include "extern.h"
+#include "iterator.h"
 #include "runtime.h"
 
 PyDict* dict_create(int argc, ...) {

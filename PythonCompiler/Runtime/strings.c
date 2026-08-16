@@ -1,12 +1,11 @@
-#include "strings.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include "strings.h"
 #include "extern.h"
 #include "object.h"
 #include "runtime.h"
+#include "slice.h"
 #include "util.h"
 
 PyObject* str_concat(PyObject* a, PyObject* b) {
@@ -40,21 +39,21 @@ PyObject* str_charAt(PyObject* strObj, PyObject* indexObj) {
     return pyObject_create_string(charStr);
 }
 
-PyObject* str_slice(PyObject* str, PyObject* start, PyObject* end, PyObject* step) {
-    debugPrint("str_slice(str: %p, start: %p, end: %p, step: %p)\n", str, start, end, step);
+PyObject* str_slice(PyObject* str, PySlice* slice) {
+    debugPrint("str_slice(str: %p, slice: %p)\n", str, slice);
 
-    Slice slice;
-    normalizeSlice(&slice, strlen(str->stringValue), start, end, step);
-    char* resultStr = malloc(sizeof(char) * (sizeOfSlice(&slice) + 1));
+    Slice normal;
+    slice_normalize(&normal, strlen(str->stringValue), slice);
+    char* resultStr = malloc(sizeof(char) * (slice_size(&normal) + 1));
 
     int j = 0;
-    if (slice.step < 0) {
-        for(int i = slice.start; i > slice.end; i += slice.step) {
+    if (normal.step < 0) {
+        for(int i = normal.start; i > normal.stop; i += normal.step) {
             resultStr[j++] = str->stringValue[i];
         }
     }
     else {
-        for(int i = slice.start; i < slice.end; i += slice.step) {
+        for(int i = normal.start; i < normal.stop; i += normal.step) {
             resultStr[j++] = str->stringValue[i];
         }
     }

@@ -10,47 +10,10 @@
 # a[::z]      # Slice(null, null, z)
 # a[]         # SyntaxError
 
-# range(2, 5)
-# range(1, 4)
-# range(3, 3)
-# range(3, 6)
-# range(1, 4)
-# range(4, 6)
-# range(1, 6)
-# range(1, 6)
-# range(3, 6)
-# range(1, 4)
-# range(2, 5)
-# range(1, 6, 2)
-# range(2, 6, 2)
-# range(5, 0, -1)
-# range(5, 1, -1)
 
+print(slice(1, 10))
 
-
-rs = range(1,6)
-
-print(rs[1:4])
-print(rs[0:3])
-print(rs[2:2])
-print(rs[2:100])
-print(rs[:3])
-print(rs[3:])
-print(rs[:])
-print(rs[::])
-print(rs[-3:])
-print(rs[:-2])
-print(rs[-4:-1])
-print(rs[::2])
-print(rs[1:6:2])
-print(rs[::-1])
-print(rs[5:0:-1])
-
-
-
-
-
-
+# print(type(slice(1, 10)))
 
 # x = 1
 # type(x)

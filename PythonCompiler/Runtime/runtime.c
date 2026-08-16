@@ -9,10 +9,12 @@
 #include "extern.h"
 #include "function.h"
 #include "instance.h"
+#include "iterator.h"
 #include "list.h"
 #include "method.h"
 #include "range.h"
 #include "set.h"
+#include "slice.h"
 #include "strings.h"
 #include "super.h"
 #include "tuple.h"
@@ -118,20 +120,19 @@ void setItem(PyObject* container, PyObject* subscript, PyObject* value) {
     }
 }
 
-PyObject* getSlice(PyObject* container, PyObject* start, PyObject* end, PyObject* step)
-{
-    debugPrint("getSlice(container: %p, start: %p, end: %p, step: %p)\n", container, start, end, step);
+PyObject* getSlice(PyObject* container, PySlice* slice) {
+    debugPrint("getSlice(container: %p, slice: %p)\n", container, slice);
     switch (container->type) {
         case LIST:
-            return (PyObject*) list_slice((PyList*) container, start, end, step);
+            return (PyObject*) list_slice((PyList*) container, slice);
         case TUPLE:
-            return (PyObject*) tuple_slice((PyTuple*) container, start, end, step);
+            return (PyObject*) tuple_slice((PyTuple*) container, slice);
         case RANGE:
-            return (PyObject*) range_slice((Range*) container, start, end, step);
+            return (PyObject*) range_slice((Range*) container, slice);
         case STRING:
-            return str_slice(container, start, end, step);
+            return str_slice(container, slice);
         default:
-            printf("RUNTEIM ERROR: %d type does not support slicing!", container->type);
+            printf("RUNTIME ERROR: %d type does not support slicing!", container->type);
             panic();
     }
 }
@@ -315,6 +316,9 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             break;
         case RANGE:
             range_print((Range*) obj);
+            break;
+        case SLICE:
+            slice_print((PySlice*) obj);
             break;
         case CLASS:
             class_print((Class*) obj);

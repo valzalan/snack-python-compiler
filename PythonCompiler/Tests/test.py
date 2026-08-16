@@ -820,6 +820,9 @@ print(rs[1:6:2])
 print(rs[::-1])
 print(rs[5:0:-1])
 
+print("----- Slice builtin -----")
+print(slice(1, 10))
+
 print("------ locals, globals and nonlocals -------")
 def printGlobal():
     print(x)

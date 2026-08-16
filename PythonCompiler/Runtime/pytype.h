@@ -15,6 +15,7 @@ enum PyType {
     DICT,
     SET,
     RANGE,
+    SLICE,
 
     //TODO: This could actually be "type" type. print(type(MyClass) returns "type?
     CLASS,

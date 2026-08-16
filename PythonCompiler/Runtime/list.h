@@ -3,8 +3,8 @@
 
 #include "class.h"
 #include "iterable.h"
-#include "iterator.h"
 #include "object.h"
+#include "slice.h"
 
 typedef struct PyList
 {
@@ -18,7 +18,7 @@ Class* list_initClass();
 void list_append(PyList* list, PyObject* obj);
 PyObject* list_getItem(PyList* list, PyObject* index);
 void list_setItem(PyList* list, PyObject* index, PyObject* item);
-PyList* list_slice(PyList* list, PyObject* start, PyObject* end, PyObject* step);
+PyList* list_slice(PyList* list, PySlice* slice);
 bool list_contains(PyList* list, PyObject* obj);
 PyObject* list_next(Iterator* iterator);
 int list_getIndex(PyList* list, PyObject* obj);

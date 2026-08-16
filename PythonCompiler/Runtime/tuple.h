@@ -2,8 +2,9 @@
 #define TUPLE_H
 #include "iterable.h"
 #include "object.h"
+#include "slice.h"
 
-// NOTE: Currently an exact copy of PyList apart from Type
+//NOTE: Currently an exact copy of PyList apart from Type
 
 typedef struct PyTuple {
     Iterable base;
@@ -16,7 +17,7 @@ PyTuple* tuple_createFromArray(int size, PyObject** items);
 void tuple_append(PyTuple* tuple, PyObject* item);
 PyObject* tuple_getItem(PyTuple* tuple, PyObject* indexObj);
 PyObject* tuple_next(Iterator* iterator);
-PyTuple* tuple_slice(PyTuple* tuple, PyObject* start, PyObject* end, PyObject* step);
+PyTuple* tuple_slice(PyTuple* tuple, PySlice* slice);
 void tuple_print(PyTuple* tuple);
 
 #endif //TUPLE_H

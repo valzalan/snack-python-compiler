@@ -371,8 +371,9 @@ public static class AstExtensions
                 CollectNamesInto(subscript.Slice, result);
                 return;
             case Slice slice:
-                CollectNamesInto(slice.Lower, result);
-                CollectNamesInto(slice.Upper, result);
+                CollectNamesInto(slice.Start, result);
+                CollectNamesInto(slice.Stop, result);
+                CollectNamesInto(slice.Step, result);
                 return;
             //TODO:
             // case IfExp ifExp:

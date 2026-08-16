@@ -49,4 +49,6 @@ add_executable(Runtime main.c
         method.h
         strings.c
         strings.h
+        slice.c
+        slice.h
 )

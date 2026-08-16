@@ -32,7 +32,8 @@ PyList* testSlice(PyList* list, int start, int end, int step)
     PyObject* startObj = pyObject_create_int(start);
     PyObject* endObj = pyObject_create_int(end);
     PyObject* stepObj = pyObject_create_int(step);
-    return list_slice(list, startObj, endObj, stepObj);
+    PySlice* slice = slice_create(3, startObj, endObj, stepObj);
+    return list_slice(list, slice);
 }
 
 int main(void)
@@ -53,7 +54,8 @@ int main(void)
     // rs = range(1,6)
     // print(rs[1:4])
     Range* range = range_create(2, pyObject_create_int(1), pyObject_create_int(6));
-    Range* r1 = range_slice(range, pyObject_create_int(1), pyObject_create_int(4), noneObject);
+    PySlice* slice = slice_create(3, pyObject_create_int(1), pyObject_create_int(4), noneObject);
+    Range* r1 = range_slice(range, slice);
 
     // PyObject* n1 = pyObject_create_float(1.0);
     // PyObject* n2 = pyObject_create_float(1.2);

@@ -376,6 +376,8 @@ range(1, 6, 2)
 range(2, 6, 2)
 range(5, 0, -1)
 range(5, 1, -1)
+----- Slice builtin -----
+slice(1, 10, None)
 ------ locals, globals and nonlocals -------
 5
 8

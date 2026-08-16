@@ -2,8 +2,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "range.h"
+#include "iterator.h"
 #include "runtime.h"
-#include "util.h"
+#include "slice.h"
 
 Range* range_create(int argc, ...) {
     debugPrint("range_create(argc: %d)\n", argc);
@@ -49,20 +50,20 @@ PyObject* range_next(Iterator* iterator) {
     return NULL;
 }
 
-Range* range_slice(Range* range, PyObject* start, PyObject* end, PyObject* step) {
-    debugPrint("range_slice(range: %p, start: %p, end: %p, step: %p)\n", list, start, end, step);
+Range* range_slice(Range* range, PySlice* slice) {
+    debugPrint("range_slice(range: %p, slice: %p)\n", list, slice);
 
-    int size = sizeOfSlice_int(range->start, range->stop, range->step);
+    int size = slice_size_i(range->start, range->stop, range->step);
 
-    Slice slice;
-    normalizeSlice(&slice, size, start, end, step);
+    Slice normal;
+    slice_normalize(&normal, size, slice);
 
     Range* result = malloc(sizeof(Range));
     result->base.base.type = RANGE;
     result->base.next = range_next;
-    result->start = range->start + slice.start;
-    result->stop = range->start + slice.end;
-    result->step = slice.step;
+    result->start = range->start + normal.start;
+    result->stop = range->start + normal.stop;
+    result->step = normal.step;
 
     return result;
 }

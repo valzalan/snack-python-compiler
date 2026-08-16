@@ -97,6 +97,9 @@ public static class RuntimeFunctions
     // Functions
     public static ExternFunction CreateFunction = new("_function_create", 6);
     
+    // Slice
+    public static ExternFunction CreateSlice = new("_slice_create", 0, true);
+
     // Util
     public static ExternFunction AllocateArray = new("_allocate_ptr_array", 0, true);
 
@@ -124,5 +127,6 @@ public static class RuntimeFunctions
         {"dict", Dict},
         {"globals", Globals},
         {"super", CreateSuper},
+        {"slice", CreateSlice}
     };
 }

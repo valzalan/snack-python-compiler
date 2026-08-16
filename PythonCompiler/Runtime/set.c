@@ -4,6 +4,7 @@
 #include "set.h"
 #include "extern.h"
 #include "function.h"
+#include "iterator.h"
 #include "runtime.h"
 #include "util.h"
 

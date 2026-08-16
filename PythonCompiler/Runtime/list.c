@@ -3,9 +3,10 @@
 #include <stdlib.h>
 #include "list.h"
 #include "class.h"
-#include "extern.h"
 #include "function.h"
+#include "iterator.h"
 #include "runtime.h"
+#include "slice.h"
 #include "util.h"
 
 PyList* list_create(int size, ...) {
@@ -55,21 +56,21 @@ PyObject* list_getItem(PyList* list, PyObject* indexObj) {
     return list->head[index];
 }
 
-PyList* list_slice(PyList* list, PyObject* start, PyObject* end, PyObject* step) {
-    debugPrint("list_slice(list: %p, start: %p, end: %p, step: %p)\n", list, start, end, step);
+PyList* list_slice(PyList* list, PySlice* slice) {
+    debugPrint("list_slice(list: %p, slice: %p)\n", list, slice);
 
-    Slice slice;
-    normalizeSlice(&slice, list->size, start, end, step);
+    Slice normal;
+    slice_normalize(&normal, list->size, slice);
 
     PyList* result = list_create(0);
 
-    if (slice.step < 0) {
-        for(int i = slice.start; i > slice.end; i += slice.step) {
+    if (normal.step < 0) {
+        for(int i = normal.start; i > normal.stop; i += normal.step) {
             list_append(result, list->head[i]);
         }
     }
     else {
-        for(int i = slice.start; i < slice.end; i += slice.step) {
+        for(int i = normal.start; i < normal.stop; i += normal.step) {
             list_append(result, list->head[i]);
         }
     }

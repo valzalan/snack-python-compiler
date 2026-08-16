@@ -4,7 +4,10 @@
 #include "runtime.h"
 #include "tuple.h"
 #include "iterator.h"
+#include "slice.h"
 #include "util.h"
+
+//TODO: Can we just reuse the PyList functions here? PyTuple IS just a regular PyList! Think about it sometime.
 
 PyTuple* tuple_create(int size, ...) {
     PyTuple* tuple = malloc(sizeof(PyTuple));
@@ -53,21 +56,21 @@ PyObject* tuple_next(Iterator* iterator) {
     return NULL;
 }
 
-PyTuple* tuple_slice(PyTuple* tuple, PyObject* start, PyObject* end, PyObject* step) {
-    debugPrint("tuple_slice(tuple: %p, start: %p, end: %p, step: %p)\n", list, start, end, step);
+PyTuple* tuple_slice(PyTuple* tuple, PySlice* slice) {
+    debugPrint("tuple_slice(tuple: %p, slice: %p)\n", list, slice);
 
-    Slice slice;
-    normalizeSlice(&slice, tuple->size, start, end, step);
+    Slice normal;
+    slice_normalize(&normal, tuple->size, slice);
 
     PyTuple* result = tuple_create(0);
 
-    if (slice.step < 0) {
-        for(int i = slice.start; i > slice.end; i += slice.step) {
+    if (normal.step < 0) {
+        for(int i = normal.start; i > normal.stop; i += normal.step) {
             tuple_append(result, tuple->head[i]);
         }
     }
     else {
-        for(int i = slice.start; i < slice.end; i += slice.step) {
+        for(int i = normal.start; i < normal.stop; i += normal.step) {
             tuple_append(result, tuple->head[i]);
         }
     }

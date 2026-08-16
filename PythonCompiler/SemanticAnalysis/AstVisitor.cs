@@ -262,9 +262,9 @@ public abstract class AstVisitor
 
     public virtual void VisitSlice(Slice slice)
     {
-        //TODO: Can Lower and Upper be null?
-        VisitNode(slice.Lower);
-        VisitNode(slice.Upper);
+        VisitNode(slice.Start);
+        VisitNode(slice.Stop);
+        VisitNode(slice.Step);
     }
 
     public virtual void VisitCall(Call call)

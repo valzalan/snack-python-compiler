@@ -1,0 +1,26 @@
+#ifndef SLICE_H
+#define SLICE_H
+#include "object.h"
+
+//NOTE: This version is guaranteed to have actual values
+typedef struct Slice {
+    int start;
+    int stop;
+    int step;
+} Slice;
+
+// NOTE: This version is needed for the nullability ("None"-ability)
+typedef struct PySlice {
+    PyObject base;
+    PyObject* start;
+    PyObject* stop;
+    PyObject* step;
+} PySlice;
+
+PySlice* slice_create(int argc, ...);
+void slice_normalize(Slice* result, int size, PySlice* slice);
+int slice_size_i(int start, int end, int step);
+int slice_size(Slice* slice);
+void slice_print(PySlice* slice);
+
+#endif //SLICE_H
