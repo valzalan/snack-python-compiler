@@ -25,24 +25,12 @@ PyObject* pyObject_create_float(double value) {
     return result;
 }
 
-// PyObject* pyObject_create_bool(bool value) {
-//     return value ? trueObject : falseObject;
-// }
-
+//TODO: Remove:
 PyObject* pyObject_create_string(char* value) {
     debugPrint("pyObject_create_string(value: %p)\n", value);
     PyObject* result = malloc(sizeof(PyObject));
     result->type = STRING;
     result->stringValue = value;
-    debugPrint("result: %p\n", result);
-    return result;
-}
-
-PyObject* pyObject_create_ptr(void* value) {
-    debugPrint("pyObject_create_ptr(value: %p)\n", value);
-    PyObject* result = malloc(sizeof(PyObject));
-    result->type = FUNCTION;
-    result->ptrValue = value;
     debugPrint("result: %p\n", result);
     return result;
 }

@@ -16,9 +16,7 @@ public static class RuntimeFunctions
     // Value boxing
     public static ExternFunction BoxInt = new("_pyObject_create_int", 1);
     public static ExternFunction BoxFloat = new("_pyObject_create_float", 1);
-    public static ExternFunction BoxBool = new("_pyObject_create_bool", 1);
     public static ExternFunction BoxString = new("_pyObject_create_string", 1);
-    public static ExternFunction BoxPtr = new("_pyObject_create_ptr", 1);
     public static ExternFunction Unbox = new("_unbox", 1);
 
     // PyObject

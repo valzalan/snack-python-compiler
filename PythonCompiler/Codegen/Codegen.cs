@@ -355,12 +355,8 @@ public class CodeGenerator
                 {
                     Emit(new Mov(Registers.RDI, ir.Operand1));
                 }
+                //TODO: Call create string
                 Emit(new Call(RuntimeFunctions.BoxString));
-                Emit(new Mov(ir.Result, Registers.RAX));
-                break;
-            case PyType.Function:
-                Emit(new Mov(Registers.RDI, ir.Operand1));
-                Emit(new Call(RuntimeFunctions.BoxPtr));
                 Emit(new Mov(ir.Result, Registers.RAX));
                 break;
             default:
@@ -906,6 +902,7 @@ public class CodeGenerator
                 {
                     Emit(new Mov(Registers.RDI, store.Operand1));
                 }
+                //TODO: Call create string
                 Emit(new Call(RuntimeFunctions.BoxString));
                 Emit(new Mov(slot, Registers.RAX));
                 break;

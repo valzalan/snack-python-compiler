@@ -10,13 +10,11 @@
 // Yeah PyObject should be the "Instance" struct we have currently? eeh nah
 typedef struct PyObject {
     enum PyType type;
-    // The union means all these fields share the same bytes of memory!
     union {
         int intValue;
         double floatValue;
         bool boolValue;
         char* stringValue;
-        void* ptrValue;
         uint64_t rawBits; // Overlay to read the raw bits
     };
 } PyObject;
@@ -25,7 +23,6 @@ PyObject* pyObject_create_int(int value);
 PyObject* pyObject_create_float(double value);
 PyObject* pyObject_create_bool(bool value);
 PyObject* pyObject_create_string(char* value);
-PyObject* pyObject_create_ptr(void* value);
 
 PyObject* pyObject_add(PyObject* a, PyObject* b);
 PyObject* pyObject_sub(PyObject* a, PyObject* b);
