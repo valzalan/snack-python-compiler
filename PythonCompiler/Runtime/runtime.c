@@ -105,7 +105,7 @@ PyObject* getItem(PyObject* container, PyObject* subscript) {
         case TUPLE:
             return tuple_getItem((PyTuple*) container, subscript);
         case STRING:
-            return (PyObject*) str_charAt((PyString*) container, subscript);
+            return (PyObject*) str_charAt_obj((PyString*) container, subscript);
         default:
             printf("RUNTIME ERROR: %d type does not support subscripting!\n", container->type);
             panic();

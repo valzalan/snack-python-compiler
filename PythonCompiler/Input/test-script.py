@@ -1,10 +1,6 @@
-# s = {"🎈", "🎉"}
-# print("🎈" in s)
-x = {"🎈", "🎉"}
-print(type(x))
 
-# for i in "asd":
-#     print(i)
+for i in "asd":
+    print(i)
 
 # Parser test cases for slicings:
 # a[x]        # index          -> not a Slice

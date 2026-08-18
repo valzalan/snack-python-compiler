@@ -3,6 +3,7 @@
 #include <string.h>
 #include "strings.h"
 #include "extern.h"
+#include "iterator.h"
 #include "object.h"
 #include "runtime.h"
 #include "slice.h"
@@ -13,7 +14,7 @@ PyString* str_create_len(char* data, int byteLength) {
 
     PyString* str = malloc(sizeof(PyString));
     str->base.base.type = STRING;
-    str->base.next = NULL;
+    str->base.next = str_next;
     str->byteLength = byteLength;
     str->codePointLength = utf8_count(data, byteLength);
     str->data = data;
@@ -60,9 +61,8 @@ PyString* str_multiply(PyString* str, int n) {
     return str_create_len(result, byteLength);
 }
 
-PyString* str_charAt(PyString* str, PyObject* indexObj) {
-    debugPrint("str_charAt(str: %p, indexObj: %p)\n", str, indexObj);
-    int index = convertToIndex(indexObj, str->codePointLength, false);
+PyString* str_charAt(PyString* str, int index) {
+    debugPrint("str_charAt(str: %p, index: %d)\n", str, index);
 
     // Walk to the byte offset where the index-th code point starts.
     int offset = 0;
@@ -77,6 +77,12 @@ PyString* str_charAt(PyString* str, PyObject* indexObj) {
     charStr[width] = '\0';
 
     return str_create_len(charStr, width);
+}
+
+PyString* str_charAt_obj(PyString* str, PyObject* indexObj) {
+    debugPrint("str_charAt_obj(str: %p, indexObj: %p)\n", str, indexObj);
+    int index = convertToIndex(indexObj, str->codePointLength, false);
+    return str_charAt(str, index);
 }
 
 PyString* str_slice(PyString* str, PySlice* slice) {
@@ -116,6 +122,17 @@ PyString* str_slice(PyString* str, PySlice* slice) {
     memcpy(result, buffer, byteLength);
     result[byteLength] = '\0';
     return str_create_len(result, byteLength);
+}
+
+PyObject* str_next(Iterator* iterator) {
+    debugPrint("str_next(iterator: %p)\n", iterator);
+    PyString* str = (PyString*) iterator->iterable;
+
+    if (iterator->location < str->codePointLength) {
+        return (PyObject*) str_charAt(str, iterator->location++);
+    }
+
+    return NULL;
 }
 
 void str_print(PyString* str, bool quote) {

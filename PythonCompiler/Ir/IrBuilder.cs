@@ -530,7 +530,7 @@ public class IrBuilder
         var name = (forNode.Target as Name).Id;
         var loopVar = Scope.GetSymbol(name);
 
-        var iterable = LoadNode(forNode.Iter);
+        var iterable = LoadNode(forNode.Iter, null, true);
         var iterator = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.IteratorCreate, [iterable], iterator));
 
