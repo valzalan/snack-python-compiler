@@ -37,11 +37,13 @@ void class_setAttribute(Class* cls, PyObject* attr, PyObject* value) {
 }
 
 //TODO: Can attr be char* here?
-PyObject* class_getAttribute(Class* cls, PyObject* attr) {
+PyObject* class_getAttribute(Class* cls, PyString* attr) {
     debugPrint("class_getAttribute(cls: %p, attr: %p)\n", cls, attr);
     PyObject* result = class_getAttributeOrNull(cls, attr);
     if (result != NULL) return result;
-    printf("RUNTIME ERROR: Attribute \"%s\" not found on class.\n", attr->stringValue);
+    printf("RUNTIME ERROR: Attribute ");
+    str_print(attr, true);
+    printf("not found on class.\n");
     panic();
 }
 

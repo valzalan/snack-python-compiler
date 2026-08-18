@@ -229,7 +229,9 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
         else if (bound[index + 1] != 0)
         {
             //(https://docs.python.org/3/reference/expressions.html#calls:~:text=If%20the%20slot%20is%20already%20filled%2C%20a%20TypeError%20exception%20is%20raised.)
-            printf("TypeError: <TODO: name> got multiple values for argument '%s'\n", func->fixedParameters->head[index]->stringValue);
+            printf("TypeError: <TODO: name> got multiple values for argument ");
+            str_print((PyString*) func->fixedParameters->head[index], true);
+            printf("\n");
             panic();
         }
         else

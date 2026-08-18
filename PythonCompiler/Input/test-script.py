@@ -1,5 +1,5 @@
 s = "ab"
-print(s * -1)
+print(s * -1 == "")
 
 
 # for i in "asd":

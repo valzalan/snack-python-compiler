@@ -14,7 +14,6 @@ typedef struct PyObject {
         int intValue;
         double floatValue;
         bool boolValue;
-        char* stringValue;
         uint64_t rawBits; // Overlay to read the raw bits
     };
 } PyObject;

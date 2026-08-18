@@ -4,6 +4,7 @@
 #include "extern.h"
 #include "method.h"
 #include "runtime.h"
+#include "strings.h"
 
 Super* super_create(Class* startClass, Instance* self) {
     debugPrint("super_create(startClass: %p, self: %p)\n", startClass, self);
@@ -14,7 +15,7 @@ Super* super_create(Class* startClass, Instance* self) {
     return super;
 }
 
-PyObject* super_getAttribute(Super* super, PyObject* attr) {
+PyObject* super_getAttribute(Super* super, PyString* attr) {
     debugPrint("super_getAttribute(super: %p, attr: %p)\n", super, attr);
     PyTuple* mro = super->self->class->mro;
     int i = 0;
@@ -30,6 +31,8 @@ PyObject* super_getAttribute(Super* super, PyObject* attr) {
         }
     }
 
-    printf("RUNTIME ERROR: super object has no attribute \"%s\".\n", attr->stringValue);
+    printf("RUNTIME ERROR: super object has no attribute ");
+    str_print(attr, false);
+    printf(".\n");
     panic();
 }

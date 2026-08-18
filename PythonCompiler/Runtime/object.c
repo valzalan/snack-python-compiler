@@ -268,7 +268,9 @@ bool pyObject_eq(PyObject* a, PyObject* b) {
         case BOOL:
             return a->boolValue == b->boolValue;
         case STRING:
-            return strcmp(a->stringValue, b->stringValue) == 0;
+            PyString* strA = (PyString*) a;
+            PyString* strB = (PyString*) b;
+            return strcmp(strA->data, strB->data) == 0;
         default:
             printf("RUNTIME ERROR: Not yet implemented!\n");
             panic();
