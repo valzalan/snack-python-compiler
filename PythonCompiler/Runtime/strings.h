@@ -1,11 +1,22 @@
 #ifndef STRINGS_H
 #define STRINGS_H
+#include "iterable.h"
 #include "object.h"
 #include "slice.h"
 
-PyObject* str_concat(PyObject* a, PyObject* b);
-PyObject* str_multiply(PyObject* a, int n);
-PyObject* str_charAt(PyObject* strObj, PyObject* indexObj);
-PyObject* str_slice(PyObject* str, PySlice* slice);
+typedef struct PyString {
+    Iterable base;
+    int byteLength;
+    int codePointLength;
+    char* data;
+} PyString;
+
+PyString* str_create_len(char* data, int byteLength);
+PyString* str_create(char* data);
+PyString* str_concat(PyObject* a, PyObject* b);
+PyString* str_multiply(PyString* a, int n);
+PyString* str_charAt(PyString* str, PyObject* indexObj);
+PyString* str_slice(PyString* str, PySlice* slice);
+void str_print(PyString* str, bool quote);
 
 #endif //STRINGS_H

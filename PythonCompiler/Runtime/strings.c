@@ -8,56 +8,78 @@
 #include "slice.h"
 #include "util.h"
 
-PyObject* str_concat(PyObject* a, PyObject* b) {
+PyString* str_create_len(char* data, int byteLength) {
+    PyString* str = malloc(sizeof(PyString));
+    str->base.base.type = STRING;
+    str->base.next = NULL;
+    str->byteLength = byteLength;
+    str->codePointLength = utf8_count(data, byteLength);
+    str->data = data;
+    return str;
+}
+
+PyString* str_create(char* data) {
+    return str_create_len(data, strlen(data));
+}
+
+PyString* str_concat(PyObject* a, PyObject* b) {
     if (a->type != STRING || b->type != STRING) {
         printf("RUNTIME ERROR: String concatenation requires both types to be strings!");
         panic();
     }
-    PyObject* result = malloc(sizeof(PyObject));
-    result->type = STRING;
-    result->stringValue = malloc(strlen(a->stringValue) + strlen(b->stringValue) + 1);
-    strcpy(result->stringValue, a->stringValue);
-    strcat(result->stringValue, b->stringValue);
+    PyString* result = malloc(sizeof(PyObject));
+    // result->type = STRING;
+    // result->stringValue = malloc(strlen(a->stringValue) + strlen(b->stringValue) + 1);
+    // strcpy(result->stringValue, a->stringValue);
+    // strcat(result->stringValue, b->stringValue);
     return result;
 }
 
-PyObject* str_multiply(PyObject* a, int n) {
-    PyObject* result = malloc(sizeof(PyObject));
-    result->type = STRING;
-    result->stringValue = malloc(strlen(a->stringValue) * n + 1);
-    for (int i = 0; i < n; i++) {
-        strcat(result->stringValue, a->stringValue);
-    }
+PyString* str_multiply(PyString* a, int n) {
+    PyString* result = malloc(sizeof(PyString));
+    // result->type = STRING;
+    // result->stringValue = malloc(strlen(a->stringValue) * n + 1);
+    // for (int i = 0; i < n; i++) {
+        // strcat(result->stringValue, a->stringValue);
+    // }
     return result;
 }
 
-PyObject* str_charAt(PyObject* strObj, PyObject* indexObj) {
-    int index = convertToIndex(indexObj, strlen(strObj->stringValue), false);
-    char* charStr = malloc(sizeof(char) * 2);
-    charStr[0] = strObj->stringValue[index];
-    charStr[1] = '\0';
-    return pyObject_create_string(charStr);
+PyString* str_charAt(PyString* str, PyObject* indexObj) {
+    int index = convertToIndex(indexObj, str->codePointLength, false);
+    //TODO: Safer to just allocate 4. How could we do it properly?
+    char* charStr = malloc(sizeof(char) * 4);
+
+    //TODO: How do we copy the appropriate bytes?
+    return str_create_len(charStr, 4);
 }
 
-PyObject* str_slice(PyObject* str, PySlice* slice) {
+//TODO: Check with claude
+PyString* str_slice(PyString* str, PySlice* slice) {
     debugPrint("str_slice(str: %p, slice: %p)\n", str, slice);
 
     Slice normal;
-    slice_normalize(&normal, strlen(str->stringValue), slice);
-    char* resultStr = malloc(sizeof(char) * (slice_size(&normal) + 1));
+    slice_normalize(&normal, str->codePointLength, slice);
+    int resultLength = slice_size(&normal);
+    char* resultStr = malloc(sizeof(char) * resultLength);
 
     int j = 0;
     if (normal.step < 0) {
         for(int i = normal.start; i > normal.stop; i += normal.step) {
-            resultStr[j++] = str->stringValue[i];
+            resultStr[j++] = str->data[i];
         }
     }
     else {
         for(int i = normal.start; i < normal.stop; i += normal.step) {
-            resultStr[j++] = str->stringValue[i];
+            resultStr[j++] = str->data[i];
         }
     }
 
-    resultStr[j] = '\0';
-    return pyObject_create_string(resultStr);
+    return str_create_len(resultStr, resultLength);
+}
+
+void str_print(PyString* str, bool quote) {
+    if (quote) putchar('\'');
+    fwrite(str->data, 1, str->byteLength, stdout);
+    if (quote) putchar('\'');
 }

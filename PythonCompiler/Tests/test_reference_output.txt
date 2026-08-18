@@ -9,6 +9,34 @@ hi
 True
 False
 10
+----- Strings -----
+unicode characters:
+öüóőúáűéí语言处理😊🎈🎉🎊
+len: bytes vs code points:
+4
+3
+2
+2
+indexing:
+é
+é
+😀
+λ
+slicing:
+af
+βγ
+😀🎈
+δγβα
+éfac
+🎉🎈😀
+concat, multiply:
+5
+ééé
+3
+equality, hashing:
+True
+True
+True
 ----- Assignments -----
 5
 7

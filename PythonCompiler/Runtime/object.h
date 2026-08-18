@@ -22,7 +22,6 @@ typedef struct PyObject {
 PyObject* pyObject_create_int(int value);
 PyObject* pyObject_create_float(double value);
 PyObject* pyObject_create_bool(bool value);
-PyObject* pyObject_create_string(char* value);
 
 PyObject* pyObject_add(PyObject* a, PyObject* b);
 PyObject* pyObject_sub(PyObject* a, PyObject* b);

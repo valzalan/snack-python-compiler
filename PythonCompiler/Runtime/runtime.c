@@ -47,14 +47,10 @@ void startRuntime() {
     noneObject->type = NONE;
     debugPrint("noneObject: %p\n", noneObject);
 
-    trueObject = calloc(1, sizeof(PyObject));
-    trueObject->type = BOOL;
-    trueObject->boolValue = true;
+    trueObject = pyObject_create_bool(true);
     debugPrint("trueObject: %p\n", trueObject);
 
-    falseObject = calloc(1, sizeof(PyObject));
-    falseObject->type = BOOL;
-    falseObject->boolValue = false;
+    falseObject = pyObject_create_bool(false);
     debugPrint("falseObject: %p\n", falseObject);
 
     globals = dict_create(0);
@@ -77,14 +73,14 @@ uint64_t unbox(PyObject* obj) {
 //TODO: Use ids instead of strings?
 //TODO: Use an explicit int dict instead of PyDict?
 void setGlobal(char* name, PyObject* obj) {
-    PyObject* nameObj = pyObject_create_string(name);
+    PyObject* nameObj = str_create(name);
     dict_setItem(globals, nameObj, obj);
 }
 
 //TODO: Use ids instead of strings?
 //TODO: Use an explicit int dict instead of PyDict?
 PyObject* getGlobal(char* name) {
-    PyObject* nameObj = pyObject_create_string(name);
+    PyObject* nameObj = str_create(name);
     PyObject* global = dict_getItem(globals, nameObj, false);
     if (global == NULL) {
         printf("NameError: name '%s' is not defined\n", name);
@@ -272,7 +268,7 @@ PyObject* instantiate(Class* cls, int argc, PyObject** args, PyDict* kwargs) {
     Instance* inst = instance_create(cls);
     //TODO: Use string key only dict for attributes?
     // Yes, but ALSO, just store the init func ptr on class struct and check that?
-    PyObject* init = class_getAttributeOrNull(cls, pyObject_create_string("__init__"));
+    PyObject* init = class_getAttributeOrNull(cls, str_create("__init__"));
     if (init) callBound((Function*) init, (PyObject*) inst, argc, args, kwargs);
     return (PyObject*) inst;
 }
@@ -311,7 +307,7 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             printf("%s", obj->boolValue ? "True" : "False");
             break;
         case STRING:
-            printf(quoteStrings ? "'%s'" : "%s", obj->stringValue);
+            str_print((PyString*) obj, quoteStrings);
             break;
         case LIST:
             list_print((PyList*) obj);

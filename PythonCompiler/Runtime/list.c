@@ -7,6 +7,7 @@
 #include "iterator.h"
 #include "runtime.h"
 #include "slice.h"
+#include "strings.h"
 #include "util.h"
 
 PyList* list_create(int size, ...) {
@@ -31,7 +32,7 @@ Class* list_initClass() {
     //TODO: Actual bases of list?
     Class* cls = class_create("list", 0);
 
-    PyObject* appendName = pyObject_create_string("append");
+    PyString* appendName = str_create("append");
     PyObject* appendFunc = (PyObject*) function_create_native(list_append);
     class_setAttribute(cls, appendName, appendFunc);
 

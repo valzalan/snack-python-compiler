@@ -25,13 +25,10 @@ PyObject* pyObject_create_float(double value) {
     return result;
 }
 
-//TODO: Remove:
-PyObject* pyObject_create_string(char* value) {
-    debugPrint("pyObject_create_string(value: %p)\n", value);
-    PyObject* result = malloc(sizeof(PyObject));
-    result->type = STRING;
-    result->stringValue = value;
-    debugPrint("result: %p\n", result);
+PyObject* pyObject_create_bool(bool value) {
+    PyObject* result = calloc(1, sizeof(PyObject));
+    result->type = BOOL;
+    result->boolValue = value;
     return result;
 }
 
@@ -385,7 +382,8 @@ PyObject* pyObject_copy(PyObject* obj) {
 uint64_t pyObject_hash(PyObject* obj) {
     switch (obj->type) {
         case STRING:
-            return hash_string(obj->stringValue);
+            PyString* str = (PyString*) obj;
+            return hash_string(str->data, str->byteLength);
         case INT:
             return hash_numeric(obj->intValue);
         case FLOAT:

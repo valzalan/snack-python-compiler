@@ -1,4 +1,9 @@
 
+print("öüóőúáűéí语言处理😊🎈🎉🎊")
+
+# for i in "asd":
+#     print(i)
+
 # Parser test cases for slicings:
 # a[x]        # index          -> not a Slice
 # a[x:y]      # Slice(x, y, null)

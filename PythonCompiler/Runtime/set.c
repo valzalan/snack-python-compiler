@@ -6,6 +6,7 @@
 #include "function.h"
 #include "iterator.h"
 #include "runtime.h"
+#include "strings.h"
 #include "util.h"
 
 PySet* set_create(int argc, ...) {
@@ -32,11 +33,11 @@ Class* set_initClass() {
     //TODO: Actual bases of set?
     Class* cls = class_create("set", 0);
 
-    PyObject* addName = pyObject_create_string("add");
+    PyObject* addName = str_create("add");
     PyObject* addFunc = (PyObject*) function_create_native(set_add);
     class_setAttribute(cls, addName, addFunc);
 
-    PyObject* removeName = pyObject_create_string("remove");
+    PyObject* removeName = str_create("remove");
     PyObject* removeFunc = (PyObject*) function_create_native(set_remove);
     class_setAttribute(cls, removeName, removeFunc);
 

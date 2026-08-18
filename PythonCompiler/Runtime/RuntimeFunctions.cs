@@ -16,7 +16,6 @@ public static class RuntimeFunctions
     // Value boxing
     public static ExternFunction BoxInt = new("_pyObject_create_int", 1);
     public static ExternFunction BoxFloat = new("_pyObject_create_float", 1);
-    public static ExternFunction BoxString = new("_pyObject_create_string", 1);
     public static ExternFunction Unbox = new("_unbox", 1);
 
     // PyObject
@@ -98,6 +97,9 @@ public static class RuntimeFunctions
     // Slice
     public static ExternFunction CreateSlice = new("_slice_create", 0, true);
 
+    // Strings
+    public static ExternFunction CreateString = new("_str_create", 1);
+    
     // Util
     public static ExternFunction AllocateArray = new("_allocate_ptr_array", 0, true);
 

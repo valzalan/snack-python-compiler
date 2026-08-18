@@ -6,6 +6,7 @@
 #include "extern.h"
 #include "instance.h"
 #include "runtime.h"
+#include "strings.h"
 
 Class* class_create(char* name, int baseCount, ...) {
     debugPrint("class_create(name: %p, baseCount: %d)\n", name, baseCount);
@@ -21,10 +22,10 @@ Class* class_create(char* name, int baseCount, ...) {
         tuple_append(class->bases, va_arg(baseArgs, PyObject*));
     }
     va_end(baseArgs);
-    class_setAttribute(class, pyObject_create_string("__bases__"), (PyObject*) class->bases);
+    class_setAttribute(class, str_create("__bases__"), (PyObject*) class->bases);
 
     class->mro = class_computeMro(class);
-    class_setAttribute(class, pyObject_create_string("__mro__"), (PyObject*) class->mro);
+    class_setAttribute(class, str_create("__mro__"), (PyObject*) class->mro);
 
     debugPrint("class: %p\n", class);
     return class;
