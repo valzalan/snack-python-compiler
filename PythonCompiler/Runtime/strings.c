@@ -9,6 +9,8 @@
 #include "util.h"
 
 PyString* str_create_len(char* data, int byteLength) {
+    debugPrint("str_create_len(data: %p, byteLength: %d)\n", data, byteLength);
+
     PyString* str = malloc(sizeof(PyString));
     str->base.base.type = STRING;
     str->base.next = NULL;
@@ -19,33 +21,47 @@ PyString* str_create_len(char* data, int byteLength) {
 }
 
 PyString* str_create(char* data) {
+    debugPrint("str_create(data: %p)\n", data);
     return str_create_len(data, strlen(data));
 }
 
 PyString* str_concat(PyObject* a, PyObject* b) {
+    debugPrint("str_concat(a: %p, b: %p)\n", a, b);
+
     if (a->type != STRING || b->type != STRING) {
-        printf("RUNTIME ERROR: String concatenation requires both types to be strings!");
+        printf("RUNTIME ERROR: String concatenation requires both types to be strings!\n");
         panic();
     }
-    PyString* result = malloc(sizeof(PyObject));
-    // result->type = STRING;
-    // result->stringValue = malloc(strlen(a->stringValue) + strlen(b->stringValue) + 1);
-    // strcpy(result->stringValue, a->stringValue);
-    // strcat(result->stringValue, b->stringValue);
-    return result;
+
+    PyString* strA = (PyString*) a;
+    PyString* strB = (PyString*) b;
+
+    int byteLength = strA->byteLength + strB->byteLength;
+    char* result = malloc(sizeof(char) * (byteLength + 1));
+    memcpy(result, strA->data, strA->byteLength);
+    memcpy(result + strA->byteLength, strB->data, strB->byteLength);
+    result[byteLength] = '\0';
+
+    return str_create_len(result, byteLength);
 }
 
-PyString* str_multiply(PyString* a, int n) {
-    PyString* result = malloc(sizeof(PyString));
-    // result->type = STRING;
-    // result->stringValue = malloc(strlen(a->stringValue) * n + 1);
-    // for (int i = 0; i < n; i++) {
-        // strcat(result->stringValue, a->stringValue);
-    // }
-    return result;
+PyString* str_multiply(PyString* str, int n) {
+    debugPrint("str_multiply(str: %p, n: %d)\n", str, n);
+
+    if (n < 0) n = 0;
+    int byteLength = str->byteLength * n;
+
+    char* result = malloc(sizeof(char) * (byteLength + 1));
+    for (int i = 0; i < n; i++) {
+        memcpy(result + i * str->byteLength, str->data, str->byteLength);
+    }
+    result[byteLength] = '\0';
+
+    return str_create_len(result, byteLength);
 }
 
 PyString* str_charAt(PyString* str, PyObject* indexObj) {
+    debugPrint("str_charAt(str: %p, indexObj: %p)\n", str, indexObj);
     int index = convertToIndex(indexObj, str->codePointLength, false);
 
     // Walk to the byte offset where the index-th code point starts.

@@ -32,11 +32,25 @@ print("😀🎈🎉"[0:2])
 print("αβγδ"[::-1])
 print("café"[::-1])
 print("😀🎈🎉"[::-1])
+s = "stringy"
+print(s[1])
+print(s[1:4])
+print(s[0:3])
+print(s[2:2])
+print(s[2:100])
 
 print("concat, multiply:")
-print(len("café" + "😀"))
-print("é" * 3)
-print(len("é" * 3))
+str1 = "café"
+str2 = "😀"
+print(len(str1 + str2))
+str1 = "asd"
+str2 = "fgh"
+print(str1 + str2)
+str = "é"
+print(str * 3)
+print(len(str * 3))
+s = "ab"
+print(s * -1 == "")
 
 print("equality, hashing:")
 print("café" == "café")
@@ -825,15 +839,6 @@ print("----- Dict comprehensions -----")
 
 print({x: x * x for x in range(5)})
 print({x: x * x for x in range(10) if x % 2 == 0})
-
-print("----- Strings -----")
-print("string slicing:")
-s = "stringy"
-print(s[1])
-print(s[1:4])
-print(s[0:3])
-print(s[2:2])
-print(s[2:100])
 
 print("----- Range slicing -----")
 rs = range(1,6)

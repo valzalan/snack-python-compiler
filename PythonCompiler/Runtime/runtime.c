@@ -107,7 +107,7 @@ PyObject* getItem(PyObject* container, PyObject* subscript) {
         case STRING:
             return (PyObject*) str_charAt((PyString*) container, subscript);
         default:
-            printf("RUNTIME ERROR: %d type does not support subscripting!", container->type);
+            printf("RUNTIME ERROR: %d type does not support subscripting!\n", container->type);
             panic();
     }
 }
@@ -122,7 +122,7 @@ void setItem(PyObject* container, PyObject* subscript, PyObject* value) {
             dict_setItem((PyDict*) container, subscript, value);
             break;
         default:
-            printf("RUNTIME ERROR: %d type does not support subscripting!", container->type);
+            printf("RUNTIME ERROR: %d type does not support subscripting!\n", container->type);
             panic();
     }
 }
@@ -139,7 +139,7 @@ PyObject* getSlice(PyObject* container, PySlice* slice) {
         case STRING:
             return str_slice(container, slice);
         default:
-            printf("RUNTIME ERROR: %d type does not support slicing!", container->type);
+            printf("RUNTIME ERROR: %d type does not support slicing!\n", container->type);
             panic();
     }
 }
@@ -365,7 +365,7 @@ PyObject* len(PyObject* obj) {
         case STRING:
             return pyObject_create_int(((PyString*)obj)->codePointLength);
         default:
-            printf("RUNTIME ERROR: len is not defined for type %d", obj->type);
+            printf("RUNTIME ERROR: len is not defined for type %d\n", obj->type);
             panic();
     }
 }

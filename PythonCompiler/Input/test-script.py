@@ -1,17 +1,6 @@
+s = "ab"
+print(s * -1)
 
-# af
-# βγ
-# 😀🎈
-# δγβα
-# éfac
-# 🎉🎈😀
-
-print("café"[1:3])
-print("αβγδ"[1:3])
-print("😀🎈🎉"[0:2])
-print("αβγδ"[::-1])
-print("café"[::-1])
-print("😀🎈🎉"[::-1])
 
 # for i in "asd":
 #     print(i)
