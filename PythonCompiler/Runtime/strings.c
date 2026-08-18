@@ -47,14 +47,22 @@ PyString* str_multiply(PyString* a, int n) {
 
 PyString* str_charAt(PyString* str, PyObject* indexObj) {
     int index = convertToIndex(indexObj, str->codePointLength, false);
-    //TODO: Safer to just allocate 4. How could we do it properly?
-    char* charStr = malloc(sizeof(char) * 4);
 
-    //TODO: How do we copy the appropriate bytes?
-    return str_create_len(charStr, 4);
+    // Walk to the byte offset where the index-th code point starts.
+    int offset = 0;
+    for (int i = 0; i < index; i++) {
+        offset += utf8_width(str->data[offset]);
+    }
+
+    int width = utf8_width(str->data[offset]);
+
+    char* charStr = malloc(width + 1);
+    memcpy(charStr, str->data + offset, width);
+    charStr[width] = '\0';
+
+    return str_create_len(charStr, width);
 }
 
-//TODO: Check with claude
 PyString* str_slice(PyString* str, PySlice* slice) {
     debugPrint("str_slice(str: %p, slice: %p)\n", str, slice);
 
