@@ -6,6 +6,8 @@
 #include "iterator.h"
 #include "runtime.h"
 
+//TODO: There is a problem with hash collisions here. check later:
+
 PyDict* dict_create(int argc, ...) {
     debugPrint("dict_create(argc: %d)\n", argc);
     PyDict* dict = calloc(1, sizeof(PyDict));
@@ -73,6 +75,11 @@ void dict_setItem(PyDict* dict, PyObject* key, PyObject* value) {
         dict->values = realloc(dict->values, dict->size * sizeof(PyObject*));
         dict->values[index] = value;
     }
+}
+
+bool dict_containsKey(PyDict* dict, PyObject* key) {
+    debugPrint("dict_containsKey(dict: %p, key: %p)\n", dict, key);
+    return dict_getKeyIndex(dict, key) != -1;
 }
 
 //TODO: Maybe these would be faster if we built the string into a buffer and then just call printf once. But then we need a dynamic buffer with realloc. Ehh

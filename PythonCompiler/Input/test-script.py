@@ -1,5 +1,5 @@
-s = "ab"
-print(s * -1 == "")
+d = {"café": 1}
+print("cafe" in d)
 
 
 # for i in "asd":
