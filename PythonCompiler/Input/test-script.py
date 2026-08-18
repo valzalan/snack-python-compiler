@@ -1,5 +1,5 @@
 
-print("öüóőúáűéí语言处理😊🎈🎉🎊")
+print(len("café"))
 
 # for i in "asd":
 #     print(i)

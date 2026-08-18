@@ -10,6 +10,7 @@ print(0.001)
 print(True)
 print(False)
 print(3 + 2 * 4 - 1)
+
 print("----- Strings -----")
 print("unicode characters:")
 print("öüóőúáűéí语言处理😊🎈🎉🎊")

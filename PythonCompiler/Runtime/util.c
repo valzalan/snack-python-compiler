@@ -70,20 +70,3 @@ void** allocate_ptr_array(int count, ...) {
     va_end(args);
     return arr;
 }
-
-int utf8_width(char lead) {
-    if (lead < 0x80) return 1;
-    if (lead < 0xE0) return 2;
-    if (lead < 0xF0) return 3;
-    return 4;
-}
-
-int utf8_count(char* str, int byteLength) {
-    int n = 0;
-    int i = 0;
-    while (i < byteLength) {
-        i += utf8_width(str[i]);
-        n++;
-    }
-    return n;
-}

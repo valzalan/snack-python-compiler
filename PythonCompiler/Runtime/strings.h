@@ -18,5 +18,7 @@ PyString* str_multiply(PyString* a, int n);
 PyString* str_charAt(PyString* str, PyObject* indexObj);
 PyString* str_slice(PyString* str, PySlice* slice);
 void str_print(PyString* str, bool quote);
+int utf8_width(unsigned char lead);
+int utf8_count(char* str, int byteLength);
 
 #endif //STRINGS_H
