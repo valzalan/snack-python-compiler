@@ -1,6 +1,7 @@
-d = {"café": 1}
-print("cafe" in d)
-
+# s = {"🎈", "🎉"}
+# print("🎈" in s)
+x = {"🎈", "🎉"}
+print(type(x))
 
 # for i in "asd":
 #     print(i)

@@ -339,6 +339,8 @@ bool pyObject_in(PyObject* a, PyObject* b) {
             return list_contains((PyList*) b, a);
         case DICT:
             return dict_containsKey((PyDict*) b, a);
+        case SET:
+            return set_contains((PySet*) b, a);
         default:
             printf("RUNTIME ERROR: Not yet implemented!\n");
             panic();
