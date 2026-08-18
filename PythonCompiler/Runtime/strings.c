@@ -68,22 +68,38 @@ PyString* str_slice(PyString* str, PySlice* slice) {
 
     Slice normal;
     slice_normalize(&normal, str->codePointLength, slice);
-    int resultLength = slice_size(&normal);
-    char* resultStr = malloc(sizeof(char) * resultLength);
 
-    int j = 0;
+    int cpLen = str->codePointLength;
+    int offsets[cpLen + 1];
+    int off = 0;
+    for (int k = 0; k < cpLen; k++) {
+        offsets[k] = off;
+        off += utf8_width(str->data[off]);
+    }
+    offsets[cpLen] = str->byteLength;
+
+    char buffer[str->byteLength + 1];
+
+    int byteLength = 0;
     if (normal.step < 0) {
-        for(int i = normal.start; i > normal.stop; i += normal.step) {
-            resultStr[j++] = str->data[i];
+        for (int i = normal.start; i > normal.stop; i += normal.step) {
+            int width = offsets[i + 1] - offsets[i];
+            memcpy(buffer + byteLength, str->data + offsets[i], width);
+            byteLength += width;
         }
     }
     else {
-        for(int i = normal.start; i < normal.stop; i += normal.step) {
-            resultStr[j++] = str->data[i];
+        for (int i = normal.start; i < normal.stop; i += normal.step) {
+            int width = offsets[i + 1] - offsets[i];
+            memcpy(buffer + byteLength, str->data + offsets[i], width);
+            byteLength += width;
         }
     }
 
-    return str_create_len(resultStr, resultLength);
+    char* result = malloc(sizeof(char) * byteLength + 1);
+    memcpy(result, buffer, byteLength);
+    result[byteLength] = '\0';
+    return str_create_len(result, byteLength);
 }
 
 void str_print(PyString* str, bool quote) {
