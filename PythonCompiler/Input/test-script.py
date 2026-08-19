@@ -1,10 +1,16 @@
 
 
+print('-'.join('Python'))
 
-print("spam" 'eggs' """third
-newline""" '''singletriple
+# print(type("asd"))
 
-end''')
+
+# print(', '.join(['spam', 'spam', 'spam']))
+# 'spam, spam, spam'
+# print('-'.join('Python'))
+# 'P-y-t-h-o-n'
+
+
 
 # x = 'asd'
 # print(x)

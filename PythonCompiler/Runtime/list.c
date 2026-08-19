@@ -3,7 +3,6 @@
 #include <stdlib.h>
 #include "list.h"
 #include "class.h"
-#include "function.h"
 #include "iterator.h"
 #include "runtime.h"
 #include "slice.h"
@@ -31,11 +30,7 @@ PyList* list_create(int size, ...) {
 Class* list_initClass() {
     //TODO: Actual bases of list?
     Class* cls = class_create("list", 0);
-
-    PyString* appendName = str_create("append");
-    PyObject* appendFunc = (PyObject*) function_create_native(list_append);
-    class_setAttribute(cls, appendName, appendFunc);
-
+    registerMethod(cls, "append", list_append);
     return cls;
 }
 

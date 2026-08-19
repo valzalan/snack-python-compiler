@@ -4,6 +4,7 @@
 #include <stdarg.h>
 #include "util.h"
 #include "extern.h"
+#include "function.h"
 #include "object.h"
 #include "runtime.h"
 
@@ -69,4 +70,9 @@ void** allocate_ptr_array(int count, ...) {
     }
     va_end(args);
     return arr;
+}
+
+void registerMethod(Class* cls, char* name, void* func) {
+    PyObject* attrValue = (PyObject*) function_create_native(func);
+    class_setAttribute(cls, str_create(name), attrValue);
 }

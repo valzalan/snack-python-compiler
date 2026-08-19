@@ -3,6 +3,7 @@
 #include <string.h>
 #include "strings.h"
 #include "extern.h"
+#include "function.h"
 #include "iterator.h"
 #include "object.h"
 #include "runtime.h"
@@ -30,6 +31,12 @@ PyString* str_create_len(char* data, int byteLength) {
 PyString* str_create(char* data) {
     debugPrint("str_create(data: %p)\n", data);
     return str_create_len(data, strlen(data));
+}
+
+Class* str_initClass() {
+    Class* cls = class_create("str", 0);
+    registerMethod(cls, "join", str_join);
+    return cls;
 }
 
 PyString* str_concat(PyObject* a, PyObject* b) {
@@ -139,6 +146,43 @@ PyObject* str_next(Iterator* iterator) {
     }
 
     return NULL;
+}
+
+PyString* str_join(PyString* self, Iterable* iterable) {
+    debugPrint("str_join(iterable: %p)\n", iterable);
+
+    PyList* parts = list_create(0);
+    Iterator* iterator = iterator_create(iterable);
+    PyObject* item = iterator_next(iterator);
+
+    int dataLength = 0;
+    while (item != NULL) {
+        if (item->type != STRING) {
+            printf("TYPE ERROR: str.join() requires all items to be strings!\n");
+            panic();
+        }
+        dataLength += ((PyString*) item)->byteLength;
+        list_append(parts, item);
+        item = iterator_next(iterator);
+    }
+
+    int separators = parts->size > 0 ? parts->size - 1 : 0;
+    int byteLength = dataLength + separators * self->byteLength;
+
+    char* result = malloc(sizeof(char) * (byteLength + 1));
+    int offset = 0;
+    for (int i = 0; i < parts->size; i++) {
+        if (i > 0) {
+            memcpy(result + offset, self->data, self->byteLength);
+            offset += self->byteLength;
+        }
+        PyString* part = (PyString*) parts->head[i];
+        memcpy(result + offset, part->data, part->byteLength);
+        offset += part->byteLength;
+    }
+    result[byteLength] = '\0';
+
+    return str_create_len(result, byteLength);
 }
 
 void str_print(PyString* str, bool quote) {

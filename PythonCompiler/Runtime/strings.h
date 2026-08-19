@@ -4,6 +4,8 @@
 #include "object.h"
 #include "slice.h"
 
+typedef struct Class Class;
+
 typedef struct PyString {
     Iterable base;
     int byteLength;
@@ -13,12 +15,14 @@ typedef struct PyString {
 
 PyString* str_create_len(char* data, int byteLength);
 PyString* str_create(char* data);
+Class* str_initClass();
 PyString* str_concat(PyObject* a, PyObject* b);
 PyString* str_multiply(PyString* a, int n);
 PyString* str_charAt(PyString* str, int index);
 PyString* str_charAt_obj(PyString* str, PyObject* indexObj);
 PyString* str_slice(PyString* str, PySlice* slice);
 PyObject* str_next(Iterator* iterator);
+PyString* str_join(PyString* self, Iterable* iterable);
 void str_print(PyString* str, bool quote);
 int utf8_width(unsigned char lead);
 int utf8_count(char* str, int byteLength);

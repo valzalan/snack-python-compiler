@@ -29,6 +29,7 @@ PyDict* globals;
 
 Class* listClass;
 Class* setClass;
+Class* strClass;
 
 PyObject* noneObject;
 PyObject* trueObject;
@@ -57,6 +58,7 @@ void startRuntime() {
 
     listClass = list_initClass();
     setClass = set_initClass();
+    strClass = str_initClass();
 }
 
 void stopRuntime() {
@@ -73,15 +75,13 @@ uint64_t unbox(PyObject* obj) {
 //TODO: Use ids instead of strings?
 //TODO: Use an explicit int dict instead of PyDict?
 void setGlobal(char* name, PyObject* obj) {
-    PyObject* nameObj = str_create(name);
-    dict_setItem(globals, nameObj, obj);
+    dict_setItem(globals, str_create(name), obj);
 }
 
 //TODO: Use ids instead of strings?
 //TODO: Use an explicit int dict instead of PyDict?
 PyObject* getGlobal(char* name) {
-    PyObject* nameObj = str_create(name);
-    PyObject* global = dict_getItem(globals, nameObj, false);
+    PyObject* global = dict_getItem(globals, str_create(name), false);
     if (global == NULL) {
         printf("NameError: name '%s' is not defined\n", name);
         panic();
@@ -172,6 +172,8 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
             return bindAttribute(class_getAttribute(listClass, attr), target);
         case SET:
             return bindAttribute(class_getAttribute(setClass, attr), target);
+        case STRING:
+            return bindAttribute(class_getAttribute(strClass, attr), target);
         default:
             printf("RUNTIME ERROR: NOT IMPLEMENTED!\n");
             panic();

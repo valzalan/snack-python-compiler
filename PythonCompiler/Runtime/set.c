@@ -32,15 +32,8 @@ PySet* set_create(int argc, ...) {
 Class* set_initClass() {
     //TODO: Actual bases of set?
     Class* cls = class_create("set", 0);
-
-    PyObject* addName = str_create("add");
-    PyObject* addFunc = (PyObject*) function_create_native(set_add);
-    class_setAttribute(cls, addName, addFunc);
-
-    PyObject* removeName = str_create("remove");
-    PyObject* removeFunc = (PyObject*) function_create_native(set_remove);
-    class_setAttribute(cls, removeName, removeFunc);
-
+    registerMethod(cls, "add", set_add);
+    registerMethod(cls, "remove", set_remove);
     return cls;
 }
 
