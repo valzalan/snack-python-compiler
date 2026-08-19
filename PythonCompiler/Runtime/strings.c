@@ -9,6 +9,12 @@
 #include "slice.h"
 #include "util.h"
 
+// str type docs:
+// https://docs.python.org/3/library/stdtypes.html#textseq
+
+// Common string operations:
+// https://docs.python.org/3/library/string.html
+
 PyString* str_create_len(char* data, int byteLength) {
     debugPrint("str_create_len(data: %p, byteLength: %d)\n", data, byteLength);
 

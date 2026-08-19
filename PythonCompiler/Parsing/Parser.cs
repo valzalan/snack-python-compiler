@@ -266,7 +266,12 @@ public class Parser
         throw new Exception($"Parse error: unexpected {token.Type} at line {token.Line}, col {token.Column}");
     }
 
-    private string Unquote(string value) => value[1..^1];
+    private string Unquote(string value)
+    {
+        return value.StartsWith("\"\"\"") || value.StartsWith("'''")
+            ? value[3..^3]
+            : value[1..^1];
+    }
     
     private Node ParseNumberLiteral(Token token)
     {

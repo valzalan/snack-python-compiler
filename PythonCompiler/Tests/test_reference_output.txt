@@ -10,6 +10,17 @@ True
 False
 10
 ----- Strings -----
+
+single quoted
+multiline
+
+string
+
+
+double
+
+quoted multiline string
+
 unicode characters:
 öüóőúáűéí语言处理😊🎈🎉🎊
 len: bytes vs code points:

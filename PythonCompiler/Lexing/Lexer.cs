@@ -114,7 +114,17 @@ public class Lexer
                     else
                     {
                         EmitToken(pair.Key, match.Value);
-                        _column += match.Length;
+                        // String tokens can contain multiple newlines
+                        var newLines = match.Value.Count(c => c == '\n');
+                        if (newLines > 0)
+                        {
+                            _line += newLines;
+                            _column = match.Length - (match.Value.LastIndexOf('\n') + 1);
+                        }
+                        else
+                        {
+                            _column += match.Length;
+                        }
                     }
                     
                     _pos += match.Length;
@@ -245,8 +255,12 @@ public class Lexer
         )", RegexOptions.IgnorePatternWhitespace)},
         
         // \x22: double-quote
-        //NOTE: Currently supports single line double and single quote strings with escaping
-        {TokenType.String, new Regex(@"\G(?:\x22(?:\\[^\n]|[^\x22\\\n])*\x22|'(?:\\[^\n]|[^'\\\n])*')")},
+        {TokenType.String, new Regex(@"\G(?:
+            \x22\x22\x22(?:\\[\s\S]|[^\\])*?\x22\x22\x22      # triple quoted double quote
+            |'''(?:\\[\s\S]|[^\\])*?'''                       # triple quoted single quote
+            |\x22(?:\\[^\n]|[^\x22\\\n])*\x22                 # double quotes
+            |'(?:\\[^\n]|[^'\\\n])*'                          # single quotes
+        )", RegexOptions.IgnorePatternWhitespace)},
         
         //TODO: Do these also need the \b?
         {TokenType.LessEqual, new Regex(@"\G<=")},

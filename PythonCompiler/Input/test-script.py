@@ -1,6 +1,14 @@
 
-for i in "asd":
-    print(i)
+# x = 'asd'
+# print(x)
+# x1 = "asd"
+# print(x1)
+
+
+# print("implicit" "join")
+
+
+
 
 # Parser test cases for slicings:
 # a[x]        # index          -> not a Slice

@@ -12,6 +12,20 @@ print(False)
 print(3 + 2 * 4 - 1)
 
 print("----- Strings -----")
+x2 = '''
+single quoted
+multiline
+
+string
+'''
+
+print(x2)
+x3 = """
+double
+
+quoted multiline string
+"""
+print(x3)
 print("unicode characters:")
 print("öüóőúáűéí语言处理😊🎈🎉🎊")
 print("len: bytes vs code points:")

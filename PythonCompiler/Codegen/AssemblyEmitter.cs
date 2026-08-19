@@ -122,9 +122,14 @@ public static class AssemblyEmitter
         return newData;
     }
 
-    // NOTE: '0': closing zero
-    public static string GetDataDeclaration(string value, string name) => $"    {name}: db \"{value}\", 0\n";
-
+    public static string GetDataDeclaration(string value, string name)
+    {
+        //TODO: Add literal string instead of byte array when possible. (for better readability)
+        var bytes = System.Text.Encoding.UTF8.GetBytes(value);
+        var parts = bytes.Select(b => b.ToString()).Append("0");
+        return $"    {name}: db {string.Join(", ", parts)}\n";
+    }
+    
     public static string GetDataDeclaration(double value, string name)
     {
         var formatInfo = new NumberFormatInfo
