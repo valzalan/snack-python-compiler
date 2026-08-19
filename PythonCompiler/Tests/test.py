@@ -78,6 +78,10 @@ print("café" in d)
 s = {"🎈", "🎉"}
 print("🎈" in s)
 
+print("builtin string methods:")
+print('-'.join('Python'))
+print(', '.join(['spam', 'spam', 'spam']))
+
 # Assignments
 print("----- Assignments -----")
 x = 7

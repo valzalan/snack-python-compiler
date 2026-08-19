@@ -60,6 +60,9 @@ equality, hashing:
 True
 True
 True
+builtin string methods:
+P-y-t-h-o-n
+spam, spam, spam
 ----- Assignments -----
 5
 7

@@ -5,7 +5,7 @@ print('-'.join('Python'))
 # print(type("asd"))
 
 
-# print(', '.join(['spam', 'spam', 'spam']))
+print(', '.join(['spam', 'spam', 'spam']))
 # 'spam, spam, spam'
 # print('-'.join('Python'))
 # 'P-y-t-h-o-n'
