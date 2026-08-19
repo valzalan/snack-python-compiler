@@ -26,6 +26,11 @@ double
 quoted multiline string
 """
 print(x3)
+print("implicit string literal joining:")
+print("spam" 'eggs' """third
+newline""" '''singletriple
+
+end''')
 print("unicode characters:")
 print("öüóőúáűéí语言处理😊🎈🎉🎊")
 print("len: bytes vs code points:")

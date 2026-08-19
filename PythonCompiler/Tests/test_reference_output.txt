@@ -21,6 +21,11 @@ double
 
 quoted multiline string
 
+implicit string literal joining:
+spameggsthird
+newlinesingletriple
+
+end
 unicode characters:
 öüóőúáűéí语言处理😊🎈🎉🎊
 len: bytes vs code points:

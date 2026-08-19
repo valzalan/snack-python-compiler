@@ -1,4 +1,11 @@
 
+
+
+print("spam" 'eggs' """third
+newline""" '''singletriple
+
+end''')
+
 # x = 'asd'
 # print(x)
 # x1 = "asd"

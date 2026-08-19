@@ -20,7 +20,7 @@ public class Parser
         while (Peek().Type != TokenType.EndOfFile)
         {
             // blank lines
-            //TODO: There are no blank newLines?
+            //TODO: There are no blank newLines? THERE ARE. But there shouldn't be? Check sometime
             if (Match(TokenType.NewLine)) continue;
             body.Add(ParseStatement());
         }
@@ -230,13 +230,21 @@ public class Parser
     
     private Node ParseAtom()
     {
-        if (Match(TokenType.Number))     return ParseNumberLiteral(Previous());
-        if (Match(TokenType.String))     return new StringLiteral(Unquote(Previous().Value));
-        if (Match(TokenType.True))       return new BoolLiteral(true);
-        if (Match(TokenType.False))      return new BoolLiteral(false);
-        if (Match(TokenType.None))       return new NoneLiteral();
+        if (Match(TokenType.Number)) return ParseNumberLiteral(Previous());
+        if (Check(TokenType.String))
+        {
+            var sb = "";
+            while (Match(TokenType.String))
+            {
+                sb += Unquote(Previous().Value);
+            }
+            return new StringLiteral(sb);
+        }
+        if (Match(TokenType.True)) return new BoolLiteral(true);
+        if (Match(TokenType.False)) return new BoolLiteral(false);
+        if (Match(TokenType.None)) return new NoneLiteral();
         if (Match(TokenType.Identifier)) return new Name(Previous().Value);
-        if (Match(TokenType.LBracket))   return ParseList();
+        if (Match(TokenType.LBracket)) return ParseList();
         if (Match(TokenType.LBrace))
         {
             // Empty braces are an empty dict; there is no empty-set literal.
