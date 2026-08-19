@@ -748,10 +748,7 @@ public class IrBuilder
         {
             LoadCallArguments(callNode, argc, args, kwargs);
             //TODO: Need to distinguish between user defined and builtin calls here as well?
-            var instance = LoadNode(attr.Value);
-            var attrName = LoadString(attr.Attr, true);
-            var method = new VirtualRegister();
-            Emit(new Call(RuntimeFunctions.GetAttribute, [instance, attrName], method));
+            var method = LoadAttribute(attr);
             Emit(new Call(RuntimeFunctions.Call, [method, argc, args, kwargs], result));
         }
         else
@@ -850,7 +847,7 @@ public class IrBuilder
     private IRegister LoadAttribute(Parsing.Attribute attribute, IRegister? result = null)
     {
         result ??= new VirtualRegister();
-        var target = LoadNode(attribute.Value);
+        var target = LoadNode(attribute.Value, null, true);
         var attrName = LoadString(attribute.Attr, true);
         Emit(new Call(RuntimeFunctions.GetAttribute, [target, attrName], result));
         return result;
