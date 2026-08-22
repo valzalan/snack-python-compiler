@@ -73,6 +73,19 @@ void** allocate_ptr_array(int count, ...) {
 }
 
 void registerMethod(Class* cls, char* name, void* func) {
-    PyObject* attrValue = (PyObject*) function_create_native(func);
-    class_setAttribute(cls, str_create(name), attrValue);
+    PyObject* method = (PyObject*) function_create_native(func, NULL, NULL);
+    class_setAttribute(cls, (PyObject*) str_create(name), method);
+}
+
+void registerMethodWithParams(Class* cls, char* name, void* func, int paramCount, char** params, PyList* defaultArgs) {
+    PyList* paramList = NULL;
+    if (params != NULL) {
+        paramList = list_create(1, str_create("self"));
+        for (int i = 0; i < paramCount; i++) {
+            list_append(paramList, (PyObject*) str_create(params[i]));
+        }
+    }
+
+    PyObject* method = (PyObject*) function_create_native(func, defaultArgs, paramList);
+    class_setAttribute(cls, (PyObject*) str_create(name), method);
 }

@@ -7,7 +7,6 @@
 typedef struct Function {
     PyObject base;
     void* ptr;
-    bool isNative;
     Cell** env;
     PyList* defaultArgs;
     PyList* fixedParameters;
@@ -16,6 +15,6 @@ typedef struct Function {
 } Function;
 
 Function* function_create(void* ptr, Cell** env, PyList* defaultArgs, PyList* parameters, char* vararg, char* kwarg);
-Function* function_create_native(void* ptr);
+Function* function_create_native(void* ptr, PyList* defaultArgs, PyList* parameters);
 
 #endif //FUNCTION_H

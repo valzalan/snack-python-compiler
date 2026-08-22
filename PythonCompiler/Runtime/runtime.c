@@ -180,39 +180,37 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
     }
 }
 
-// Closure vs native: prepends env for user functions
 PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs) {
     debugPrint("callFunction(func: %p, argc: %d, args: %p, kwargs: %p)\n", func, argc, args, kwargs);
 
-    if (func->isNative) return call_native(func->ptr, argc, args);
-
     // Fixed parameters
-    int fixedCount = func->fixedParameters->size;
-    bool hasVararg = func->vararg != NULL;
-    bool hasKwarg = func->kwarg != NULL;
-    int slotCount  = fixedCount + (hasVararg ? 1 : 0) + (hasKwarg ? 1 : 0);
+    const int fixedCount = func->fixedParameters->size;
+    const bool hasVararg = func->vararg != NULL;
+    const bool hasKwarg = func->kwarg != NULL;
+    const int slotCount  = fixedCount + (hasVararg ? 1 : 0) + (hasKwarg ? 1 : 0);
+    const int offset = func->env != NULL ? 1 : 0;
 
-    PyObject* bound[slotCount + 1];
-    bound[0] = (PyObject*) func->env;
+    PyObject* bound[slotCount + offset];
+    if (func->env != NULL) bound[0] = (PyObject*) func->env;
 
-    for (int i = 0; i < slotCount; i++) bound[i + 1] = 0;
+    for (int i = 0; i < slotCount; i++) bound[i + offset] = 0;
 
     // Positional args
-    for (int i = 0; i < min(fixedCount, argc); i++) bound[i + 1] = args[i];
+    for (int i = 0; i < min(fixedCount, argc); i++) bound[i + offset] = args[i];
 
     if (hasVararg)
     {
         int extra = argc > fixedCount ? argc - fixedCount : 0;
         PyObject* varargs[extra];
         for (int i = 0; i < extra; i++) varargs[i] = args[fixedCount + i];
-        bound[fixedCount + 1] = (PyObject*) tuple_createFromArray(extra, varargs);
+        bound[fixedCount + offset] = (PyObject*) tuple_createFromArray(extra, varargs);
     }
 
     PyDict* kwargDict;
     if (hasKwarg)
     {
         kwargDict = dict_create(0);
-        bound[fixedCount + (hasVararg ? 2 : 1)] = (PyObject*) kwargDict;
+        bound[fixedCount + (hasVararg ? 1 : 0) + offset] = (PyObject*) kwargDict;
     }
 
     // Keyword args
@@ -228,7 +226,7 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
             printf("TypeError: TBD\n");
             panic();
         }
-        else if (bound[index + 1] != 0)
+        else if (bound[index + offset] != 0)
         {
             //(https://docs.python.org/3/reference/expressions.html#calls:~:text=If%20the%20slot%20is%20already%20filled%2C%20a%20TypeError%20exception%20is%20raised.)
             printf("TypeError: <TODO: name> got multiple values for argument ");
@@ -238,14 +236,14 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
         }
         else
         {
-            bound[index + 1] = kwargs->values[i];
+            bound[index + offset] = kwargs->values[i];
         }
     }
 
     // Default args
     for (int i = func->defaultArgs->size - 1; i >= 0; i--)
     {
-        int slot = 1 + fixedCount - func->defaultArgs->size + i;
+        int slot = offset + fixedCount - func->defaultArgs->size + i;
         if (bound[slot] == 0)
         {
             bound[slot] = func->defaultArgs->head[i];
@@ -255,7 +253,7 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
     // TODO: Emit error:
     // https://docs.python.org/3/reference/expressions.html#calls:~:text=If%20there%20are%20any%20unfilled%20slots%20for%20which%20no%20default%20value%20is%20specified%2C%20a%20TypeError%20exception%20is%20raised.
 
-    return call_native(func->ptr, slotCount + 1, bound);
+    return call_native(func->ptr, slotCount + offset, bound);
 }
 
 // Prepends self, then defer to callFunction.
