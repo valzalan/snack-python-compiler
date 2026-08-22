@@ -1,13 +1,13 @@
 #ifndef LIST_H
 #define LIST_H
 
-#include "class.h"
 #include "iterable.h"
 #include "object.h"
 #include "slice.h"
 
-typedef struct PyList
-{
+typedef struct Class Class;
+
+typedef struct PyList {
     Iterable base;
     int size;
     PyObject** head;

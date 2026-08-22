@@ -5,11 +5,14 @@
 #include "runtime.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "iterator.h"
 #include "list.h"
 #include "range.h"
 #include "set.h"
+#include "strings.h"
+#include "util.h"
 
 PyList* createIntList(int size, ...) {
     PyList* list = malloc(sizeof(PyList));
@@ -40,6 +43,18 @@ int main(void)
 {
     startRuntime();
 
+    // printíf("%d", utf8_count("café", strlen("café")));
+
+    PyString* str = str_create("1,2,3");
+    PyString* sep = str_create(",");
+
+    PyList* list = str_split(str, sep, 0);
+    list_print(list);
+
+    // PyString* str = str_create("café");
+    // PyObject* x = len(str);
+    // int n = x->intValue;
+
     // PyList* list = createIntList(5, 1,2,3,4,5);
 // # 14. [::-1]
 // # [5, 4, 3, 2, 1]
@@ -53,9 +68,9 @@ int main(void)
 
     // rs = range(1,6)
     // print(rs[1:4])
-    Range* range = range_create(2, pyObject_create_int(1), pyObject_create_int(6));
-    PySlice* slice = slice_create(3, pyObject_create_int(1), pyObject_create_int(4), noneObject);
-    Range* r1 = range_slice(range, slice);
+    // Range* range = range_create(2, pyObject_create_int(1), pyObject_create_int(6));
+    // PySlice* slice = slice_create(3, pyObject_create_int(1), pyObject_create_int(4), noneObject);
+    // Range* r1 = range_slice(range, slice);
 
     // PyObject* n1 = pyObject_create_float(1.0);
     // PyObject* n2 = pyObject_create_float(1.2);

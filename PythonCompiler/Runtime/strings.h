@@ -1,6 +1,7 @@
 #ifndef STRINGS_H
 #define STRINGS_H
 #include "iterable.h"
+#include "list.h"
 #include "object.h"
 #include "slice.h"
 
@@ -23,6 +24,7 @@ PyString* str_charAt_obj(PyString* str, PyObject* indexObj);
 PyString* str_slice(PyString* str, PySlice* slice);
 PyObject* str_next(Iterator* iterator);
 PyString* str_join(PyString* self, Iterable* iterable);
+PyList* str_split(PyString* self, PyObject* sep, PyObject* maxSplit);
 void str_print(PyString* str, bool quote);
 int utf8_width(unsigned char lead);
 int utf8_count(char* str, int byteLength);

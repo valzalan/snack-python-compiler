@@ -1,11 +1,26 @@
 
 
-print('-'.join('Python'))
+
+# print("1,2,3".split(maxsplit=-1, sep=","))
+# print("1,2,3".split(sep=',', maxsplit=1))
+
+print('1,2,3'.split(','))
+# ['1', '2', '3']
+print('1,2,3'.split(',', maxsplit=1))
+# ['1', '2,3']
+print('1,2,,3,'.split(','))
+# ['1', '2', '', '3', '']
+print('1<>2<>3<4'.split('<>'))
+# ['1', '2', '3<4']
+
+
+
+# print('-'.join('Python'))
 
 # print(type("asd"))
 
 
-print(', '.join(['spam', 'spam', 'spam']))
+# print(', '.join(['spam', 'spam', 'spam']))
 # 'spam, spam, spam'
 # print('-'.join('Python'))
 # 'P-y-t-h-o-n'

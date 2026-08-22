@@ -36,6 +36,11 @@ PyString* str_create(char* data) {
 Class* str_initClass() {
     Class* cls = class_create("str", 0);
     registerMethod(cls, "join", str_join);
+
+    PyList* splitDefaults = list_create(2, noneObject, pyObject_create_int(-1));
+    char* splitParams[] = {"sep", "maxsplit"};
+    registerMethodWithParams(cls, "split", str_split, 2, splitParams, splitDefaults);
+
     return cls;
 }
 
@@ -183,6 +188,53 @@ PyString* str_join(PyString* self, Iterable* iterable) {
     result[byteLength] = '\0';
 
     return str_create_len(result, byteLength);
+}
+
+//TODO: If sep is not specified or is None, a different splitting algorithm is applied: runs of consecutive whitespace are regarded as a single separator
+PyList* str_split(PyString* self, PyObject* sep, PyObject* maxSplit) {
+    debugPrint("str_split(self: %p, sep: %p, maxSplit: %p)\n", self, sep, maxSplit);
+    if (sep->type != STRING) {
+        printf("'sep' argument must be a string\n");
+        panic();
+    }
+    if (maxSplit->type != INT) {
+        printf("'maxSplit' argument must be an int\n");
+        panic();
+    }
+
+    PyString* sepStr = (PyString*) sep;
+    int max = maxSplit->intValue;
+    int splitCount = 0;
+
+    PyList* result = list_create(0);
+
+    int startOffset = 0;
+    int i = 0;
+
+    while (i <= self->byteLength - sepStr->byteLength && (max == -1 || splitCount < max)) {
+        if (strncmp(self->data + i, sepStr->data, sepStr->byteLength) == 0) {
+            int partLen = i - startOffset;
+            char* partData = malloc(sizeof(char) * (partLen + 1));
+            memcpy(partData, self->data + startOffset, partLen);
+            partData[partLen] = '\0';
+            list_append(result, (PyObject*) str_create_len(partData, partLen));
+            splitCount++;
+            i += sepStr->byteLength;
+            startOffset = i;
+        }
+        else {
+            i++;
+        }
+    }
+
+    // Append the remainder
+    int partLen = self->byteLength - startOffset;
+    char* partData = malloc(sizeof(char) * (partLen + 1));
+    memcpy(partData, self->data + startOffset, partLen);
+    partData[partLen] = '\0';
+    list_append(result, (PyObject*) str_create_len(partData, partLen));
+
+    return result;
 }
 
 void str_print(PyString* str, bool quote) {
