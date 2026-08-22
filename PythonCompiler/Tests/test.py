@@ -79,8 +79,15 @@ s = {"🎈", "🎉"}
 print("🎈" in s)
 
 print("builtin string methods:")
+print("join:")
 print('-'.join('Python'))
 print(', '.join(['spam', 'spam', 'spam']))
+
+print("split:")
+print('1,2,3'.split(','))
+print('1,2,3'.split(',', maxsplit=1))
+print('1,2,,3,'.split(','))
+print('1<>2<>3<4'.split('<>'))
 
 # Assignments
 print("----- Assignments -----")
