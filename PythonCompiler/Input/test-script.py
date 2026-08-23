@@ -1,17 +1,28 @@
 
 
+def f(a, /, **kw):
+    print("my f func")
+    print(a)
 
-# print("1,2,3".split(maxsplit=-1, sep=","))
-# print("1,2,3".split(sep=',', maxsplit=1))
+f(a=5)
 
-print('1,2,3'.split(','))
-# ['1', '2', '3']
-print('1,2,3'.split(',', maxsplit=1))
-# ['1', '2,3']
-print('1,2,,3,'.split(','))
-# ['1', '2', '', '3', '']
-print('1<>2<>3<4'.split('<>'))
-# ['1', '2', '3<4']
+
+
+
+# def join(self, ab=None, pq=None, rs=None):
+    
+# '-'.join(__iterable='Python')
+# 
+# print(''.isspace())
+# # False
+# print(' '.isspace())
+# # True
+# print('asd'.isspace())
+# # False
+# print('\t\n'.isspace()) # TAB and BREAK LINE
+# # True
+# print('\u3000'.isspace()) # IDEOGRAPHIC SPACE
+# True
 
 
 

@@ -25,8 +25,11 @@ PyString* str_slice(PyString* str, PySlice* slice);
 PyObject* str_next(Iterator* iterator);
 PyString* str_join(PyString* self, Iterable* iterable);
 PyList* str_split(PyString* self, PyObject* sep, PyObject* maxSplit);
+PyObject* str_isSpace(PyString* self);
 void str_print(PyString* str, bool quote);
 int utf8_width(unsigned char lead);
 int utf8_count(char* str, int byteLength);
+unsigned int utf8_decode(const unsigned char* str, int* width);
+bool isWhitespaceCodePoint(unsigned int cp);
 
 #endif //STRINGS_H

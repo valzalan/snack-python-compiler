@@ -35,11 +35,18 @@ PyString* str_create(char* data) {
 
 Class* str_initClass() {
     Class* cls = class_create("str", 0);
-    registerMethod(cls, "join", str_join);
 
-    PyList* splitDefaults = list_create(2, noneObject, pyObject_create_int(-1));
-    char* splitParams[] = {"sep", "maxsplit"};
-    registerMethodWithParams(cls, "split", str_split, 2, splitParams, splitDefaults);
+    registerMethodWithParams(cls, "join", str_join,
+        list_fromStrings(1, "iterable"),
+        0,
+        0);
+
+    registerMethodWithParams(cls, "split", str_split,
+        0,
+        list_fromStrings(2, "sep", "maxsplit"),
+        list_create(2, noneObject, pyObject_create_int(-1)));
+
+    registerMethod(cls, "isspace", str_isSpace);
 
     return cls;
 }
@@ -237,6 +244,25 @@ PyList* str_split(PyString* self, PyObject* sep, PyObject* maxSplit) {
     return result;
 }
 
+PyObject* str_isSpace(PyString* self) {
+    debugPrint("str_isSpace(self: %p)\n", self);
+    if (self->codePointLength == 0) {
+        return falseObject;
+    }
+
+    int i = 0;
+    while (i < self->byteLength) {
+        int width;
+        unsigned int cp = utf8_decode((const unsigned char*) self->data + i, &width);
+        if (!isWhitespaceCodePoint(cp)) {
+            return falseObject;
+        }
+        i += width;
+    }
+
+    return trueObject;
+}
+
 void str_print(PyString* str, bool quote) {
     if (quote) putchar('\'');
     fwrite(str->data, 1, str->byteLength, stdout);
@@ -258,4 +284,36 @@ int utf8_count(char* str, int byteLength) {
         n++;
     }
     return n;
+}
+
+unsigned int utf8_decode(const unsigned char* str, int* width) {
+    unsigned char lead = str[0];
+    *width = utf8_width(lead);
+
+    if (*width == 1) {
+        return lead;
+    }
+
+    static const unsigned char leadMasks[] = {0, 0, 0x1F, 0x0F, 0x07};
+    unsigned int cp = lead & leadMasks[*width];
+
+    for (int j = 1; j < *width; j++) {
+        cp = (cp << 6) | (str[j] & 0x3F);
+    }
+    return cp;
+}
+
+//TODO: Check and test
+bool isWhitespaceCodePoint(unsigned int cp) {
+    return (cp >= 0x09 && cp <= 0x0D)         // TAB, LF, VT, FF, CR   (bidi S/B)
+        || (cp >= 0x1C && cp <= 0x1F)         // FS, GS, RS, US         (bidi B)
+        || cp == 0x20                         // SPACE                  (Zs)
+        || cp == 0x85                         // NEXT LINE              (bidi B)
+        || cp == 0xA0                         // NO-BREAK SPACE         (Zs)
+        || cp == 0x1680                       // OGHAM SPACE MARK       (Zs)
+        || (cp >= 0x2000 && cp <= 0x200A)     // EN QUAD .. HAIR SPACE  (Zs)
+        || cp == 0x2028 || cp == 0x2029       // LINE/PARA SEPARATOR    (bidi B)
+        || cp == 0x202F                       // NARROW NO-BREAK SPACE  (Zs)
+        || cp == 0x205F                       // MEDIUM MATH SPACE      (Zs)
+        || cp == 0x3000;                      // IDEOGRAPHIC SPACE      (Zs)
 }
