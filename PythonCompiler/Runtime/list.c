@@ -27,10 +27,37 @@ PyList* list_create(int size, ...) {
     return list;
 }
 
+PyList* list_fromStrings(int size, ...) {
+    PyList* list = list_create(0);
+    va_list args;
+    va_start(args, size);
+    for(int i = 0; i < size; i++) {
+        list_append(list, (PyObject*) str_create(va_arg(args, char*)));
+    }
+    va_end(args);
+    return list;
+}
+
+PyList* list_fromInts(int size, ...) {
+    PyList* list = list_create(0);
+    va_list args;
+    va_start(args, size);
+    for(int i = 0; i < size; i++) {
+        list_append(list, pyObject_create_int(va_arg(args, int)));
+    }
+    va_end(args);
+    return list;
+}
+
 Class* list_initClass() {
     //TODO: Actual bases of list?
     Class* cls = class_create("list", 0);
-    registerMethod(cls, "append", list_append);
+
+    registerMethodWithParams(cls, "append", list_append,
+        list_fromStrings(1, "value"),
+        0,
+        0);
+
     return cls;
 }
 
@@ -39,6 +66,16 @@ void list_append(PyList* list, PyObject* item) {
     list->head = realloc(list->head, (list->size + 1) * sizeof(PyObject*));
     list->size++;
     list->head[list->size - 1] = item;
+}
+
+void list_prepend(PyList* list, PyObject* item) {
+    debugPrint("list_prepend(list: %p, item: %p)\n", list, item);
+    list->head = realloc(list->head, (list->size + 1) * sizeof(PyObject*));
+    list->size++;
+    for (int i = list->size - 1; i > 0; i--) {
+        list->head[i] = list->head[i - 1];
+    }
+    list->head[0] = item;
 }
 
 void list_setItem(PyList* list, PyObject* indexObj, PyObject* item) {

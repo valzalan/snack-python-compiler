@@ -14,8 +14,11 @@ typedef struct PyList {
 } PyList;
 
 PyList* list_create(int size, ...);
+PyList* list_fromStrings(int size, ...);
+PyList* list_fromInts(int size, ...);
 Class* list_initClass();
 void list_append(PyList* list, PyObject* obj);
+void list_prepend(PyList* list, PyObject* item);
 PyObject* list_getItem(PyList* list, PyObject* index);
 void list_setItem(PyList* list, PyObject* index, PyObject* item);
 PyList* list_slice(PyList* list, PySlice* slice);
