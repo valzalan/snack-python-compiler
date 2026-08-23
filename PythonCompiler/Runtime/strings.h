@@ -31,5 +31,6 @@ int utf8_width(unsigned char lead);
 int utf8_count(char* str, int byteLength);
 unsigned int utf8_decode(const unsigned char* str, int* width);
 bool isWhitespaceCodePoint(unsigned int cp);
+int whitespaceWidthAt(const unsigned char* data, int i);
 
 #endif //STRINGS_H

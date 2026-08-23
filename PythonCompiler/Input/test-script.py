@@ -1,12 +1,20 @@
 
 
-def f(a, /):
-    print("my f func")
-    print(a)
+print('1 2 3'.split())
+# ['1', '2', '3']
+print('1 2 3'.split(maxsplit=1))
+# ['1', '2 3']
+print('   1   2   3   '.split())
+# ['1', '2', '3']
 
-f(a=5)
 
 
+
+#TODO: Add to error test cases later:
+# def f(a, /):
+#     print("my f func")
+#     print(a)
+# f(a=5)
 
 
 # def join(self, ab=None, pq=None, rs=None):

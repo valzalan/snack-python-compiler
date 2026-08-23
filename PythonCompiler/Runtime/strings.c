@@ -197,10 +197,41 @@ PyString* str_join(PyString* self, Iterable* iterable) {
     return str_create_len(result, byteLength);
 }
 
-//TODO: If sep is not specified or is None, a different splitting algorithm is applied: runs of consecutive whitespace are regarded as a single separator
+PyList* str_splitWhitespace(PyString* str, int maxSplit) {
+    debugPrint("str_splitWhitespace(str: %p, maxSplit: %d)\n", str, maxSplit);
+    PyList* result = list_create(0);
+
+    const int len = str->byteLength;
+    const unsigned char* data = (const unsigned char*) str->data;
+
+    int i = 0;
+    int w;
+    while (i < len && (w = whitespaceWidthAt(data, i)) > 0) i += w;
+
+    while (i < len) {
+        int start = i;
+
+        if (maxSplit < 0 || result->size < maxSplit) {
+            while (i < len && whitespaceWidthAt(data, i) == 0) i += utf8_width(data[i]);
+        } else {
+            i = len;
+        }
+
+        int partLen = i - start;
+        char* partData = malloc(sizeof(char) * (partLen + 1));
+        memcpy(partData, str->data + start, partLen);
+        partData[partLen] = '\0';
+        list_append(result, (PyObject*) str_create_len(partData, partLen));
+
+        while (i < len && (w = whitespaceWidthAt(data, i)) > 0) i += w;
+    }
+
+    return result;
+}
+
 PyList* str_split(PyString* self, PyObject* sep, PyObject* maxSplit) {
     debugPrint("str_split(self: %p, sep: %p, maxSplit: %p)\n", self, sep, maxSplit);
-    if (sep->type != STRING) {
+    if (sep->type != NONE && sep->type != STRING) {
         printf("'sep' argument must be a string\n");
         panic();
     }
@@ -209,8 +240,10 @@ PyList* str_split(PyString* self, PyObject* sep, PyObject* maxSplit) {
         panic();
     }
 
-    PyString* sepStr = (PyString*) sep;
     int max = maxSplit->intValue;
+    if (sep->type == NONE) return str_splitWhitespace(self, max);
+
+    PyString* sepStr = (PyString*) sep;
     int splitCount = 0;
 
     PyList* result = list_create(0);
@@ -316,4 +349,10 @@ bool isWhitespaceCodePoint(unsigned int cp) {
         || cp == 0x202F                       // NARROW NO-BREAK SPACE  (Zs)
         || cp == 0x205F                       // MEDIUM MATH SPACE      (Zs)
         || cp == 0x3000;                      // IDEOGRAPHIC SPACE      (Zs)
+}
+
+int whitespaceWidthAt(const unsigned char* data, int i) {
+    int width;
+    unsigned int cp = utf8_decode(data + i, &width);
+    return isWhitespaceCodePoint(cp) ? width : 0;
 }
