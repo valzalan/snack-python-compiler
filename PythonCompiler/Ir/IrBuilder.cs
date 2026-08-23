@@ -1,3 +1,4 @@
+using System.Collections;
 using PythonCompiler.Codegen.Assembly;
 using PythonCompiler.Parsing;
 using PythonCompiler.Runtime;
@@ -221,58 +222,40 @@ public class IrBuilder
         Emit(instr);
     }
 
-    public void BuildFunctionDef(FunctionDef funcDef)
+    public IRegister LoadFunctionDef(FunctionDef funcDef)
     {
-        // var func = Scope.Functions[funcDef.Id];
         var func = SymbolTable.Functions[funcDef.Id];
 
         var funcReg = new VirtualRegister();
         Emit(new Address(funcReg, new Label(func.MangledName, true)));
 
         var envArgs = LoadSymbols(func.Scope.FreeVars);
+        var env = LoadCall(RuntimeFunctions.AllocateArray, [], envArgs);
+        
+        var defaults = LoadNodes(func.Defaults, true);
+        var defaultsReg = LoadCall(RuntimeFunctions.CreateList, [], defaults);
 
-        var env = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.AllocateArray, [], envArgs, env));
+        var posOnlyParams = LoadValues(func.PosOnlyParamNames, true);
+        var posOnly = LoadCall(RuntimeFunctions.CreateList, [], posOnlyParams);
         
-        var defaultNodes = func.Parameters.Where(p => p.Default != null).Select(p => p.Default).ToList();
-        var defaults = LoadNodes(defaultNodes, true);
-        var defaultsReg = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
-        
-        var parameters = LoadStrings(func.FixedParamNames, true);
-        var paramsReg = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.CreateList, [], parameters, paramsReg));
+        var standardParams = LoadValues(func.StandardParamNames, true);
+        var standard = LoadCall(RuntimeFunctions.CreateList, [], standardParams);
 
-        var varargReg = new VirtualRegister();
-        if (func.VarargName != null)
-        {
-            Emit(new Load(varargReg, func.VarargName));
-        }
-        else
-        {
-            Emit(new Load(varargReg, 0));
-        }
+        var vararg = LoadValue(func.VarArg?.Name, false);
+        var kwarg = LoadValue(func.KwArg?.Name, false);
+        
+        return LoadCall(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, posOnly, standard, vararg, kwarg]);
+    }
 
-        var kwargReg = new VirtualRegister();
-        if (func.KwargName != null)
-        {
-            Emit(new Load(kwargReg, func.KwargName));
-        }
-        else
-        {
-            Emit(new Load(kwargReg, 0));
-        }
-        
-        var resultReg = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg, varargReg, kwargReg], resultReg));
-        
+    public void BuildFunctionDef(FunctionDef funcDef)
+    {
+        var func = LoadFunctionDef(funcDef);
         var symbol = Scope.GetSymbol(funcDef.Name);
-        EmitStore(symbol, resultReg);
+        EmitStore(symbol, func);
     }
 
     public void BuildClassDef(ClassDef classDef)
     {
-        // var cls = Scope.Classes[classDef.Id];
         // var cls = SymbolTable.Classes[classDef.Id];
 
         var classVar = Scope.GetSymbol(classDef.Name);
@@ -298,61 +281,14 @@ public class IrBuilder
             {
                 case FunctionDef funcDef:
                 {
-                    //TODO: Call BuildFunctionDef instead?
-                    // var methodName = cls.MethodNames[funcDef.Name];
-                    // var method = cls.Methods[funcDef.Id];
-                    var method = SymbolTable.Functions[funcDef.Id];
-
-                    var attr = new VirtualRegister();
-                    Emit(new Box(attr, funcDef.Name));
-
-                    var funcReg = new VirtualRegister();
-                    Emit(new Address(funcReg, new Label(method.MangledName, true)));
-                    
-                    var envArgs = LoadSymbols(method.Scope.FreeVars);
-
-                    var env = new VirtualRegister();
-                    Emit(new Call(RuntimeFunctions.AllocateArray, [], envArgs, env));
-                    
-                    var defaultNodes = method.Parameters.Where(p => p.Default != null).Select(p => p.Default).ToList();
-                    var defaults = LoadNodes(defaultNodes, true);
-                    var defaultsReg = new VirtualRegister();
-                    Emit(new Call(RuntimeFunctions.CreateList, [], defaults, defaultsReg));
-
-                    var parameters = LoadStrings(method.FixedParamNames, true);
-                    var paramsReg = new VirtualRegister();
-                    Emit(new Call(RuntimeFunctions.CreateList, [], parameters, paramsReg));
-                    
-                    var varargReg = new VirtualRegister();
-                    if (method.VarargName != null)
-                    {
-                        Emit(new Load(varargReg, method.VarargName));
-                    }
-                    else
-                    {
-                        Emit(new Load(varargReg, 0));
-                    }
-
-                    var kwargReg = new VirtualRegister();
-                    if (method.KwargName != null)
-                    {
-                        Emit(new Load(kwargReg, method.KwargName));
-                    }
-                    else
-                    {
-                        Emit(new Load(kwargReg, 0));
-                    }
-                    
-                    var value = new VirtualRegister();
-                    Emit(new Call(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, paramsReg, varargReg, kwargReg], value));
-                    Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
+                    var attr = LoadValue(funcDef.Name, true);
+                    var func = LoadFunctionDef(funcDef);
+                    Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, func]));
                     break;
                 }
                 case Assign assign:
                 {
-                    var attrName = assign.Targets[0] as Name;
-                    var attr = new VirtualRegister(PyType.String);
-                    Emit(new Box(attr, attrName.Id));
+                    var attr = LoadValue(assign.Targets[0] as Name, true);
                     var value = LoadNode(assign.Value, null, true);
                     Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
                     break;
@@ -474,7 +410,7 @@ public class IrBuilder
             {
                 //TODO: THIS WILL NEED TO BE A LOADNODE AS WELL!!?
                 var target = LoadVariable(attribute.Value.GetName());
-                var attrName = LoadString(attribute.Attr, true);
+                var attrName = LoadValue(attribute.Attr, true);
                 var value = LoadNode(node.Value, null, true);
                 Emit(new Call(RuntimeFunctions.SetAttribute, [target, attrName, value]));
                 break;
@@ -494,7 +430,7 @@ public class IrBuilder
             case Parsing.Attribute attribute:
             {
                 var target = LoadVariable(attribute.Value.GetName());
-                var attrName = LoadString(attribute.Attr, true);
+                var attrName = LoadValue(attribute.Attr, true);
                 Emit(new Call(RuntimeFunctions.SetAttribute, [target, attrName, reg]));
                 break;
             }
@@ -672,21 +608,36 @@ public class IrBuilder
         }
         return result;
     }
-    
-    private IRegister LoadString(string value, bool boxValue)
+
+    private IRegister LoadValue(object value, bool boxValue)
     {
         var reg = new VirtualRegister();
-        Emit(boxValue ? new Box(reg, value, PyType.String) : new Load(reg, value));
+        Emit(boxValue ? new Box(reg, value) : new Load(reg, value));
         return reg;
     }
     
-    private List<IRegister> LoadStrings(IEnumerable<string> values, bool boxValues)
+    private List<IRegister> LoadValues(IEnumerable values, bool boxValues)
     {
         var result = new List<IRegister>();
         foreach (var value in values)
         {
-            result.Add(LoadString(value, boxValues));
+            result.Add(LoadValue(value, boxValues));
         }
+        return result;
+    }
+    
+    private IRegister LoadCall(ExternFunction func, List<IRegister> args, List<IRegister>? varargs = null)
+    {
+        var result = new VirtualRegister();
+        if (varargs == null)
+        {
+            Emit(new Call(func, args, result));
+        }
+        else
+        {
+            Emit(new Call(func, args, varargs, result));
+        }
+        
         return result;
     }
 
@@ -698,7 +649,7 @@ public class IrBuilder
         var dictRegs = new List<IRegister>();
         foreach (var keyword in call.Keywords)
         {
-            dictRegs.Add(LoadString(keyword.Name, true));
+            dictRegs.Add(LoadValue(keyword.Name, true));
             dictRegs.Add(LoadNode(keyword.Value, null, true));
         }
 
@@ -848,7 +799,7 @@ public class IrBuilder
     {
         result ??= new VirtualRegister();
         var target = LoadNode(attribute.Value, null, true);
-        var attrName = LoadString(attribute.Attr, true);
+        var attrName = LoadValue(attribute.Attr, true);
         Emit(new Call(RuntimeFunctions.GetAttribute, [target, attrName], result));
         return result;
     }

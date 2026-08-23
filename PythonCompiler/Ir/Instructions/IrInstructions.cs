@@ -59,9 +59,9 @@ public class Box : IrInstruction
         Type = type;
     }
 
-    public Box(IRegister result, object op1, PyType type) : base(IrOp.Box, ConvertObjToOperand(op1), result)
+    public Box(IRegister result, object op1) : base(IrOp.Box, ConvertObjToOperand(op1), result)
     {
-        Type = type;
+        Type = Util.GetPyType(op1);
     }
 
     public Box(IRegister result, int imm) : base(IrOp.Box, new ValueOperand<int>(imm), result)

@@ -4,6 +4,18 @@ namespace PythonCompiler.Ir;
 
 public static class Util
 {
+    public static PyType GetPyType(object? value)
+    {
+        return value switch
+        {
+            int or null => PyType.Int,
+            double => PyType.Float,
+            bool => PyType.Boolean,
+            string => PyType.String,
+            _ => PyType.Unknown
+        };
+    }
+    
     public static IrInstruction CreateIrInstruction(IrOp op, IRegister result, IOperand operand1, IOperand operand2)
     {
         switch (op)

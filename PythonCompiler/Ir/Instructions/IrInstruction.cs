@@ -9,10 +9,6 @@ namespace PythonCompiler.Ir;
 // Is this always in pure SSA?
 public class IrInstruction
 {
-    public IrInstruction(IrOp op) : this(op, null, null, null)
-    {
-    }
-
     public IrInstruction(IrOp op, IOperand operand1) : this(op, operand1, null, null)
     {
     }
@@ -25,15 +21,12 @@ public class IrInstruction
     {
     }
 
-    public IrInstruction(IrOp op, IOperand operand1, IOperand operand2, IRegister result)
+    public IrInstruction(IrOp op, IOperand? operand1 = null, IOperand? operand2 = null, IRegister? result = null)
     {
         Op = op;
         Operand1 = operand1;
-        if (operand1 is VirtualRegister v1) Uses.Add(v1.Id);
         Operand2 = operand2;
-        if (operand2 is VirtualRegister v2) Uses.Add(v2.Id);
         Result = result;
-        if (result is VirtualRegister vr) Def = vr.Id;
     }
 
     public IrOp Op;
@@ -41,12 +34,51 @@ public class IrInstruction
     //TODO: Not useful currently
     // public virtual bool ProducesValue { get; } = false;
 
-    public IRegister? Result;
-    public IOperand? Operand1;
-    public IOperand? Operand2;
-    public IOperand? Operand3;
+    private IRegister? _result;
+    public IRegister? Result
+    {
+        get => _result;
+        set
+        {
+            if (value is VirtualRegister v) Def = v.Id;
+            _result = value;
+        }
+    }
+    
+    private IOperand? _operand1;
+    public IOperand? Operand1
+    {
+        get => _operand1;
+        set
+        {
+            if (value is VirtualRegister v) Uses.Add(v.Id);
+            _operand1 = value;
+        }
+    }
+    
+    private IOperand? _operand2;
+    public IOperand? Operand2
+    {
+        get => _operand2;
+        set
+        {
+            if (value is VirtualRegister v) Uses.Add(v.Id);
+            _operand2 = value;
+        }
+    }
+    
+    private IOperand? _operand3;
+    public IOperand? Operand3
+    {
+        get => _operand3;
+        set
+        {
+            if (value is VirtualRegister v) Uses.Add(v.Id);
+            _operand3 = value;
+        }
+    }
 
-    public int? Def { get; }
+    public int? Def { get; private set; }
     public HashSet<int> Uses = [];
 
     public List<BasicBlock> GetBasicBlockOperands()
@@ -64,12 +96,14 @@ public class IrInstruction
         return $"{Result} = {op} {Operand1}" + (Operand2 != null ? $", {Operand2}" : "");
     }
 
-    public static IOperand ConvertObjToOperand(object obj)
+    public static IOperand ConvertObjToOperand(object? obj)
     {
         switch(obj)
         {
             case IOperand operand:
                 return operand;
+            case null:
+                return new ValueOperand<int>(0);
             case int intVal:
                 return new ValueOperand<int>(intVal);
             case float floatVal:

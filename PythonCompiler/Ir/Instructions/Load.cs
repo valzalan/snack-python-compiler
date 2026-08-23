@@ -12,20 +12,25 @@ public class Load : IrInstruction
         Type = type;
     }
 
-    public Load(IRegister result, int imm) : this(result, new ValueOperand<int>(imm), PyType.Int)
+    public Load(IRegister result, int imm) : this(result, ConvertObjToOperand(imm), PyType.Int)
     {
     }
 
-    public Load(IRegister result, double imm) : this(result, new ValueOperand<double>(imm), PyType.Float)
+    public Load(IRegister result, double imm) : this(result, ConvertObjToOperand(imm), PyType.Float)
     {
     }
 
-    public Load(IRegister result, bool imm) : this(result, new ValueOperand<bool>(imm), PyType.Boolean)
+    public Load(IRegister result, bool imm) : this(result, ConvertObjToOperand(imm), PyType.Boolean)
     {
     }
 
-    public Load(IRegister result, string imm) : this(result, new ValueOperand<string>(imm), PyType.String)
+    public Load(IRegister result, string imm) : this(result, ConvertObjToOperand(imm), PyType.String)
     {
+    }
+
+    public Load(IRegister result, object? imm) : base(IrOp.Load, ConvertObjToOperand(imm), result)
+    {
+        Type = Util.GetPyType(imm);
     }
 
     public PyType Type;
