@@ -251,7 +251,7 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
     // Default args
     for (int i = func->defaultArgs->size - 1; i >= 0; i--)
     {
-        int slot = offset + standardCount - func->defaultArgs->size + i;
+        int slot = offset + totalParamCount - func->defaultArgs->size + i;
         if (bound[slot] == 0)
         {
             bound[slot] = func->defaultArgs->head[i];
