@@ -1,6 +1,6 @@
 
 
-def f(a, /, **kw):
+def f(a, /):
     print("my f func")
     print(a)
 

@@ -217,10 +217,17 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
     // Keyword args
     for (int i = 0; i < kwargs->size; i++)
     {
-        int index = list_getIndex(func->standardParams, kwargs->keys[i]);
+        PyObject* key = kwargs->keys[i];
+        if (list_contains(func->posOnlyParams, key)) {
+            printf("TypeError: <FUNC NAME> got some positional-only arguments passed as keyword arguments: ");
+            printPyObject(key, true);
+            printf("\n");
+            panic();
+        }
+        int index = list_getIndex(func->standardParams, key);
         if (index == -1 && hasKwarg)
         {
-            dict_setItem(kwargDict, kwargs->keys[i], kwargs->values[i]);
+            dict_setItem(kwargDict, key, kwargs->values[i]);
         }
         else if(index == -1 && !hasKwarg)
         {
