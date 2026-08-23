@@ -32,8 +32,8 @@ PySet* set_create(int argc, ...) {
 Class* set_initClass() {
     //TODO: Actual bases of set?
     Class* cls = class_create("set", 0);
-    registerMethod(cls, "add", set_add);
-    registerMethod(cls, "remove", set_remove);
+    registerMethodWithParams(cls, "add", set_add, list_fromStrings(1, "elem"), 0, 0);
+    registerMethodWithParams(cls, "remove", set_remove, list_fromStrings(1, "elem"), 0, 0);
     return cls;
 }
 

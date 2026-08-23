@@ -11,22 +11,15 @@ public class Function
         DefinedName = definedName;
         MangledName = mangledName;
         Body = body;
-        Parameters = parameters;
         
-        foreach (var arg in parameters)
+        foreach (var param in parameters)
         {
-            if (arg.Kind == ParameterKind.KwArg)
-            {
-                KwargName = arg.Name;
-            }
-            else if(arg.Kind == ParameterKind.VarArg)
-            {
-                VarargName = arg.Name;
-            }
-            else
-            {
-                FixedParamNames.Add(arg.Name);
-            }
+            Parameters.Add(param);
+            if (param.Kind == ParameterKind.VarArg) VarArg = param;
+            if (param.Kind == ParameterKind.KwArg) KwArg = param;
+            if (param.Kind == ParameterKind.PositionalOnly) PosOnlyParamNames.Add(param.Name);
+            if (param.Kind == ParameterKind.Normal) StandardParamNames.Add(param.Name);
+            if (param.Default != null) Defaults.Add(param.Default);
         }
         
         Scope = new Scope(enclosingScope);
@@ -40,16 +33,19 @@ public class Function
     public List<Node> Body;
     public IrControlFlowGraph Cfg;
 
-    public List<Parameter> Parameters;
-    public List<string> FixedParamNames = [];
-    
-    public string? VarargName;
-    public bool HasVararg => VarargName != null;
-    
-    public string? KwargName;
-    public bool HasKwarg => KwargName != null;
-    
+    public List<Parameter> Parameters = [];
+    public List<Node> Defaults = [];
+    public List<string> PosOnlyParamNames = [];
+    public List<string> StandardParamNames = [];
 
+    public Parameter? VarArg;
+    public string? VarargName => VarArg?.Name;
+    public bool HasVararg => VarArg != null;
+
+    public Parameter? KwArg;
+    public string? KwargName => KwArg?.Name;
+    public bool HasKwarg => KwArg != null;
+    
     public List<Function> NestedFunctions = [];
     public List<Class> Classes = [];
 }

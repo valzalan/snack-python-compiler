@@ -9,12 +9,19 @@ typedef struct Function {
     void* ptr;
     Cell** env;
     PyList* defaultArgs;
-    PyList* fixedParameters;
+    PyList* posOnlyParams;
+    PyList* standardParams;
+    // //NOTE: pos only & standard param names
+    // //TODO: Can it be char** ?
+    // PyList* paramNames;
+    // int posOnlyParamCount;
     char* vararg;
     char* kwarg;
 } Function;
 
-Function* function_create(void* ptr, Cell** env, PyList* defaultArgs, PyList* parameters, char* vararg, char* kwarg);
-Function* function_create_native(void* ptr, PyList* defaultArgs, PyList* parameters);
+//TODO: Add func signature struct maybe?
+
+Function* function_create(void* ptr, Cell** env, PyList* defaultArgs, PyList* posOnlyParams, PyList* standardParams, char* vararg, char* kwarg);
+Function* function_create_native(void* ptr, PyList* defaultArgs, PyList* posOnlyParams, PyList* standardParams);
 
 #endif //FUNCTION_H

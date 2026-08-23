@@ -632,12 +632,9 @@ public class Parser
         Expect(TokenType.LParen, "expected '(' after function name");
         var parameters = ParseParameterList();
         Expect(TokenType.RParen, "expected ')'");
-
-        var varArg = parameters.FirstOrDefault(p => p.Kind == ParameterKind.VarArg);
-        var kwArg  = parameters.FirstOrDefault(p => p.Kind == ParameterKind.KwArg);
-
+        
         var body = ParseBlock();
-        return new FunctionDef(name, body, parameters, varArg, kwArg);
+        return new FunctionDef(name, body, parameters);
     }
     
     private List<Parameter> ParseParameterList()

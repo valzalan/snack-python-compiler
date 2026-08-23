@@ -183,11 +183,12 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
 PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs) {
     debugPrint("callFunction(func: %p, argc: %d, args: %p, kwargs: %p)\n", func, argc, args, kwargs);
 
-    // Fixed parameters
-    const int fixedCount = func->fixedParameters->size;
+    const int standardCount = func->standardParams->size;
+    const int posOnlyCount = func->posOnlyParams->size;
+    const int totalParamCount = posOnlyCount + standardCount;
     const bool hasVararg = func->vararg != NULL;
     const bool hasKwarg = func->kwarg != NULL;
-    const int slotCount  = fixedCount + (hasVararg ? 1 : 0) + (hasKwarg ? 1 : 0);
+    const int slotCount  = totalParamCount + (hasVararg ? 1 : 0) + (hasKwarg ? 1 : 0);
     const int offset = func->env != NULL ? 1 : 0;
 
     PyObject* bound[slotCount + offset];
@@ -196,27 +197,27 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
     for (int i = 0; i < slotCount; i++) bound[i + offset] = 0;
 
     // Positional args
-    for (int i = 0; i < min(fixedCount, argc); i++) bound[i + offset] = args[i];
+    for (int i = 0; i < min(totalParamCount, argc); i++) bound[i + offset] = args[i];
 
     if (hasVararg)
     {
-        int extra = argc > fixedCount ? argc - fixedCount : 0;
+        int extra = argc > totalParamCount ? argc - totalParamCount : 0;
         PyObject* varargs[extra];
-        for (int i = 0; i < extra; i++) varargs[i] = args[fixedCount + i];
-        bound[fixedCount + offset] = (PyObject*) tuple_createFromArray(extra, varargs);
+        for (int i = 0; i < extra; i++) varargs[i] = args[totalParamCount + i];
+        bound[totalParamCount + offset] = (PyObject*) tuple_createFromArray(extra, varargs);
     }
 
     PyDict* kwargDict;
     if (hasKwarg)
     {
         kwargDict = dict_create(0);
-        bound[fixedCount + (hasVararg ? 1 : 0) + offset] = (PyObject*) kwargDict;
+        bound[totalParamCount + (hasVararg ? 1 : 0) + offset] = (PyObject*) kwargDict;
     }
 
     // Keyword args
     for (int i = 0; i < kwargs->size; i++)
     {
-        int index = list_getIndex(func->fixedParameters, kwargs->keys[i]);
+        int index = list_getIndex(func->standardParams, kwargs->keys[i]);
         if (index == -1 && hasKwarg)
         {
             dict_setItem(kwargDict, kwargs->keys[i], kwargs->values[i]);
@@ -226,24 +227,24 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
             printf("TypeError: TBD\n");
             panic();
         }
-        else if (bound[index + offset] != 0)
+        else if (bound[posOnlyCount + index + offset] != 0)
         {
             //(https://docs.python.org/3/reference/expressions.html#calls:~:text=If%20the%20slot%20is%20already%20filled%2C%20a%20TypeError%20exception%20is%20raised.)
             printf("TypeError: <TODO: name> got multiple values for argument ");
-            str_print((PyString*) func->fixedParameters->head[index], true);
+            str_print((PyString*) func->standardParams->head[index], true);
             printf("\n");
             panic();
         }
         else
         {
-            bound[index + offset] = kwargs->values[i];
+            bound[posOnlyCount + index + offset] = kwargs->values[i];
         }
     }
 
     // Default args
     for (int i = func->defaultArgs->size - 1; i >= 0; i--)
     {
-        int slot = offset + fixedCount - func->defaultArgs->size + i;
+        int slot = offset + standardCount - func->defaultArgs->size + i;
         if (bound[slot] == 0)
         {
             bound[slot] = func->defaultArgs->head[i];

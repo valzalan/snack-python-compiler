@@ -51,22 +51,28 @@ public class ClassDef : Node
 public class FunctionDef : Node
 {
     private static int _idCounter;
-    public FunctionDef(string name, List<Node> body, List<Parameter> parameters, Parameter? varArg = null, Parameter? kwArg = null)
+    public FunctionDef(string name, List<Node> body, List<Parameter> parameters)
     {
         Id = _idCounter++;
         Name = name;
         Body = body;
         Parameters = parameters;
-        VarArg = varArg;
-        KwArg = kwArg;
+        // foreach (var param in parameters)
+        // {
+        //     Parameters.Add(param);
+        //     if (param.Kind == ParameterKind.VarArg) VarArg = param;
+        //     if (param.Kind == ParameterKind.KwArg) KwArg = param;
+        //     if (param.Kind == ParameterKind.PositionalOnly) PosOnlyCount++;
+        // }
     }
 
     public int Id;
     public string Name;
     public List<Node> Body;
     public List<Parameter> Parameters;
-    public Parameter? VarArg;
-    public Parameter? KwArg;
+    // public int PosOnlyCount;
+    // public Parameter? VarArg;
+    // public Parameter? KwArg;
 }
 
 public enum ParameterKind

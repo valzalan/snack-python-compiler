@@ -12,6 +12,5 @@ unsigned long hash_string(char* str, int length);
 uint64_t hash_numeric(double canonicalValue);
 void** allocate_ptr_array(int count, ...);
 void registerMethod(Class* cls, char* name, void* func);
-void registerMethodWithParams(Class* cls, char* name, void* func, int paramCount, char** params, PyList* defaultArgs);
-
+void registerMethodWithParams(Class* cls, char* name, void* func, PyList* posOnlyParams, PyList* standardParams, PyList* defaults);
 #endif //UTIL_H

@@ -171,16 +171,6 @@ public abstract class AstVisitor
         {
             VisitNode(parameter);
         }
-
-        if (functionDef.VarArg != null)
-        {
-            VisitNode(functionDef.VarArg);
-        }
-
-        if (functionDef.KwArg != null)
-        {
-            VisitNode(functionDef.KwArg);
-        }
        
         VisitNodes(functionDef.Body);
     }
