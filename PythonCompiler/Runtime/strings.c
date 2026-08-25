@@ -327,13 +327,6 @@ PyObject* str_isSpace(PyString* self) {
     return trueObject;
 }
 
-//NOTE: Returns int only.
-PyObject* str_find(PyString* self, Slice* slice) {
-    debugPrint("str_find(self: %p, slice: %p)\n", self, slice);
-
-
-}
-
 PyString* str_strip(PyString* self, PyString* chars) {
     debugPrint("str_strip(self: %p, chars: %p)\n", self, chars);
 
