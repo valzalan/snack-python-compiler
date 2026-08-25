@@ -1,11 +1,33 @@
 
+def nestedFuncAndClass():
+    class NestedClass:
+        x = 567
 
-print('1 2 3'.split())
-# ['1', '2', '3']
-print('1 2 3'.split(maxsplit=1))
-# ['1', '2 3']
-print('   1   2   3   '.split())
-# ['1', '2', '3']
+        def NestedClassFunc(self):
+
+            class NestedClassFuncClass:
+                x = 3456
+
+                def NestedClassFuncClassFunc(self):
+                    print("NestedClassFuncClassFunc!")
+
+            p = NestedClassFuncClass()
+            p.NestedClassFuncClassFunc()
+            print(p.x)
+
+    p = NestedClass()
+    print(p.x)
+    p.NestedClassFunc()
+
+nestedFuncAndClass()
+
+
+# print('1 2 3'.split())
+# # ['1', '2', '3']
+# print('1 2 3'.split(maxsplit=1))
+# # ['1', '2 3']
+# print('   1   2   3   '.split())
+# # ['1', '2', '3']
 
 
 

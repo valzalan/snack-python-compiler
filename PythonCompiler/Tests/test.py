@@ -77,6 +77,9 @@ d = {"café": 1}
 print("café" in d)
 s = {"🎈", "🎉"}
 print("🎈" in s)
+print("Py" in "Python")
+print("py" in "Python")
+print("" in "asd")
 
 print("builtin string methods:")
 print("join:")

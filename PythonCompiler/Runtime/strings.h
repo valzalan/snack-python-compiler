@@ -26,6 +26,11 @@ PyObject* str_next(Iterator* iterator);
 PyString* str_join(PyString* self, Iterable* iterable);
 PyList* str_split(PyString* self, PyObject* sep, PyObject* maxSplit);
 PyObject* str_isSpace(PyString* self);
+PyObject* str_find(PyString* self, Slice* slice);
+bool str_containsCodePoint(PyString* str, int codePoint);
+bool str_containsSubstr(PyString* str, PyString* substr);
+//TODO: Could do explicit type variants as well maybe:
+// int str_find(PyString* self, Slice* slice);
 void str_print(PyString* str, bool quote);
 int utf8_width(unsigned char lead);
 int utf8_count(char* str, int byteLength);

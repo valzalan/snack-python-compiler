@@ -110,6 +110,37 @@ PyString* str_charAt_obj(PyString* str, PyObject* indexObj) {
     return str_charAt(str, index);
 }
 
+bool str_containsSubstr(PyString* str, PyString* substr) {
+    debugPrint("str_containsSubstr(str: %p, substr: %p)\n", str, substr);
+    if (substr->byteLength == 0) {
+        return true;
+    }
+    if (substr->byteLength > str->byteLength) {
+        return false;
+    }
+    int last = str->byteLength - substr->byteLength;
+    for (int i = 0; i <= last; i++) {
+        if (str->data[i] == substr->data[0] && memcmp(str->data + i, substr->data, substr->byteLength) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool str_containsCodePoint(PyString* str, int codePoint) {
+    debugPrint("str_containsCodePoint(str: %p, codePoint: %d)\n", str, codePoint);
+    int i = 0;
+    while (i < str->byteLength) {
+        int width;
+        unsigned int cp = utf8_decode((unsigned char*) str->data + i, &width);
+        if ((unsigned int) codePoint == cp) {
+            return true;
+        }
+        i += width;
+    }
+    return false;
+}
+
 PyString* str_slice(PyString* str, PySlice* slice) {
     debugPrint("str_slice(str: %p, slice: %p)\n", str, slice);
 
@@ -294,6 +325,28 @@ PyObject* str_isSpace(PyString* self) {
     }
 
     return trueObject;
+}
+
+//NOTE: Returns int only.
+PyObject* str_find(PyString* self, Slice* slice) {
+    debugPrint("str_find(self: %p, slice: %p)\n", self, slice);
+
+
+}
+
+PyString* str_strip(PyString* self, PyString* chars) {
+    debugPrint("str_strip(self: %p, chars: %p)\n", self, chars);
+
+    char buffer[self->byteLength + 1];
+    int i = 0;
+
+    while (i < self->byteLength) {
+        int width;
+        unsigned int cp = utf8_decode((const unsigned char*) self->data + i, &width);
+
+        i += width;
+    }
+
 }
 
 void str_print(PyString* str, bool quote) {

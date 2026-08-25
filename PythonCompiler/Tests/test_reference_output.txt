@@ -60,6 +60,9 @@ equality, hashing:
 True
 True
 True
+True
+False
+True
 builtin string methods:
 join:
 P-y-t-h-o-n
