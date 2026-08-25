@@ -698,7 +698,9 @@ public class CodeGenerator
         }
         else
         {
-            var addr = new MemoryAddress(Registers.RSP, 8, (pos - 6) * 8);
+            var slotIndex = pos - 6;
+            StackFrame.ReserveOutgoingArgSlots(slotIndex + 1);
+            var addr = new MemoryAddress(Registers.RSP, 8, slotIndex * 8);
             Emit(new Mov(addr, arg));
         }
     }

@@ -28,6 +28,8 @@ public class StackFrame
 
     private List<Register> _usedCalleeSaveRegisters = [];
 
+    private int _outgoingArgSlotCount;
+    
     // x64 ABI requires 16-byte alignment before call
     private const int FrameAlignment = 16;
 
@@ -67,6 +69,7 @@ public class StackFrame
         return HasSpillSlot(vregId) ? GetSpillSlot(vregId) : CreateSpill(vregId, size);
     }
 
+    //TODO: Do spill slots live throughout the function lifetime? I don't think so. Are we allocating more space here then necessary?
     public StackSlot CreateSpill(int vregId, int size)
     {
         var slot = new StackSlot(this, _stackSlotCount++, size);
@@ -89,11 +92,14 @@ public class StackFrame
     // Only includes space for locals + spills + padding for alignment
     public int GetFrameSize()
     {
+        var reserved = _size + _outgoingArgSlotCount * 8;
+        
         // Return address + rbp pushed
         var alignment = 8 + 8;
         alignment += _usedCalleeSaveRegisters.Count * 8;
-        alignment += _size;
-        var frameSize = _size;
+        alignment += reserved;
+        
+        var frameSize = reserved;
         // Align to 16 byte boundary
         frameSize += alignment % FrameAlignment;
         return frameSize;
@@ -125,5 +131,13 @@ public class StackFrame
     public bool HasUsedCalleeSaveRegisters()
     {
         return _usedCalleeSaveRegisters.Count > 0;
+    }
+
+    public void ReserveOutgoingArgSlots(int count)
+    {
+        if (count > _outgoingArgSlotCount)
+        {
+            _outgoingArgSlotCount = count;
+        }
     }
 }
