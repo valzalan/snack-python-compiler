@@ -1,25 +1,6 @@
 
-def nestedFuncAndClass():
-    class NestedClass:
-        x = 567
-
-        def NestedClassFunc(self):
-
-            class NestedClassFuncClass:
-                x = 3456
-
-                def NestedClassFuncClassFunc(self):
-                    print("NestedClassFuncClassFunc!")
-
-            p = NestedClassFuncClass()
-            p.NestedClassFuncClassFunc()
-            print(p.x)
-
-    p = NestedClass()
-    print(p.x)
-    p.NestedClassFunc()
-
-nestedFuncAndClass()
+print('   spacious   '.strip())
+print('www.example.com'.strip('cmowz.'))
 
 
 # print('1 2 3'.split())

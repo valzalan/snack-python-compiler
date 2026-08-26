@@ -5,7 +5,6 @@
 #include "runtime.h"
 #include "class.h"
 #include "dict.h"
-#include "map.h"
 #include "extern.h"
 #include "function.h"
 #include "instance.h"
@@ -19,10 +18,6 @@
 #include "super.h"
 #include "tuple.h"
 #include "util.h"
-
-//TODO: Was objectMap actually the globals dict all along? i think so, just with ids instead of names
-// Also this is not used currently.
-Map* objectMap;
 
 //TODO: There are a lot more things in globals eg.: {'__name__': '__main__', '__doc__': None, '__package__': None, '__loader__': <_frozen_importlib_external.SourceFileLoader object at 0x10bfec4d0>, '__spec__': None, '__builtins__': <module 'builtins' (built-in)>, '__file__': '/Users/macintosh/Projects/python-compiler/PythonCompiler/Input/test-script.py', '__cached__': None}
 PyDict* globals;

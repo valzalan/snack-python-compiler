@@ -48,6 +48,11 @@ Class* str_initClass() {
 
     registerMethod(cls, "isspace", str_isSpace);
 
+    registerMethodWithParams(cls, "strip", str_strip,
+        list_fromStrings(1, "chars"),
+        0,
+        list_create(1, noneObject));
+
     return cls;
 }
 
@@ -327,19 +332,40 @@ PyObject* str_isSpace(PyString* self) {
     return trueObject;
 }
 
-PyString* str_strip(PyString* self, PyString* chars) {
+PyString* str_strip(PyString* self, PyObject* chars) {
     debugPrint("str_strip(self: %p, chars: %p)\n", self, chars);
 
-    char buffer[self->byteLength + 1];
-    int i = 0;
+    bool whiteSpace = chars->type == NONE;
+    if (chars->type != STRING && chars->type != NONE) {
+        printf("'chars' argument must be a string\n");
+        panic();
+    }
 
+    int startIndex = 0;
+    int endByte = 0;
+    bool foundStart = false;
+
+    int i = 0;
     while (i < self->byteLength) {
         int width;
         unsigned int cp = utf8_decode((const unsigned char*) self->data + i, &width);
-
+        bool keep = (whiteSpace && !isWhitespaceCodePoint(cp)) ||
+                    (!whiteSpace && !str_containsCodePoint(chars, cp));
+        if (keep) {
+            if (!foundStart) {
+                startIndex = i;
+                foundStart = true;
+            }
+            endByte = i + width;
+        }
         i += width;
     }
 
+    int contentLen = foundStart ? (endByte - startIndex) : 0;
+    char* result = malloc(sizeof(char) * (contentLen + 1));
+    memcpy(result, self->data + startIndex, contentLen);
+    result[contentLen] = '\0';
+    return str_create_len(result, contentLen);
 }
 
 void str_print(PyString* str, bool quote) {
