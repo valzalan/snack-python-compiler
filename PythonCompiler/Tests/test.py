@@ -96,6 +96,7 @@ print('1 2 3'.split(maxsplit=1))
 print('   1   2   3   '.split())
 print('   spacious   '.strip())
 print('www.example.com'.strip('cmowz.'))
+print('#....... Section 3.2.1 Issue #32 .......'.strip('.#! '))
 
 # Assignments
 print("----- Assignments -----")

@@ -1,6 +1,6 @@
 
-print('   spacious   '.strip())
-print('www.example.com'.strip('cmowz.'))
+print('#....... Section 3.2.1 Issue #32 .......'.strip('.#! '))
+# 'Section 3.2.1 Issue #32'
 
 
 # print('1 2 3'.split())
