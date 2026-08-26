@@ -1,7 +1,11 @@
 
-print('#....... Section 3.2.1 Issue #32 .......'.strip('.#! '))
-# 'Section 3.2.1 Issue #32'
 
+print("abcde".replace("", "-"))
+# -a-b-c-d-e-
+print('spam, spam, spam'.replace('spam', 'eggs'))
+# 'eggs, eggs, eggs'
+print('spam, spam, spam'.replace('spam', 'eggs', 1))
+# 'eggs, spam, spam'
 
 # print('1 2 3'.split())
 # # ['1', '2', '3']

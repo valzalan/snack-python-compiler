@@ -27,6 +27,7 @@ PyString* str_join(PyString* self, Iterable* iterable);
 PyList* str_split(PyString* self, PyObject* sep, PyObject* maxSplit);
 PyObject* str_isSpace(PyString* self);
 PyString* str_strip(PyString* self, PyObject* chars);
+PyString* str_replace(PyString* self, PyObject* old, PyObject* new, PyObject* count);
 bool str_containsCodePoint(PyString* str, int codePoint);
 bool str_containsSubstr(PyString* str, PyString* substr);
 //TODO: Could do explicit type variants as well maybe:

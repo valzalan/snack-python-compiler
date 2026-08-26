@@ -53,6 +53,11 @@ Class* str_initClass() {
         0,
         list_create(1, noneObject));
 
+    registerMethodWithParams(cls, "replace", str_replace,
+        list_fromStrings(2, "old", "new"),
+        list_fromStrings(1, "count"),
+        list_create(1, pyObject_create_int(-1)));
+
     return cls;
 }
 
@@ -366,6 +371,87 @@ PyString* str_strip(PyString* self, PyObject* chars) {
     memcpy(result, self->data + startIndex, contentLen);
     result[contentLen] = '\0';
     return str_create_len(result, contentLen);
+}
+
+PyString* str_replace(PyString* self, PyObject* old, PyObject* new, PyObject* count) {
+    debugPrint("str_strip(self: %p, old: %p, new: %p, count: %p)\n", self, old, new, count);
+    if (old->type != STRING || new->type != STRING) {
+        printf("'old' and 'new' arguments must be strings\n");
+        panic();
+    }
+    if (count->type != INT && count->type != NONE) {
+        printf("'count' argument must be an int\n");
+        panic();
+    }
+
+    PyString* oldStr = (PyString*) old;
+    PyString* newStr = (PyString*) new;
+    int maxCount = count->type == NONE ? -1 : count->intValue;
+
+    if (oldStr->byteLength == 0) {
+        int points = self->codePointLength + 1;
+        if (maxCount >= 0 && maxCount < points) points = maxCount;
+
+        int byteLength = self->byteLength + points * newStr->byteLength;
+        char* result = malloc(sizeof(char) * (byteLength + 1));
+
+        int r = 0, inserted = 0, i = 0;
+        while (i < self->byteLength) {
+            if (inserted < points) {
+                memcpy(result + r, newStr->data, newStr->byteLength);
+                r += newStr->byteLength;
+                inserted++;
+            }
+            int w = utf8_width(self->data[i]);
+            memcpy(result + r, self->data + i, w);
+            r += w;
+            i += w;
+        }
+        if (inserted < points) {
+            memcpy(result + r, newStr->data, newStr->byteLength);
+        }
+        result[byteLength] = '\0';
+        return str_create_len(result, byteLength);
+    }
+
+    int occurrences = 0;
+    int i = 0;
+    while (i <= self->byteLength - oldStr->byteLength) {
+        if (maxCount >= 0 && occurrences >= maxCount) break;
+        if (memcmp(self->data + i, oldStr->data, oldStr->byteLength) == 0) {
+            occurrences++;
+            i += oldStr->byteLength;
+        } else {
+            i++;
+        }
+    }
+
+    if (occurrences == 0) {
+        char* result = malloc(sizeof(char) * (self->byteLength + 1));
+        memcpy(result, self->data, self->byteLength);
+        result[self->byteLength] = '\0';
+        return str_create_len(result, self->byteLength);
+    }
+
+    int byteLength = self->byteLength + occurrences * (newStr->byteLength - oldStr->byteLength);
+    char* result = malloc(sizeof(char) * (byteLength + 1));
+
+    int r = 0, done = 0;
+    i = 0;
+    while (i < self->byteLength) {
+        if (done < occurrences &&
+            i <= self->byteLength - oldStr->byteLength &&
+            memcmp(self->data + i, oldStr->data, oldStr->byteLength) == 0) {
+            memcpy(result + r, newStr->data, newStr->byteLength);
+            r += newStr->byteLength;
+            i += oldStr->byteLength;
+            done++;
+        } else {
+            result[r++] = self->data[i++];
+        }
+    }
+    result[byteLength] = '\0';
+    return str_create_len(result, byteLength);
 }
 
 void str_print(PyString* str, bool quote) {
