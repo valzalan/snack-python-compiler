@@ -1,11 +1,16 @@
 
+# False
+# False
+# True
+# True
+# True
 
-print("abcde".replace("", "-"))
-# -a-b-c-d-e-
-print('spam, spam, spam'.replace('spam', 'eggs'))
-# 'eggs, eggs, eggs'
-print('spam, spam, spam'.replace('spam', 'eggs', 1))
-# 'eggs, spam, spam'
+print("hi".startswith("hello"))
+print("hello".startswith("hello", 0, 3))
+print("hello".startswith(""))
+print("héllo".startswith("l", 2))
+print("hello".startswith("lo", -2))
+
 
 # print('1 2 3'.split())
 # # ['1', '2', '3']

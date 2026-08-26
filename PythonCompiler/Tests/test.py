@@ -100,6 +100,11 @@ print('#....... Section 3.2.1 Issue #32 .......'.strip('.#! '))
 print("abcde".replace("", "-"))
 print('spam, spam, spam'.replace('spam', 'eggs'))
 print('spam, spam, spam'.replace('spam', 'eggs', 1))
+print("hi".startswith("hello"))
+print("hello".startswith("hello", 0, 3))
+print("hello".startswith(""))
+print("héllo".startswith("l", 2))
+print("hello".startswith("lo", -2))
 # Assignments
 print("----- Assignments -----")
 x = 7

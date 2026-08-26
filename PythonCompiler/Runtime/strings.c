@@ -58,6 +58,11 @@ Class* str_initClass() {
         list_fromStrings(1, "count"),
         list_create(1, pyObject_create_int(-1)));
 
+    registerMethodWithParams(cls, "startswith", str_startsWith,
+        0,
+        list_fromStrings(3, "prefix", "start", "end"),
+        list_create(2, noneObject, noneObject));
+
     return cls;
 }
 
@@ -454,6 +459,41 @@ PyString* str_replace(PyString* self, PyObject* old, PyObject* new, PyObject* co
     return str_create_len(result, byteLength);
 }
 
+PyObject* str_startsWith(PyString* self, PyObject* prefix, PyObject* start, PyObject* end) {
+    debugPrint("str_startsWith(self: %p, prefix: %p, start: %p, end: %p)\n", self, prefix, start, end);
+
+    if (prefix->type != STRING) {
+        printf("'prefix' argument must be a string\n");
+        panic();
+    }
+    if (start->type != NONE && start->type != INT) {
+        printf("'start' argument must be an int\n");
+        panic();
+    }
+    if (end->type != NONE && end->type != INT) {
+        printf("'end' argument must be an int\n");
+        panic();
+    }
+
+    PyString* prefixStr = (PyString*) prefix;
+
+    int startIndex = start->type == NONE ? 0 : start->intValue;
+    int endIndex = end->type == NONE ? self->codePointLength : end->intValue;
+
+    int startByte = codePointIndexToByteOffset(self, startIndex);
+    int endByte = codePointIndexToByteOffset(self, endIndex);
+
+    if (endByte < startByte) endByte = startByte;
+    int len = endByte - startByte;
+
+    if (prefixStr->byteLength > len) {
+        return falseObject;
+    }
+
+    return memcmp(self->data + startByte, prefixStr->data, prefixStr->byteLength) == 0
+        ? trueObject : falseObject;
+}
+
 void str_print(PyString* str, bool quote) {
     if (quote) putchar('\'');
     fwrite(str->data, 1, str->byteLength, stdout);
@@ -492,6 +532,18 @@ unsigned int utf8_decode(const unsigned char* str, int* width) {
         cp = (cp << 6) | (str[j] & 0x3F);
     }
     return cp;
+}
+
+int codePointIndexToByteOffset(PyString* str, int cpIndex) {
+    if (cpIndex < 0) cpIndex += str->codePointLength;
+    if (cpIndex < 0) cpIndex = 0;
+    if (cpIndex > str->codePointLength) cpIndex = str->codePointLength;
+
+    int offset = 0;
+    for (int i = 0; i < cpIndex; i++) {
+        offset += utf8_width(str->data[offset]);
+    }
+    return offset;
 }
 
 //TODO: Check and test

@@ -28,6 +28,7 @@ PyList* str_split(PyString* self, PyObject* sep, PyObject* maxSplit);
 PyObject* str_isSpace(PyString* self);
 PyString* str_strip(PyString* self, PyObject* chars);
 PyString* str_replace(PyString* self, PyObject* old, PyObject* new, PyObject* count);
+PyObject* str_startsWith(PyString* self, PyObject* prefix, PyObject* start, PyObject* end);
 bool str_containsCodePoint(PyString* str, int codePoint);
 bool str_containsSubstr(PyString* str, PyString* substr);
 //TODO: Could do explicit type variants as well maybe:
@@ -36,6 +37,7 @@ void str_print(PyString* str, bool quote);
 int utf8_width(unsigned char lead);
 int utf8_count(char* str, int byteLength);
 unsigned int utf8_decode(const unsigned char* str, int* width);
+int codePointIndexToByteOffset(PyString* str, int cpIndex);
 bool isWhitespaceCodePoint(unsigned int cp);
 int whitespaceWidthAt(const unsigned char* data, int i);
 

@@ -101,13 +101,11 @@ PyList* list_slice(PyList* list, PySlice* slice) {
         for(int i = normal.start; i > normal.stop; i += normal.step) {
             list_append(result, list->head[i]);
         }
-    }
-    else {
+    } else {
         for(int i = normal.start; i < normal.stop; i += normal.step) {
             list_append(result, list->head[i]);
         }
     }
-
     return result;
 }
 
@@ -129,11 +127,9 @@ PyObject* list_next(Iterator* iterator) {
     return NULL;
 }
 
-int list_getIndex(PyList* list, PyObject* obj)
-{
+int list_getIndex(PyList* list, PyObject* obj) {
     debugPrint("list_getIndex(list: %p, obj: %p)\n", list, obj);
-    for(int i = 0; i < list->size; i++)
-    {
+    for(int i = 0; i < list->size; i++) {
         if (pyObject_cmp(EQ, list->head[i], obj)) return i;
     }
     return -1;
