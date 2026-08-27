@@ -105,6 +105,13 @@ print("hello".startswith("hello", 0, 3))
 print("hello".startswith(""))
 print("héllo".startswith("l", 2))
 print("hello".startswith("lo", -2))
+print("ab".startswith("abcd"))
+print("abc".startswith("x"))
+print("hello".startswith(("x", "y", "he")))
+print("hello".startswith(("x", "y", "z")))
+print("hello".startswith(()))
+print("hello".startswith(""))
+
 # Assignments
 print("----- Assignments -----")
 x = 7

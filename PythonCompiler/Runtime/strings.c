@@ -462,8 +462,8 @@ PyString* str_replace(PyString* self, PyObject* old, PyObject* new, PyObject* co
 PyObject* str_startsWith(PyString* self, PyObject* prefix, PyObject* start, PyObject* end) {
     debugPrint("str_startsWith(self: %p, prefix: %p, start: %p, end: %p)\n", self, prefix, start, end);
 
-    if (prefix->type != STRING) {
-        printf("'prefix' argument must be a string\n");
+    if (prefix->type != STRING && prefix->type != TUPLE) {
+        printf("'prefix' argument must be a string or tuple\n");
         panic();
     }
     if (start->type != NONE && start->type != INT) {
@@ -475,23 +475,27 @@ PyObject* str_startsWith(PyString* self, PyObject* prefix, PyObject* start, PyOb
         panic();
     }
 
-    PyString* prefixStr = (PyString*) prefix;
+    PyTuple* prefixTuple = (PyTuple*) prefix;
+    int count = prefix->type == STRING ? 1 : prefixTuple->size;
 
     int startIndex = start->type == NONE ? 0 : start->intValue;
     int endIndex = end->type == NONE ? self->codePointLength : end->intValue;
 
     int startByte = codePointIndexToByteOffset(self, startIndex);
     int endByte = codePointIndexToByteOffset(self, endIndex);
-
     if (endByte < startByte) endByte = startByte;
     int len = endByte - startByte;
 
-    if (prefixStr->byteLength > len) {
-        return falseObject;
+    bool found = false;
+    for (int i = 0; i < count && !found; i++) {
+        PyString* prefixStr = prefix->type == STRING ? (PyString*) prefix : (PyString*) prefixTuple->head[i];
+        if (prefixStr->byteLength > len) continue;
+        if (memcmp(self->data + startByte, prefixStr->data, prefixStr->byteLength) == 0) {
+            found = true;
+        }
     }
 
-    return memcmp(self->data + startByte, prefixStr->data, prefixStr->byteLength) == 0
-        ? trueObject : falseObject;
+    return found ? trueObject : falseObject;
 }
 
 void str_print(PyString* str, bool quote) {

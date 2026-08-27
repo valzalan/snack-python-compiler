@@ -45,11 +45,13 @@ int main(void)
 
     // printíf("%d", utf8_count("café", strlen("café")));
 
-    PyString* str = str_create("1,2,3");
-    PyString* sep = str_create(",");
+    PyString* str = str_create("hello");
+    PyTuple* tuple = tuple_create(2, str_create("asd"), str_create("he"));
 
-    PyList* list = str_split(str, sep, 0);
-    list_print(list);
+    str_startsWith(str, tuple, noneObject, noneObject);
+
+    // print("hello".startswith(("asd", "he", "lol")))
+
 
     // PyString* str = str_create("café");
     // PyObject* x = len(str);

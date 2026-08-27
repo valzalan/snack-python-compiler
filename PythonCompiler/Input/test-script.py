@@ -1,16 +1,9 @@
-
-# False
-# False
-# True
-# True
-# True
-
-print("hi".startswith("hello"))
-print("hello".startswith("hello", 0, 3))
+print("ab".startswith("abcd"))
+print("abc".startswith("x"))
+print("hello".startswith(("x", "y", "he")))
+print("hello".startswith(("x", "y", "z")))
+print("hello".startswith(()))
 print("hello".startswith(""))
-print("héllo".startswith("l", 2))
-print("hello".startswith("lo", -2))
-
 
 # print('1 2 3'.split())
 # # ['1', '2', '3']
