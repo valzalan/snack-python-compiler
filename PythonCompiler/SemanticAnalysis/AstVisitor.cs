@@ -65,6 +65,9 @@ public abstract class AstVisitor
             case Nonlocal nonlocal:
                 VisitNonlocal(nonlocal);
                 break;
+            case Import import:
+                VisitImport(import);
+                break;
 
             // Expressions
             case Name name:
@@ -233,6 +236,10 @@ public abstract class AstVisitor
     {
     }
 
+    public virtual void VisitImport(Import import)
+    {
+    }
+    
     // Expressions
 
     public virtual void VisitName(Name name)

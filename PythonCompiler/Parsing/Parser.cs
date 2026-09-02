@@ -105,6 +105,7 @@ public class Parser
             case TokenType.Continue: return ParseKeywordStatement(new Continue());
             case TokenType.Nonlocal: return ParseNonlocal();
             case TokenType.Global: return ParseGlobal();
+            case TokenType.Import: return ParseImport();
             default: return ParseExprStatement();
         }
     }
@@ -177,6 +178,32 @@ public class Parser
         }
         while (Match(TokenType.Comma));
         return names;
+    }
+    
+    private Import ParseImport()
+    {
+        Expect(TokenType.Import, "expected 'import'");
+        var names = new List<Alias>();
+        do
+        {
+            var name = ParseDottedName();
+            var asName = Match(TokenType.As)
+                ? Expect(TokenType.Identifier, "expected a name after 'as'").Value
+                : null;
+            names.Add(new Alias(name, asName));
+        }
+        while (Match(TokenType.Comma));
+        return new Import(names);
+    }
+
+    private string ParseDottedName()
+    {
+        var name = Expect(TokenType.Identifier, "expected a module name").Value;
+        while (Match(TokenType.Dot))
+        {
+            name += "." + Expect(TokenType.Identifier, "expected a name after '.'").Value;
+        }
+        return name;
     }
     
     private While ParseWhile()

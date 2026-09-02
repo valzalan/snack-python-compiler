@@ -1,18 +1,12 @@
-print("ab".startswith("abcd"))
-print("abc".startswith("x"))
-print("hello".startswith(("x", "y", "he")))
-print("hello".startswith(("x", "y", "z")))
-print("hello".startswith(()))
-print("hello".startswith(""))
+import mymodule
 
-# print('1 2 3'.split())
-# # ['1', '2', '3']
-# print('1 2 3'.split(maxsplit=1))
-# # ['1', '2 3']
-# print('   1   2   3   '.split())
-# # ['1', '2', '3']
+mymodule.myfunc()
 
 
+# print(mymodule)
+# print(type(mymodule))
+# print(type(mymodule.myfunc))
+# print(mymodule.myfunc)
 
 
 #TODO: Add to error test cases later:

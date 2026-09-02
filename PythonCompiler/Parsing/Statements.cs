@@ -120,6 +120,28 @@ public class If : Node
     public bool HasElse => ElseBody?.Count > 0;
 }
 
+public class Import : Node
+{
+    public Import(List<Alias> names)
+    {
+        Names = names;
+    }
+
+    public List<Alias> Names;
+}
+
+public class Alias : Node
+{
+    public Alias(string name, string? asName = null)
+    {
+        Name = name;
+        AsName = asName;
+    }
+
+    public string Name;
+    public string? AsName;
+}
+
 public class While : Node
 {
     public While(Node test, List<Node> body, List<Node> elseBody)
