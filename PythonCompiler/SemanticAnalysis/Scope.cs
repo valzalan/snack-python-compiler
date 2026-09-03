@@ -13,16 +13,19 @@ public class Scope
         EnclosingScope = enclosing;
         Depth = enclosing == null ? 0 : enclosing.Depth + 1;
         IsTopLevel = enclosing == null;
+        GlobalScope = IsTopLevel ? this : enclosing!.GlobalScope;
     }
     
     public int Id;
     
     public Scope? EnclosingScope;
+    public Scope GlobalScope;
     public int Depth { get; }
     public bool IsTopLevel { get; }
 
-    //TODO: This being static might not work when we have more than 1 module. Globals are bound to modules.
-    private static Dictionary<string, Symbol> _globals = [];
+    // NOTE: At the module level, we treat the globals as the scope's locals
+    private Dictionary<string, Symbol> Globals => GlobalScope._locals;
+    
     //TODO: We could add a list here, so insertion order is preserved maybe?
     private Dictionary<string, Symbol> _locals = [];
     private HashSet<string> _uses = [];
@@ -47,9 +50,9 @@ public class Scope
 
     public Symbol GetSymbol(string name)
     {
-        if (_globalDirectives.Contains(name) && _globals.ContainsKey(name))
+        if (_globalDirectives.Contains(name) && Globals.ContainsKey(name))
         {
-            return _globals[name];
+            return Globals[name];
         }
         
         //TODO: Is it possible to have a nonlocal directive and NO symbol with that name in Enclosing? Wouldn't this be caught earlier with an exception?
@@ -69,9 +72,9 @@ public class Scope
             return GetNonlocalSymbol(name);
         }
 
-        if (_globals.ContainsKey(name))
+        if (Globals.ContainsKey(name))
         {
-            return _globals[name];
+            return Globals[name];
         }
 
         //TODO: Builtins
@@ -109,15 +112,14 @@ public class Scope
         return _uses.Contains(name);
     }
     
-    // NOTE: At the module level, we treat the globals as the scope's locals
     public bool LocalExists(string name)
     {
-        return IsTopLevel ? GlobalExists(name) : _locals.ContainsKey(name);
+        return _locals.ContainsKey(name);
     }
 
-    public static bool GlobalExists(string name)
+    public bool GlobalExists(string name)
     {
-        return _globals.ContainsKey(name);
+        return Globals.ContainsKey(name);
     }
 
     public bool HasSymbol(string name)
@@ -141,7 +143,7 @@ public class Scope
 
     public Symbol CreateNewLocal(string name, PyType type = PyType.Unknown)
     {
-        var symbol = new Symbol(this, name, type);
+        var symbol = new Symbol(this, name, type, IsTopLevel);
         _locals.Add(name, symbol);
         return symbol;
     }
@@ -149,7 +151,7 @@ public class Scope
     public Symbol CreateNewGlobal(string name, PyType type = PyType.Unknown)
     {
         var symbol = new Symbol(this, name, type, true);
-        _globals.Add(name, symbol);
+        Globals.Add(name, symbol);
         return symbol;
     }
 
@@ -171,14 +173,12 @@ public class Scope
 
     public Symbol GetOrCreateLocal(string name, PyType type = PyType.Unknown)
     {
-        if (IsTopLevel) return GetOrCreateGlobal(name, type);
-
         return _locals.ContainsKey(name) ? _locals[name] : CreateNewLocal(name, type);
     }
 
     public Symbol GetOrCreateGlobal(string name, PyType type = PyType.Unknown)
     {
-        return _globals.ContainsKey(name) ? _globals[name] : CreateNewGlobal(name, type);
+        return Globals.ContainsKey(name) ? Globals[name] : CreateNewGlobal(name, type);
     }
 
     private HashSet<string> _globalDirectives = [];
