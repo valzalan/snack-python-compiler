@@ -11,6 +11,8 @@ public class SymbolTable
     public Dictionary<int, Class> Classes = [];
     public Module Module;
     
+    public List<string> Imports = [];
+    
     // NOTE: Name and count for mangling
     private Dictionary<string, int> _functionNames = [];
     public string MangleFunctionName(string definedName)

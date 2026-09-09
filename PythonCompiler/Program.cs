@@ -6,7 +6,6 @@ using PythonCompiler.Parsing;
 using PythonCompiler.Runtime;
 using PythonCompiler.SemanticAnalysis;
 using PythonCompiler.Transforms;
-using Module = PythonCompiler.SemanticAnalysis.Module;
 
 namespace PythonCompiler;
 
@@ -15,23 +14,32 @@ public static class Program
     public static void Main(string[] args)
     {
         var scriptPath = args[0];
-        // var scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/Binding/assigned_before_nonlocal.py";
-            
-        var outputNasmFilePath = args[1];
+        // var scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/test.py";
+        CompileModule(scriptPath);
+    }
 
-        var code = File.ReadAllText(scriptPath);
+    private static void CompileModule(string path)
+    {
+        var code = File.ReadAllText(path);
         
         var lexer = new Lexer();
         var tokens = lexer.Tokenize(code);
         
         var parser = new Parser();
-        var astModule = parser.Parse(tokens);
+        var body = parser.Parse(tokens);
         
         var desugarer = new Desugarer();
-        astModule.Body = desugarer.RewriteBody(astModule.Body);
+        body = desugarer.RewriteBody(body);
 
         var symbolTableBuilder = new SymbolTableBuilder();
-        var symbolTable = symbolTableBuilder.Build(astModule);
+        var symbolTable = symbolTableBuilder.Build(body);
+
+        foreach (var name in symbolTable.Imports)
+        {
+            var dirPath = Path.GetDirectoryName(path);
+            var importPath = Path.Combine(dirPath, name + ".py");
+            CompileModule(importPath);
+        }
         
         var module = symbolTable.Module;
 
@@ -45,21 +53,38 @@ public static class Program
 
         mainBuilder.Print();
 
-        var codegen = LowerIr(mainBuilder.FinalizeCfg(), module.Scope);
+        var assemblyEmitter = new AssemblyEmitter();
+        
+        var codegen = LowerIr(assemblyEmitter, mainBuilder.FinalizeCfg(), module.Scope);
         var machineCfg = codegen.GetMachineCfg();
         var mainSubroutine = new Subroutine("_main", machineCfg.GetLinearInstructionList(), codegen.StackFrame);
 
         mainSubroutine.IsMain = true;
         mainSubroutine.BuildStackFrame();
 
-        var subroutines = GenerateSubroutines(symbolTable.Functions.Values.ToList(), symbolTable);
-
-        var assemblyFileContent = AssemblyEmitter.GenerateAssemblyFileContent(mainSubroutine, subroutines);
+        var subroutines = GenerateSubroutines(symbolTable.Functions.Values.ToList(), symbolTable, assemblyEmitter);
+        
+        assemblyEmitter.AddSubroutine(mainSubroutine);
+        assemblyEmitter.AddSubroutines(subroutines);
+        
+        var assemblyFileContent = assemblyEmitter.GenerateFileContent();
         Console.Write(assemblyFileContent);
-        File.WriteAllText(outputNasmFilePath, assemblyFileContent);
+
+        var baseDir = "/Users/valzalan/Projects/python-compiler/PythonCompiler";
+        var outDir = Path.Combine(baseDir, "Build");
+        
+        foreach (var file in Directory.GetFiles(outDir, "*.nasm"))
+        {
+            File.Delete(file);
+        }
+        
+        var fileName = Path.GetFileNameWithoutExtension(path);
+        File.WriteAllText(Path.Combine(outDir, $"{fileName}.nasm"), assemblyFileContent);
+        
+        Assembler.Assemble();
     }
 
-    private static List<Subroutine> GenerateSubroutines(List<Function> functions, SymbolTable symbolTable)
+    private static List<Subroutine> GenerateSubroutines(List<Function> functions, SymbolTable symbolTable, AssemblyEmitter assemblyEmitter)
     {
         var result = new List<Subroutine>();
         
@@ -73,7 +98,7 @@ public static class Program
             funcBuilder.Print();
             func.Cfg = funcBuilder.FinalizeCfg();
 
-            var codegen = LowerIr(func.Cfg, func.Scope);
+            var codegen = LowerIr(assemblyEmitter, func.Cfg, func.Scope);
             var mcfg = codegen.GetMachineCfg();
             var subroutine = new Subroutine(func.MangledName, mcfg.GetLinearInstructionList(), codegen.StackFrame);
             subroutine.BuildStackFrame();
@@ -83,9 +108,24 @@ public static class Program
         return result;
     }
 
-    private static CodeGenerator LowerIr(IrControlFlowGraph irCfg, Scope scope)
+    private static CodeGenerator LowerIr(AssemblyEmitter assemblyEmitter, IrControlFlowGraph irCfg, Scope scope)
     {
-        var codegen = new CodeGenerator();
+        var stackFrame = BuildStackFrame(scope);
+        var codegen = new CodeGenerator(assemblyEmitter, stackFrame, irCfg);
+        codegen.Run();
+
+        var mcfg = codegen.GetMachineCfg();
+
+        var gprRegalloc = new RegisterAllocator(RegisterClass.Gpr);
+        var xmmRegalloc = new RegisterAllocator(RegisterClass.Xmm);
+        gprRegalloc.Allocate(mcfg, codegen.StackFrame);
+        xmmRegalloc.Allocate(mcfg, codegen.StackFrame);
+
+        return codegen;
+    }
+
+    private static StackFrame BuildStackFrame(Scope scope)
+    {
         var stackFrame = new StackFrame();
         
         // NOTE: Symbol ids are global, but it's fine
@@ -99,15 +139,6 @@ public static class Program
             stackFrame.AllocateLocal(free.Name, 8);
         }
 
-        codegen.Lower(irCfg, stackFrame);
-
-        var cfg = codegen.GetMachineCfg();
-
-        var gprRegalloc = new RegisterAllocator(RegisterClass.Gpr);
-        var xmmRegalloc = new RegisterAllocator(RegisterClass.Xmm);
-        gprRegalloc.Allocate(cfg, codegen.StackFrame);
-        xmmRegalloc.Allocate(cfg, codegen.StackFrame);
-
-        return codegen;
+        return stackFrame;
     }
 }

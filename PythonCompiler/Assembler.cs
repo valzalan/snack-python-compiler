@@ -4,36 +4,43 @@ namespace PythonCompiler;
 
 public static class Assembler
 {
-    public static void Assemble(string baseDir)
+    private static string BaseDir = "/Users/valzalan/Projects/python-compiler/PythonCompiler";
+    private static string IncludeDir = Path.Combine(BaseDir, "Include");
+    private static string BuildDir = Path.Combine(BaseDir, "Build");
+    private static string DebugBuildDir = Path.Combine(BuildDir, "Debug");
+    private static string RuntimeDir = Path.Combine(BaseDir, "Runtime");
+    
+    public static void Assemble()
     {
-        Build(baseDir, isDebug: true);
-        Build(baseDir, isDebug: false);
+        Build(isDebug: true);
+        Build(isDebug: false);
     }
 
-    private static void Build(string baseDir, bool isDebug)
+    private static void Build(bool isDebug)
     {
-        var outDir = isDebug
-            ? Path.Combine(baseDir, "Build", "debug")
-            : Path.Combine(baseDir, "Build");
-        var cDebugFlag = isDebug ? "-DDEBUG=true" : "-DDEBUG=false";
+        var outDir = isDebug ? DebugBuildDir : BuildDir;
 
         Directory.CreateDirectory(outDir);
         foreach (var file in Directory.GetFiles(outDir, "*.o"))
         {
             File.Delete(file);   
         }
-
-        var includeDir = Path.Combine(baseDir, "Include");
-        var buildDir = Path.Combine(baseDir, "Build");
-
-        // Assemble the .nasm sources
-        // Nasm(Path.Combine(includeDir, "print.nasm"), Path.Combine(outDir, "print.o"));
-        Nasm(Path.Combine(includeDir, "panic.nasm"), Path.Combine(outDir, "panic.o"));
-        Nasm(Path.Combine(includeDir, "call_native.nasm"), Path.Combine(outDir, "call_native.o"));
-        Nasm(Path.Combine(buildDir, "program.nasm"), Path.Combine(outDir, "program.o"));
         
-        var runtimeDir = Path.Combine(baseDir, "Runtime");
-        foreach (var file in Directory.GetFiles(runtimeDir, "*.c"))
+        foreach (var file in Directory.GetFiles(IncludeDir, "*.nasm"))
+        {
+            var fileName = Path.GetFileName(file);
+            Nasm(file, Path.Combine(outDir, $"{fileName}.o"));
+        }
+
+        foreach (var file in Directory.GetFiles(BuildDir, "*.nasm"))
+        {
+            var fileName = Path.GetFileName(file);
+            Nasm(file, Path.Combine(outDir, $"{fileName}.o"));
+        }
+        
+        var cDebugFlag = isDebug ? "-DDEBUG=true" : "-DDEBUG=false";
+        
+        foreach (var file in Directory.GetFiles(RuntimeDir, "*.c"))
         {
             if (Path.GetFileName(file) == "main.c")
                 continue;

@@ -4,14 +4,17 @@ public class Call : Instruction
 {
     public Call(Label label) : base(AsmOp.Call, label)
     {
+        TargetName = label.Name;
     }
 
-    public Call(string label) : this(new Label(label))
+    public Call(string label, bool isExtern = false) : this(new Label(label))
     {
+        IsExtern = isExtern;
     }
 
-    public Call(ExternFunction externFunction) : this(externFunction.Label)
+    public Call(ExternFunction externFunction) : this(externFunction.Name)
     {
+        IsExtern = true;
     }
 
     public Call(IRegister register) : base(AsmOp.Call, register)
@@ -24,6 +27,9 @@ public class Call : Instruction
         get => base.Operand1!;
         set => base.Operand1 = value;
     }
+
+    public bool IsExtern;
+    public string? TargetName;
 }
 
 public class Push : Instruction

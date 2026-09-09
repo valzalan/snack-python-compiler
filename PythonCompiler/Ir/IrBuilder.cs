@@ -68,6 +68,9 @@ public class IrBuilder
             case ClassDef classDef:
                 BuildClassDef(classDef);
                 break;
+            case Import import:
+                //TODO: Emit call to run top level code of imported module and possibly some kind of init?? idk
+                break;
             case Global:
             case Nonlocal:
             case Pass:

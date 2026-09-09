@@ -1,32 +1,23 @@
 using System.Globalization;
 using PythonCompiler.Codegen.Assembly;
-using PythonCompiler.Runtime;
 
 namespace PythonCompiler.Codegen;
 
-/// <summary>
-/// Constructs an x86 asm source file. External C functions and static data allocations are declared here.
-/// </summary>
-
-// NOTE: x86-64 Intel CoreI7 MacOs
-// TODO: Avoid name collisions later
-// Is this class the same as the Codegen class?? not really, but still
-//TODO: Should this be static?
-public static class AssemblyEmitter
+public class AssemblyEmitter
 {
-    public static string GenerateAssemblyFileContent(Subroutine mainSubroutine, List<Subroutine> otherSubroutines)
+    public string GenerateFileContent()
     {
-        var result = $"global {mainSubroutine.Label.Name}\n\n";
-
-        //TODO: Only add actually used labels
-        foreach (var label in RuntimeFunctions.GetAllLabels())
+        var result = "";
+        
+        foreach (var global in _globalLabels)
         {
-            result += $"extern {label.Name}\n";
+            result += $"global {global}\n";
         }
-
-        result += $"extern {NoneObject.Name}\n";
-        result += $"extern {TrueObject.Name}\n";
-        result += $"extern {FalseObject.Name}\n";
+        result += "\n";
+        foreach (var ext in ExternLabels)
+        {
+            result += $"extern {ext}\n";
+        }
 
         result += "\n";
 
@@ -34,10 +25,10 @@ public static class AssemblyEmitter
         
         result += TextSectionStr;
 
-        result += mainSubroutine.ToAsmString();
+        result += _mainSubroutine.ToAsmString();
         result += "\n";
 
-        foreach (var subroutine in otherSubroutines)
+        foreach (var subroutine in _subroutines)
         {
             result += subroutine.ToAsmString();
             result += "\n";
@@ -61,6 +52,47 @@ public static class AssemblyEmitter
         return result;
     }
 
+    private Subroutine _mainSubroutine;
+    //NOTE: Excludes main
+    private List<Subroutine> _subroutines = [];
+
+    public void AddSubroutine(Subroutine subroutine)
+    {
+        ProcessSubroutine(subroutine);
+        if (subroutine.IsMain)
+        {
+            _mainSubroutine = subroutine;
+        }
+        else
+        {
+            _subroutines.Add(subroutine);
+        }
+    }
+
+    public void AddSubroutines(List<Subroutine> subroutines)
+    {
+        foreach (var item in subroutines)
+        {
+            ProcessSubroutine(item);
+            _subroutines.Add(item);
+        }
+    }
+
+    private void ProcessSubroutine(Subroutine subroutine)
+    {
+        _globalLabels.Add(subroutine.Label.Name);
+        foreach (var item in subroutine.Instructions)
+        {
+            if (item is Call { IsExtern: true } call)
+            {
+                ExternLabels.Add(call.TargetName);
+            }
+        }
+    }
+
+    private HashSet<string> _globalLabels = [];
+    public HashSet<string> ExternLabels = [NoneObject.Name, TrueObject.Name, FalseObject.Name];
+
     public static string TextSectionStr = "section .text\n\n";
     public static string DataSectionStr = "section .data\n";
 
@@ -70,17 +102,17 @@ public static class AssemblyEmitter
     public static readonly Label TrueObject = new("_trueObject", true);
     public static readonly Label FalseObject = new("_falseObject", true);
 
-    private static Dictionary<string, DeclaredData<int>> _allDeclaredIntData = new();
-    private static Dictionary<int, string> _declaredIntValues = new();
+    private Dictionary<string, DeclaredData<int>> _allDeclaredIntData = new();
+    private Dictionary<int, string> _declaredIntValues = new();
 
     //TODO: Rename to double?
-    private static Dictionary<string, DeclaredData<double>> _allDeclaredFloatData = new();
-    private static Dictionary<double, string> _declaredFloatValues = new();
+    private Dictionary<string, DeclaredData<double>> _allDeclaredFloatData = new();
+    private Dictionary<double, string> _declaredFloatValues = new();
 
-    private static Dictionary<string, DeclaredData<string>> _allDeclaredStringData = new();
-    private static Dictionary<string, string> _declaredStringValues = new();
+    private Dictionary<string, DeclaredData<string>> _allDeclaredStringData = new();
+    private Dictionary<string, string> _declaredStringValues = new();
 
-    public static DeclaredData<int> DeclareIntData(int value)
+    public DeclaredData<int> DeclareIntData(int value)
     {
         if (_declaredIntValues.TryGetValue(value, out var name))
         {
@@ -94,7 +126,7 @@ public static class AssemblyEmitter
         return newData;
     }
 
-    public static DeclaredData<double> DeclareFloatData(double value)
+    public DeclaredData<double> DeclareFloatData(double value)
     {
         if (_declaredFloatValues.TryGetValue(value, out var name))
         {
@@ -108,7 +140,7 @@ public static class AssemblyEmitter
         return newData;
     }
 
-    public static DeclaredData<string> DeclareStringData(string value)
+    public DeclaredData<string> DeclareStringData(string value)
     {
         if (_declaredStringValues.TryGetValue(value, out var name))
         {
@@ -122,7 +154,7 @@ public static class AssemblyEmitter
         return newData;
     }
 
-    public static string GetDataDeclaration(string value, string name)
+    public string GetDataDeclaration(string value, string name)
     {
         //TODO: Add literal string instead of byte array when possible. (for better readability)
         var bytes = System.Text.Encoding.UTF8.GetBytes(value);
@@ -130,7 +162,7 @@ public static class AssemblyEmitter
         return $"    {name}: db {string.Join(", ", parts)}\n";
     }
     
-    public static string GetDataDeclaration(double value, string name)
+    public string GetDataDeclaration(double value, string name)
     {
         var formatInfo = new NumberFormatInfo
         {
@@ -140,5 +172,5 @@ public static class AssemblyEmitter
         return $"    {name}: dq {floatStr}\n";
     }
 
-    public static string GetDataDeclaration(int value, string name) =>    $"    {name}: dd {value}\n";
+    public string GetDataDeclaration(int value, string name) =>    $"    {name}: dd {value}\n";
 }

@@ -18,9 +18,9 @@ public abstract class AstVisitor
         switch (node)
         {
             // Roots
-            case AstModule module:
-                VisitModule(module);
-                break;
+            // case AstModule module:
+                // VisitModule(module);
+                // break;
 
             // Statements
             case Assign assign:
@@ -142,11 +142,10 @@ public abstract class AstVisitor
     }
     
     // Roots
-
-    public virtual void VisitModule(AstModule module)
-    {
-        VisitNodes(module.Body);
-    }
+    // public virtual void VisitModule(AstModule module)
+    // {
+    //     VisitNodes(module.Body);
+    // }
 
     // Statements
 

@@ -1,7 +1,8 @@
-import mymodule
+# import mymodule
 
-mymodule.myfunc()
+print("program.py running")
 
+# mymodule.myfunc()
 
 # print(mymodule)
 # print(type(mymodule))

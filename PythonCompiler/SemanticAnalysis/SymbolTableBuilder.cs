@@ -60,11 +60,11 @@ public class SymbolTableBuilder : AstVisitor
         }
     }
     
-    public SymbolTable Build(AstModule astModule)
+    public SymbolTable Build(List<Node> body)
     {
-        _module = new Module(astModule.Body);
+        _module = new Module(body);
         _symbolTable = new SymbolTable(_module);
-        VisitNodes(astModule.Body);
+        VisitNodes(body);
         return _symbolTable;
     }
     
@@ -91,5 +91,13 @@ public class SymbolTableBuilder : AstVisitor
         _currentClass = cls;
         base.VisitClassDef(classDef);
         _currentClass = prevClass;
+    }
+
+    public override void VisitImport(Import import)
+    {
+        foreach (var alias in import.Names)
+        {
+            _symbolTable.Imports.Add(alias.Name);
+        }
     }
 }

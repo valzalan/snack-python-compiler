@@ -21,22 +21,32 @@ namespace PythonCompiler.Codegen;
 
 public class CodeGenerator
 {
+    public CodeGenerator(AssemblyEmitter assemblyEmitter, StackFrame stackFrame, IrControlFlowGraph cfg)
+    {
+        _assemblyEmitter = assemblyEmitter;
+        StackFrame = stackFrame;
+        _irCfg = cfg;
+        
+        var blocks = cfg.LayoutBlocks();
+        _irBlocks.AddRange(blocks);
+
+        foreach (var bb in _irBlocks)
+        {
+            _irBlockDict.Add(bb.Id, bb);
+        }
+    }
+
     public Context Context = new();
-    public StackFrame StackFrame;
+    
+    private AssemblyEmitter _assemblyEmitter;
+    public StackFrame StackFrame { get; private set; }
+    private IrControlFlowGraph _irCfg;
 
     private MachineBasicBlock _currentMachineBlock;
     private Dictionary<int, MachineBasicBlock> _machineBlocks = new();
 
     private List<BasicBlock> _irBlocks = [];
     private Dictionary<int, BasicBlock> _irBlockDict = new();
-
-    private IrControlFlowGraph _irCfg;
-    private MachineControlFlowGraph _machineCfg;
-
-    public MachineControlFlowGraph GetMachineCfg()
-    {
-        return _machineCfg;
-    }
     
     public void Emit(Instruction instruction)
     {
@@ -75,22 +85,18 @@ public class CodeGenerator
         Emit(instr);
     }
 
-    public void Lower(IrControlFlowGraph cfg, StackFrame stackFrame)
+    public void Run()
     {
-        _irCfg = cfg;
-        StackFrame = stackFrame;
-
-        var blocks = _irCfg.LayoutBlocks();
-        _irBlocks.AddRange(blocks);
-
         foreach (var bb in _irBlocks)
         {
-            _irBlockDict.Add(bb.Id, bb);
             Lower(bb);
         }
+    }
 
+    public MachineControlFlowGraph GetMachineCfg()
+    {
         var entryMBB = _machineBlocks[_irCfg.Entry.Id];
-        _machineCfg = new MachineControlFlowGraph(entryMBB);
+        var machineCfg = new MachineControlFlowGraph(entryMBB);
 
         foreach (var pair in _machineBlocks)
         {
@@ -107,8 +113,9 @@ public class CodeGenerator
                 pair.Value.AddPredecessor(mbb);
             }
 
-            _machineCfg.AddBlock(pair.Value);
+            machineCfg.AddBlock(pair.Value);
         }
+        return machineCfg;
     }
 
     public void Lower(BasicBlock bb)
@@ -323,7 +330,7 @@ public class CodeGenerator
             case PyType.Float:
                 if (ir.Operand1 is ValueOperand<double> f)
                 {
-                    var floatData = AssemblyEmitter.DeclareFloatData(f.Value);
+                    var floatData = _assemblyEmitter.DeclareFloatData(f.Value);
                     Emit(new Movsd(Registers.Xmm0, floatData));
                 }
                 else
@@ -348,7 +355,7 @@ public class CodeGenerator
             case PyType.String:
                 if (ir.Operand1 is ValueOperand<string> str)
                 {
-                    var strData = AssemblyEmitter.DeclareStringData(str.Value);
+                    var strData = _assemblyEmitter.DeclareStringData(str.Value);
                     Emit(new Lea(Registers.RDI, strData));
                 }
                 else
@@ -658,7 +665,7 @@ public class CodeGenerator
         }
         else
         {
-            Emit(new Call(call.FunctionName));
+            Emit(new Call(call.FunctionName, call.IsExtern));
         }
 
         if (!call.IsVoid)
@@ -803,14 +810,14 @@ public class CodeGenerator
                     Emit(new Mov(reg, immInt));
                     break;
                 case ValueOperand<double> floatImm:
-                    var floatData = AssemblyEmitter.DeclareFloatData(floatImm.Value);
+                    var floatData = _assemblyEmitter.DeclareFloatData(floatImm.Value);
                     Emit(new Movsd(reg, floatData));
                     break;
                 case ValueOperand<bool> boolImm:
                     Emit(new Mov(reg, boolImm));
                     break;
                 case ValueOperand<string> strImm:
-                    var strData = AssemblyEmitter.DeclareStringData(strImm.Value);
+                    var strData = _assemblyEmitter.DeclareStringData(strImm.Value);
                     Emit(new Lea(reg, strData));
                     break;
                 default:
@@ -849,7 +856,7 @@ public class CodeGenerator
 
     public void GenLoadGlobal(LoadGlobal ir)
     {
-        var nameStr = AssemblyEmitter.DeclareStringData(ir.Name);
+        var nameStr = _assemblyEmitter.DeclareStringData(ir.Name);
         Emit(new Lea(Registers.RDI, nameStr));
         Emit(new Call(RuntimeFunctions.GetGlobal));
         Emit(new Mov(ir.Result, Registers.RAX));
@@ -870,7 +877,7 @@ public class CodeGenerator
             case PyType.Float:
                 if (store.Operand1 is ValueOperand<double> floatImm)
                 {
-                    var floatData = AssemblyEmitter.DeclareFloatData(floatImm.Value);
+                    var floatData = _assemblyEmitter.DeclareFloatData(floatImm.Value);
                     Emit(new Movsd(Registers.Xmm0, floatData));
                 }
                 else
@@ -896,7 +903,7 @@ public class CodeGenerator
             case PyType.String:
                 if (store.Operand1 is ValueOperand<string> strImm)
                 {
-                    var strData = AssemblyEmitter.DeclareStringData(strImm.Value);
+                    var strData = _assemblyEmitter.DeclareStringData(strImm.Value);
                     Emit(new Lea(Registers.RDI, strData));
                 }
                 else
@@ -929,7 +936,7 @@ public class CodeGenerator
 
     public void GenStoreGlobal(StoreGlobal ir)
     {
-        var nameStr = AssemblyEmitter.DeclareStringData(ir.Name);
+        var nameStr = _assemblyEmitter.DeclareStringData(ir.Name);
         Emit(new Lea(Registers.RDI, nameStr));
         Emit(new Mov(Registers.RSI, ir.Operand1));
         Emit(new Call(RuntimeFunctions.SetGlobal));

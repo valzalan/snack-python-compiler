@@ -4,18 +4,14 @@ public class ExternFunction
 {
     // NOTE: argCount EXCLUDES vararg count param
     // NOTE: vararg count param is ALWAYS last positional arg
-    public ExternFunction(Label label, int argCount = 0, bool isVariadic = false)
+    public ExternFunction(string name, int argCount = 0, bool isVariadic = false)
     {
-        Label = label;
+        Name = name;
         ArgCount = argCount;
         IsVariadic = isVariadic;
     }
-
-    public ExternFunction(string name, int argCount = 0, bool isVariadic = false) : this(new Label(name), argCount, isVariadic)
-    {
-    }
-
-    public Label Label;
+    
+    public string Name;
     public int ArgCount;
     public bool IsVariadic;
 }

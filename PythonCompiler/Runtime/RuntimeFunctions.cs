@@ -103,11 +103,11 @@ public static class RuntimeFunctions
     // Util
     public static ExternFunction AllocateArray = new("_allocate_ptr_array", 0, true);
 
-    public static List<Label> GetAllLabels()
+    public static List<string> GetAllNames()
     {
         return typeof(RuntimeFunctions).GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(f => f.FieldType == typeof(ExternFunction))
-            .Select(f => ((ExternFunction) f.GetValue(null)).Label)
+            .Select(f => ((ExternFunction) f.GetValue(null)).Name)
             .ToList();
     }
     

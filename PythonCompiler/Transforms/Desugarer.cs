@@ -8,10 +8,10 @@ public class Desugarer
     private List<Node> _insertTarget;
     
     private int _tempCounter;
-    private string CreateNewTargetName() => $"$compTemp{_tempCounter++}";
+    private string CreateNewTargetName() => $"?compTemp{_tempCounter++}";
 
     private int _funcCounter;
-    private string CreateNewFuncName() => $"$compFunc{_funcCounter++}";
+    private string CreateNewFuncName() => $"?compFunc{_funcCounter++}";
     
     public List<Node> RewriteBody(List<Node> body)
     {

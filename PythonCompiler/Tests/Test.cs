@@ -10,10 +10,7 @@ public class Test
     {
         Console.WriteLine("Running test");
 
-        Program.Main([Path.Combine(ProjectDir, "Tests/test.py"),
-            Path.Combine(ProjectDir, "Build/program.nasm")]);
-        
-        AssembleTest();
+        Program.Main([Path.Combine(ProjectDir, "Tests/test.py")]);
 
         var referenceFilePath = Path.Combine(ProjectDir, "Tests/test_reference_output.txt");
         var referenceFileContent = File.ReadAllText(referenceFilePath);
@@ -102,23 +99,6 @@ public class Test
                 Console.WriteLine("134: Process Aborted (SIGABRT)");
             }
         }
-    }
-
-    public static void AssembleTest()
-    {
-        Console.WriteLine("Start assemble");
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = Path.Combine(ProjectDir, "assemble.sh"),
-            WorkingDirectory = ProjectDir
-        };
-        var proc = new Process
-        {
-            StartInfo = startInfo
-        };
-        proc.Start();
-        proc.WaitForExit();
-        Console.WriteLine("Assemble finished");
     }
 }
 

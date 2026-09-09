@@ -20,9 +20,10 @@ public class Call : IrInstruction
 
     public Call(ExternFunction func, List<IRegister> args, List<IRegister> varargs, IRegister? result = null) : base(IrOp.Call, result)
     {
-        FunctionName = func.Label.Name;
+        FunctionName = func.Name;
         IsVoid = result == null;
         IsVariadic = func.IsVariadic;
+        IsExtern = true;
         Arguments.AddRange(args);
         VariadicArguments.AddRange(varargs);
         ExpectedArgCount = func.ArgCount;
@@ -67,6 +68,7 @@ public class Call : IrInstruction
     }
 
     public string FunctionName;
+    public bool IsExtern;
     public bool IsVoid;
     public bool IsVariadic;
     public bool IsFunctionPtr;
