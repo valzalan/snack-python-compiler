@@ -7,6 +7,7 @@ public static class Assembler
     private static string BaseDir = "/Users/valzalan/Projects/python-compiler/PythonCompiler";
     private static string IncludeDir = Path.Combine(BaseDir, "Include");
     private static string BuildDir = Path.Combine(BaseDir, "Build");
+    public static string NasmBuildDir = Path.Combine(BuildDir, "Nasm");
     private static string DebugBuildDir = Path.Combine(BuildDir, "Debug");
     private static string RuntimeDir = Path.Combine(BaseDir, "Runtime");
     private static string _outDir;
@@ -30,7 +31,7 @@ public static class Assembler
         Nasm(Path.Combine(IncludeDir, "call_native.nasm"));
         Nasm(Path.Combine(IncludeDir, "panic.nasm"));
 
-        foreach (var file in  Directory.GetFiles(BuildDir, "*.nasm"))
+        foreach (var file in  Directory.GetFiles(NasmBuildDir, "*.nasm"))
         {
             Nasm(file);
         }
@@ -68,7 +69,7 @@ public static class Assembler
 
     private static void Nasm(string path)
     {
-        var fileName = Path.GetFileName(path);
+        var fileName = Path.GetFileNameWithoutExtension(path);
         Run("nasm", "-f", "macho64", path, "-o", Path.Combine(_outDir, $"{fileName}.o"));
     }
 

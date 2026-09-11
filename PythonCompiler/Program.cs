@@ -31,10 +31,8 @@ public static class Program
         var assemblyEmitter = new AssemblyEmitter();
         assemblyEmitter.AddSubroutine(mainSubroutine);
         var assemblyFileContent = assemblyEmitter.GenerateFileContent();
-        var baseDir = "/Users/valzalan/Projects/python-compiler/PythonCompiler";
-        var outDir = Path.Combine(baseDir, "Build");
         
-        File.WriteAllText(Path.Combine(outDir, "main.nasm"), assemblyFileContent);
+        File.WriteAllText(Path.Combine(Assembler.NasmBuildDir, "main.nasm"), assemblyFileContent);
         
         Assembler.Assemble();
     }
@@ -93,10 +91,8 @@ public static class Program
         var assemblyFileContent = assemblyEmitter.GenerateFileContent();
         Console.Write(assemblyFileContent);
 
-        var baseDir = "/Users/valzalan/Projects/python-compiler/PythonCompiler";
-        var outDir = Path.Combine(baseDir, "Build");
-        
-        File.WriteAllText(Path.Combine(outDir, $"{fileName}.nasm"), assemblyFileContent);
+        Directory.CreateDirectory(Assembler.NasmBuildDir);
+        File.WriteAllText(Path.Combine(Assembler.NasmBuildDir, $"{fileName}.nasm"), assemblyFileContent);
 
         return module;
     }
