@@ -45,8 +45,9 @@ public class Call : IrInstruction
     {
     }
 
-    public Call(string name) : this(name, [], [])
+    public Call(string name, bool isExtern = false) : this(name, [], [])
     {
+        IsExtern = isExtern;
     }
 
     public Call(Label label) : this(label.Name, [], [])

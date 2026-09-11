@@ -47,7 +47,7 @@ public class Subroutine
     private List<Instruction> CreateEpilogue()
     {
         var result = new List<Instruction>();
-        if (IsMain) result.Add(new Mov(Registers.RAX, 0));
+        
         if (_stackFrame.HasUsedCalleeSaveRegisters())
         {
             result.Add(new Add(Registers.RSP, _stackFrame.GetFrameSize()));

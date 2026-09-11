@@ -148,6 +148,9 @@ public class SymbolBinder
             case While whileNode:
                 Visit(whileNode);
                 break;
+            case Import import:
+                Visit(import);
+                break;
         }
     }
 
@@ -214,6 +217,15 @@ public class SymbolBinder
     private void Visit(ClassDef classDef)
     {
         _scope.GetOrCreate(classDef.Name);
+    }
+
+    private void Visit(Import import)
+    {
+        foreach (var alias in import.Names)
+        {
+            //TODO: AsName!
+            _scope.GetOrCreate(alias.Name);
+        }
     }
 
     private void Visit(Global global)

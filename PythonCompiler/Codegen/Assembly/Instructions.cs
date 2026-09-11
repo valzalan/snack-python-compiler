@@ -32,6 +32,13 @@ public class Call : Instruction
     public string? TargetName;
 }
 
+public class Syscall : Instruction
+{
+    public Syscall() : base(AsmOp.Syscall)
+    {
+    }
+}
+
 public class Push : Instruction
 {
     public Push(IRegister operand) : base(AsmOp.Push, operand)

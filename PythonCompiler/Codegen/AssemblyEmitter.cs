@@ -25,9 +25,6 @@ public class AssemblyEmitter
         
         result += TextSectionStr;
 
-        result += _mainSubroutine.ToAsmString();
-        result += "\n";
-
         foreach (var subroutine in _subroutines)
         {
             result += subroutine.ToAsmString();
@@ -51,30 +48,20 @@ public class AssemblyEmitter
         
         return result;
     }
-
-    private Subroutine _mainSubroutine;
-    //NOTE: Excludes main
+    
     private List<Subroutine> _subroutines = [];
 
     public void AddSubroutine(Subroutine subroutine)
     {
         ProcessSubroutine(subroutine);
-        if (subroutine.IsMain)
-        {
-            _mainSubroutine = subroutine;
-        }
-        else
-        {
-            _subroutines.Add(subroutine);
-        }
+        _subroutines.Add(subroutine);
     }
 
     public void AddSubroutines(List<Subroutine> subroutines)
     {
         foreach (var item in subroutines)
         {
-            ProcessSubroutine(item);
-            _subroutines.Add(item);
+            AddSubroutine(item);
         }
     }
 

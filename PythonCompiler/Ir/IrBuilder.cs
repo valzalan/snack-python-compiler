@@ -702,6 +702,7 @@ public class IrBuilder
         {
             LoadCallArguments(callNode, argc, args, kwargs);
             //TODO: Need to distinguish between user defined and builtin calls here as well?
+            // In case of modules it's not a "method" but whatever
             var method = LoadAttribute(attr);
             Emit(new Call(RuntimeFunctions.Call, [method, argc, args, kwargs], result));
         }

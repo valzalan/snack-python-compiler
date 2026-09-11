@@ -1,8 +1,17 @@
-# import mymodule
+import mymodule
+# 
+# mymodule.myfunc()
+# print(mymodule.__name__)
 
-print("program.py running")
+print("program.py ran! yayy")
+
+# print(mymodule)
+# print(type(mymodule))
+# print(mymodule.myfunc)
 
 # mymodule.myfunc()
+
+
 
 # print(mymodule)
 # print(type(mymodule))

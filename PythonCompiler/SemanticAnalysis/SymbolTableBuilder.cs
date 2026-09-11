@@ -2,6 +2,7 @@ using PythonCompiler.Parsing;
 
 namespace PythonCompiler.SemanticAnalysis;
 
+//TODO: Rename to ScopeTreeBuilder?
 public class SymbolTableBuilder : AstVisitor
 {
     private SymbolTable _symbolTable;
@@ -59,14 +60,22 @@ public class SymbolTableBuilder : AstVisitor
             _currentClass.NestedClasses.Add(cls);
         }
     }
-    
-    public SymbolTable Build(List<Node> body)
+
+    public SymbolTable Build(Module module)
     {
-        _module = new Module(body);
+        _module = module;
         _symbolTable = new SymbolTable(_module);
-        VisitNodes(body);
+        VisitNodes(module.Body);
         return _symbolTable;
     }
+    
+    // public SymbolTable Build(List<Node> body)
+    // {
+    //     _module = new Module(body);
+    //     _symbolTable = new SymbolTable(_module);
+    //     VisitNodes(body);
+    //     return _symbolTable;
+    // }
     
     public override void VisitFunctionDef(FunctionDef funcDef)
     {

@@ -4,14 +4,16 @@ namespace PythonCompiler.SemanticAnalysis;
 
 public class Module
 {
-    public Module(List<Node> body)
+    public Module(string name, List<Node> body)
     {
+        Name = name;
         Scope = new Scope();
         Body.AddRange(body);
     }
-
-    //TODO: Do modules have names? YES THEY DO! eg.: __main__
-    // public string Name;
+    
+    public string Name;
+    //TODO: Is this the best place for this?
+    public string EntryLabel => $"_module_init_{Name}";
     public Scope Scope;
     public List<Node> Body = [];
     

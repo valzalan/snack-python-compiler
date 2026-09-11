@@ -9,6 +9,7 @@ public static class Assembler
     private static string BuildDir = Path.Combine(BaseDir, "Build");
     private static string DebugBuildDir = Path.Combine(BuildDir, "Debug");
     private static string RuntimeDir = Path.Combine(BaseDir, "Runtime");
+    private static string _outDir;
     
     public static void Assemble()
     {
@@ -18,44 +19,58 @@ public static class Assembler
 
     private static void Build(bool isDebug)
     {
-        var outDir = isDebug ? DebugBuildDir : BuildDir;
+        _outDir = isDebug ? DebugBuildDir : BuildDir;
 
-        Directory.CreateDirectory(outDir);
-        foreach (var file in Directory.GetFiles(outDir, "*.o"))
+        Directory.CreateDirectory(_outDir);
+        foreach (var file in Directory.GetFiles(_outDir, "*.o"))
         {
             File.Delete(file);   
         }
         
-        foreach (var file in Directory.GetFiles(IncludeDir, "*.nasm"))
-        {
-            var fileName = Path.GetFileName(file);
-            Nasm(file, Path.Combine(outDir, $"{fileName}.o"));
-        }
+        Nasm(Path.Combine(IncludeDir, "call_native.nasm"));
+        Nasm(Path.Combine(IncludeDir, "panic.nasm"));
 
-        foreach (var file in Directory.GetFiles(BuildDir, "*.nasm"))
+        foreach (var file in  Directory.GetFiles(BuildDir, "*.nasm"))
         {
-            var fileName = Path.GetFileName(file);
-            Nasm(file, Path.Combine(outDir, $"{fileName}.o"));
+            Nasm(file);
         }
         
-        var cDebugFlag = isDebug ? "-DDEBUG=true" : "-DDEBUG=false";
+        CompileRuntime(isDebug);
+        
+        var objectFiles = Directory.GetFiles(_outDir, "*.o");
+        var linkArgs = new List<string> { "-ggdb", "-O0", "-arch", "x86_64", "-o", Path.Combine(_outDir, "program") };
+        linkArgs.AddRange(objectFiles);
+        Run("gcc", linkArgs.ToArray());
+    }
+
+    private static void CompileRuntime(bool isDebug)
+    {
+        var outDir = isDebug ? DebugBuildDir : BuildDir;
+        var debugFlag = isDebug ? "-DDEBUG=true" : "-DDEBUG=false";
+
+        var sources = new List<string>();
         
         foreach (var file in Directory.GetFiles(RuntimeDir, "*.c"))
         {
             if (Path.GetFileName(file) == "main.c")
                 continue;
-
-            var objName = Path.GetFileNameWithoutExtension(file) + ".o";
-            Run("gcc", "-arch", "x86_64", cDebugFlag, "-c", file, "-o", Path.Combine(outDir, objName));
+            
+            sources.Add(file);
         }
-        
-        var objectFiles = Directory.GetFiles(outDir, "*.o");
-        var linkArgs = new List<string> { "-ggdb", "-O0", "-arch", "x86_64", "-o", Path.Combine(outDir, "program") };
-        linkArgs.AddRange(objectFiles);
-        Run("gcc", linkArgs.ToArray());
+
+        var objName = isDebug ? "debug_runtime.o" : "runtime.o";
+        var args = new List<string> { "-r", "-nostdlib", "-arch", "x86_64", debugFlag };
+        args.AddRange(sources);
+        args.Add("-o");
+        args.Add(Path.Combine(outDir, objName));
+        Run("gcc", args.ToArray());
     }
 
-    private static void Nasm(string source, string output) => Run("nasm", "-f", "macho64", source, "-o", output);
+    private static void Nasm(string path)
+    {
+        var fileName = Path.GetFileName(path);
+        Run("nasm", "-f", "macho64", path, "-o", Path.Combine(_outDir, $"{fileName}.o"));
+    }
 
     private static void Run(string command, params string[] args)
     {

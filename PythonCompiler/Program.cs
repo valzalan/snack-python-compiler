@@ -6,6 +6,7 @@ using PythonCompiler.Parsing;
 using PythonCompiler.Runtime;
 using PythonCompiler.SemanticAnalysis;
 using PythonCompiler.Transforms;
+using Call = PythonCompiler.Ir.Call;
 
 namespace PythonCompiler;
 
@@ -15,10 +16,31 @@ public static class Program
     {
         var scriptPath = args[0];
         // var scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/test.py";
-        CompileModule(scriptPath);
+        var mainModule = CompileModule(scriptPath);
+        
+        var instr = new List<Instruction>();
+        instr.Add(new Codegen.Assembly.Call(RuntimeFunctions.StartRuntime));
+        instr.Add(new Codegen.Assembly.Call(mainModule.EntryLabel, true));
+        instr.Add(new Codegen.Assembly.Call(RuntimeFunctions.StopRuntime));
+        // exit system call on macos
+        instr.Add(new Mov(Registers.RAX, 0x2000001));
+        // exit code
+        instr.Add(new Mov(Registers.RDI, 0));
+        instr.Add(new Syscall());
+        
+        var mainSubroutine = new Subroutine("_main", instr, new StackFrame(), true);
+        var assemblyEmitter = new AssemblyEmitter();
+        assemblyEmitter.AddSubroutine(mainSubroutine);
+        var assemblyFileContent = assemblyEmitter.GenerateFileContent();
+        var baseDir = "/Users/valzalan/Projects/python-compiler/PythonCompiler";
+        var outDir = Path.Combine(baseDir, "Build");
+        
+        File.WriteAllText(Path.Combine(outDir, "main.nasm"), assemblyFileContent);
+        
+        Assembler.Assemble();
     }
 
-    private static void CompileModule(string path)
+    private static Module CompileModule(string path)
     {
         var code = File.ReadAllText(path);
         
@@ -30,36 +52,38 @@ public static class Program
         
         var desugarer = new Desugarer();
         body = desugarer.RewriteBody(body);
-
+        
+        var fileName = Path.GetFileNameWithoutExtension(path);
+        var module = new Module(fileName, body);
+        
         var symbolTableBuilder = new SymbolTableBuilder();
-        var symbolTable = symbolTableBuilder.Build(body);
+        var symbolTable = symbolTableBuilder.Build(module);
 
+        var importModules = new List<Module>();
+        
         foreach (var name in symbolTable.Imports)
         {
             var dirPath = Path.GetDirectoryName(path);
             var importPath = Path.Combine(dirPath, name + ".py");
-            CompileModule(importPath);
+            importModules.Add(CompileModule(importPath));
         }
-        
-        var module = symbolTable.Module;
 
         var binder = new SymbolBinder();
         binder.Bind(module);
         
         var mainBuilder = new IrBuilder(symbolTable);
-        mainBuilder.Emit(new Ir.Call(RuntimeFunctions.StartRuntime));
+        foreach (var item in importModules)
+        {
+            mainBuilder.Emit(new Call(item.EntryLabel, true));
+        }
         mainBuilder.Build(module);
-        mainBuilder.Emit(new Ir.Call(RuntimeFunctions.StopRuntime));
-
         mainBuilder.Print();
 
         var assemblyEmitter = new AssemblyEmitter();
         
         var codegen = LowerIr(assemblyEmitter, mainBuilder.FinalizeCfg(), module.Scope);
         var machineCfg = codegen.GetMachineCfg();
-        var mainSubroutine = new Subroutine("_main", machineCfg.GetLinearInstructionList(), codegen.StackFrame);
-
-        mainSubroutine.IsMain = true;
+        var mainSubroutine = new Subroutine(module.EntryLabel, machineCfg.GetLinearInstructionList(), codegen.StackFrame);
         mainSubroutine.BuildStackFrame();
 
         var subroutines = GenerateSubroutines(symbolTable.Functions.Values.ToList(), symbolTable, assemblyEmitter);
@@ -73,15 +97,9 @@ public static class Program
         var baseDir = "/Users/valzalan/Projects/python-compiler/PythonCompiler";
         var outDir = Path.Combine(baseDir, "Build");
         
-        foreach (var file in Directory.GetFiles(outDir, "*.nasm"))
-        {
-            File.Delete(file);
-        }
-        
-        var fileName = Path.GetFileNameWithoutExtension(path);
         File.WriteAllText(Path.Combine(outDir, $"{fileName}.nasm"), assemblyFileContent);
-        
-        Assembler.Assemble();
+
+        return module;
     }
 
     private static List<Subroutine> GenerateSubroutines(List<Function> functions, SymbolTable symbolTable, AssemblyEmitter assemblyEmitter)
