@@ -18,17 +18,16 @@ public static class Program
         // var scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/test.py";
         var mainModule = CompileModule(scriptPath);
         
-        var instr = new List<Instruction>();
-        instr.Add(new Codegen.Assembly.Call(RuntimeFunctions.StartRuntime));
-        instr.Add(new Codegen.Assembly.Call(mainModule.EntryLabel, true));
-        instr.Add(new Codegen.Assembly.Call(RuntimeFunctions.StopRuntime));
-        // exit system call on macos
-        instr.Add(new Mov(Registers.RAX, 0x2000001));
-        // exit code
-        instr.Add(new Mov(Registers.RDI, 0));
-        instr.Add(new Syscall());
-        
+        var instr = new List<Instruction>
+        {
+            new Codegen.Assembly.Call(RuntimeFunctions.StartRuntime),
+            new Codegen.Assembly.Call(mainModule.EntryLabel, true),
+            new Mov(Registers.RAX, 0)
+        };
+
         var mainSubroutine = new Subroutine("_main", instr, new StackFrame(), true);
+        mainSubroutine.BuildStackFrame();
+        
         var assemblyEmitter = new AssemblyEmitter();
         assemblyEmitter.AddSubroutine(mainSubroutine);
         var assemblyFileContent = assemblyEmitter.GenerateFileContent();
@@ -142,6 +141,7 @@ public static class Program
         return codegen;
     }
 
+    //TODO: Rename to CreateStackFrame? BuildStackFrame is a method of Subroutine!
     private static StackFrame BuildStackFrame(Scope scope)
     {
         var stackFrame = new StackFrame();
