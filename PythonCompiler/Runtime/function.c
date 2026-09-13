@@ -4,7 +4,7 @@
 #include "function.h"
 #include "extern.h"
 
-Function* function_create(char* name, void* ptr, Signature* signature, Cell** env) {
+Function* function_create(PyString* name, void* ptr, Signature* signature, Cell** env) {
     debugPrint("function_create(name: %s, ptr: %p, signature: %p, env: %p)\n", name, ptr, signature, env);
     Function* func = malloc(sizeof(Function));
     func->base.type = FUNCTION;
@@ -49,5 +49,5 @@ void function_setAttribute(Function* func, PyObject* attr, PyObject* value) {
 
 void function_print(Function* func) {
     //eg.: <function myfunc at 0x1050dfd30>
-    printf("<function '%s' from '%p'>", func->name, func->ptr);
+    printf("<function '%s' from '%p'>", func->name->data, func->ptr);
 }

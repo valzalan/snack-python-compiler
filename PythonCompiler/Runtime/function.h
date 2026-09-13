@@ -21,7 +21,7 @@ typedef struct Signature {
 
 typedef struct Function {
     PyObject base;
-    char* name;
+    PyString* name;
     void* ptr;
     Signature* signature;
     Cell** env;
@@ -30,7 +30,7 @@ typedef struct Function {
     PyDict* globals;
 } Function;
 
-Function* function_create(char* name, void* ptr, Signature* signature, Cell** env);
+Function* function_create(PyString* name, void* ptr, Signature* signature, Cell** env);
 Signature* signature_create(PyList* defaultArgs, PyList* posOnlyParams, PyList* standardParams, char* vararg, char* kwarg);
 PyObject* function_getAttribute(Function* func, PyString* attr);
 void function_setAttribute(Function* func, PyObject* attr, PyObject* value);

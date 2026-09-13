@@ -246,7 +246,7 @@ public class IrBuilder
     {
         var func = SymbolTable.Functions[funcDef.Id];
 
-        var name = LoadValue(func.DefinedName, false);
+        var name = LoadValue(func.DefinedName, true);
         
         var funcReg = new VirtualRegister();
         Emit(new Address(funcReg, new Label(func.MangledName, true)));
