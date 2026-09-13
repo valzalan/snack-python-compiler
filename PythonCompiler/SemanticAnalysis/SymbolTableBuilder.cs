@@ -106,7 +106,7 @@ public class SymbolTableBuilder : AstVisitor
     {
         foreach (var alias in import.Names)
         {
-            _symbolTable.Imports.Add(alias.Name);
+            _symbolTable.Imports.Add(alias.OriginalName);
         }
     }
 }

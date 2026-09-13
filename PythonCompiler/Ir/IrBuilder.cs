@@ -230,11 +230,11 @@ public class IrBuilder
     {
         foreach (var alias in import.Names)
         {
-            var module = SymbolTable.ImportedModules[alias.Name];
+            var module = SymbolTable.ImportedModules[alias.OriginalName];
             var name = LoadValue(module.Name, false);
             var path = LoadValue(module.Path, false);
             var reg = LoadCall(RuntimeFunctions.CreateModule, [name, path]);
-            var symbol = Scope.GetSymbol(alias.Name);
+            var symbol = Scope.GetSymbol(alias.GetName());
             EmitStore(symbol, reg);
             Emit(new Call(RuntimeFunctions.SetCurrentModule, [reg]));
             Emit(new Call(module.EntryLabel, true));

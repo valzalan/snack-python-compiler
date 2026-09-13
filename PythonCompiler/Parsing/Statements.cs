@@ -132,14 +132,15 @@ public class Import : Node
 
 public class Alias : Node
 {
-    public Alias(string name, string? asName = null)
+    public Alias(string originalName, string? aliasName = null)
     {
-        Name = name;
-        AsName = asName;
+        OriginalName = originalName;
+        AliasName = aliasName;
     }
 
-    public string Name;
-    public string? AsName;
+    public string OriginalName;
+    public string? AliasName;
+    public string GetName() => AliasName ?? OriginalName;
 }
 
 public class While : Node

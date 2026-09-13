@@ -1,9 +1,7 @@
-# print(globals())
-import mymodule
-# print(globals())
+import mymodule as newname
 
-print(mymodule.myfunc)
-mymodule.myfunc()
+print(newname.myfunc)
+newname.myfunc()
 
 
 # mymodule.myfunc()

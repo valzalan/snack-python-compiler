@@ -223,8 +223,7 @@ public class SymbolBinder
     {
         foreach (var alias in import.Names)
         {
-            //TODO: AsName!
-            _scope.GetOrCreate(alias.Name);
+            _scope.GetOrCreate(alias.GetName());
         }
     }
 
