@@ -5,6 +5,7 @@
 #include "dict.h"
 #include "instance.h"
 #include "list.h"
+#include "module.h"
 #include "object.h"
 #include "set.h"
 #include "tuple.h"
@@ -25,6 +26,7 @@ void stopRuntime();
 void setGlobal(char* name, PyObject* obj);
 PyObject* getGlobal(char* name);
 PyDict* getGlobals();
+void setCurrentModule(Module* module);
 
 //TODO: Might remove
 void storePyObject(int id, PyObject* obj);

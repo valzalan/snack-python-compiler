@@ -1,8 +1,9 @@
-print(globals())
+# print(globals())
 import mymodule
-print(globals())
+# print(globals())
 
 print(mymodule.myfunc)
+mymodule.myfunc()
 
 
 # mymodule.myfunc()

@@ -236,8 +236,10 @@ public class IrBuilder
             var reg = LoadCall(RuntimeFunctions.CreateModule, [name, path]);
             var symbol = Scope.GetSymbol(alias.Name);
             EmitStore(symbol, reg);
+            Emit(new Call(RuntimeFunctions.SetCurrentModule, [reg]));
             Emit(new Call(module.EntryLabel, true));
         }
+        Emit(new Call(RuntimeFunctions.SetCurrentModule));
     }
     
     public IRegister LoadFunctionDef(FunctionDef funcDef)

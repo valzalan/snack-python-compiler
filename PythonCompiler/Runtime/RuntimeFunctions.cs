@@ -11,6 +11,7 @@ public static class RuntimeFunctions
     public static ExternFunction SetGlobal = new("_setGlobal", 2);
     public static ExternFunction GetGlobal = new("_getGlobal", 1);
     public static ExternFunction Globals = new("_getGlobals");
+    public static ExternFunction SetCurrentModule = new("_setCurrentModule", 1);
     public static ExternFunction CreateCell = new("_cell_create", 1);
 
     // Value boxing

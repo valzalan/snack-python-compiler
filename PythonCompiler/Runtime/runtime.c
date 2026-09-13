@@ -21,8 +21,7 @@
 #include "util.h"
 
 //TODO: There are a lot more things in globals eg.: {'__name__': '__main__', '__doc__': None, '__package__': None, '__loader__': <_frozen_importlib_external.SourceFileLoader object at 0x10bfec4d0>, '__spec__': None, '__builtins__': <module 'builtins' (built-in)>, '__file__': '/Users/macintosh/Projects/python-compiler/PythonCompiler/Input/test-script.py', '__cached__': None}
-PyDict* globals;
-
+PyDict* mainGlobals;
 PyDict* currentGlobals;
 
 Class* listClass;
@@ -52,7 +51,8 @@ void startRuntime() {
     falseObject = pyObject_create_bool(false);
     debugPrint("falseObject: %p\n", falseObject);
 
-    globals = dict_create(0);
+    mainGlobals = dict_create(0);
+    currentGlobals = mainGlobals;
 
     listClass = list_initClass();
     setClass = set_initClass();
@@ -73,13 +73,13 @@ uint64_t unbox(PyObject* obj) {
 //TODO: Use ids instead of strings?
 //TODO: Use an explicit int dict instead of PyDict?
 void setGlobal(char* name, PyObject* obj) {
-    dict_setItem(globals, str_create(name), obj);
+    dict_setItem(currentGlobals, str_create(name), obj);
 }
 
 //TODO: Use ids instead of strings?
 //TODO: Use an explicit int dict instead of PyDict?
 PyObject* getGlobal(char* name) {
-    PyObject* global = dict_getItem(globals, str_create(name), false);
+    PyObject* global = dict_getItem(currentGlobals, str_create(name), false);
     if (global == NULL) {
         printf("NameError: name '%s' is not defined\n", name);
         panic();
@@ -90,7 +90,12 @@ PyObject* getGlobal(char* name) {
 PyDict* getGlobals() {
     //TODO: Is there a way to just somehow *know* the address and bake it in? this function call seems redundant.
     //TODO:  YESSS SAME WITH NONEOBJECT
-    return globals;
+    return currentGlobals;
+}
+
+void setCurrentModule(Module* module) {
+    //TODO: "main" shouldn't be special. This null check won't work later.
+    currentGlobals = module == NULL ? mainGlobals : module->attrs;
 }
 
 PyObject* getItem(PyObject* container, PyObject* subscript) {
@@ -172,6 +177,8 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
             return bindAttribute(class_getAttribute(setClass, attr), target);
         case STRING:
             return bindAttribute(class_getAttribute(strClass, attr), target);
+        case MODULE:
+            return module_getAttribute((Module*) target, attr);
         default:
             printf("RUNTIME ERROR: getAttribute for type %d is not implemented!\n", target->type);
             panic();

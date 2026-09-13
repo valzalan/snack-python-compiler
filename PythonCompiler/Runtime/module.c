@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "extern.h"
 #include "runtime.h"
 
 Module* module_create(char* name, char* path) {
@@ -10,9 +11,21 @@ Module* module_create(char* name, char* path) {
     module->base.type = MODULE;
     module->name = name;
     module->path = path;
-    module->globals = dict_create(0);
+    module->attrs = dict_create(0);
     debugPrint("module: %p\n", module);
     return module;
+}
+
+PyObject* module_getAttribute(Module* module, PyString* attr) {
+    debugPrint("class_getAttribute(module: %p, attr: %p)\n", module, attr);
+    PyObject* result = dict_getItem(module->attrs, attr, false);
+    if (result != NULL) return result;
+    printf("AttributeError: module ");
+    printf("'%s'", module->name);
+    printf(" has no attribute ");
+    str_print(attr, true);
+    printf("\n");
+    panic();
 }
 
 void module_print(Module* module) {
