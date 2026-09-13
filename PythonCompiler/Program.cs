@@ -51,36 +51,30 @@ public static class Program
         body = desugarer.RewriteBody(body);
         
         var fileName = Path.GetFileNameWithoutExtension(path);
-        var module = new Module(fileName, body);
+        var module = new Module(fileName, path, body);
         
         var symbolTableBuilder = new SymbolTableBuilder();
         var symbolTable = symbolTableBuilder.Build(module);
-
-        var importModules = new List<Module>();
         
         foreach (var name in symbolTable.Imports)
         {
             var dirPath = Path.GetDirectoryName(path);
             var importPath = Path.Combine(dirPath, name + ".py");
-            importModules.Add(CompileModule(importPath));
+            symbolTable.ImportedModules[name] = CompileModule(importPath);
         }
 
         var binder = new SymbolBinder();
         binder.Bind(module);
         
         var mainBuilder = new IrBuilder(symbolTable);
-        foreach (var item in importModules)
-        {
-            mainBuilder.Emit(new Call(item.EntryLabel, true));
-        }
         mainBuilder.Build(module);
         mainBuilder.Print();
 
         var assemblyEmitter = new AssemblyEmitter();
+        var stackFrame = BuildStackFrame(module.Scope);
         
-        var codegen = LowerIr(assemblyEmitter, mainBuilder.FinalizeCfg(), module.Scope);
-        var machineCfg = codegen.GetMachineCfg();
-        var mainSubroutine = new Subroutine(module.EntryLabel, machineCfg.GetLinearInstructionList(), codegen.StackFrame);
+        var mcfg = LowerIr(assemblyEmitter, mainBuilder.FinalizeCfg(), stackFrame);
+        var mainSubroutine = new Subroutine(module.EntryLabel, mcfg.GetLinearInstructionList(), stackFrame);
         mainSubroutine.BuildStackFrame();
 
         var subroutines = GenerateSubroutines(symbolTable.Functions.Values.ToList(), symbolTable, assemblyEmitter);
@@ -97,6 +91,21 @@ public static class Program
         return module;
     }
 
+    private static Subroutine LowerFunction(Function function, SymbolTable symbolTable, AssemblyEmitter assemblyEmitter)
+    {
+        var irBuilder = new IrBuilder(symbolTable);
+        irBuilder.Build(function);
+        irBuilder.Print();
+        var cfg = irBuilder.FinalizeCfg();
+        
+        var stackFrame = BuildStackFrame(function.Scope);
+        var mcfg = LowerIr(assemblyEmitter, cfg, stackFrame);
+        var subroutine = new Subroutine(function.MangledName, mcfg.GetLinearInstructionList(), stackFrame);
+        subroutine.BuildStackFrame();
+        
+        return subroutine;
+    }
+
     private static List<Subroutine> GenerateSubroutines(List<Function> functions, SymbolTable symbolTable, AssemblyEmitter assemblyEmitter)
     {
         var result = new List<Subroutine>();
@@ -106,24 +115,14 @@ public static class Program
         
         foreach (var func in ordered)
         {
-            var funcBuilder = new IrBuilder(symbolTable);
-            funcBuilder.Build(func);
-            funcBuilder.Print();
-            func.Cfg = funcBuilder.FinalizeCfg();
-
-            var codegen = LowerIr(assemblyEmitter, func.Cfg, func.Scope);
-            var mcfg = codegen.GetMachineCfg();
-            var subroutine = new Subroutine(func.MangledName, mcfg.GetLinearInstructionList(), codegen.StackFrame);
-            subroutine.BuildStackFrame();
-            result.Add(subroutine);
+            result.Add(LowerFunction(func, symbolTable, assemblyEmitter));
         }
 
         return result;
     }
 
-    private static CodeGenerator LowerIr(AssemblyEmitter assemblyEmitter, IrControlFlowGraph irCfg, Scope scope)
+    private static MachineControlFlowGraph LowerIr(AssemblyEmitter assemblyEmitter, IrControlFlowGraph irCfg, StackFrame stackFrame)
     {
-        var stackFrame = BuildStackFrame(scope);
         var codegen = new CodeGenerator(assemblyEmitter, stackFrame, irCfg);
         codegen.Run();
 
@@ -131,10 +130,10 @@ public static class Program
 
         var gprRegalloc = new RegisterAllocator(RegisterClass.Gpr);
         var xmmRegalloc = new RegisterAllocator(RegisterClass.Xmm);
-        gprRegalloc.Allocate(mcfg, codegen.StackFrame);
-        xmmRegalloc.Allocate(mcfg, codegen.StackFrame);
+        gprRegalloc.Allocate(mcfg, stackFrame);
+        xmmRegalloc.Allocate(mcfg, stackFrame);
 
-        return codegen;
+        return mcfg;
     }
 
     //TODO: Rename to CreateStackFrame? BuildStackFrame is a method of Subroutine!

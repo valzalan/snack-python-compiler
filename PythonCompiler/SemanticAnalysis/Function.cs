@@ -1,4 +1,3 @@
-using PythonCompiler.Ir;
 using PythonCompiler.Parsing;
 
 namespace PythonCompiler.SemanticAnalysis;
@@ -31,7 +30,6 @@ public class Function
     
     public Scope Scope;
     public List<Node> Body;
-    public IrControlFlowGraph Cfg;
 
     public List<Parameter> Parameters = [];
     public List<Node> Defaults = [];
