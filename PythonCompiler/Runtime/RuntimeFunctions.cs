@@ -92,7 +92,8 @@ public static class RuntimeFunctions
     public static ExternFunction CreateSuper = new("_super_create", 2);
     
     // Functions
-    public static ExternFunction CreateFunction = new("_function_create", 7);
+    public static ExternFunction CreateFunction = new("_function_create", 4);
+    public static ExternFunction CreateSignature = new("_signature_create", 5);
     
     // Module
     public static ExternFunction CreateModule = new("_module_create", 2);

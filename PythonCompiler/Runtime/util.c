@@ -82,6 +82,7 @@ void registerMethodWithParams(Class* cls, char* name, void* func, PyList* posOnl
     if (defaults == 0) defaults = list_create(0);
 
     list_prepend(posOnlyParams, (PyObject*) str_create("self"));
-    PyObject* method = (PyObject*) function_create_native(func, defaults, posOnlyParams, standardParams);
+    Signature* params = signature_create(defaults, posOnlyParams, standardParams, NULL, NULL);
+    PyObject* method = (PyObject*) function_create(name, func, params, NULL);
     class_setAttribute(cls, (PyObject*) str_create(name), method);
 }

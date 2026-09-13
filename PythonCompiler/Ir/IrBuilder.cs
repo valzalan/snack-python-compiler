@@ -244,6 +244,8 @@ public class IrBuilder
     {
         var func = SymbolTable.Functions[funcDef.Id];
 
+        var name = LoadValue(func.DefinedName, false);
+        
         var funcReg = new VirtualRegister();
         Emit(new Address(funcReg, new Label(func.MangledName, true)));
 
@@ -262,7 +264,9 @@ public class IrBuilder
         var vararg = LoadValue(func.VarArg?.Name, false);
         var kwarg = LoadValue(func.KwArg?.Name, false);
         
-        return LoadCall(RuntimeFunctions.CreateFunction, [funcReg, env, defaultsReg, posOnly, standard, vararg, kwarg]);
+        var signature = LoadCall(RuntimeFunctions.CreateSignature, [defaultsReg, posOnly, standard, vararg, kwarg]);
+        
+        return LoadCall(RuntimeFunctions.CreateFunction, [name, funcReg, signature, env]);
     }
 
     public void BuildFunctionDef(FunctionDef funcDef)

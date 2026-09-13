@@ -3,11 +3,10 @@
 #include "cell.h"
 #include "object.h"
 #include "list.h"
+#include "dict.h"
 
-typedef struct Function {
-    PyObject base;
-    void* ptr;
-    Cell** env;
+typedef struct Signature {
+    //TODO: Rename to defaultParams? No, these are actually args. They are values that are precomputed.
     PyList* defaultArgs;
     PyList* posOnlyParams;
     PyList* standardParams;
@@ -17,11 +16,19 @@ typedef struct Function {
     // int posOnlyParamCount;
     char* vararg;
     char* kwarg;
+} Signature;
+
+typedef struct Function {
+    PyObject base;
+    char* name;
+    void* ptr;
+    Signature* signature;
+    Cell** env;
+    PyDict* globals;
 } Function;
 
-//TODO: Add func signature struct maybe?
-
-Function* function_create(void* ptr, Cell** env, PyList* defaultArgs, PyList* posOnlyParams, PyList* standardParams, char* vararg, char* kwarg);
-Function* function_create_native(void* ptr, PyList* defaultArgs, PyList* posOnlyParams, PyList* standardParams);
+Function* function_create(char* name, void* ptr, Signature* signature, Cell** env);
+Signature* signature_create(PyList* defaultArgs, PyList* posOnlyParams, PyList* standardParams, char* vararg, char* kwarg);
+void function_print(Function* func);
 
 #endif //FUNCTION_H

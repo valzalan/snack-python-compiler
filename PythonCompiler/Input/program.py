@@ -1,9 +1,15 @@
+print(globals())
 import mymodule
-# 
+print(globals())
+
+print(mymodule.myfunc)
+
+
 # mymodule.myfunc()
+
 # print(mymodule.__name__)
 
-print("program.py ran! yayy")
+# print("program.py ran! yayy")
 
 # print(mymodule)
 # print(type(mymodule))

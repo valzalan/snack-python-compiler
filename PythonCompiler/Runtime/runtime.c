@@ -11,6 +11,7 @@
 #include "iterator.h"
 #include "list.h"
 #include "method.h"
+#include "module.h"
 #include "range.h"
 #include "set.h"
 #include "slice.h"
@@ -21,6 +22,8 @@
 
 //TODO: There are a lot more things in globals eg.: {'__name__': '__main__', '__doc__': None, '__package__': None, '__loader__': <_frozen_importlib_external.SourceFileLoader object at 0x10bfec4d0>, '__spec__': None, '__builtins__': <module 'builtins' (built-in)>, '__file__': '/Users/macintosh/Projects/python-compiler/PythonCompiler/Input/test-script.py', '__cached__': None}
 PyDict* globals;
+
+PyDict* currentGlobals;
 
 Class* listClass;
 Class* setClass;
@@ -170,7 +173,7 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
         case STRING:
             return bindAttribute(class_getAttribute(strClass, attr), target);
         default:
-            printf("RUNTIME ERROR: NOT IMPLEMENTED!\n");
+            printf("RUNTIME ERROR: getAttribute for type %d is not implemented!\n", target->type);
             panic();
     }
 }
@@ -178,11 +181,13 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
 PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs) {
     debugPrint("callFunction(func: %p, argc: %d, args: %p, kwargs: %p)\n", func, argc, args, kwargs);
 
-    const int standardCount = func->standardParams->size;
-    const int posOnlyCount = func->posOnlyParams->size;
+    Signature* signature = func->signature;
+
+    const int standardCount = signature->standardParams->size;
+    const int posOnlyCount = signature->posOnlyParams->size;
     const int totalParamCount = posOnlyCount + standardCount;
-    const bool hasVararg = func->vararg != NULL;
-    const bool hasKwarg = func->kwarg != NULL;
+    const bool hasVararg = signature->vararg != NULL;
+    const bool hasKwarg = signature->kwarg != NULL;
     const int slotCount  = totalParamCount + (hasVararg ? 1 : 0) + (hasKwarg ? 1 : 0);
     const int offset = func->env != NULL ? 1 : 0;
 
@@ -213,13 +218,13 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
     for (int i = 0; i < kwargs->size; i++)
     {
         PyObject* key = kwargs->keys[i];
-        if (list_contains(func->posOnlyParams, key)) {
+        if (list_contains(signature->posOnlyParams, key)) {
             printf("TypeError: <FUNC NAME> got some positional-only arguments passed as keyword arguments: ");
             printPyObject(key, true);
             printf("\n");
             panic();
         }
-        int index = list_getIndex(func->standardParams, key);
+        int index = list_getIndex(signature->standardParams, key);
         if (index == -1 && hasKwarg)
         {
             dict_setItem(kwargDict, key, kwargs->values[i]);
@@ -233,7 +238,7 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
         {
             //(https://docs.python.org/3/reference/expressions.html#calls:~:text=If%20the%20slot%20is%20already%20filled%2C%20a%20TypeError%20exception%20is%20raised.)
             printf("TypeError: <TODO: name> got multiple values for argument ");
-            str_print((PyString*) func->standardParams->head[index], true);
+            str_print((PyString*) signature->standardParams->head[index], true);
             printf("\n");
             panic();
         }
@@ -244,12 +249,12 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
     }
 
     // Default args
-    for (int i = func->defaultArgs->size - 1; i >= 0; i--)
+    for (int i = signature->defaultArgs->size - 1; i >= 0; i--)
     {
-        int slot = offset + totalParamCount - func->defaultArgs->size + i;
+        int slot = offset + totalParamCount - signature->defaultArgs->size + i;
         if (bound[slot] == 0)
         {
-            bound[slot] = func->defaultArgs->head[i];
+            bound[slot] = signature->defaultArgs->head[i];
         }
     }
 
@@ -340,6 +345,9 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             break;
         case MODULE:
             module_print((Module*) obj);
+            break;
+        case FUNCTION:
+            function_print((Function*) obj);
             break;
         default:
             printf("RUNTIME ERROR: Printing not implemented for type: %d\n", obj->type);
