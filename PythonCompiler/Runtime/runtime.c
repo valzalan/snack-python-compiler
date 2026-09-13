@@ -338,6 +338,9 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
         case INSTANCE:
             instance_print((Instance*) obj);
             break;
+        case MODULE:
+            module_print((Module*) obj);
+            break;
         default:
             printf("RUNTIME ERROR: Printing not implemented for type: %d\n", obj->type);
             panic();

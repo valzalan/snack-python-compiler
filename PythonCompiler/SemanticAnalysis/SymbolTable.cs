@@ -13,6 +13,8 @@ public class SymbolTable
     
     public List<string> Imports = [];
     
+    public Dictionary<string, Module> ImportedModules = [];
+    
     // NOTE: Name and count for mangling
     private Dictionary<string, int> _functionNames = [];
     public string MangleFunctionName(string definedName)

@@ -13,5 +13,6 @@ typedef struct Module {
 } Module;
 
 Module* module_create(char* name, char* path);
+void module_print(Module* module);
 
 #endif //MODULE_H

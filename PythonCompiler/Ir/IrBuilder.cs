@@ -69,6 +69,7 @@ public class IrBuilder
                 BuildClassDef(classDef);
                 break;
             case Import import:
+                BuildImport(import);
                 //TODO: Emit call to run top level code of imported module and possibly some kind of init?? idk
                 break;
             case Global:
@@ -225,6 +226,20 @@ public class IrBuilder
         Emit(instr);
     }
 
+    public void BuildImport(Import import)
+    {
+        foreach (var alias in import.Names)
+        {
+            var module = SymbolTable.ImportedModules[alias.Name];
+            var name = LoadValue(module.Name, false);
+            var path = LoadValue(module.Path, false);
+            var reg = LoadCall(RuntimeFunctions.CreateModule, [name, path]);
+            var symbol = Scope.GetSymbol(alias.Name);
+            EmitStore(symbol, reg);
+            Emit(new Call(module.EntryLabel, true));
+        }
+    }
+    
     public IRegister LoadFunctionDef(FunctionDef funcDef)
     {
         var func = SymbolTable.Functions[funcDef.Id];
