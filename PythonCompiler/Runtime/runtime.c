@@ -52,6 +52,7 @@ void startRuntime() {
     debugPrint("falseObject: %p\n", falseObject);
 
     mainGlobals = dict_create(0);
+    dict_setItem(mainGlobals, str_create("__name__"), str_create("__main__"));
     currentGlobals = mainGlobals;
 
     listClass = list_initClass();
@@ -95,7 +96,7 @@ PyDict* getGlobals() {
 
 void setCurrentModule(Module* module) {
     //TODO: "main" shouldn't be special. This null check won't work later.
-    currentGlobals = module == NULL ? mainGlobals : module->attrs;
+    currentGlobals = module == NULL ? mainGlobals : module->dict;
 }
 
 PyObject* getItem(PyObject* container, PyObject* subscript) {

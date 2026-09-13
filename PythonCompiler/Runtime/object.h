@@ -42,6 +42,7 @@ PyObject* pyObject_and(PyObject* a, PyObject* b);
 PyObject* pyObject_or(PyObject* a, PyObject* b);
 
 uint64_t pyObject_cmp(enum Comparison cmp, PyObject* a, PyObject* b);
+bool pyObject_eq(PyObject* a, PyObject* b);
 
 //TODO: Rename to _convert_?
 int pyObject_cast_int(PyObject* obj);

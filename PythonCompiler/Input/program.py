@@ -1,15 +1,37 @@
-import mymodule, secondmodule as newname
+import mymodule
 
-print(mymodule.myfunc)
-print(newname.secondFunc)
+px = 1
+print(__name__)
 
-newname.secondFunc()
+# print(__name__)
+print(mymodule.__name__)
+print(mymodule.__file__)
+print(mymodule.__dict__)
+print(mymodule)
 
-def thisfunc():
-    print("thisfunc")
-    
-newname.secondFunc = thisfunc
-newname.secondFunc()
+mymodule.__name__ = "renamed lol"
+mymodule.__file__ = "rewrote path lol"
+
+print(mymodule.__name__)
+print(mymodule.__file__)
+print(mymodule)
+
+# mymodule ran!!
+# mymodule
+# /Users/valzalan/Projects/python-compiler/PythonCompiler/Input/mymodule.py
+# <module 'mymodule' from '/Users/valzalan/Projects/python-compiler/PythonCompiler/Input/mymodule.py'>
+# renamed lol
+# rewrote path lol
+# <module 'mymodule' from '/Users/valzalan/Projects/python-compiler/PythonCompiler/Input/mymodule.py'>
+
+
+
+
+
+# print(mymodule.__path__)
+# print(mymodule.__name__)
+# print(mymodule.__dict__)
+
 
 # mymodule.myfunc()
 

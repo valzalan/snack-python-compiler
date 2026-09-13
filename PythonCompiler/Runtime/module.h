@@ -6,14 +6,12 @@
 
 typedef struct Module {
     PyObject base;
-    //TODO: PyString?
-    char* name;
-    char* path;
-    //TODO: How is this called in cpython?
-    PyDict* attrs;
+    PyString* name;
+    PyString* filePath;
+    PyDict* dict;
 } Module;
 
-Module* module_create(char* name, char* path);
+Module* module_create(PyString* name, PyString* path);
 PyObject* module_getAttribute(Module* module, PyString* attr);
 void module_setAttribute(Module* module, PyObject* attr, PyObject* value);
 void module_print(Module* module);
