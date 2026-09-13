@@ -1,20 +1,38 @@
-import mymodule
+# import mymodule
 
-px = 1
-print(__name__)
-
+# px = 1
 # print(__name__)
-print(mymodule.__name__)
-print(mymodule.__file__)
-print(mymodule.__dict__)
-print(mymodule)
+# 
+# # print(__name__)
+# print(mymodule.__name__)
+# print(mymodule.__file__)
+# print(mymodule.__dict__)
+# print(mymodule)
+# 
+# mymodule.__name__ = "renamed lol"
+# mymodule.__file__ = "rewrote path lol"
+# 
+# print(mymodule.__name__)
+# print(mymodule.__file__)
+# print(mymodule)
 
-mymodule.__name__ = "renamed lol"
-mymodule.__file__ = "rewrote path lol"
+def func(n = 5):
+    print("func!")
+    x = 5
+    print(x)
+    
+func.myattr = "func attr! yay!!"
+print(func.myattr)
 
-print(mymodule.__name__)
-print(mymodule.__file__)
-print(mymodule)
+# print(func)
+# print(func.__dict__)
+# print(func.__defaults__)
+# print(func.__qualname__)
+# # print(func.__code__)
+# print(func.__name__)
+# print(func.__kwdefaults__)
+# print(func.__module__)
+# # print(func.__doc__)
 
 # mymodule ran!!
 # mymodule

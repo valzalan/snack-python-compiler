@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "runtime.h"
 #include "function.h"
+#include "extern.h"
 
 Function* function_create(char* name, void* ptr, Signature* signature, Cell** env) {
     debugPrint("function_create(name: %s, ptr: %p, signature: %p, env: %p)\n", name, ptr, signature, env);
@@ -11,6 +12,7 @@ Function* function_create(char* name, void* ptr, Signature* signature, Cell** en
     func->ptr = ptr;
     func->signature = signature;
     func->env = env;
+    func->dict = dict_create(0);
     debugPrint("function: %p\n", func);
     return func;
 }
@@ -24,6 +26,25 @@ Signature* signature_create(PyList* defaultArgs, PyList* posOnlyParams, PyList* 
     signature->vararg = vararg;
     signature->kwarg = kwarg;
     return signature;
+}
+
+PyObject* function_getAttribute(Function* func, PyString* attr) {
+    debugPrint("function_getAttribute(func: %p, attr: %p)\n", func, attr);
+    PyObject* result = dict_getItem(func->dict, attr, false);
+
+    if (result == NULL) {
+        printf("AttributeError: 'function' object has no attribute ");
+        str_print(attr, true);
+        printf("\n");
+        panic();
+    }
+
+    return result;
+}
+
+void function_setAttribute(Function* func, PyObject* attr, PyObject* value) {
+    debugPrint("function_setAttribute(func: %p, attr: %p, value: %p)\n", func, attr, value);
+    dict_setItem(func->dict, attr, value);
 }
 
 void function_print(Function* func) {

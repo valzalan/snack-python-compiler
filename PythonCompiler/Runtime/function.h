@@ -4,6 +4,7 @@
 #include "object.h"
 #include "list.h"
 #include "dict.h"
+#include "strings.h"
 
 typedef struct Signature {
     //TODO: Rename to defaultParams? No, these are actually args. They are values that are precomputed.
@@ -24,11 +25,15 @@ typedef struct Function {
     void* ptr;
     Signature* signature;
     Cell** env;
+    PyDict* dict;
+    //TODO: WHAT IS THIS? remove?
     PyDict* globals;
 } Function;
 
 Function* function_create(char* name, void* ptr, Signature* signature, Cell** env);
 Signature* signature_create(PyList* defaultArgs, PyList* posOnlyParams, PyList* standardParams, char* vararg, char* kwarg);
+PyObject* function_getAttribute(Function* func, PyString* attr);
+void function_setAttribute(Function* func, PyObject* attr, PyObject* value);
 void function_print(Function* func);
 
 #endif //FUNCTION_H

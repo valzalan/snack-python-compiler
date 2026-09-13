@@ -160,6 +160,9 @@ void setAttribute(PyObject* target, PyObject* attr, PyObject* value) {
         case MODULE:
             module_setAttribute((Module*) target, attr, value);
             break;
+        case FUNCTION:
+            function_setAttribute((Function*) target, attr, value);
+            break;
         default:
             printf("RUNTIME ERROR: setAttribute for type %d is not implemented!\n", target->type);
             panic();
@@ -183,6 +186,8 @@ PyObject* getAttribute(PyObject* target, PyObject* attr) {
             return bindAttribute(class_getAttribute(strClass, attr), target);
         case MODULE:
             return module_getAttribute((Module*) target, attr);
+        case FUNCTION:
+            return function_getAttribute((Function*) target, attr);
         default:
             printf("RUNTIME ERROR: getAttribute for type %d is not implemented!\n", target->type);
             panic();
