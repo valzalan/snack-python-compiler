@@ -94,6 +94,9 @@ public static class RuntimeFunctions
     // Functions
     public static ExternFunction CreateFunction = new("_function_create", 7);
     
+    // Module
+    public static ExternFunction CreateModule = new("_module_create", 2);
+    
     // Slice
     public static ExternFunction CreateSlice = new("_slice_create", 0, true);
 
