@@ -14,6 +14,8 @@ public static class Program
 {
     public static void Main(string[] args)
     {
+        Directory.Delete(Assembler.BuildDir, true);
+        
         var scriptPath = args[0];
         // var scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/test.py";
         var mainModule = CompileModule(scriptPath);

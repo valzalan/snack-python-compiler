@@ -6,7 +6,7 @@ public static class Assembler
 {
     private static string BaseDir = "/Users/valzalan/Projects/python-compiler/PythonCompiler";
     private static string IncludeDir = Path.Combine(BaseDir, "Include");
-    private static string BuildDir = Path.Combine(BaseDir, "Build");
+    public static string BuildDir = Path.Combine(BaseDir, "Build");
     public static string NasmBuildDir = Path.Combine(BuildDir, "Nasm");
     private static string DebugBuildDir = Path.Combine(BuildDir, "Debug");
     private static string RuntimeDir = Path.Combine(BaseDir, "Runtime");
@@ -23,10 +23,6 @@ public static class Assembler
         _outDir = isDebug ? DebugBuildDir : BuildDir;
 
         Directory.CreateDirectory(_outDir);
-        foreach (var file in Directory.GetFiles(_outDir, "*.o"))
-        {
-            File.Delete(file);   
-        }
         
         Nasm(Path.Combine(IncludeDir, "call_native.nasm"));
         Nasm(Path.Combine(IncludeDir, "panic.nasm"));
@@ -96,8 +92,7 @@ public static class Assembler
 
         if (process.ExitCode != 0)
         {
-            throw new InvalidOperationException(
-                $"'{command} {string.Join(' ', args)}' failed with exit code {process.ExitCode}.\n{stderr}");
+            throw new Exception($"'{command} {string.Join(' ', args)}' failed with exit code {process.ExitCode}.\n{stderr}");
         }
 
         if (!string.IsNullOrEmpty(stdout)) Console.Write(stdout);
