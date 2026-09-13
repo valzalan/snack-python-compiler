@@ -3,6 +3,13 @@ import mymodule, secondmodule as newname
 print(mymodule.myfunc)
 print(newname.secondFunc)
 
+newname.secondFunc()
+
+def thisfunc():
+    print("thisfunc")
+    
+newname.secondFunc = thisfunc
+newname.secondFunc()
 
 # mymodule.myfunc()
 

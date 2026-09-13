@@ -28,6 +28,11 @@ PyObject* module_getAttribute(Module* module, PyString* attr) {
     panic();
 }
 
+void module_setAttribute(Module* module, PyObject* attr, PyObject* value) {
+    debugPrint("module_setAttribute(module: %p, attr: %p, value: %p)\n", module, attr, value);
+    dict_setItem(module->attrs, attr, value);
+}
+
 void module_print(Module* module) {
     //eg.: <module 'mymodule' from '/Users/valzalan/Projects/python-compiler/PythonCompiler/Input/mymodule.py'>
     printf("<module '%s' from '%s'>", module->name, module->path);

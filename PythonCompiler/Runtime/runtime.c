@@ -156,8 +156,11 @@ void setAttribute(PyObject* target, PyObject* attr, PyObject* value) {
         case INSTANCE:
             instance_setAttribute((Instance*) target, attr, value);
             break;
+        case MODULE:
+            module_setAttribute((Module*) target, attr, value);
+            break;
         default:
-            printf("RUNTIME ERROR: NOT IMPLEMENTED!\n");
+            printf("RUNTIME ERROR: setAttribute for type %d is not implemented!\n", target->type);
             panic();
     }
 }

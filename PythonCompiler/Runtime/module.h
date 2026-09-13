@@ -15,6 +15,7 @@ typedef struct Module {
 
 Module* module_create(char* name, char* path);
 PyObject* module_getAttribute(Module* module, PyString* attr);
+void module_setAttribute(Module* module, PyObject* attr, PyObject* value);
 void module_print(Module* module);
 
 #endif //MODULE_H
