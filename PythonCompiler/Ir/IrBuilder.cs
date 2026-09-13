@@ -238,8 +238,8 @@ public class IrBuilder
             EmitStore(symbol, reg);
             Emit(new Call(RuntimeFunctions.SetCurrentModule, [reg]));
             Emit(new Call(module.EntryLabel, true));
+            Emit(new Call(RuntimeFunctions.SetCurrentModule));
         }
-        Emit(new Call(RuntimeFunctions.SetCurrentModule));
     }
     
     public IRegister LoadFunctionDef(FunctionDef funcDef)

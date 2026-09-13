@@ -1,7 +1,7 @@
-import mymodule as newname
+import mymodule, secondmodule as newname
 
-print(newname.myfunc)
-newname.myfunc()
+print(mymodule.myfunc)
+print(newname.secondFunc)
 
 
 # mymodule.myfunc()
