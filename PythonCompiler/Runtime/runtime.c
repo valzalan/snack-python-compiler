@@ -324,7 +324,7 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             printf("None");
             break;
         case INT:
-            printf("%d", obj->intValue);
+            printf("%lld", obj->intValue);
             break;
         case FLOAT:
             printf("%f", obj->floatValue);
@@ -435,7 +435,7 @@ PyList* zip(int argc, ...) {
 PyObject* py_abs(PyObject* obj) {
     switch (obj->type) {
         case INT:
-            return pyObject_create_int(abs(obj->intValue));
+            return pyObject_create_int(llabs(obj->intValue));
         case FLOAT:
             return pyObject_create_float(fabs(obj->floatValue));
         case BOOL:

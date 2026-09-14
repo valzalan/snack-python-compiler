@@ -8,11 +8,11 @@
 #include "object.h"
 #include "runtime.h"
 
-int max(int a, int b) {
+int64_t max(int64_t a, int64_t b) {
     return a > b ? a : b;
 }
 
-int min(int a, int b) {
+int64_t min(int64_t a, int64_t b) {
     return a < b ? a : b;
 }
 
@@ -22,6 +22,8 @@ int convertToIndex(PyObject* obj, int size, bool clamp) {
         printf("RUNTIME ERROR: Index must be an integer!\n");
         panic();
     }
+
+    //TODO: Are 32 bit indexes a problem?
     int index = obj->intValue;
     if (index < 0) {
         index = clamp ? max(size + index, 0) : size + index;

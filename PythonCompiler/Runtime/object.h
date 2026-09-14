@@ -11,14 +11,14 @@
 typedef struct PyObject {
     enum PyType type;
     union {
-        int intValue;
+        int64_t intValue;
         double floatValue;
         bool boolValue;
         uint64_t rawBits; // Overlay to read the raw bits
     };
 } PyObject;
 
-PyObject* pyObject_create_int(int value);
+PyObject* pyObject_create_int(int64_t value);
 PyObject* pyObject_create_float(double value);
 PyObject* pyObject_create_bool(bool value);
 
@@ -45,7 +45,7 @@ uint64_t pyObject_cmp(enum Comparison cmp, PyObject* a, PyObject* b);
 bool pyObject_eq(PyObject* a, PyObject* b);
 
 //TODO: Rename to _convert_?
-int pyObject_cast_int(PyObject* obj);
+int64_t pyObject_cast_int(PyObject* obj);
 double pyObject_cast_float(PyObject* obj);
 uint64_t pyObject_cast_bool(PyObject* obj);
 

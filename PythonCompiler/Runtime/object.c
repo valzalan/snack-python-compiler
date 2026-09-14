@@ -9,8 +9,8 @@
 #include "strings.h"
 #include "util.h"
 
-PyObject* pyObject_create_int(int value) {
-    debugPrint("pyObject_create_int(value: %d)\n", value);
+PyObject* pyObject_create_int(int64_t value) {
+    debugPrint("pyObject_create_int(value: %lld)\n", value);
     PyObject* result = malloc(sizeof(PyObject));
     result->type = INT;
     result->intValue = value;
@@ -221,7 +221,7 @@ PyObject* pyObject_or(PyObject* a, PyObject* b) {
 //TODO: Should there be a different int cast that truncates floats for example?
 //TODO: How to name? is it cast or coerce? or just convert?
 //TODO: This should be convertToInt? Or just pyObject_toInt?
-int pyObject_cast_int(PyObject* obj) {
+int64_t pyObject_cast_int(PyObject* obj) {
     debugPrint("pyObject_cast_int(obj: %p)\n", obj);
     switch (obj->type) {
         case BOOL:
