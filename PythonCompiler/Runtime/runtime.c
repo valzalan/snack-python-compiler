@@ -489,7 +489,10 @@ PyObject* sum(Iterable* iterable) {
 }
 
 PyObject* input(PyObject* prompt) {
-    printPyObject(prompt, false);
+    if (prompt != NULL) {
+        printPyObject(prompt, false);
+    }
+
     char* line = NULL;
     size_t cap = 0;
     ssize_t n = getline(&line, &cap, stdin);
@@ -498,7 +501,7 @@ PyObject* input(PyObject* prompt) {
         printf("RUNTIME ERROR: EOF when reading a line\n");
         panic();
     }
-    
+
     if (n > 0 && line[n - 1] == '\n') {
         n--;
         if (n > 0 && line[n - 1] == '\r') n--;

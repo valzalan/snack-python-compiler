@@ -1,6 +1,6 @@
 
     
-x = input(123)
+x = input()
 print(x)
 
 # px = 1
