@@ -67,6 +67,7 @@ public static class RuntimeFunctions
     public static ExternFunction All = new("_all", 1);
     public static ExternFunction Any = new("_any", 1);
     public static ExternFunction Sum = new("_sum", 1);
+    public static ExternFunction Input = new("_input", 1);
     public static ExternFunction List = new("_list", 1);
     public static ExternFunction Tuple = new("_tuple", 1);
     public static ExternFunction Set = new("_set", 1);
@@ -127,6 +128,7 @@ public static class RuntimeFunctions
         {"all", All},
         {"any", Any},
         {"sum", Sum},
+        {"input", Input},
         {"tuple", Tuple},
         {"set", Set},
         {"dict", Dict},

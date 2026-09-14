@@ -488,6 +488,25 @@ PyObject* sum(Iterable* iterable) {
     return result;
 }
 
+PyObject* input(PyObject* prompt) {
+    printPyObject(prompt, false);
+    char* line = NULL;
+    size_t cap = 0;
+    ssize_t n = getline(&line, &cap, stdin);
+
+    if (n < 0) {
+        printf("RUNTIME ERROR: EOF when reading a line\n");
+        panic();
+    }
+    
+    if (n > 0 && line[n - 1] == '\n') {
+        n--;
+        if (n > 0 && line[n - 1] == '\r') n--;
+    }
+
+    return (PyObject*) str_create_len(line, n);
+}
+
 // PyObject* sum_start(Iterable* iterable, int start) {
 //
 // }

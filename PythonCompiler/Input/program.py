@@ -1,4 +1,7 @@
-# import mymodule
+
+    
+x = input(123)
+print(x)
 
 # px = 1
 # print(__name__)
@@ -16,13 +19,15 @@
 # print(mymodule.__file__)
 # print(mymodule)
 
-def func(n = 5):
-    print("func!")
-    x = 5
-    print(x)
-    
-func.myattr = "func attr! yay!!"
-print(func.myattr)
+# def func(n = 5):
+#     print("func!")
+#     x = 5
+#     print(x)
+#     
+# func.myattr = "func attr! yay!!"
+# print(func.__name__)
+# 
+# print(func.__dict__)
 
 # print(func)
 # print(func.__dict__)
