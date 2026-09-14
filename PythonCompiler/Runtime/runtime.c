@@ -488,7 +488,7 @@ PyObject* sum(Iterable* iterable) {
     return result;
 }
 
-PyObject* input(PyObject* prompt) {
+PyString* input(PyObject* prompt) {
     if (prompt != NULL) {
         printPyObject(prompt, false);
     }
@@ -507,7 +507,11 @@ PyObject* input(PyObject* prompt) {
         if (n > 0 && line[n - 1] == '\r') n--;
     }
 
-    return (PyObject*) str_create_len(line, n);
+    return str_create_len(line, n);
+}
+
+PyObject* id(PyObject* obj) {
+    return pyObject_create_int((uintptr_t) obj);
 }
 
 // PyObject* sum_start(Iterable* iterable, int start) {

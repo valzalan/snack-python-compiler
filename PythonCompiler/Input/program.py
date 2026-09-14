@@ -1,7 +1,8 @@
 
-    
-x = input()
-print(x)
+n = 10
+print(id(n))
+
+# print(type(id(n)))
 
 # px = 1
 # print(__name__)

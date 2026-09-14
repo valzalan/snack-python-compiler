@@ -58,7 +58,8 @@ PyObject* all(Iterable* iterable);
 PyObject* any(Iterable* iterable);
 // PyObject* py_bool(PyObject* obj);
 PyObject* sum(Iterable* iterable);
-PyObject* input(PyObject* prompt);
+PyString* input(PyObject* prompt);
+PyObject* id(PyObject* obj);
 
 PyTuple* tuple(Iterable* iterable);
 PySet* set(Iterable* iterable);
