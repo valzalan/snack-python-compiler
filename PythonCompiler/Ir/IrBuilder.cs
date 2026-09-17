@@ -377,7 +377,9 @@ public class IrBuilder
         }
 
         SetCurrentBlock(testBlock);
-        var testReg = LoadNode(whileNode.Test);
+        var reg = LoadNode(whileNode.Test, null, true);
+        var testReg = new VirtualRegister();
+        Emit(new Cast(testReg, PyType.Boolean, reg));
         Emit(new Brif(testReg, bodyBlock, hasElse ? elseBlock : endBlock));
         CloseCurrentBlock();
 
@@ -531,16 +533,10 @@ public class IrBuilder
         var prevBlock = _currentBlock;
         var bodyBlock = new BasicBlock(Context.GetNewLocalLabel());
         var endBlock = new BasicBlock(Context.GetNewLocalLabel());
-
-        var testType = node.Test.GetNodeType(Scope);
-        var testReg = LoadNode(node.Test);
-
-        if (testType == PyType.Unknown)
-        {
-            var reg = new VirtualRegister(testType);
-            Emit(new Cast(reg, PyType.Boolean, testReg));
-            testReg = reg;
-        }
+        
+        var reg = LoadNode(node.Test, null, true);
+        var testReg = new VirtualRegister();
+        Emit(new Cast(testReg, PyType.Boolean, reg));
 
         SetCurrentBlock(bodyBlock);
         BuildNodes(node.Body);
