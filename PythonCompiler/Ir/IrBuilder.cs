@@ -572,9 +572,9 @@ public class IrBuilder
     }
 
     //TODO: Handle multiple comparisons
-    public IRegister BuildCompare(Compare compare, bool boxResult = false)
+    public IRegister BuildCompare(Compare compare, bool boxResult = false, IRegister? result = null)
     {
-        var result = new VirtualRegister();
+        result ??= new VirtualRegister();
         
         var leftType = compare.Left.GetNodeType(Scope);
         //TODO: Multiple compare operators?
@@ -786,7 +786,7 @@ public class IrBuilder
                     loadReg = LoadBoolOp(boolOp, loadReg);
                     break;
                 case Compare compare:
-                    loadReg = BuildCompare(compare, boxValue);
+                    loadReg = BuildCompare(compare, boxValue, loadReg);
                     break;
                 case ListLiteral list:
                     loadReg = LoadList(list, loadReg);
