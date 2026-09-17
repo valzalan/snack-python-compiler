@@ -46,6 +46,24 @@ public static class Extensions
         }
     }
 
+    public static bool ConvertToBool(this Node node)
+    {
+        switch (node)
+        {
+            case NoneLiteral: return false;
+            case BoolLiteral b: return b.Value;
+            case StringLiteral str: return str.Value.Length > 0;
+            //TODO: Check if this behaves correctly
+            case FloatLiteral f: return f.Value != 0;
+            case IntLiteral i: return i.Value != 0;
+            case ListLiteral l: return l.Elements.Count > 0;
+            case SetLiteral s: return s.Elements.Count > 0;
+            case DictLiteral d: return d.Keys.Count > 0;
+            case TupleLiteral t: return t.Elements.Count > 0;
+            default: return true;
+        }
+    }
+
     //TODO: Rename to GetPyType? Or get result type? This is for getting the type that will represent the result?
     public static PyType GetNodeType(this Node node, Scope scope)
     {

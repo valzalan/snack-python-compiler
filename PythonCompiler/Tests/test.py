@@ -633,6 +633,22 @@ print(all(x))
 x = [1,2,False,4]
 print(all(x))
 
+print("bool:")
+# TODO: These should be tested with variables! Those go through another path! These get folded into constants.
+print(bool())
+print(bool([]))
+print(bool([1]))
+print(bool({}))
+print(bool({1}))
+print(bool(""))
+print(bool("asd"))
+print(bool(True))
+print(bool(False))
+print(bool(0))
+print(bool(0.0))
+print(bool(1))
+print(bool(1.1))
+
 # Functions
 print("----- Functions -----")
 

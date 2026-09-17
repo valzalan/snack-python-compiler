@@ -47,7 +47,7 @@ bool pyObject_eq(PyObject* a, PyObject* b);
 //TODO: Rename to _convert_?
 int64_t pyObject_cast_int(PyObject* obj);
 double pyObject_cast_float(PyObject* obj);
-uint64_t pyObject_cast_bool(PyObject* obj);
+uint64_t pyObject_convertToBool(PyObject* obj);
 
 PyObject* pyObject_copy(PyObject* obj);
 uint64_t pyObject_hash(PyObject* obj);

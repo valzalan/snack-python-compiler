@@ -202,7 +202,7 @@ PyObject* pyObject_invert(PyObject* obj) {
 PyObject* pyObject_not(PyObject* obj) {
     PyObject* result = malloc(sizeof(PyObject));
     result->type = BOOL;
-    result->boolValue = !pyObject_cast_bool(obj);
+    result->boolValue = !pyObject_convertToBool(obj);
     return result;
 }
 
@@ -211,11 +211,11 @@ PyObject* pyObject_and(PyObject* a, PyObject* b) {
     // Cpython has a PyVarObject thing. This distinction might become important. Regular PyObjects might actually just be simple values
     // x = a and b would make x and a point to the same pyObj?
     // That might not be a problem with primitives?
-    return pyObject_cast_bool(a) ? pyObject_copy(b) : pyObject_copy(a);
+    return pyObject_convertToBool(a) ? pyObject_copy(b) : pyObject_copy(a);
 }
 
 PyObject* pyObject_or(PyObject* a, PyObject* b) {
-    return pyObject_cast_bool(a) ? pyObject_copy(a) : pyObject_copy(b);
+    return pyObject_convertToBool(a) ? pyObject_copy(a) : pyObject_copy(b);
 }
 
 //TODO: Should there be a different int cast that truncates floats for example?
@@ -248,13 +248,32 @@ double pyObject_cast_float(PyObject* obj) {
     }
 }
 
-uint64_t pyObject_cast_bool(PyObject* obj) {
-    if (obj->type == NONE) return false;
-    if (obj->type == FLOAT) {
-        //NOTE: -0.0 is considered false, but it has the sign bit set, so rawBits != 0 would fail
-        return obj->floatValue != 0.0;
+uint64_t pyObject_convertToBool(PyObject* obj) {
+    if (obj == NULL) return false;
+
+    switch (obj->type) {
+        case NONE: return false;
+        case STRING:
+            PyString* str = (PyString*)obj;
+            return str->codePointLength;
+        case FLOAT:
+            //NOTE: -0.0 is considered false, but it has the sign bit set, so rawBits != 0 would fail
+            return obj->floatValue != 0.0;
+        case LIST:
+            PyList* list = (PyList*)obj;
+            return list->size > 0;
+        case TUPLE:
+            PyTuple* tuple = (PyTuple*)obj;
+            return tuple->size > 0;
+        case DICT:
+            PyDict* dict = (PyDict*)obj;
+            return dict->size > 0;
+        case SET:
+            PySet* set = (PySet*)obj;
+            return set->size > 0;
+        default:
+            return obj->rawBits;
     }
-    return obj->rawBits;
 }
 
 bool pyObject_eq(PyObject* a, PyObject* b) {

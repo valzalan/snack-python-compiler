@@ -377,11 +377,12 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
+    //TODO: Rename to Convert? The IR instr as well!
     private void GenCast(Cast ir)
     {
         //TODO: Add other types
         Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Call(RuntimeFunctions.BoolCast));
+        Emit(new Call(RuntimeFunctions.ConvertToBool));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 

@@ -450,7 +450,7 @@ PyObject* all(Iterable* iterable) {
     Iterator* iterator = iterator_create(iterable);
     PyObject* item = iterator_next(iterator);
     while(item != NULL) {
-        if(!pyObject_cast_bool(item)) {
+        if(!pyObject_convertToBool(item)) {
             return falseObject;
         }
         item = iterator_next(iterator);
@@ -462,7 +462,7 @@ PyObject* any(Iterable* iterable) {
     Iterator* iterator = iterator_create(iterable);
     PyObject* item = iterator_next(iterator);
     while(item != NULL) {
-        if(pyObject_cast_bool(item)) {
+        if(pyObject_convertToBool(item)) {
             return trueObject;
         }
         item = iterator_next(iterator);
@@ -470,9 +470,9 @@ PyObject* any(Iterable* iterable) {
     return falseObject;
 }
 
-// PyObject* py_bool(PyObject* obj) {
-//
-// }
+PyObject* py_bool(PyObject* obj) {
+    return pyObject_convertToBool(obj) ? trueObject : falseObject;
+}
 
 //TODO: How to handle optional arguments? sum(iterable, start=0)?
 // Probably with explicit other function

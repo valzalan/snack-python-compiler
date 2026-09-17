@@ -20,7 +20,7 @@ public static class RuntimeFunctions
     public static ExternFunction Unbox = new("_unbox", 1);
 
     // PyObject
-    public static ExternFunction BoolCast = new("_pyObject_cast_bool", 1);
+    public static ExternFunction ConvertToBool = new("_pyObject_convertToBool", 1);
     public static ExternFunction Compare = new("_pyObject_cmp", 3);
 
     // Binary operations
@@ -73,6 +73,7 @@ public static class RuntimeFunctions
     public static ExternFunction Tuple = new("_tuple", 1);
     public static ExternFunction Set = new("_set", 1);
     public static ExternFunction Dict = new("_dict", 1);
+    public static ExternFunction Bool = new("_py_bool", 1);
 
     // List
     public static ExternFunction CreateList = new("_list_create", 0, true);
@@ -120,22 +121,23 @@ public static class RuntimeFunctions
     
     public static Dictionary<string, ExternFunction> Builtins = new()
     {
-        {"print", Print},
-        {"range", Range},
-        {"len", Len},
-        {"zip", Zip},
-        {"list", List},
         {"abs", Abs},
         {"all", All},
         {"any", Any},
-        {"sum", Sum},
-        {"input", Input},
-        {"id", Id},
-        {"tuple", Tuple},
-        {"set", Set},
+        {"bool", Bool},
         {"dict", Dict},
         {"globals", Globals},
+        {"id", Id},
+        {"input", Input},
+        {"len", Len},
+        {"list", List},
+        {"print", Print},
+        {"range", Range},
+        {"set", Set},
+        {"slice", CreateSlice},
+        {"sum", Sum},
         {"super", CreateSuper},
-        {"slice", CreateSlice}
+        {"tuple", Tuple},
+        {"zip", Zip},
     };
 }

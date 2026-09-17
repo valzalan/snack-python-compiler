@@ -314,6 +314,21 @@ False
 False
 True
 False
+bool:
+False
+False
+True
+False
+True
+False
+True
+True
+False
+False
+False
+False
+True
+True
 ----- Functions -----
 simple function:
 6
