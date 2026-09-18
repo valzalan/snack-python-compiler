@@ -56,6 +56,7 @@ public static class RuntimeFunctions
     public static ExternFunction GetSlice = new("_getSlice", 4);
     public static ExternFunction SetAttribute = new("_setAttribute", 3);
     public static ExternFunction GetAttribute = new("_getAttribute", 3);
+    public static ExternFunction HasAttribute = new("_hasAttribute", 2);
     public static ExternFunction Call = new("_callPyObject", 4);
 
     // Builtins
@@ -128,6 +129,7 @@ public static class RuntimeFunctions
         {"dict", Dict},
         {"getattr", GetAttribute},
         {"globals", Globals},
+        {"hasattr", HasAttribute},
         {"id", Id},
         {"input", Input},
         {"len", Len},

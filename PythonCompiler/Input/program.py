@@ -8,25 +8,24 @@ class MyClass:
 
 mc = MyClass()
 
-print(getattr(mymodule, "myfunc"))
-print(getattr(mymodule, "asdasd", "mDefault"))
-print(getattr(MyClass, "x"))
-print(getattr(MyClass, "y", "cDefault"))
-print(getattr(mc, "y"))
-print(getattr(mc, "x", "iDefault"))
-
+print(hasattr(mymodule, "myfunc"))
+print(hasattr(mymodule, "asdasd"))
+print(hasattr(MyClass, "x"))
+print(hasattr(MyClass, "y"))
+print(hasattr(mc, "y"))
+print(hasattr(mc, "x"))
 
 # print(getattr(mymodule, 1))
 # print(getattr(mymodule, "asdasd"))
 
 
 # mymodule ran!!
-# <function myfunc at 0x109327d30>
-# mDefault
-# 10
-# cDefault
-# 20
-# 10
+# True
+# False
+# True
+# False
+# True
+# True
 
 
 # TODO: Add these to tests:
