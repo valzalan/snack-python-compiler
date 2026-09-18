@@ -629,6 +629,24 @@ PyObject* next(Iterator* iter, PyObject* defaultValue) {
     return item;
 }
 
+PyObject* ord(PyObject* character) {
+    if (character->type != STRING) {
+        printf("RUNTIME ERROR: argument must be a string.\n");
+        panic();
+    }
+
+    PyString* str = (PyString*) character;
+
+    if (str->codePointLength != 1) {
+        printf("RUNTIME ERROR: expected a string of length 1.\n");
+        panic();
+    }
+
+    int width;
+    unsigned int codePoint = utf8_decode((unsigned char*) str->data, &width);
+    return pyObject_create_int(codePoint);
+}
+
 PyList* list(Iterable* iterable) {
     PyList* list = list_create(0);
     Iterator* iterator = iterator_create(iterable);

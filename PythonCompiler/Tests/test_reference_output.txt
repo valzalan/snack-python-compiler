@@ -339,6 +339,9 @@ next:
 2
 3
 9
+ord:
+97
+8364
 ----- Functions -----
 simple function:
 6

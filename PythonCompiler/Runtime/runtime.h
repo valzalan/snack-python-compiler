@@ -64,6 +64,7 @@ PyObject* id(PyObject* obj);
 PyObject* hash(PyObject* obj);
 PyObject* py_int(PyObject* obj);
 PyObject* next(Iterator* iter, PyObject* defaultValue);
+PyObject* ord(PyObject* character);
 PyTuple* tuple(Iterable* iterable);
 PySet* set(Iterable* iterable);
 PyDict* dict(Iterable* iterable);

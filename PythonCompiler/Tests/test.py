@@ -663,6 +663,10 @@ print(next(it, 9))
 print(next(it, 9))
 print(next(it, 9))
 
+print("ord:")
+print(ord('a'))
+print(ord('€'))
+
 # Functions
 print("----- Functions -----")
 

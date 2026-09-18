@@ -1,10 +1,10 @@
 
+# 97
+# 8364
 
-it = iter([1,2,3])
-print(next(it, 9))
-print(next(it, 9))
-print(next(it, 9))
-print(next(it, 9))
+print(ord('a'))
+print(ord('€'))
+
 # print(iter(None))
 
 

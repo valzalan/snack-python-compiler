@@ -79,7 +79,8 @@ public static class RuntimeFunctions
     public static ExternFunction Hash = new("_hash", 1);
     public static ExternFunction Iter = new("_iter", 2);
     public static ExternFunction Next = new("_next", 2);
-    
+    public static ExternFunction Ord = new("_ord", 1);
+
     // List
     public static ExternFunction CreateList = new("_list_create", 0, true);
     public static ExternFunction ListAppend = new("_list_append", 2);
@@ -140,6 +141,7 @@ public static class RuntimeFunctions
         {"int", Int},
         {"iter", Iter},
         {"next", Next},
+        {"ord", Ord},
         {"len", Len},
         {"list", List},
         {"print", Print},
