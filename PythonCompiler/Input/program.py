@@ -1,6 +1,67 @@
+import mymodule
 
-n = 10
-print(id(n))
+class MyClass:
+    x = 10
+    
+    def __init__(self):
+        self.y = 20
+
+mc = MyClass()
+
+print(getattr(mymodule, "myfunc"))
+print(getattr(mymodule, "asdasd", "mDefault"))
+print(getattr(MyClass, "x"))
+print(getattr(MyClass, "y", "cDefault"))
+print(getattr(mc, "y"))
+print(getattr(mc, "x", "iDefault"))
+
+
+# print(getattr(mymodule, 1))
+# print(getattr(mymodule, "asdasd"))
+
+
+# mymodule ran!!
+# <function myfunc at 0x109327d30>
+# mDefault
+# 10
+# cDefault
+# 20
+# 10
+
+
+# TODO: Add these to tests:
+# if "asd":
+#     print("yay")
+# 
+# if "":
+#     print("nay")
+# 
+# while "":
+#     print("nay")
+    
+
+
+
+
+# n = 10
+# t = type(n)
+# print(type(t))
+# print(pow(2, 2))
+
+# str = "asd"
+# 
+# if str:
+#     print("yay")
+#     
+# print(len(""))
+# 
+# if "":
+#     print("naay")
+#     
+#     
+# while([]):
+#     print("oooh")
+
 
 # print(type(id(n)))
 

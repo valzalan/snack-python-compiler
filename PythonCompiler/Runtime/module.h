@@ -13,6 +13,7 @@ typedef struct Module {
 
 Module* module_create(PyString* name, PyString* path);
 PyObject* module_getAttribute(Module* module, PyString* attr);
+PyObject* module_getAttributeOrNull(Module* module, PyString* attr);
 void module_setAttribute(Module* module, PyObject* attr, PyObject* value);
 void module_print(Module* module);
 

@@ -20,23 +20,24 @@ Module* module_create(PyString* name, PyString* filePath) {
 }
 
 PyObject* module_getAttribute(Module* module, PyString* attr) {
-    debugPrint("class_getAttribute(module: %p, attr: %p)\n", module, attr);
+    debugPrint("module_getAttribute(module: %p, attr: %p)\n", module, attr);
+    PyObject* result = module_getAttributeOrNull(module, attr);
+    if (result != NULL) return result;
+    printf("AttributeError: module ");
+    printf("'%s'", module->name);
+    printf(" has no attribute ");
+    str_print(attr, true);
+    printf("\n");
+    panic();
+}
+
+PyObject* module_getAttributeOrNull(Module* module, PyString* attr) {
+    debugPrint("module_getAttributeOrNull(module: %p, attr: %p)\n", module, attr);
     //TODO: Special attribute handling is done through descriptors, not key comparisons
     if (pyObject_eq(attr, str_create("__dict__"))) {
         return module->dict;
     }
-
-    PyObject* result = dict_getItem(module->dict, attr, false);
-    if (result == NULL) {
-        printf("AttributeError: module ");
-        printf("'%s'", module->name);
-        printf(" has no attribute ");
-        str_print(attr, true);
-        printf("\n");
-        panic();
-    }
-
-    return result;
+    return dict_getItem(module->dict, attr, false);
 }
 
 void module_setAttribute(Module* module, PyObject* attr, PyObject* value) {

@@ -13,5 +13,6 @@ typedef struct Super {
 //TODO: Rename these to _new?
 Super* super_create(Class* startClass, Instance* self);
 PyObject* super_getAttribute(Super* super, PyString* attr);
+PyObject* super_getAttributeOrNull(Super* super, PyString* attr);
 
 #endif //SUPER_H

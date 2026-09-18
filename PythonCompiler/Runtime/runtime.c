@@ -169,29 +169,52 @@ void setAttribute(PyObject* target, PyObject* attr, PyObject* value) {
     }
 }
 
-PyObject* getAttribute(PyObject* target, PyObject* attr) {
+PyObject* getAttribute(PyObject* target, PyObject* attr, PyObject* defaultValue) {
     debugPrint("getAttribute(target: %p, attribute: %p)\n", target, attr);
+    if (attr->type != STRING) {
+        printf("RUNTIME ERROR: attribute name must be string\n");
+        panic();
+    }
+
+    PyObject* result = NULL;
+
     switch (target->type) {
         case CLASS:
-            return class_getAttribute((Class*) target, attr);
+            result = class_getAttributeOrNull((Class*) target, attr);
+            break;
         case INSTANCE:
-            return instance_getAttribute((Instance*) target, attr);
+            result = instance_getAttributeOrNull((Instance*) target, attr);
+            break;
         case SUPER:
-            return super_getAttribute((Super*) target, attr);
+            result = super_getAttributeOrNull((Super*) target, attr);
+            break;
         case LIST:
-            return bindAttribute(class_getAttribute(listClass, attr), target);
+            result = bindAttribute(class_getAttributeOrNull(listClass, attr), target);
+            break;
         case SET:
-            return bindAttribute(class_getAttribute(setClass, attr), target);
+            result = bindAttribute(class_getAttributeOrNull(setClass, attr), target);
+            break;
         case STRING:
-            return bindAttribute(class_getAttribute(strClass, attr), target);
+            result = bindAttribute(class_getAttributeOrNull(strClass, attr), target);
+            break;
         case MODULE:
-            return module_getAttribute((Module*) target, attr);
+            result = module_getAttributeOrNull((Module*) target, attr);
+            break;
         case FUNCTION:
-            return function_getAttribute((Function*) target, attr);
+            result = function_getAttributeOrNull((Function*) target, attr);
+            break;
         default:
             printf("RUNTIME ERROR: getAttribute for type %d is not implemented!\n", target->type);
             panic();
     }
+
+    if (result != NULL) return result;
+    if (defaultValue != NULL) return defaultValue;
+
+    printf("AttributeError: attribute ");
+    str_print(attr, true);
+    printf(" not found!\n");
+    panic();
 }
 
 PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs) {
