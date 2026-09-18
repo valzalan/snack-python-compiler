@@ -75,6 +75,7 @@ public static class RuntimeFunctions
     public static ExternFunction Set = new("_set", 1);
     public static ExternFunction Dict = new("_dict", 1);
     public static ExternFunction Bool = new("_py_bool", 1);
+    public static ExternFunction Hash = new("_hash", 1);
 
     // List
     public static ExternFunction CreateList = new("_list_create", 0, true);
@@ -130,6 +131,7 @@ public static class RuntimeFunctions
         {"getattr", GetAttribute},
         {"globals", Globals},
         {"hasattr", HasAttribute},
+        {"hash", Hash},
         {"id", Id},
         {"input", Input},
         {"len", Len},

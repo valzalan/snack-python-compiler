@@ -57,11 +57,11 @@ PyList* zip(int argc, ...);
 PyObject* py_abs(PyObject* obj);
 PyObject* all(Iterable* iterable);
 PyObject* any(Iterable* iterable);
-// PyObject* py_bool(PyObject* obj);
+PyObject* py_bool(PyObject* obj);
 PyObject* sum(Iterable* iterable);
 PyString* input(PyObject* prompt);
 PyObject* id(PyObject* obj);
-
+PyObject* hash(PyObject* obj);
 PyTuple* tuple(Iterable* iterable);
 PySet* set(Iterable* iterable);
 PyDict* dict(Iterable* iterable);

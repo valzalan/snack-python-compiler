@@ -579,6 +579,10 @@ PyObject* id(PyObject* obj) {
     return pyObject_create_int((uintptr_t) obj);
 }
 
+PyObject* hash(PyObject* obj) {
+    return pyObject_create_int(pyObject_hash(obj));
+}
+
 // PyObject* sum_start(Iterable* iterable, int start) {
 //
 // }

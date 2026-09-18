@@ -1,31 +1,8 @@
-import mymodule
-
-class MyClass:
-    x = 10
-    
-    def __init__(self):
-        self.y = 20
-
-mc = MyClass()
-
-print(hasattr(mymodule, "myfunc"))
-print(hasattr(mymodule, "asdasd"))
-print(hasattr(MyClass, "x"))
-print(hasattr(MyClass, "y"))
-print(hasattr(mc, "y"))
-print(hasattr(mc, "x"))
-
-# print(getattr(mymodule, 1))
-# print(getattr(mymodule, "asdasd"))
 
 
-# mymodule ran!!
-# True
-# False
-# True
-# False
-# True
-# True
+print(hash(10))
+print(hash(10.0))
+
 
 
 # TODO: Add these to tests:
