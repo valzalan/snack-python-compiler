@@ -23,6 +23,7 @@ enum PyType {
     //TODO: What should this be called? Object?
     INSTANCE,
     SUPER,
+    ITERATOR,
 
     METHOD,
     FUNCTION

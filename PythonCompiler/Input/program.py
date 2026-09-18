@@ -1,10 +1,8 @@
 
+print(iter([1,2,3]))
+print(iter("asd"))
+# print(iter(None))
 
-print(int(10))
-print(int(12.5))
-print(int(True))
-print(int(False))
-print(int())
 
 
 # TODO: Add these to tests:

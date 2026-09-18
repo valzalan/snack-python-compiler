@@ -6,6 +6,7 @@
 Iterator* iterator_create(Iterable* iterable) {
     debugPrint("iterator_create(iterable: %p)\n", iterable);
     Iterator* iterator = malloc(sizeof(Iterator));
+    iterator->base.type = ITERATOR;
     iterator->iterable = iterable;
     iterator->location = 0;
     return iterator;
@@ -16,13 +17,7 @@ PyObject* iterator_next(Iterator* iterator) {
     return iterator->iterable != NULL ? iterator->iterable->next(iterator) : NULL;
 }
 
+//eg.: <list_iterator object at 0x104787730>
 void iterator_print(Iterator* iterator) {
-    printf("iterator: [");
-    PyObject* item = iterator_next(iterator);
-    while(item) {
-        if (iterator->location > 1) printf(", ");
-        printPyObject(item, true);
-        item = iterator_next(iterator);
-    }
-    printf("]");
+    printf("<iterator object at %p>", iterator);
 }

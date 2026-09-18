@@ -77,6 +77,7 @@ public static class RuntimeFunctions
     public static ExternFunction Dict = new("_dict", 1);
     public static ExternFunction Bool = new("_py_bool", 1);
     public static ExternFunction Hash = new("_hash", 1);
+    public static ExternFunction Iter = new("_iter", 2);
 
     // List
     public static ExternFunction CreateList = new("_list_create", 0, true);
@@ -136,6 +137,7 @@ public static class RuntimeFunctions
         {"id", Id},
         {"input", Input},
         {"int", Int},
+        {"iter", Iter},
         {"len", Len},
         {"list", List},
         {"print", Print},

@@ -5,6 +5,7 @@
 #include "object.h"
 
 struct Iterator {
+    PyObject base;
     Iterable* iterable;
     int location;
 };

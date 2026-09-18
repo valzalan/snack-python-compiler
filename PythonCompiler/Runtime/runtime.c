@@ -430,6 +430,9 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
         case FUNCTION:
             function_print((Function*) obj);
             break;
+        case ITERATOR:
+            iterator_print((Iterator*) obj);
+            break;
         default:
             printf("RUNTIME ERROR: Printing not implemented for type: %d\n", obj->type);
             panic();
@@ -598,6 +601,22 @@ PyObject* py_int(PyObject* obj) {
             printf("RUNTIME ERROR: Not yet supported.\n");
             panic();
     }
+}
+
+Iterator* iter(PyObject* obj, PyObject* sentinel) {
+    if (sentinel != NULL) {
+        printf("RUNTIME ERROR: sentinel param not yet supported!\n");
+        panic();
+    }
+
+    //TODO: Better solution? Descriptor things maybe? something else?
+    if (obj->type != LIST && obj->type != SET && obj->type != DICT
+        && obj->type != STRING && obj->type != TUPLE) {
+        printf("RUNTIME ERROR: object is not iterable\n");
+        panic();
+    }
+
+    return iterator_create(obj);
 }
 
 PyList* list(Iterable* iterable) {
