@@ -1,8 +1,10 @@
 
 
-print(hash(10))
-print(hash(10.0))
-
+print(int(10))
+print(int(12.5))
+print(int(True))
+print(int(False))
+print(int())
 
 
 # TODO: Add these to tests:

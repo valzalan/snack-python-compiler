@@ -649,6 +649,13 @@ print(bool(0.0))
 print(bool(1))
 print(bool(1.1))
 
+print("int:")
+print(int(10))
+print(int(12.5))
+print(int(True))
+print(int(False))
+print(int())
+
 # Functions
 print("----- Functions -----")
 

@@ -328,6 +328,12 @@ False
 False
 True
 True
+int:
+10
+12
+1
+0
+0
 ----- Functions -----
 simple function:
 6

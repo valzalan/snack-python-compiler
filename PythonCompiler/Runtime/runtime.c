@@ -587,6 +587,19 @@ PyObject* hash(PyObject* obj) {
 //
 // }
 
+//TODO: This should actually be a class registered at the module level and int() should call the constructor??
+PyObject* py_int(PyObject* obj) {
+    if (obj == NULL) return pyObject_create_int(0);
+    switch (obj->type) {
+        case INT: return obj;
+        case FLOAT: return pyObject_create_int(obj->floatValue);
+        case BOOL: return pyObject_create_int(obj->boolValue);
+        default:
+            printf("RUNTIME ERROR: Not yet supported.\n");
+            panic();
+    }
+}
+
 PyList* list(Iterable* iterable) {
     PyList* list = list_create(0);
     Iterator* iterator = iterator_create(iterable);

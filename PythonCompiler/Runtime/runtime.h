@@ -62,6 +62,7 @@ PyObject* sum(Iterable* iterable);
 PyString* input(PyObject* prompt);
 PyObject* id(PyObject* obj);
 PyObject* hash(PyObject* obj);
+PyObject* py_int(PyObject* obj);
 PyTuple* tuple(Iterable* iterable);
 PySet* set(Iterable* iterable);
 PyDict* dict(Iterable* iterable);

@@ -69,6 +69,7 @@ public static class RuntimeFunctions
     public static ExternFunction Any = new("_any", 1);
     public static ExternFunction Sum = new("_sum", 1);
     public static ExternFunction Input = new("_input", 1);
+    public static ExternFunction Int = new("_py_int", 1);
     public static ExternFunction Id = new("_id", 1);
     public static ExternFunction List = new("_list", 1);
     public static ExternFunction Tuple = new("_tuple", 1);
@@ -134,6 +135,7 @@ public static class RuntimeFunctions
         {"hash", Hash},
         {"id", Id},
         {"input", Input},
+        {"int", Int},
         {"len", Len},
         {"list", List},
         {"print", Print},
