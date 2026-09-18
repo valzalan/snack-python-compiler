@@ -78,7 +78,8 @@ public static class RuntimeFunctions
     public static ExternFunction Bool = new("_py_bool", 1);
     public static ExternFunction Hash = new("_hash", 1);
     public static ExternFunction Iter = new("_iter", 2);
-
+    public static ExternFunction Next = new("_next", 2);
+    
     // List
     public static ExternFunction CreateList = new("_list_create", 0, true);
     public static ExternFunction ListAppend = new("_list_append", 2);
@@ -138,6 +139,7 @@ public static class RuntimeFunctions
         {"input", Input},
         {"int", Int},
         {"iter", Iter},
+        {"next", Next},
         {"len", Len},
         {"list", List},
         {"print", Print},

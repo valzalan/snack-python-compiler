@@ -334,6 +334,11 @@ int:
 1
 0
 0
+next:
+1
+2
+3
+9
 ----- Functions -----
 simple function:
 6

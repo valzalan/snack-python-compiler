@@ -656,6 +656,13 @@ print(int(True))
 print(int(False))
 print(int())
 
+print("next:")
+it = iter([1,2,3])
+print(next(it, 9))
+print(next(it, 9))
+print(next(it, 9))
+print(next(it, 9))
+
 # Functions
 print("----- Functions -----")
 

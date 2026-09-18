@@ -619,6 +619,16 @@ Iterator* iter(PyObject* obj, PyObject* sentinel) {
     return iterator_create(obj);
 }
 
+PyObject* next(Iterator* iter, PyObject* defaultValue) {
+    PyObject* item = iterator_next(iter);
+    if (item == NULL && defaultValue != NULL) return defaultValue;
+    if (item == NULL) {
+        printf("StopIteration\n");
+        panic();
+    }
+    return item;
+}
+
 PyList* list(Iterable* iterable) {
     PyList* list = list_create(0);
     Iterator* iterator = iterator_create(iterable);

@@ -1,6 +1,10 @@
 
-print(iter([1,2,3]))
-print(iter("asd"))
+
+it = iter([1,2,3])
+print(next(it, 9))
+print(next(it, 9))
+print(next(it, 9))
+print(next(it, 9))
 # print(iter(None))
 
 
