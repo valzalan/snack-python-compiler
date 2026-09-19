@@ -1,7 +1,7 @@
 #ifndef CLASS_H
 #define CLASS_H
 #include "dict.h"
-#include "strings.h"
+#include "string.h"
 #include "tuple.h"
 
 //TODO: Rename to Type maybe? No thats a different thing

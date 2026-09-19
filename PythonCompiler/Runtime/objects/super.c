@@ -4,7 +4,7 @@
 #include "extern.h"
 #include "method.h"
 #include "runtime.h"
-#include "strings.h"
+#include "string.h"
 
 Super* super_create(Class* startClass, Instance* self) {
     debugPrint("super_create(startClass: %p, self: %p)\n", startClass, self);

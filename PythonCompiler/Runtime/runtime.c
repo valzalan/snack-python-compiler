@@ -3,26 +3,19 @@
 #include <stdarg.h>
 #include <math.h>
 #include "runtime.h"
-#include "class.h"
-#include "dict.h"
 #include "extern.h"
-#include "function.h"
-#include "instance.h"
-#include "iterator.h"
-#include "list.h"
-#include "method.h"
-#include "module.h"
-#include "range.h"
-#include "set.h"
-#include "slice.h"
 #include "strings.h"
-#include "super.h"
-#include "tuple.h"
 #include "util.h"
+#include "objects/function.h"
+#include "objects/iterator.h"
+#include "objects/method.h"
+#include "objects/range.h"
+#include "objects/super.h"
 
 //TODO: There are a lot more things in globals eg.: {'__name__': '__main__', '__doc__': None, '__package__': None, '__loader__': <_frozen_importlib_external.SourceFileLoader object at 0x10bfec4d0>, '__spec__': None, '__builtins__': <module 'builtins' (built-in)>, '__file__': '/Users/macintosh/Projects/python-compiler/PythonCompiler/Input/test-script.py', '__cached__': None}
 PyDict* mainGlobals;
 PyDict* currentGlobals;
+PyDict* modules;
 
 Class* listClass;
 Class* setClass;
@@ -55,6 +48,10 @@ void startRuntime() {
     dict_setItem(mainGlobals, str_create("__name__"), str_create("__main__"));
     currentGlobals = mainGlobals;
 
+    modules = dict_create(0);
+    // Module* builtins = builtins_initModule();
+
+
     listClass = list_initClass();
     setClass = set_initClass();
     strClass = str_initClass();
@@ -82,6 +79,7 @@ void setGlobal(char* name, PyObject* obj) {
 PyObject* getGlobal(char* name) {
     PyObject* global = dict_getItem(currentGlobals, str_create(name), false);
     if (global == NULL) {
+        //TODO: This is where we would need to search the builtins module i think
         printf("NameError: name '%s' is not defined\n", name);
         panic();
     }
@@ -452,23 +450,23 @@ void print(int argc, ...) {
     printf("\n");
 }
 
-PyObject* len(PyObject* obj) {
-    switch (obj->type) {
-        case LIST:
-            return pyObject_create_int(((PyList*)obj)->size);
-        case TUPLE:
-            return pyObject_create_int(((PyTuple*)obj)->size);
-        case DICT:
-            return pyObject_create_int(((PyDict*)obj)->size);
-        case SET:
-            return pyObject_create_int(((PySet*)obj)->count);
-        case STRING:
-            return pyObject_create_int(((PyString*)obj)->codePointLength);
-        default:
-            printf("RUNTIME ERROR: len is not defined for type %d\n", obj->type);
-            panic();
-    }
-}
+// PyObject* len(PyObject* obj) {
+//     switch (obj->type) {
+//         case LIST:
+//             return pyObject_create_int(((PyList*)obj)->size);
+//         case TUPLE:
+//             return pyObject_create_int(((PyTuple*)obj)->size);
+//         case DICT:
+//             return pyObject_create_int(((PyDict*)obj)->size);
+//         case SET:
+//             return pyObject_create_int(((PySet*)obj)->count);
+//         case STRING:
+//             return pyObject_create_int(((PyString*)obj)->codePointLength);
+//         default:
+//             printf("RUNTIME ERROR: len is not defined for type %d\n", obj->type);
+//             panic();
+//     }
+// }
 
 PyList* zip(int argc, ...) {
     Iterator* iterators[argc];
@@ -645,6 +643,25 @@ PyObject* ord(PyObject* character) {
     int width;
     unsigned int codePoint = utf8_decode((unsigned char*) str->data, &width);
     return pyObject_create_int(codePoint);
+}
+
+//TODO: mod should be a keyword argument!!!
+// We have to register builtin functions the same way we do builtin type methods.
+
+PyObject* py_pow(PyObject* base, PyObject* exp, PyObject* mod) {
+    PyObject* powResult = pyObject_pow(base, exp);
+    if (mod != NULL && mod->type != NONE) {
+        if (mod->type != INT) {
+            printf("RUNTIME ERROR: mod argument must be an integer.\n");
+            panic();
+        }
+        if (mod->intValue == 0) {
+            printf("RUNTIME ERROR: mod argument must be non-zero.\n");
+            panic();
+        }
+        return pyObject_mod(powResult, mod);
+    }
+    return powResult;
 }
 
 PyList* list(Iterable* iterable) {

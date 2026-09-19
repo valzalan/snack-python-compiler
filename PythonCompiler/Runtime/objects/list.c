@@ -6,7 +6,7 @@
 #include "iterator.h"
 #include "runtime.h"
 #include "slice.h"
-#include "strings.h"
+#include "string.h"
 #include "util.h"
 
 PyList* list_create(int size, ...) {

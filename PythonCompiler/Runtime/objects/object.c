@@ -6,7 +6,7 @@
 #include "runtime.h"
 #include "comparison.h"
 #include "extern.h"
-#include "strings.h"
+#include "string.h"
 #include "util.h"
 
 PyObject* pyObject_create_int(int64_t value) {

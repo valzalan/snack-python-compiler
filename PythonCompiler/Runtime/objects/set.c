@@ -6,7 +6,7 @@
 #include "function.h"
 #include "iterator.h"
 #include "runtime.h"
-#include "strings.h"
+#include "string.h"
 #include "util.h"
 
 PySet* set_create(int argc, ...) {

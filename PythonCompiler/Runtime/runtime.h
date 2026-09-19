@@ -2,13 +2,12 @@
 #define RUNTIME_H
 
 #include <stdbool.h>
-#include "dict.h"
-#include "instance.h"
-#include "list.h"
-#include "module.h"
-#include "object.h"
-#include "set.h"
-#include "tuple.h"
+#include "objects/dict.h"
+#include "objects/instance.h"
+#include "objects/module.h"
+#include "objects/object.h"
+#include "objects/set.h"
+#include "objects/tuple.h"
 
 #ifndef DEBUG
 #define DEBUG false
@@ -65,6 +64,7 @@ PyObject* hash(PyObject* obj);
 PyObject* py_int(PyObject* obj);
 PyObject* next(Iterator* iter, PyObject* defaultValue);
 PyObject* ord(PyObject* character);
+PyObject* py_pow(PyObject* base, PyObject* exp, PyObject* mod);
 PyTuple* tuple(Iterable* iterable);
 PySet* set(Iterable* iterable);
 PyDict* dict(Iterable* iterable);

@@ -47,16 +47,16 @@ public static class Assembler
 
         var sources = new List<string>();
         
-        foreach (var file in Directory.GetFiles(RuntimeDir, "*.c"))
+        foreach (var file in Directory.GetFiles(RuntimeDir, "*.c", SearchOption.AllDirectories))
         {
-            if (Path.GetFileName(file) == "main.c")
+            if (Path.GetFileName(file) == "main.c" || file.Contains("cmake-build-debug"))
                 continue;
             
             sources.Add(file);
         }
 
         var objName = isDebug ? "debug_runtime.o" : "runtime.o";
-        var args = new List<string> { "-r", "-nostdlib", "-arch", "x86_64", debugFlag };
+        var args = new List<string> { "-r", "-nostdlib", $"-I{RuntimeDir}", "-arch", "x86_64", debugFlag };
         args.AddRange(sources);
         args.Add("-o");
         args.Add(Path.Combine(outDir, objName));

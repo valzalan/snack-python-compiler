@@ -4,9 +4,8 @@
 #include <stdarg.h>
 #include "util.h"
 #include "extern.h"
-#include "function.h"
-#include "object.h"
 #include "runtime.h"
+#include "objects/function.h"
 
 int64_t max(int64_t a, int64_t b) {
     return a > b ? a : b;
@@ -87,4 +86,16 @@ void registerMethodWithParams(Class* cls, char* name, void* func, PyList* posOnl
     Signature* params = signature_create(defaults, posOnlyParams, standardParams, NULL, NULL);
     PyObject* method = (PyObject*) function_create(name, func, params, NULL);
     class_setAttribute(cls, (PyObject*) str_create(name), method);
+}
+
+void registerBuiltinFunction(Module* builtins, char* name, void* funcPtr, PyList* posOnlyParams, PyList* standardParams, PyList* defaults) {
+    if (posOnlyParams == 0) posOnlyParams = list_create(0);
+    if (standardParams == 0) standardParams = list_create(0);
+    if (defaults == 0) defaults = list_create(0);
+
+    Signature* params = signature_create(defaults, posOnlyParams, standardParams, NULL, NULL);
+    PyString* funcName = str_create(name);
+    Function* func = function_create(funcName, funcPtr, params, NULL);
+    func->isBuiltin = true;
+    module_setAttribute(builtins, funcName, func);
 }

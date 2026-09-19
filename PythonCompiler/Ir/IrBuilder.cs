@@ -1187,8 +1187,9 @@ public class IrBuilder
         
         if (!Scope.TryGetSymbol(name, out var symbol))
         {
-            Console.WriteLine($"Symbol \"{name}\" not found, assuming dynamic global.");
+            Console.WriteLine($"Symbol \"{name}\" not found, assuming builtins or dynamic global.");
             // NOTE: Global symbols are dynamic, name might not be bound, but still be valid.
+            // This is also the branch that builtin symbols would hit.
             Emit(new LoadGlobal(result, name));
             return result;
         }

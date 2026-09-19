@@ -6,7 +6,7 @@
 #include "extern.h"
 #include "instance.h"
 #include "runtime.h"
-#include "strings.h"
+#include "string.h"
 
 Class* class_create(char* name, int baseCount, ...) {
     debugPrint("class_create(name: %p, baseCount: %d)\n", name, baseCount);

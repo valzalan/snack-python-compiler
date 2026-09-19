@@ -2,7 +2,7 @@
 #define MODULE_H
 #include "dict.h"
 #include "object.h"
-#include "strings.h"
+#include "string.h"
 
 typedef struct Module {
     PyObject base;

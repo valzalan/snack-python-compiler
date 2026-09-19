@@ -1,7 +1,7 @@
 #ifndef EXTERN_H
 #define EXTERN_H
 
-#include "object.h"
+#include "objects/object.h"
 
 //TODO: Rename to fatal?
 extern void panic() __attribute__((noreturn));

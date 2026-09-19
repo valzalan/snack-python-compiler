@@ -1,17 +1,6 @@
-#include "map.h"
-#include <math.h>
 #include <stdarg.h>
-
 #include "runtime.h"
-#include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-
-#include "iterator.h"
-#include "list.h"
-#include "range.h"
-#include "set.h"
-#include "strings.h"
 #include "util.h"
 
 PyList* createIntList(int size, ...) {

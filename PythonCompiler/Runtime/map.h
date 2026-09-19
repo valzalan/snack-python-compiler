@@ -1,7 +1,7 @@
 #ifndef MAP_H
 #define MAP_H
 
-#include "object.h"
+#include "objects/object.h"
 
 #define MAX_SIZE 100
 

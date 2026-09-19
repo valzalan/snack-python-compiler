@@ -1,6 +1,6 @@
 #ifndef CELL_H
 #define CELL_H
-#include "object.h"
+#include "objects/object.h"
 
 typedef struct {
     PyObject *value;

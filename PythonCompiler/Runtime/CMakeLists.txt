@@ -15,42 +15,46 @@ add_executable(Runtime main.c
         runtime.h
         map.c
         map.h
-        list.c
-        list.h
-        object.h
         pytype.h
-        iterator.c
-        iterator.h
-        range.c
-        range.h
-        object.c
         extern.h
         comparison.h
-        tuple.c
-        tuple.h
-        iterable.h
-        dict.c
-        dict.h
-        set.c
-        set.h
         util.c
         util.h
-        class.c
-        class.h
-        instance.c
-        instance.h
-        function.c
-        function.h
         cell.c
         cell.h
-        super.c
-        super.h
-        method.c
-        method.h
-        strings.c
-        strings.h
-        slice.c
-        slice.h
-        module.c
-        module.h
+        objects/list.c
+        objects/list.h
+        objects/object.c
+        objects/object.h
+        objects/iterator.c
+        objects/iterator.h
+        objects/range.c
+        objects/range.h
+        objects/tuple.c
+        objects/tuple.h
+        objects/iterable.h
+        objects/dict.c
+        objects/dict.h
+        objects/set.c
+        objects/set.h
+        objects/class.c
+        objects/class.h
+        objects/instance.c
+        objects/instance.h
+        objects/function.c
+        objects/function.h
+        objects/super.c
+        objects/super.h
+        objects/method.c
+        objects/method.h
+        objects/string.c
+        objects/string.h
+        objects/slice.c
+        objects/slice.h
+        objects/module.c
+        objects/module.h
+        modules/builtins.c
+        modules/builtins.h
 )
+
+target_include_directories(Runtime PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

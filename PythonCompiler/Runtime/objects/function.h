@@ -4,7 +4,7 @@
 #include "object.h"
 #include "list.h"
 #include "dict.h"
-#include "strings.h"
+#include "string.h"
 
 typedef struct Signature {
     //TODO: Rename to defaultParams? No, these are actually args. They are values that are precomputed.
@@ -25,6 +25,7 @@ typedef struct Function {
     void* ptr;
     Signature* signature;
     Cell** env;
+    bool isBuiltin;
     PyDict* dict;
     //TODO: WHAT IS THIS? remove?
     PyDict* globals;

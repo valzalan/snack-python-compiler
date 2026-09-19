@@ -1,9 +1,38 @@
 
-# 97
-# 8364
 
-print(ord('a'))
-print(ord('€'))
+# ord(character="a")
+
+# print(ord)
+
+# import sys
+# import builtins
+# 
+# # print(bool())
+# 
+# def mynewlen(x):
+#     print("mynewlen")
+# 
+# # print(bool())
+# 
+# print(len([1]))
+# 
+# builtins.len = mynewlen
+# 
+# print(len([1]))
+    
+    
+# print(sys.modules)
+# print(builtins)
+
+# import builtins
+# # 97
+# # 8364
+# 
+# print(builtins)
+# print(builtins.__dict__)
+# builtins.print("yaay!")
+
+# print(pow(38, -1, mod=97))
 
 # print(iter(None))
 
