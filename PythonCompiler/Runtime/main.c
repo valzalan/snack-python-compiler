@@ -34,10 +34,12 @@ int main(void)
 
     // printíf("%d", utf8_count("café", strlen("café")));
 
-    PyString* str = str_create("hello");
-    PyTuple* tuple = tuple_create(2, str_create("asd"), str_create("he"));
+    PyObject* obj = getGlobal("print");
 
-    str_startsWith(str, tuple, noneObject, noneObject);
+    // PyString* str = str_create("hello");
+    // PyTuple* tuple = tuple_create(2, str_create("asd"), str_create("he"));
+
+    // str_startsWith(str, tuple, noneObject, noneObject);
 
     // print("hello".startswith(("asd", "he", "lol")))
 

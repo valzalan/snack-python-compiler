@@ -32,8 +32,12 @@ PySet* set_create(int argc, ...) {
 Class* set_initClass() {
     //TODO: Actual bases of set?
     Class* cls = class_create("set", 0);
-    registerMethodWithParams(cls, "add", set_add, list_fromStrings(1, "elem"), 0, 0);
-    registerMethodWithParams(cls, "remove", set_remove, list_fromStrings(1, "elem"), 0, 0);
+
+    Signature* addSig = signature_create(0, list_fromStrings(1, "elem"), 0, 0, 0);
+    registerMethodWithParams(cls, "add", set_add, addSig);
+
+    Signature* removeSig = signature_create(0, list_fromStrings(1, "elem"), 0, 0, 0);
+    registerMethodWithParams(cls, "remove", set_remove, removeSig);
     return cls;
 }
 

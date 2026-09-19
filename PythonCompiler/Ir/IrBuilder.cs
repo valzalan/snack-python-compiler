@@ -291,7 +291,7 @@ public class IrBuilder
         foreach (var baseNode in classDef.Bases)
         {
             var baseName = baseNode as Name;
-            bases.Add(LoadVariable(baseName.Id));
+            bases.Add(LoadSymbol(baseName.Id));
         }
 
         var clsReg = new VirtualRegister();
@@ -435,7 +435,7 @@ public class IrBuilder
             case Parsing.Attribute attribute:
             {
                 //TODO: THIS WILL NEED TO BE A LOADNODE AS WELL!!?
-                var target = LoadVariable(attribute.Value.GetName());
+                var target = LoadSymbol(attribute.Value.GetName());
                 var attrName = LoadValue(attribute.Attr, true);
                 var value = LoadNode(node.Value, null, true);
                 Emit(new Call(RuntimeFunctions.SetAttribute, [target, attrName, value]));
@@ -455,14 +455,14 @@ public class IrBuilder
         {
             case Parsing.Attribute attribute:
             {
-                var target = LoadVariable(attribute.Value.GetName());
+                var target = LoadSymbol(attribute.Value.GetName());
                 var attrName = LoadValue(attribute.Attr, true);
                 Emit(new Call(RuntimeFunctions.SetAttribute, [target, attrName, reg]));
                 break;
             }
             case Subscript subscript:
             {
-                var container = LoadVariable(subscript.Value.GetName());
+                var container = LoadSymbol(subscript.Value.GetName());
                 var index = LoadNode(subscript.Slice, null, true);
                 Emit(new Call(RuntimeFunctions.SetItem, [container, index, reg]));
                 break;
@@ -686,33 +686,9 @@ public class IrBuilder
         
         if (callNode.Func is Name name)
         {
-            if (Scope.HasSymbol(name.Id))
-            {
-                LoadCallArguments(callNode, argc, args, kwargs);
-                var callable = LoadVariable(name.Id);
-                Emit(new Call(RuntimeFunctions.Call, [callable, argc, args, kwargs], result));
-            }
-            else if (RuntimeFunctions.Builtins.TryGetValue(name.Id, out var builtin))
-            {
-                //TODO: Builtin kwargs support
-                var builtinArgs = LoadNodes(callNode.Args, true);
-                if (builtin.IsVariadic)
-                {
-                    var fixedArgs = builtinArgs.Take(builtin.ArgCount).ToList();
-                    var varargs   = builtinArgs.Skip(builtin.ArgCount).ToList();
-                    Emit(new Call(builtin, fixedArgs, varargs, result));
-                }
-                else
-                {
-                    Emit(new Call(builtin, builtinArgs, result));
-                }
-            }
-            else
-            {
-                //TODO: Emit NameError call
-                throw new Exception("Unknown function call.");
-                // Emit(new Call(name.Id, args, result));
-            }
+            LoadCallArguments(callNode, argc, args, kwargs);
+            var callable = LoadSymbol(name.Id);
+            Emit(new Call(RuntimeFunctions.Call, [callable, argc, args, kwargs], result));
         }
         // Method call
         else if (callNode.Func is Parsing.Attribute attr)
@@ -767,7 +743,7 @@ public class IrBuilder
             switch (node)
             {
                 case Name name:
-                    loadReg = LoadVariable(name.Id, loadReg);
+                    loadReg = LoadSymbol(name.Id, loadReg);
                     break;
                 case AugAssign augAssign:
                     loadReg = LoadBinOp(augAssign.Operator, augAssign.Target, augAssign.Value, nodeType, loadReg);
@@ -1180,8 +1156,7 @@ public class IrBuilder
         return result;
     }
     
-    //TODO: Rename?
-    public IRegister LoadVariable(string name, IRegister? result = null)
+    public IRegister LoadSymbol(string name, IRegister? result = null)
     {
         result ??= new VirtualRegister();
         
@@ -1193,10 +1168,18 @@ public class IrBuilder
             Emit(new LoadGlobal(result, name));
             return result;
         }
+
+        LoadSymbol(symbol, result);
         
+        return result;
+    }
+    
+    public IRegister LoadSymbol(Symbol symbol, IRegister? result = null)
+    {
+        result ??= new VirtualRegister();
         if (symbol.IsGlobal)
         {
-            Emit(new LoadGlobal(result, name));
+            Emit(new LoadGlobal(result, symbol.Name));
         }
         else if (symbol.IsCaptured)
         {
@@ -1206,15 +1189,6 @@ public class IrBuilder
         {
             Emit(new Load(result, symbol, symbol.Type));
         }
-        return result;
-    }
-    
-    //TODO: These might be confusing later, because we are not switching on the symbols's global or isCaptured props here. Maybe remove or IDK.
-    // This is for just emitting regular loads
-    public IRegister LoadSymbol(Symbol symbol, IRegister? result = null)
-    {
-        result ??= new VirtualRegister();
-        Emit(new Load(result, symbol, symbol.Type));
         return result;
     }
 

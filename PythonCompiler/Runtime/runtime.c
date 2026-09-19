@@ -6,6 +6,7 @@
 #include "extern.h"
 #include "strings.h"
 #include "util.h"
+#include "modules/builtins.h"
 #include "objects/function.h"
 #include "objects/iterator.h"
 #include "objects/method.h"
@@ -16,6 +17,7 @@
 PyDict* mainGlobals;
 PyDict* currentGlobals;
 PyDict* modules;
+Module* builtins;
 
 Class* listClass;
 Class* setClass;
@@ -48,9 +50,9 @@ void startRuntime() {
     dict_setItem(mainGlobals, str_create("__name__"), str_create("__main__"));
     currentGlobals = mainGlobals;
 
+    builtins = builtins_initModule();
     modules = dict_create(0);
-    // Module* builtins = builtins_initModule();
-
+    dict_setItem(modules, str_create("builtins"), builtins);
 
     listClass = list_initClass();
     setClass = set_initClass();
@@ -79,9 +81,12 @@ void setGlobal(char* name, PyObject* obj) {
 PyObject* getGlobal(char* name) {
     PyObject* global = dict_getItem(currentGlobals, str_create(name), false);
     if (global == NULL) {
-        //TODO: This is where we would need to search the builtins module i think
-        printf("NameError: name '%s' is not defined\n", name);
-        panic();
+        PyObject* builtin = dict_getItem(builtins->dict, str_create(name), false);
+        if (builtin == NULL) {
+            printf("NameError: name '%s' is not defined\n", name);
+            panic();
+        }
+        return builtin;
     }
     return global;
 }
@@ -436,37 +441,6 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             panic();
     }
 }
-
-void print(int argc, ...) {
-    debugPrint("print(argc: %d)\n", argc);
-    va_list args;
-    va_start(args, argc);
-    for (int i = 0; i < argc; i++) {
-        if (i > 0 && i < argc) printf(" ");
-        PyObject* obj = va_arg(args, PyObject*);
-        printPyObject(obj, false);
-    }
-    va_end(args);
-    printf("\n");
-}
-
-// PyObject* len(PyObject* obj) {
-//     switch (obj->type) {
-//         case LIST:
-//             return pyObject_create_int(((PyList*)obj)->size);
-//         case TUPLE:
-//             return pyObject_create_int(((PyTuple*)obj)->size);
-//         case DICT:
-//             return pyObject_create_int(((PyDict*)obj)->size);
-//         case SET:
-//             return pyObject_create_int(((PySet*)obj)->count);
-//         case STRING:
-//             return pyObject_create_int(((PyString*)obj)->codePointLength);
-//         default:
-//             printf("RUNTIME ERROR: len is not defined for type %d\n", obj->type);
-//             panic();
-//     }
-// }
 
 PyList* zip(int argc, ...) {
     Iterator* iterators[argc];

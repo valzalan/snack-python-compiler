@@ -62,7 +62,7 @@ public static class RuntimeFunctions
     // Builtins
     public static ExternFunction Print = new("_print", 0, true);
     public static ExternFunction Range = new("_range_create", 0, true);
-    public static ExternFunction Len = new("_len", 1);
+    // public static ExternFunction Len = new("_len", 1);
     public static ExternFunction Zip = new("_zip", 0, true);
     public static ExternFunction Abs = new("_py_abs", 1);
     public static ExternFunction All = new("_all", 1);
@@ -142,7 +142,7 @@ public static class RuntimeFunctions
         {"iter", Iter},
         {"next", Next},
         {"ord", Ord},
-        {"len", Len},
+        // {"len", Len},
         {"list", List},
         {"print", Print},
         {"range", Range},

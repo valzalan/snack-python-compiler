@@ -45,11 +45,7 @@ PyObject* getSlice(PyObject* container, PySlice* slice);
 PyObject* callPyObject(PyObject* callable, int argc, PyObject** argv, PyDict* kwargs);
 
 void printPyObject(PyObject* obj, bool quoteStrings);
-void print(int argc, ...);
 
-//TODO: Rename all builtins with "py_" prefix?
-// Better yet, "builtin_" prefix?
-PyObject* len(PyObject* obj);
 PyList* list(Iterable* iterable);
 //TODO: This should return an iterator of a list?
 PyList* zip(int argc, ...);

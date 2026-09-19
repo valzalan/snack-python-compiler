@@ -20,6 +20,11 @@ Function* function_create(PyString* name, void* ptr, Signature* signature, Cell*
 Signature* signature_create(PyList* defaultArgs, PyList* posOnlyParams, PyList* standardParams, char* vararg, char* kwarg) {
     debugPrint("params_create(defaultArgs: %p, posOnlyParams: %p, standardParams: %p, vararg: %s, kwarg: %s)\n", defaultArgs, posOnlyParams, standardParams, vararg, kwarg);
     Signature* signature = malloc(sizeof(Signature));
+
+    if (posOnlyParams == 0) posOnlyParams = list_create(0);
+    if (standardParams == 0) standardParams = list_create(0);
+    if (defaultArgs == 0) defaultArgs = list_create(0);
+
     signature->defaultArgs = defaultArgs;
     signature->posOnlyParams = posOnlyParams;
     signature->standardParams = standardParams;
@@ -54,5 +59,10 @@ void function_setAttribute(Function* func, PyObject* attr, PyObject* value) {
 
 void function_print(Function* func) {
     //eg.: <function myfunc at 0x1050dfd30>
-    printf("<function '%s' from '%p'>", func->name->data, func->ptr);
+    //if its from a different module: <function myfunc at 0x1050dfd30>
+    if (func->isBuiltin) {
+        printf("<built-in function %s>", func->name->data);
+    } else {
+        printf("<function %s at %p>", func->name->data, func->ptr);
+    }
 }

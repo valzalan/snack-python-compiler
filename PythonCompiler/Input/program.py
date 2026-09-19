@@ -1,3 +1,25 @@
+# import builtins
+
+def myfunc():
+    pass
+
+# <function myfunc at 0x1012571f0>
+# <built-in function len>
+
+print(myfunc)
+print(len)
+
+# print(getattr(builtins, "len"))
+
+# del len
+
+# print(getattr(builtins, "len"))
+
+# print(len([1]))
+
+# del len
+
+# print(len([1]))
 
 
 # ord(character="a")

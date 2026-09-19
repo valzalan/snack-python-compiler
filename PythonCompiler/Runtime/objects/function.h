@@ -11,10 +11,8 @@ typedef struct Signature {
     PyList* defaultArgs;
     PyList* posOnlyParams;
     PyList* standardParams;
-    // //NOTE: pos only & standard param names
-    // //TODO: Can it be char** ?
-    // PyList* paramNames;
-    // int posOnlyParamCount;
+    //TODO:
+    PyList* kwOnlyParams;
     char* vararg;
     char* kwarg;
 } Signature;

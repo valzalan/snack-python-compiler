@@ -74,28 +74,19 @@ void** allocate_ptr_array(int count, ...) {
 }
 
 void registerMethod(Class* cls, char* name, void* func) {
-    registerMethodWithParams(cls, name, func, 0, 0, 0);
+    Signature* sig = signature_create(0,0,0,0,0);
+    registerMethodWithParams(cls, name, func, sig);
 }
 
-void registerMethodWithParams(Class* cls, char* name, void* func, PyList* posOnlyParams, PyList* standardParams, PyList* defaults) {
-    if (posOnlyParams == 0) posOnlyParams = list_create(0);
-    if (standardParams == 0) standardParams = list_create(0);
-    if (defaults == 0) defaults = list_create(0);
-
-    list_prepend(posOnlyParams, (PyObject*) str_create("self"));
-    Signature* params = signature_create(defaults, posOnlyParams, standardParams, NULL, NULL);
-    PyObject* method = (PyObject*) function_create(name, func, params, NULL);
+void registerMethodWithParams(Class* cls, char* name, void* func, Signature* sig) {
+    list_prepend(sig->posOnlyParams, (PyObject*) str_create("self"));
+    PyObject* method = (PyObject*) function_create(name, func, sig, NULL);
     class_setAttribute(cls, (PyObject*) str_create(name), method);
 }
 
-void registerBuiltinFunction(Module* builtins, char* name, void* funcPtr, PyList* posOnlyParams, PyList* standardParams, PyList* defaults) {
-    if (posOnlyParams == 0) posOnlyParams = list_create(0);
-    if (standardParams == 0) standardParams = list_create(0);
-    if (defaults == 0) defaults = list_create(0);
-
-    Signature* params = signature_create(defaults, posOnlyParams, standardParams, NULL, NULL);
+void registerBuiltinFunction(Module* builtins, char* name, void* funcPtr, Signature* sig) {
     PyString* funcName = str_create(name);
-    Function* func = function_create(funcName, funcPtr, params, NULL);
+    Function* func = function_create(funcName, funcPtr, sig, NULL);
     func->isBuiltin = true;
     module_setAttribute(builtins, funcName, func);
 }

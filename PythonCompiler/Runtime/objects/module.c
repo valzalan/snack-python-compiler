@@ -6,7 +6,7 @@
 #include "runtime.h"
 
 Module* module_create(PyString* name, PyString* filePath) {
-    debugPrint("module_create(name: %s, path: %s)\n", name->data, filePath->data);
+    debugPrint("module_create(name: %s, path: %s)\n", name->data, filePath != NULL ? filePath->data : "(null)");
     Module* module = malloc(sizeof(Module));
     module->base.type = MODULE;
     module->name = name;
