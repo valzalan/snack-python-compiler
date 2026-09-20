@@ -271,12 +271,14 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
     const int posOnlyCount = sig->posOnlyParams->size;
     const int kwOnlyCount = sig->kwOnlyParams->size;
     const int positionalCount = posOnlyCount + standardCount;
-    const int namedCount = positionalCount + kwOnlyCount;
     const bool hasVararg = sig->vararg != NULL;
     const bool hasKwarg = sig->kwarg != NULL;
-    const int varargSlot = namedCount;
-    const int kwargSlot  = namedCount + (hasVararg ? 1 : 0);
-    const int slotCount  = namedCount + (hasVararg ? 1 : 0) + (hasKwarg ? 1 : 0);
+
+    // Slot layout: [positional... , *vararg , keyword-only... , **kwarg]
+    const int varargSlot = positionalCount;
+    const int kwOnlyBase = positionalCount + (hasVararg ? 1 : 0);
+    const int kwargSlot = kwOnlyBase + kwOnlyCount;
+    const int slotCount = kwargSlot + (hasKwarg ? 1 : 0);
     const int offset = func->env != NULL ? 1 : 0;
 
     PyObject* bound[slotCount + offset];
