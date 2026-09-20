@@ -53,7 +53,7 @@ PyList* list_fromInts(int size, ...) {
 Class* list_initClass() {
     //TODO: Actual bases of list?
     Class* cls = class_create("list", 0);
-    registerMethodWithParams(cls, "append", list_append, signature_posOnly1);
+    registerMethodWithParams(cls, "append", list_append, sig_method_posOnly1);
     return cls;
 }
 

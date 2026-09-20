@@ -47,9 +47,13 @@ void startRuntime() {
     falseObject = pyObject_create_bool(false);
     debugPrint("falseObject: %p\n", falseObject);
 
-    signature_posOnly1 = signature_create(0, 1, 0, 0, 0, 0, 0);
-    signature_posOnly2 = signature_create(0, 2, 0, 0, 0, 0, 0);
-    signature_posOnly3 = signature_create(0, 3, 0, 0, 0, 0, 0);
+    sig_func_posOnly1 = signature_create(0, 1, 0, 0, 0, 0, 0);
+    sig_func_posOnly2 = signature_create(0, 2, 0, 0, 0, 0, 0);
+    sig_func_posOnly3 = signature_create(0, 3, 0, 0, 0, 0, 0);
+
+    sig_method_posOnly1 = signature_create(0, 2, 0, 0, 0, 0, 0);
+    sig_method_posOnly2 = signature_create(0, 3, 0, 0, 0, 0, 0);
+    sig_method_posOnly3 = signature_create(0, 4, 0, 0, 0, 0, 0);
 
     mainGlobals = dict_create(0);
     dict_setItem(mainGlobals, str_create("__name__"), str_create("__main__"));
@@ -485,74 +489,4 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             printf("RUNTIME ERROR: Printing not implemented for type: %d\n", obj->type);
             panic();
     }
-}
-
-PyObject* sum(Iterable* iterable) {
-    Iterator* iterator = iterator_create(iterable);
-    PyObject* item = iterator_next(iterator);
-    PyObject* result = pyObject_create_int(0);
-    while(item != NULL) {
-        result = pyObject_add(result, item);
-        item = iterator_next(iterator);
-    }
-    return result;
-}
-
-// PyObject* sum_start(Iterable* iterable, int start) {
-//
-// }
-
-//TODO: mod should be a keyword argument!!!
-// We have to register builtin functions the same way we do builtin type methods.
-
-PyObject* py_pow(PyObject* base, PyObject* exp, PyObject* mod) {
-    PyObject* powResult = pyObject_pow(base, exp);
-    if (mod != NULL && mod->type != NONE) {
-        if (mod->type != INT) {
-            printf("RUNTIME ERROR: mod argument must be an integer.\n");
-            panic();
-        }
-        if (mod->intValue == 0) {
-            printf("RUNTIME ERROR: mod argument must be non-zero.\n");
-            panic();
-        }
-        return pyObject_mod(powResult, mod);
-    }
-    return powResult;
-}
-
-PyTuple* tuple(Iterable* iterable) {
-    PyTuple* tuple = tuple_create(0);
-    Iterator* iterator = iterator_create(iterable);
-    PyObject* item = iterator_next(iterator);
-    while(item != NULL) {
-        tuple_append(tuple, item);
-        item = iterator_next(iterator);
-    }
-    return tuple;
-}
-
-PySet* set(Iterable* iterable) {
-    PySet* set = set_create(0);
-    Iterator* iterator = iterator_create(iterable);
-    PyObject* item = iterator_next(iterator);
-    while(item != NULL) {
-        set_add(set, item);
-        item = iterator_next(iterator);
-    }
-    return set;
-}
-
-PyDict* dict(Iterable* iterable) {
-    PyDict* dict = dict_create(0);
-    Iterator* iterator = iterator_create(iterable);
-    PyObject* item = iterator_next(iterator);
-    while(item != NULL) {
-        Iterator* subIterator = iterator_create((Iterable*) item);
-        PyObject* key = iterator_next(subIterator);
-        PyObject* value = iterator_next(subIterator);
-        dict_setItem(dict, key, value);
-        item = iterator_next(iterator);
-    }
-    return dict;
 }

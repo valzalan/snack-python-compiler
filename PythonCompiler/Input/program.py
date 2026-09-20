@@ -1,8 +1,6 @@
 # import builtins
 
-x = range(1, 4, 2, 3)
-for i in x:
-    print(i)
+len("asd")
 
 # x = zip([1,2], [1,2,3], strict=0)
 # 
@@ -14,6 +12,8 @@ for i in x:
 
 # <function myfunc at 0x1012571f0>
 # <built-in function len>
+
+
 
 # print(dict)
 # del dict

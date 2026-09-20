@@ -7,8 +7,6 @@
 #include "objects/instance.h"
 #include "objects/module.h"
 #include "objects/object.h"
-#include "objects/set.h"
-#include "objects/tuple.h"
 
 #ifndef DEBUG
 #define DEBUG false
@@ -48,12 +46,6 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
 
 void printPyObject(PyObject* obj, bool quoteStrings);
 
-PyObject* sum(Iterable* iterable);
-PyObject* ord(PyObject* character);
-PyObject* py_pow(PyObject* base, PyObject* exp, PyObject* mod);
-PyTuple* tuple(Iterable* iterable);
-PySet* set(Iterable* iterable);
-PyDict* dict(Iterable* iterable);
 Class* super(Class* cls, Instance* self);
 
 #endif //RUNTIME_H

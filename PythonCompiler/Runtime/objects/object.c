@@ -6,6 +6,7 @@
 #include "runtime.h"
 #include "comparison.h"
 #include "extern.h"
+#include "set.h"
 #include "string.h"
 #include "util.h"
 

@@ -16,13 +16,13 @@
 Module* builtins_initModule() {
     Module* builtins = module_create(str_create("builtins"), NULL);
 
-    registerBuiltinFuncWithParams(builtins, "abs", builtins_abs, signature_posOnly1);
+    registerBuiltinFuncWithParams(builtins, "abs", builtins_abs, sig_func_posOnly1);
 
     Signature* zipSig = signature_create(0, 0, 0, list_fromStrings(1, "strict"), dict_create(2, str_create("strict"), falseObject), "iterables", 0);
     registerBuiltinFuncWithParams(builtins, "zip", zip_create, zipSig);
 
-    registerBuiltinFuncWithParams(builtins, "all", builtins_all, signature_posOnly1);
-    registerBuiltinFuncWithParams(builtins, "any", builtins_any, signature_posOnly1);
+    registerBuiltinFuncWithParams(builtins, "all", builtins_all, sig_func_posOnly1);
+    registerBuiltinFuncWithParams(builtins, "any", builtins_any, sig_func_posOnly1);
 
     Signature* boolSig = signature_create(list_create(1, falseObject), 1, 0, 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "bool", pyObject_convertToBoolObj, boolSig);
@@ -30,12 +30,12 @@ Module* builtins_initModule() {
     Signature* dictSig = signature_create(0, 1, 0, 0, 0, 0, "kwargs");
     registerBuiltinFuncWithParams(builtins, "dict", builtins_dict, dictSig);
 
-    registerBuiltinFuncWithParams(builtins, "getattr", getAttribute, signature_posOnly3);
+    registerBuiltinFuncWithParams(builtins, "getattr", getAttribute, sig_func_posOnly3);
     registerBuiltinFunc(builtins, "globals", getGlobals());
-    registerBuiltinFuncWithParams(builtins, "hasattr", hasAttribute, signature_posOnly2);
-    registerBuiltinFuncWithParams(builtins, "hash", builtins_hash, signature_posOnly1);
-    registerBuiltinFuncWithParams(builtins, "id", builtins_id, signature_posOnly1);
-    registerBuiltinFuncWithParams(builtins, "input", builtins_input, signature_posOnly1);
+    registerBuiltinFuncWithParams(builtins, "hasattr", hasAttribute, sig_func_posOnly2);
+    registerBuiltinFuncWithParams(builtins, "hash", builtins_hash, sig_func_posOnly1);
+    registerBuiltinFuncWithParams(builtins, "id", builtins_id, sig_func_posOnly1);
+    registerBuiltinFuncWithParams(builtins, "input", builtins_input, sig_func_posOnly1);
 
     //TODO:
     // class int(number=0, /)
@@ -43,11 +43,14 @@ Module* builtins_initModule() {
     Signature* intSig = signature_create(list_create(1, pyObject_create_int(0)), 1, 0, 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "int", builtins_int, intSig);
 
-    registerBuiltinFuncWithParams(builtins, "iter", builtins_iter, signature_posOnly2);
-    registerBuiltinFuncWithParams(builtins, "len", builtins_len, signature_posOnly1);
-    registerBuiltinFuncWithParams(builtins, "list", builtins_list, signature_posOnly1);
-    registerBuiltinFuncWithParams(builtins, "next", builtins_next, signature_posOnly2);
-    registerBuiltinFuncWithParams(builtins, "ord", builtins_ord, signature_posOnly1);
+    registerBuiltinFuncWithParams(builtins, "iter", builtins_iter, sig_func_posOnly2);
+    registerBuiltinFuncWithParams(builtins, "len", builtins_len, sig_func_posOnly1);
+    registerBuiltinFuncWithParams(builtins, "list", builtins_list, sig_func_posOnly1);
+    registerBuiltinFuncWithParams(builtins, "next", builtins_next, sig_func_posOnly2);
+    registerBuiltinFuncWithParams(builtins, "ord", builtins_ord, sig_func_posOnly1);
+
+    Signature* powSig = signature_create(list_create(1, noneObject), 0, list_fromStrings(3, "base", "exp", "mod"), 0, 0, 0, 0);
+    registerBuiltinFuncWithParams(builtins, "pow", builtins_pow, powSig);
 
     //TODO:
     // print(*objects, sep=' ', end='\n', file=None, flush=False)
@@ -59,6 +62,20 @@ Module* builtins_initModule() {
     // class range(start, stop, step=1, /)
     Signature* rangeSig = signature_create(0, 0, 0, 0, 0, "args", 0);
     registerBuiltinFuncWithParams(builtins, "range", builtins_range, rangeSig);
+
+    Signature* setSig = signature_create(list_create(1, set_create(0)), 1, 0, 0, 0, 0, 0);
+    registerBuiltinFuncWithParams(builtins, "set", builtins_set, setSig);
+
+    //TODO: slice()
+
+    Signature* sumSig = signature_create(list_create(1, pyObject_create_int(0)), 1, list_fromStrings(1, "start"), 0, 0, 0, 0);
+    registerBuiltinFuncWithParams(builtins, "sum", builtins_sum, sumSig);
+
+    //TODO: super()
+
+    Signature* tupleSig = signature_create(list_create(1, set_create(0)), 1, 0, 0, 0, 0, 0);
+    registerBuiltinFuncWithParams(builtins, "tuple", builtins_tuple, tupleSig);
+
 
     return builtins;
 }
@@ -105,10 +122,21 @@ PyObject* builtins_any(Iterable* iterable) {
 // class dict(**kwargs)
 // class dict(mapping, /, **kwargs)
 // class dict(iterable, /, **kwargs)
-PyDict* builtins_dict(PyObject* param1, PyDict* kwargs) {
-    if (param1 == NULL) return kwargs;
-    printf("RUNTIME ERROR: mapping / iterable param version is not implemented yet.\n");
-    panic();
+
+//TODO: add type checking and mapping version
+PyDict* builtins_dict(PyObject* iterable, PyDict* kwargs) {
+    if (iterable == NULL) return kwargs;
+    PyDict* dict = dict_create(0);
+    Iterator* iterator = iterator_create((Iterable*) iterable);
+    PyObject* item = iterator_next(iterator);
+    while(item != NULL) {
+        Iterator* subIterator = iterator_create((Iterable*) item);
+        PyObject* key = iterator_next(subIterator);
+        PyObject* value = iterator_next(subIterator);
+        dict_setItem(dict, key, value);
+        item = iterator_next(iterator);
+    }
+    return dict;
 }
 
 PyObject* builtins_hash(PyObject* obj) {
@@ -232,6 +260,22 @@ PyObject* builtins_ord(PyObject* character) {
     return pyObject_create_int(codePoint);
 }
 
+PyObject* builtins_pow(PyObject* base, PyObject* exp, PyObject* mod) {
+    PyObject* powResult = pyObject_pow(base, exp);
+    if (mod != NULL && mod->type != NONE) {
+        if (mod->type != INT) {
+            printf("RUNTIME ERROR: mod argument must be an integer.\n");
+            panic();
+        }
+        if (mod->intValue == 0) {
+            printf("RUNTIME ERROR: mod argument must be non-zero.\n");
+            panic();
+        }
+        return pyObject_mod(powResult, mod);
+    }
+    return powResult;
+}
+
 //TODO: Add kw only args here
 // print(*objects, sep=' ', end='\n', file=None, flush=False)
 void builtins_print(PyTuple* objects) {
@@ -256,4 +300,41 @@ Range* builtins_range(PyTuple* args) {
             }
             panic();
         }
+}
+
+PySet* builtins_set(Iterable* iterable) {
+    PySet* set = set_create(0);
+    Iterator* iterator = iterator_create(iterable);
+    PyObject* item = iterator_next(iterator);
+    while(item != NULL) {
+        set_add(set, item);
+        item = iterator_next(iterator);
+    }
+    return set;
+}
+
+PyObject* builtins_sum(Iterable* iterable, PyObject* start) {
+    if (start->type == STRING) {
+        printf("RUNTIME ERROR: start argument can not be a string\n");
+        panic();
+    }
+    Iterator* iterator = iterator_create(iterable);
+    PyObject* item = iterator_next(iterator);
+    PyObject* result = pyObject_create_int(0);
+    while(item != NULL) {
+        result = pyObject_add(result, item);
+        item = iterator_next(iterator);
+    }
+    return pyObject_add(result, start);
+}
+
+PyTuple* builtins_tuple(Iterable* iterable) {
+    PyTuple* tuple = tuple_create(0);
+    Iterator* iterator = iterator_create(iterable);
+    PyObject* item = iterator_next(iterator);
+    while(item != NULL) {
+        tuple_append(tuple, item);
+        item = iterator_next(iterator);
+    }
+    return tuple;
 }

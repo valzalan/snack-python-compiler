@@ -36,17 +36,17 @@ PyString* str_create(char* data) {
 Class* str_initClass() {
     Class* cls = class_create("str", 0);
 
-    registerMethodWithParams(cls, "join", str_join, signature_posOnly1);
+    registerMethodWithParams(cls, "join", str_join, sig_method_posOnly1);
 
-    Signature* splitSig = signature_create(list_create(2, noneObject, pyObject_create_int(-1)), 0, list_fromStrings(2, "sep", "maxsplit"), 0, 0, 0, 0);
+    Signature* splitSig = signature_create(list_create(2, noneObject, pyObject_create_int(-1)), 1, list_fromStrings(2, "sep", "maxsplit"), 0, 0, 0, 0);
     registerMethodWithParams(cls, "split", str_split, splitSig);
 
     registerMethod(cls, "isspace", str_isSpace);
 
-    Signature* stripSig = signature_create(list_create(1, noneObject), 1, 0, 0, 0, 0, 0);
+    Signature* stripSig = signature_create(list_create(1, noneObject), 2, 0, 0, 0, 0, 0);
     registerMethodWithParams(cls, "strip", str_strip, stripSig);
 
-    Signature* replaceSig = signature_create(list_create(1, pyObject_create_int(-1)), 2, list_fromStrings(1, "count"), 0, 0, 0, 0);
+    Signature* replaceSig = signature_create(list_create(1, pyObject_create_int(-1)), 3, list_fromStrings(1, "count"), 0, 0, 0, 0);
     registerMethodWithParams(cls, "replace", str_replace, replaceSig);
 
     Signature* startsWithSig = signature_create(list_create(2, noneObject, noneObject), 0, list_fromStrings(3, "prefix", "start", "end"), 0, 0, 0, 0);

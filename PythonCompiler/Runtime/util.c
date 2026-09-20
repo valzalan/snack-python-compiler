@@ -74,12 +74,10 @@ void** allocate_ptr_array(int count, ...) {
 }
 
 void registerMethod(Class* cls, char* name, void* func) {
-    Signature* sig = signature_create(0,0,0,0,0,0,0);
-    registerMethodWithParams(cls, name, func, sig);
+    registerMethodWithParams(cls, name, func, sig_func_posOnly1);
 }
 
 void registerMethodWithParams(Class* cls, char* name, void* func, Signature* sig) {
-    sig->posOnlyCount++;
     PyObject* method = (PyObject*) function_create(name, func, sig, NULL);
     class_setAttribute(cls, (PyObject*) str_create(name), method);
 }
