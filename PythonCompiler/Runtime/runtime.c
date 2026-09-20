@@ -494,37 +494,6 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
     }
 }
 
-PyObject* all(Iterable* iterable) {
-    Iterator* iterator = iterator_create(iterable);
-    PyObject* item = iterator_next(iterator);
-    while(item != NULL) {
-        if(!pyObject_convertToBool(item)) {
-            return falseObject;
-        }
-        item = iterator_next(iterator);
-    }
-    return trueObject;
-}
-
-PyObject* any(Iterable* iterable) {
-    Iterator* iterator = iterator_create(iterable);
-    PyObject* item = iterator_next(iterator);
-    while(item != NULL) {
-        if(pyObject_convertToBool(item)) {
-            return trueObject;
-        }
-        item = iterator_next(iterator);
-    }
-    return falseObject;
-}
-
-PyObject* py_bool(PyObject* obj) {
-    return pyObject_convertToBool(obj) ? trueObject : falseObject;
-}
-
-//TODO: How to handle optional arguments? sum(iterable, start=0)?
-// Probably with explicit other function
-
 PyObject* sum(Iterable* iterable) {
     Iterator* iterator = iterator_create(iterable);
     PyObject* item = iterator_next(iterator);
@@ -536,96 +505,9 @@ PyObject* sum(Iterable* iterable) {
     return result;
 }
 
-PyString* input(PyObject* prompt) {
-    if (prompt != NULL) {
-        printPyObject(prompt, false);
-    }
-
-    char* line = NULL;
-    size_t cap = 0;
-    ssize_t n = getline(&line, &cap, stdin);
-
-    if (n < 0) {
-        printf("RUNTIME ERROR: EOF when reading a line\n");
-        panic();
-    }
-
-    if (n > 0 && line[n - 1] == '\n') {
-        n--;
-        if (n > 0 && line[n - 1] == '\r') n--;
-    }
-
-    return str_create_len(line, n);
-}
-
-PyObject* id(PyObject* obj) {
-    return pyObject_create_int((uintptr_t) obj);
-}
-
-PyObject* hash(PyObject* obj) {
-    return pyObject_create_int(pyObject_hash(obj));
-}
-
 // PyObject* sum_start(Iterable* iterable, int start) {
 //
 // }
-
-//TODO: This should actually be a class registered at the module level and int() should call the constructor??
-PyObject* py_int(PyObject* obj) {
-    if (obj == NULL) return pyObject_create_int(0);
-    switch (obj->type) {
-        case INT: return obj;
-        case FLOAT: return pyObject_create_int(obj->floatValue);
-        case BOOL: return pyObject_create_int(obj->boolValue);
-        default:
-            printf("RUNTIME ERROR: Not yet supported.\n");
-            panic();
-    }
-}
-
-Iterator* iter(PyObject* obj, PyObject* sentinel) {
-    if (sentinel != NULL) {
-        printf("RUNTIME ERROR: sentinel param not yet supported!\n");
-        panic();
-    }
-
-    //TODO: Better solution? Descriptor things maybe? something else?
-    if (obj->type != LIST && obj->type != SET && obj->type != DICT
-        && obj->type != STRING && obj->type != TUPLE) {
-        printf("RUNTIME ERROR: object is not iterable\n");
-        panic();
-    }
-
-    return iterator_create(obj);
-}
-
-PyObject* next(Iterator* iter, PyObject* defaultValue) {
-    PyObject* item = iterator_next(iter);
-    if (item == NULL && defaultValue != NULL) return defaultValue;
-    if (item == NULL) {
-        printf("StopIteration\n");
-        panic();
-    }
-    return item;
-}
-
-PyObject* ord(PyObject* character) {
-    if (character->type != STRING) {
-        printf("RUNTIME ERROR: argument must be a string.\n");
-        panic();
-    }
-
-    PyString* str = (PyString*) character;
-
-    if (str->codePointLength != 1) {
-        printf("RUNTIME ERROR: expected a string of length 1.\n");
-        panic();
-    }
-
-    int width;
-    unsigned int codePoint = utf8_decode((unsigned char*) str->data, &width);
-    return pyObject_create_int(codePoint);
-}
 
 //TODO: mod should be a keyword argument!!!
 // We have to register builtin functions the same way we do builtin type methods.
@@ -644,18 +526,6 @@ PyObject* py_pow(PyObject* base, PyObject* exp, PyObject* mod) {
         return pyObject_mod(powResult, mod);
     }
     return powResult;
-}
-
-//TODO: These would have to be added as symbols to the builtins module (class objects)
-PyList* list(Iterable* iterable) {
-    PyList* list = list_create(0);
-    Iterator* iterator = iterator_create(iterable);
-    PyObject* item = iterator_next(iterator);
-    while(item != NULL) {
-        list_append(list, item);
-        item = iterator_next(iterator);
-    }
-    return list;
 }
 
 PyTuple* tuple(Iterable* iterable) {

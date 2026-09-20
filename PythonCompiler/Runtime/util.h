@@ -15,6 +15,7 @@ uint64_t hash_numeric(double canonicalValue);
 void** allocate_ptr_array(int count, ...);
 void registerMethod(Class* cls, char* name, void* func);
 void registerMethodWithParams(Class* cls, char* name, void* func, Signature* sig);
-void registerBuiltinFunction(Module* module, char* name, void* funcPtr, Signature* sig);
+void registerBuiltinFunc(Module* builtins, char* name, void* funcPtr);
+void registerBuiltinFuncWithParams(Module* module, char* name, void* funcPtr, Signature* sig);
 
 #endif //UTIL_H

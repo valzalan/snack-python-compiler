@@ -46,16 +46,7 @@ PyObject* callPyObject(PyObject* callable, int argc, PyObject** argv, PyDict* kw
 
 void printPyObject(PyObject* obj, bool quoteStrings);
 
-PyList* list(Iterable* iterable);
-PyObject* all(Iterable* iterable);
-PyObject* any(Iterable* iterable);
-PyObject* py_bool(PyObject* obj);
 PyObject* sum(Iterable* iterable);
-PyString* input(PyObject* prompt);
-PyObject* id(PyObject* obj);
-PyObject* hash(PyObject* obj);
-PyObject* py_int(PyObject* obj);
-PyObject* next(Iterator* iter, PyObject* defaultValue);
 PyObject* ord(PyObject* character);
 PyObject* py_pow(PyObject* base, PyObject* exp, PyObject* mod);
 PyTuple* tuple(Iterable* iterable);

@@ -84,9 +84,14 @@ void registerMethodWithParams(Class* cls, char* name, void* func, Signature* sig
     class_setAttribute(cls, (PyObject*) str_create(name), method);
 }
 
-void registerBuiltinFunction(Module* builtins, char* name, void* funcPtr, Signature* sig) {
+void registerBuiltinFuncWithParams(Module* builtins, char* name, void* funcPtr, Signature* sig) {
     PyString* funcName = str_create(name);
     Function* func = function_create(funcName, funcPtr, sig, NULL);
     func->isBuiltin = true;
     module_setAttribute(builtins, funcName, func);
+}
+
+void registerBuiltinFunc(Module* builtins, char* name, void* funcPtr) {
+    Signature* sig = signature_create(0,0,0,0,0,0,0);
+    registerBuiltinFuncWithParams(builtins, name, funcPtr, sig);
 }
