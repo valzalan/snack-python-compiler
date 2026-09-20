@@ -17,19 +17,17 @@ Function* function_create(PyString* name, void* ptr, Signature* signature, Cell*
     return func;
 }
 
-Signature* signature_create(PyList* defaultArgs, PyList* posOnlyParams, PyList* standardParams, char* vararg, char* kwarg) {
-    debugPrint("params_create(defaultArgs: %p, posOnlyParams: %p, standardParams: %p, vararg: %s, kwarg: %s)\n", defaultArgs, posOnlyParams, standardParams, vararg, kwarg);
+Signature* signature_create(PyList* defaultArgs, PyList* posOnlyParams, PyList* standardParams, PyList* kwOnlyParams, PyDict* kwOnlyDefaults, char* vararg, char* kwarg) {
     Signature* signature = malloc(sizeof(Signature));
 
-    if (posOnlyParams == 0) posOnlyParams = list_create(0);
-    if (standardParams == 0) standardParams = list_create(0);
-    if (defaultArgs == 0) defaultArgs = list_create(0);
-
-    signature->defaultArgs = defaultArgs;
-    signature->posOnlyParams = posOnlyParams;
-    signature->standardParams = standardParams;
+    signature->defaultArgs = defaultArgs == 0 ? list_create(0) : defaultArgs;
+    signature->posOnlyParams = posOnlyParams == 0 ? list_create(0) : posOnlyParams;
+    signature->standardParams = standardParams == 0 ? list_create(0) : standardParams;
+    signature->kwOnlyParams = kwOnlyParams == 0 ? list_create(0) : kwOnlyParams;
+    signature->kwOnlyDefaults = kwOnlyDefaults;
     signature->vararg = vararg;
     signature->kwarg = kwarg;
+
     return signature;
 }
 

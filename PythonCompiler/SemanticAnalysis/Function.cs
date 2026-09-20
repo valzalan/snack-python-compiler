@@ -18,7 +18,19 @@ public class Function
             if (param.Kind == ParameterKind.KwArg) KwArg = param;
             if (param.Kind == ParameterKind.PositionalOnly) PosOnlyParamNames.Add(param.Name);
             if (param.Kind == ParameterKind.Normal) StandardParamNames.Add(param.Name);
-            if (param.Default != null) Defaults.Add(param.Default);
+            if (param.Kind == ParameterKind.KeywordOnly) KeywordOnlyParamNames.Add(param.Name);
+          
+            if (param.Default != null)
+            {
+                if (param.Kind == ParameterKind.KeywordOnly)
+                {
+                    KeywordOnlyDefaults[param.Name] = param.Default;
+                }
+                else
+                {
+                    Defaults.Add(param.Default);
+                }
+            }
         }
         
         Scope = new Scope(enclosingScope);
@@ -35,6 +47,8 @@ public class Function
     public List<Node> Defaults = [];
     public List<string> PosOnlyParamNames = [];
     public List<string> StandardParamNames = [];
+    public List<string> KeywordOnlyParamNames = [];
+    public Dictionary<string, Node> KeywordOnlyDefaults = [];
 
     public Parameter? VarArg;
     public string? VarargName => VarArg?.Name;

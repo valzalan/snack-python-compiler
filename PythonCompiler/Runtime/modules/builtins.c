@@ -10,12 +10,13 @@
 Module* builtins_initModule() {
     Module* builtins = module_create(str_create("builtins"), NULL);
 
-    Signature* printSig = signature_create(0, 0, 0, "objects", 0);
+    Signature* printSig = signature_create(0, 0, 0, 0, 0, "objects", 0);
     registerBuiltinFunction(builtins, "print", builtins_print, printSig);
 
-    Signature* lenSig = signature_create(0, list_fromStrings(1, "object"), 0, 0, 0);
+    Signature* lenSig = signature_create(0, list_fromStrings(1, "object"), 0, 0, 0, 0, 0);
     registerBuiltinFunction(builtins, "len", builtins_len, lenSig);
 
+    // Signature* zipSig = signature_create()
     return builtins;
 }
 

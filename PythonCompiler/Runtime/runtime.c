@@ -265,14 +265,18 @@ PyObject* hasAttribute(PyObject* target, PyObject* attr) {
 PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs) {
     debugPrint("callFunction(func: %p, argc: %d, args: %p, kwargs: %p)\n", func, argc, args, kwargs);
 
-    Signature* signature = func->signature;
+    Signature* sig = func->signature;
 
-    const int standardCount = signature->standardParams->size;
-    const int posOnlyCount = signature->posOnlyParams->size;
-    const int totalParamCount = posOnlyCount + standardCount;
-    const bool hasVararg = signature->vararg != NULL;
-    const bool hasKwarg = signature->kwarg != NULL;
-    const int slotCount  = totalParamCount + (hasVararg ? 1 : 0) + (hasKwarg ? 1 : 0);
+    const int standardCount = sig->standardParams->size;
+    const int posOnlyCount = sig->posOnlyParams->size;
+    const int kwOnlyCount = sig->kwOnlyParams->size;
+    const int positionalCount = posOnlyCount + standardCount;
+    const int namedCount = positionalCount + kwOnlyCount;
+    const bool hasVararg = sig->vararg != NULL;
+    const bool hasKwarg = sig->kwarg != NULL;
+    const int varargSlot = namedCount;
+    const int kwargSlot  = namedCount + (hasVararg ? 1 : 0);
+    const int slotCount  = namedCount + (hasVararg ? 1 : 0) + (hasKwarg ? 1 : 0);
     const int offset = func->env != NULL ? 1 : 0;
 
     PyObject* bound[slotCount + offset];
@@ -280,70 +284,106 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
 
     for (int i = 0; i < slotCount; i++) bound[i + offset] = 0;
 
-    // Positional args
-    for (int i = 0; i < min(totalParamCount, argc); i++) bound[i + offset] = args[i];
-
-    if (hasVararg)
-    {
-        int extra = argc > totalParamCount ? argc - totalParamCount : 0;
-        PyObject* varargs[extra];
-        for (int i = 0; i < extra; i++) varargs[i] = args[totalParamCount + i];
-        bound[totalParamCount + offset] = (PyObject*) tuple_createFromArray(extra, varargs);
+    if (!hasVararg && argc > positionalCount) {
+        printf("TypeError: %s takes %d positional arguments but %d were given\n", func->name->data, positionalCount, argc);
+        panic();
     }
 
-    PyDict* kwargDict;
-    if (hasKwarg)
-    {
+    // Positional args
+    for (int i = 0; i < min(positionalCount, argc); i++) bound[i + offset] = args[i];
+
+    if (hasVararg) {
+        int extra = argc > positionalCount ? argc - positionalCount : 0;
+        PyObject* varargs[extra];
+        for (int i = 0; i < extra; i++) varargs[i] = args[positionalCount + i];
+        bound[varargSlot + offset] = (PyObject*) tuple_createFromArray(extra, varargs);
+    }
+
+    PyDict* kwargDict = NULL;
+    if (hasKwarg) {
         kwargDict = dict_create(0);
-        bound[totalParamCount + (hasVararg ? 1 : 0) + offset] = (PyObject*) kwargDict;
+        bound[kwargSlot + offset] = (PyObject*) kwargDict;
     }
 
     // Keyword args
-    for (int i = 0; i < kwargs->size; i++)
-    {
+    for (int i = 0; i < kwargs->size; i++) {
         PyObject* key = kwargs->keys[i];
-        if (list_contains(signature->posOnlyParams, key)) {
-            printf("TypeError: <FUNC NAME> got some positional-only arguments passed as keyword arguments: ");
+
+        if (list_contains(sig->posOnlyParams, key)) {
+            // TODO CHECK: positional-only name as keyword?
+            if (hasKwarg) {
+                dict_setItem(kwargDict, key, kwargs->values[i]);
+                continue;
+            }
+            printf("TypeError: %s got some positional-only arguments passed as keyword arguments: ", func->name->data);
             printPyObject(key, true);
             printf("\n");
             panic();
         }
-        int index = list_getIndex(signature->standardParams, key);
-        if (index == -1 && hasKwarg)
-        {
+
+        int stdIndex = list_getIndex(sig->standardParams, key);
+        if (stdIndex != -1) {
+            int slot = posOnlyCount + stdIndex + offset;
+            if (bound[slot] != 0) {
+                printf("TypeError: %s got multiple values for argument ", func->name->data);
+                str_print(sig->standardParams->head[stdIndex], true);
+                printf("\n");
+                panic();
+            }
+            bound[slot] = kwargs->values[i];
+            continue;
+        }
+
+        // keyword-only params
+        int kwIndex = list_getIndex(sig->kwOnlyParams, key);
+        if (kwIndex != -1) {
+            int slot = positionalCount + kwIndex + offset;
+            if (bound[slot] != 0) {
+                //(https://docs.python.org/3/reference/expressions.html#calls:~:text=If%20the%20slot%20is%20already%20filled%2C%20a%20TypeError%20exception%20is%20raised.)
+                printf("TypeError: %s got multiple values for keyword argument ", func->name->data);
+                str_print(sig->kwOnlyParams->head[kwIndex], true);
+                printf("\n");
+                panic();
+            }
+            bound[slot] = kwargs->values[i];
+            continue;
+        }
+
+        if (hasKwarg) {
             dict_setItem(kwargDict, key, kwargs->values[i]);
-        }
-        else if(index == -1 && !hasKwarg)
-        {
-            printf("TypeError: TBD\n");
-            panic();
-        }
-        else if (bound[posOnlyCount + index + offset] != 0)
-        {
-            //(https://docs.python.org/3/reference/expressions.html#calls:~:text=If%20the%20slot%20is%20already%20filled%2C%20a%20TypeError%20exception%20is%20raised.)
-            printf("TypeError: <TODO: name> got multiple values for argument ");
-            str_print((PyString*) signature->standardParams->head[index], true);
+        } else {
+            printf("TypeError: %s got an unexpected keyword argument ", func->name->data);
+            printPyObject(key, true);
             printf("\n");
             panic();
-        }
-        else
-        {
-            bound[posOnlyCount + index + offset] = kwargs->values[i];
         }
     }
 
     // Default args
-    for (int i = signature->defaultArgs->size - 1; i >= 0; i--)
-    {
-        int slot = offset + totalParamCount - signature->defaultArgs->size + i;
-        if (bound[slot] == 0)
-        {
-            bound[slot] = signature->defaultArgs->head[i];
+    for (int i = sig->defaultArgs->size - 1; i >= 0; i--) {
+        int slot = offset + positionalCount - sig->defaultArgs->size + i;
+        if (bound[slot] == 0) {
+            bound[slot] = sig->defaultArgs->head[i];
         }
     }
 
-    // TODO: Emit error:
-    // https://docs.python.org/3/reference/expressions.html#calls:~:text=If%20there%20are%20any%20unfilled%20slots%20for%20which%20no%20default%20value%20is%20specified%2C%20a%20TypeError%20exception%20is%20raised.
+    // KwOnly defaults
+    for (int i = 0; i < kwOnlyCount; i++) {
+        int slot = positionalCount + i + offset;
+        if (bound[slot] != 0) continue;
+
+        PyObject* name = sig->kwOnlyParams->head[i];
+        PyObject* value = sig->kwOnlyDefaults != NULL ? dict_getItem(sig->kwOnlyDefaults, name, false) : NULL;
+
+        if (value != NULL) {
+            bound[slot] = value;
+        } else {
+            printf("TypeError: %s missing required keyword-only argument: ", func->name->data);
+            printPyObject(name, true);
+            printf("\n");
+            panic();
+        }
+    }
 
     return call_native(func->ptr, slotCount + offset, bound);
 }
@@ -638,6 +678,7 @@ PyObject* py_pow(PyObject* base, PyObject* exp, PyObject* mod) {
     return powResult;
 }
 
+//TODO: These would have to be added as symbols to the builtins module (class objects)
 PyList* list(Iterable* iterable) {
     PyList* list = list_create(0);
     Iterator* iterator = iterator_create(iterable);

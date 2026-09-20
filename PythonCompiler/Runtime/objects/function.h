@@ -11,8 +11,8 @@ typedef struct Signature {
     PyList* defaultArgs;
     PyList* posOnlyParams;
     PyList* standardParams;
-    //TODO:
     PyList* kwOnlyParams;
+    PyDict* kwOnlyDefaults;
     char* vararg;
     char* kwarg;
 } Signature;
@@ -30,7 +30,7 @@ typedef struct Function {
 } Function;
 
 Function* function_create(PyString* name, void* ptr, Signature* signature, Cell** env);
-Signature* signature_create(PyList* defaultArgs, PyList* posOnlyParams, PyList* standardParams, char* vararg, char* kwarg);
+Signature* signature_create(PyList* defaultArgs, PyList* posOnlyParams, PyList* standardParams, PyList* kwOnlyParams, PyDict* kwOnlyDefaults, char* vararg, char* kwarg);
 PyObject* function_getAttribute(Function* func, PyString* attr);
 PyObject* function_getAttributeOrNull(Function* func, PyString* attr);
 void function_setAttribute(Function* func, PyObject* attr, PyObject* value);

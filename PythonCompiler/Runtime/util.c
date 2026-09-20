@@ -74,7 +74,7 @@ void** allocate_ptr_array(int count, ...) {
 }
 
 void registerMethod(Class* cls, char* name, void* func) {
-    Signature* sig = signature_create(0,0,0,0,0);
+    Signature* sig = signature_create(0,0,0,0,0,0,0);
     registerMethodWithParams(cls, name, func, sig);
 }
 

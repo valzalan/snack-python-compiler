@@ -1,13 +1,30 @@
 # import builtins
 
-def myfunc():
-    pass
+def f(*, a):        # a is keyword-only AND required
+    print(a)
+
+f(a=1)              # OK
+f()                 # TypeError: f() missing 1 required keyword-only argument: 'a'
+f(1)                # TypeError: f() takes 0 positional arguments but 1 was given
+
+# x = zip(range(3), ["a", "b", "c", "d", "e"], strict=True)
+# 
+# for i in x:
+#     print(i)
+
+# def myfunc():
+#     pass
 
 # <function myfunc at 0x1012571f0>
 # <built-in function len>
 
-print(myfunc)
-print(len)
+# print(dict)
+# del dict
+# dict = getattr(builtins, "dict")
+# print(dict)
+
+# print(myfunc)
+# print(len)
 
 # print(getattr(builtins, "len"))
 

@@ -54,7 +54,7 @@ Class* list_initClass() {
     //TODO: Actual bases of list?
     Class* cls = class_create("list", 0);
 
-    Signature* appendSig = signature_create(0, list_fromStrings(1, "value"), 0, 0, 0);
+    Signature* appendSig = signature_create(0, list_fromStrings(1, "value"), 0, 0, 0, 0, 0);
     registerMethodWithParams(cls, "append", list_append, appendSig);
 
     return cls;

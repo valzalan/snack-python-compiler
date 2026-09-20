@@ -263,10 +263,21 @@ public class IrBuilder
         var standardParams = LoadValues(func.StandardParamNames, true);
         var standard = LoadCall(RuntimeFunctions.CreateList, [], standardParams);
 
+        var kwOnlyParams = LoadValues(func.KeywordOnlyParamNames, true);
+        var kwOnly = LoadCall(RuntimeFunctions.CreateList, [], kwOnlyParams);
+
+        var kwOnlyDefaultRegs = new List<IRegister>();
+        foreach (var pair in func.KeywordOnlyDefaults)
+        {
+            kwOnlyDefaultRegs.Add(LoadValue(pair.Key, true));
+            kwOnlyDefaultRegs.Add(LoadNode(pair.Value, null, true));
+        }
+        var kwOnlyDefaults = LoadCall(RuntimeFunctions.CreateDict, [], kwOnlyDefaultRegs);
+        
         var vararg = LoadValue(func.VarArg?.Name, false);
         var kwarg = LoadValue(func.KwArg?.Name, false);
         
-        var signature = LoadCall(RuntimeFunctions.CreateSignature, [defaultsReg, posOnly, standard, vararg, kwarg]);
+        var signature = LoadCall(RuntimeFunctions.CreateSignature, [defaultsReg, posOnly, standard, kwOnly, kwOnlyDefaults, vararg, kwarg]);
         
         return LoadCall(RuntimeFunctions.CreateFunction, [name, funcReg, signature, env]);
     }
@@ -1162,7 +1173,6 @@ public class IrBuilder
         
         if (!Scope.TryGetSymbol(name, out var symbol))
         {
-            Console.WriteLine($"Symbol \"{name}\" not found, assuming builtins or dynamic global.");
             // NOTE: Global symbols are dynamic, name might not be bound, but still be valid.
             // This is also the branch that builtin symbols would hit.
             Emit(new LoadGlobal(result, name));
