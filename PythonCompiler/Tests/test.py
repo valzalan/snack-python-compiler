@@ -667,6 +667,28 @@ print("ord:")
 print(ord('a'))
 print(ord('€'))
 
+print("zip:")
+
+for pair in zip([1, 2, 3], [4, 5, 6]):
+    print(pair)
+
+for pair in zip([1, 2, 3, 4], [10, 20]):
+    print(pair)
+
+for triple in zip([1, 2, 3], (4, 5, 6), range(7, 10)):
+    print(triple)
+
+print(tuple(zip([], [])))
+print(tuple(zip([1, 2, 3], [])))
+print(tuple(zip([1, 2, 3], [4, 5, 6])))
+print(dict(zip(["a", "b", "c"], [1, 2, 3])))
+print(tuple(zip([1, 2, 3], [4, 5], strict=False)))
+print(tuple(zip([1, 2, 3], [4, 5, 6], strict=True)))
+
+z = zip([1, 2], [3, 4])
+print(tuple(z))
+print(tuple(z))
+
 # Functions
 print("----- Functions -----")
 
