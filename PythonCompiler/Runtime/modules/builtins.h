@@ -6,5 +6,6 @@
 Module* builtins_initModule();
 void builtins_print(PyTuple* objects);
 PyObject* builtins_len(PyObject* obj);
+PyObject* builtins_abs(PyObject* number);
 
 #endif //BUILTINS_H

@@ -47,7 +47,6 @@ PyObject* callPyObject(PyObject* callable, int argc, PyObject** argv, PyDict* kw
 void printPyObject(PyObject* obj, bool quoteStrings);
 
 PyList* list(Iterable* iterable);
-PyObject* py_abs(PyObject* obj);
 PyObject* all(Iterable* iterable);
 PyObject* any(Iterable* iterable);
 PyObject* py_bool(PyObject* obj);

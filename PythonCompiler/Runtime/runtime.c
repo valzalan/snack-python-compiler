@@ -494,20 +494,6 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
     }
 }
 
-PyObject* py_abs(PyObject* obj) {
-    switch (obj->type) {
-        case INT:
-            return pyObject_create_int(llabs(obj->intValue));
-        case FLOAT:
-            return pyObject_create_float(fabs(obj->floatValue));
-        case BOOL:
-            return pyObject_create_int(obj->boolValue);
-        default:
-            printf("RUNTIME ERROR: Value must be a number!\n");
-            panic();
-    }
-}
-
 PyObject* all(Iterable* iterable) {
     Iterator* iterator = iterator_create(iterable);
     PyObject* item = iterator_next(iterator);

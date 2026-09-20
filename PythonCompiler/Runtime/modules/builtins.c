@@ -1,6 +1,10 @@
 #include "builtins.h"
+
+#include <math.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
+
 #include "extern.h"
 #include "runtime.h"
 #include "util.h"
@@ -19,6 +23,9 @@ Module* builtins_initModule() {
 
     Signature* zipSig = signature_create(0, 0, 0, list_fromStrings(1, "strict"), dict_create(2, str_create("strict"), falseObject), "iterables", 0);
     registerBuiltinFunction(builtins, "zip", zip_create, zipSig);
+
+    Signature* absSig = signature_create(0, list_fromStrings(1, "number"), 0, 0, 0, 0, 0);
+    registerBuiltinFunction(builtins, "abs", builtins_abs, absSig);
 
     return builtins;
 }
@@ -49,5 +56,19 @@ PyObject* builtins_len(PyObject* obj) {
     default:
         printf("RUNTIME ERROR: len is not defined for type %d\n", obj->type);
         panic();
+    }
+}
+
+PyObject* builtins_abs(PyObject* number) {
+    switch (number->type) {
+        case INT:
+            return pyObject_create_int(llabs(number->intValue));
+        case FLOAT:
+            return pyObject_create_float(fabs(number->floatValue));
+        case BOOL:
+            return pyObject_create_int(number->boolValue);
+        default:
+            printf("RUNTIME ERROR: Value must be a number!\n");
+            panic();
     }
 }
