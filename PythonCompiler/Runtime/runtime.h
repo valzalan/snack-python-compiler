@@ -47,8 +47,6 @@ PyObject* callPyObject(PyObject* callable, int argc, PyObject** argv, PyDict* kw
 void printPyObject(PyObject* obj, bool quoteStrings);
 
 PyList* list(Iterable* iterable);
-//TODO: This should return an iterator of a list?
-PyList* zip(int argc, ...);
 PyObject* py_abs(PyObject* obj);
 PyObject* all(Iterable* iterable);
 PyObject* any(Iterable* iterable);

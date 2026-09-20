@@ -248,6 +248,10 @@ double pyObject_cast_float(PyObject* obj) {
     }
 }
 
+PyObject* pyObject_convertToBoolObj(PyObject* obj) {
+    return pyObject_convertToBool(obj) ? trueObject : falseObject;
+}
+
 uint64_t pyObject_convertToBool(PyObject* obj) {
     if (obj == NULL) return false;
 

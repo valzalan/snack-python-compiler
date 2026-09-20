@@ -6,6 +6,7 @@
 #include "util.h"
 #include "objects/set.h"
 #include "objects/tuple.h"
+#include "objects/zip.h"
 
 Module* builtins_initModule() {
     Module* builtins = module_create(str_create("builtins"), NULL);
@@ -16,7 +17,9 @@ Module* builtins_initModule() {
     Signature* lenSig = signature_create(0, list_fromStrings(1, "object"), 0, 0, 0, 0, 0);
     registerBuiltinFunction(builtins, "len", builtins_len, lenSig);
 
-    // Signature* zipSig = signature_create()
+    Signature* zipSig = signature_create(0, 0, 0, list_fromStrings(1, "strict"), dict_create(2, str_create("strict"), falseObject), "iterables", 0);
+    registerBuiltinFunction(builtins, "zip", zip_create, zipSig);
+
     return builtins;
 }
 

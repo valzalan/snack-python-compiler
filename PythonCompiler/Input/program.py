@@ -1,16 +1,10 @@
 # import builtins
 
-def f(*, a):        # a is keyword-only AND required
-    print(a)
 
-f(a=1)              # OK
-f()                 # TypeError: f() missing 1 required keyword-only argument: 'a'
-f(1)                # TypeError: f() takes 0 positional arguments but 1 was given
+x = zip([1,2], [1,2,3], strict=0)
 
-# x = zip(range(3), ["a", "b", "c", "d", "e"], strict=True)
-# 
-# for i in x:
-#     print(i)
+for i in x:
+    print(i)
 
 # def myfunc():
 #     pass

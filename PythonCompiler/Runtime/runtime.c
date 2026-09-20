@@ -12,6 +12,7 @@
 #include "objects/method.h"
 #include "objects/range.h"
 #include "objects/super.h"
+#include "objects/zip.h"
 
 //TODO: There are a lot more things in globals eg.: {'__name__': '__main__', '__doc__': None, '__package__': None, '__loader__': <_frozen_importlib_external.SourceFileLoader object at 0x10bfec4d0>, '__spec__': None, '__builtins__': <module 'builtins' (built-in)>, '__file__': '/Users/macintosh/Projects/python-compiler/PythonCompiler/Input/test-script.py', '__cached__': None}
 PyDict* mainGlobals;
@@ -484,40 +485,13 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
         case ITERATOR:
             iterator_print((Iterator*) obj);
             break;
+        case ZIP:
+            zip_print((Zip*) obj);
+            break;
         default:
             printf("RUNTIME ERROR: Printing not implemented for type: %d\n", obj->type);
             panic();
     }
-}
-
-PyList* zip(int argc, ...) {
-    Iterator* iterators[argc];
-    va_list args;
-    va_start(args, argc);
-    for (int i = 0; i < argc; i++) {
-        iterators[i] = iterator_create(va_arg(args, Iterable*));
-    }
-    va_end(args);
-
-    PyList* result = list_create(0);
-    bool hasNull = false;
-    while(!hasNull) {
-        PyTuple* tuple = tuple_create(0);
-        for(int i = 0; i < argc; i++) {
-            PyObject* item = iterator_next(iterators[i]);
-            if (item == NULL) {
-                hasNull = true;
-                break;
-            }
-            tuple_append(tuple, item);
-        }
-        if (!hasNull) {
-            list_append(result, (PyObject*) tuple);
-        }
-    }
-
-    return result;
-    // return iterator_create((Iterable*) result);
 }
 
 PyObject* py_abs(PyObject* obj) {

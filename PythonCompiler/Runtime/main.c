@@ -2,6 +2,8 @@
 #include "runtime.h"
 #include <stdlib.h>
 #include "util.h"
+#include "objects/iterator.h"
+#include "objects/zip.h"
 
 PyList* createIntList(int size, ...) {
     PyList* list = malloc(sizeof(PyList));
@@ -32,9 +34,21 @@ int main(void)
 {
     startRuntime();
 
-    // printíf("%d", utf8_count("café", strlen("café")));
+    PyList* l1 = createIntList(2, 1, 2);
+    PyList* l2 = createIntList(2, 3, 4);
 
-    PyObject* obj = getGlobal("print");
+    PyTuple* iters = tuple_create(2, l1, l2);
+
+    Zip* zip = zip_create(iters, falseObject);
+
+    Iterator* iter = iterator_create(zip);
+
+    PyObject* next = iterator_next(iter);
+    while (next != NULL) {
+        printPyObject(next, false);
+        next = iterator_next(iter);
+    }
+
 
     // PyString* str = str_create("hello");
     // PyTuple* tuple = tuple_create(2, str_create("asd"), str_create("he"));

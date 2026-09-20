@@ -24,6 +24,7 @@ enum PyType {
     INSTANCE,
     SUPER,
     ITERATOR,
+    ZIP,
 
     METHOD,
     FUNCTION
