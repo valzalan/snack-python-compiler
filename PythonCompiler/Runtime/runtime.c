@@ -339,7 +339,7 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
         // keyword-only params
         int kwIndex = list_getIndex(sig->kwOnlyParams, key);
         if (kwIndex != -1) {
-            int slot = positionalCount + kwIndex + offset;
+            int slot = kwOnlyBase + kwIndex + offset;
             if (bound[slot] != 0) {
                 //(https://docs.python.org/3/reference/expressions.html#calls:~:text=If%20the%20slot%20is%20already%20filled%2C%20a%20TypeError%20exception%20is%20raised.)
                 printf("TypeError: %s got multiple values for keyword argument ", func->name->data);
@@ -369,9 +369,15 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
         }
     }
 
+    for (int i = 0; i < positionalCount; i++) {
+        if (bound[i + offset] != 0) continue;
+        printf("TypeError: %s() missing required positional argument\n", func->name->data);
+        panic();
+    }
+
     // KwOnly defaults
     for (int i = 0; i < kwOnlyCount; i++) {
-        int slot = positionalCount + i + offset;
+        int slot = kwOnlyBase + i + offset;
         if (bound[slot] != 0) continue;
 
         PyObject* name = sig->kwOnlyParams->head[i];
