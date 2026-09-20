@@ -79,7 +79,7 @@ void registerMethod(Class* cls, char* name, void* func) {
 }
 
 void registerMethodWithParams(Class* cls, char* name, void* func, Signature* sig) {
-    list_prepend(sig->posOnlyParams, (PyObject*) str_create("self"));
+    sig->posOnlyCount++;
     PyObject* method = (PyObject*) function_create(name, func, sig, NULL);
     class_setAttribute(cls, (PyObject*) str_create(name), method);
 }

@@ -9,7 +9,7 @@
 typedef struct Signature {
     //TODO: Rename to defaultParams? No, these are actually args. They are values that are precomputed.
     PyList* defaultArgs;
-    PyList* posOnlyParams;
+    int posOnlyCount;
     PyList* standardParams;
     PyList* kwOnlyParams;
     PyDict* kwOnlyDefaults;
@@ -29,8 +29,12 @@ typedef struct Function {
     PyDict* globals;
 } Function;
 
+Signature* signature_posOnly1;
+Signature* signature_posOnly2;
+Signature* signature_posOnly3;
+
 Function* function_create(PyString* name, void* ptr, Signature* signature, Cell** env);
-Signature* signature_create(PyList* defaultArgs, PyList* posOnlyParams, PyList* standardParams, PyList* kwOnlyParams, PyDict* kwOnlyDefaults, char* vararg, char* kwarg);
+Signature* signature_create(PyList* defaultArgs, int posOnlyCount, PyList* standardParams, PyList* kwOnlyParams, PyDict* kwOnlyDefaults, char* vararg, char* kwarg);
 PyObject* function_getAttribute(Function* func, PyString* attr);
 PyObject* function_getAttributeOrNull(Function* func, PyString* attr);
 void function_setAttribute(Function* func, PyObject* attr, PyObject* value);

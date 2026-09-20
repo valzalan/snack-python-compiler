@@ -51,7 +51,7 @@ PyObject* range_next(Iterator* iterator) {
 }
 
 Range* range_slice(Range* range, PySlice* slice) {
-    debugPrint("range_slice(range: %p, slice: %p)\n", list, slice);
+    debugPrint("range_slice(range: %p, slice: %p)\n", range, slice);
 
     int size = slice_size_i(range->start, range->stop, range->step);
 

@@ -1,10 +1,13 @@
 # import builtins
 
-
-x = zip([1,2], [1,2,3], strict=0)
-
+x = range(1, 4, 2, 3)
 for i in x:
     print(i)
+
+# x = zip([1,2], [1,2,3], strict=0)
+# 
+# for i in x:
+#     print(i)
 
 # def myfunc():
 #     pass

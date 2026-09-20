@@ -8,6 +8,7 @@
 #include "extern.h"
 #include "runtime.h"
 #include "util.h"
+#include "objects/range.h"
 #include "objects/set.h"
 #include "objects/tuple.h"
 #include "objects/zip.h"
@@ -15,81 +16,49 @@
 Module* builtins_initModule() {
     Module* builtins = module_create(str_create("builtins"), NULL);
 
-    Signature* objSig = signature_create(0, list_fromStrings(1, "object"), 0, 0, 0, 0, 0);
-
-    Signature* absSig = signature_create(0, list_fromStrings(1, "number"), 0, 0, 0, 0, 0);
-    registerBuiltinFuncWithParams(builtins, "abs", builtins_abs, absSig);
+    registerBuiltinFuncWithParams(builtins, "abs", builtins_abs, signature_posOnly1);
 
     Signature* zipSig = signature_create(0, 0, 0, list_fromStrings(1, "strict"), dict_create(2, str_create("strict"), falseObject), "iterables", 0);
     registerBuiltinFuncWithParams(builtins, "zip", zip_create, zipSig);
 
-    Signature* iterableSig = signature_create(0, list_fromStrings(1, "iterable"), 0, 0, 0, 0, 0);
-    registerBuiltinFuncWithParams(builtins, "all", builtins_all, iterableSig);
-    registerBuiltinFuncWithParams(builtins, "any", builtins_any, iterableSig);
+    registerBuiltinFuncWithParams(builtins, "all", builtins_all, signature_posOnly1);
+    registerBuiltinFuncWithParams(builtins, "any", builtins_any, signature_posOnly1);
 
-    Signature* boolSig = signature_create(list_create(1, falseObject), list_fromStrings(1, "object"), 0, 0, 0, 0, 0);
+    Signature* boolSig = signature_create(list_create(1, falseObject), 1, 0, 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "bool", pyObject_convertToBoolObj, boolSig);
 
-    //TODO:
-    // class dict(**kwargs)
-    // class dict(mapping, /, **kwargs)
-    // class dict(iterable, /, **kwargs)
-    Signature* dictSig = signature_create(0, 0, 0, 0, 0, 0, "kwargs");
+    Signature* dictSig = signature_create(0, 1, 0, 0, 0, 0, "kwargs");
     registerBuiltinFuncWithParams(builtins, "dict", builtins_dict, dictSig);
 
-    //TODO:
-    // getattr(object, name, /)
-    // getattr(object, name, default, /)
-
-    Signature* getattrSig = signature_create(0, list_fromStrings(3, "object", "name", "default"), 0, 0, 0, 0, 0);
-    registerBuiltinFuncWithParams(builtins, "getattr", getAttribute, getattrSig);
-
+    registerBuiltinFuncWithParams(builtins, "getattr", getAttribute, signature_posOnly3);
     registerBuiltinFunc(builtins, "globals", getGlobals());
-
-    Signature* hasattrSig = signature_create(0, list_fromStrings(2, "object", "name"), 0, 0, 0, 0, 0);
-    registerBuiltinFuncWithParams(builtins, "hasattr", hasAttribute, hasattrSig);
-
-    registerBuiltinFuncWithParams(builtins, "hash", builtins_hash, objSig);
-    registerBuiltinFuncWithParams(builtins, "id", builtins_id, objSig);
-
-    //TODO:
-    // input()
-    // input(prompt, /)
-    Signature* inputSig = signature_create(0, list_fromStrings(1, "prompt"), 0, 0, 0, 0, 0);
-    registerBuiltinFuncWithParams(builtins, "input", builtins_input, inputSig);
+    registerBuiltinFuncWithParams(builtins, "hasattr", hasAttribute, signature_posOnly2);
+    registerBuiltinFuncWithParams(builtins, "hash", builtins_hash, signature_posOnly1);
+    registerBuiltinFuncWithParams(builtins, "id", builtins_id, signature_posOnly1);
+    registerBuiltinFuncWithParams(builtins, "input", builtins_input, signature_posOnly1);
 
     //TODO:
     // class int(number=0, /)
     // class int(string, /, base=10)
-    Signature* intSig = signature_create(list_create(1, pyObject_create_int(0)), list_fromStrings(1, "number"), 0, 0, 0, 0, 0);
+    Signature* intSig = signature_create(list_create(1, pyObject_create_int(0)), 1, 0, 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "int", builtins_int, intSig);
 
-    //TODO:
-    // iter(iterable, /)
-    // iter(callable, sentinel, /)
-    registerBuiltinFuncWithParams(builtins, "iter", builtins_iter, iterableSig);
-
-    registerBuiltinFuncWithParams(builtins, "len", builtins_len, objSig);
-
-    registerBuiltinFuncWithParams(builtins, "list", builtins_list, iterableSig);
+    registerBuiltinFuncWithParams(builtins, "iter", builtins_iter, signature_posOnly2);
+    registerBuiltinFuncWithParams(builtins, "len", builtins_len, signature_posOnly1);
+    registerBuiltinFuncWithParams(builtins, "list", builtins_list, signature_posOnly1);
+    registerBuiltinFuncWithParams(builtins, "next", builtins_next, signature_posOnly2);
+    registerBuiltinFuncWithParams(builtins, "ord", builtins_ord, signature_posOnly1);
 
     //TODO:
-    // next(iterator, /)
-    // next(iterator, default, /)
-    Signature* nextSig = signature_create(0, list_fromStrings(2, "iterator", "default"), 0, 0, 0, 0, 0);
-    registerBuiltinFuncWithParams(builtins, "next", builtins_next, nextSig);
-
-    Signature* ordSig = signature_create(0, list_fromStrings(1, "character"), 0, 0, 0, 0, 0);
-    registerBuiltinFuncWithParams(builtins, "ord", builtins_ord, ordSig);
-
+    // print(*objects, sep=' ', end='\n', file=None, flush=False)
     Signature* printSig = signature_create(0, 0, 0, 0, 0, "objects", 0);
     registerBuiltinFuncWithParams(builtins, "print", builtins_print, printSig);
 
     //TODO:
     // class range(stop, /)
     // class range(start, stop, step=1, /)
-    // Signature* rangeSig = signature_create(0)
-
+    Signature* rangeSig = signature_create(0, 0, 0, 0, 0, "args", 0);
+    registerBuiltinFuncWithParams(builtins, "range", builtins_range, rangeSig);
 
     return builtins;
 }
@@ -132,8 +101,14 @@ PyObject* builtins_any(Iterable* iterable) {
     return falseObject;
 }
 
-PyDict* builtins_dict(PyDict* kwargs) {
-    return kwargs;
+//TODO:
+// class dict(**kwargs)
+// class dict(mapping, /, **kwargs)
+// class dict(iterable, /, **kwargs)
+PyDict* builtins_dict(PyObject* param1, PyDict* kwargs) {
+    if (param1 == NULL) return kwargs;
+    printf("RUNTIME ERROR: mapping / iterable param version is not implemented yet.\n");
+    panic();
 }
 
 PyObject* builtins_hash(PyObject* obj) {
@@ -144,6 +119,9 @@ PyObject* builtins_id(PyObject* obj) {
     return pyObject_create_int((uintptr_t) obj);
 }
 
+//TODO:
+// input()
+// input(prompt, /)
 PyString* builtins_input(PyObject* prompt) {
     if (prompt != NULL) {
         printPyObject(prompt, false);
@@ -179,7 +157,10 @@ PyObject* builtins_int(PyObject* obj) {
     }
 }
 
-Iterator* builtins_iter(PyObject* obj) {
+//TODO:
+// iter(iterable, /)
+// iter(callable, sentinel, /)
+Iterator* builtins_iter(PyObject* obj, PyObject* sentinel) {
     //TODO: Better solution? Descriptor things maybe? something else?
     if (obj->type != LIST && obj->type != SET && obj->type != DICT
         && obj->type != STRING && obj->type != TUPLE) {
@@ -220,6 +201,9 @@ PyList* builtins_list(Iterable* iterable) {
     return list;
 }
 
+//TODO:
+// next(iterator, /)
+// next(iterator, default, /)
 PyObject* builtins_next(Iterator* iter, PyObject* defaultValue) {
     PyObject* item = iterator_next(iter);
     if (item == NULL && defaultValue != NULL) return defaultValue;
@@ -257,4 +241,19 @@ void builtins_print(PyTuple* objects) {
         printPyObject(objects->head[i], false);
     }
     printf("\n");
+}
+
+Range* builtins_range(PyTuple* args) {
+    switch (args->size) {
+        case 1: return range_create(1, args->head[0]);
+        case 2: return range_create(2, args->head[0], args->head[1]);
+        case 3: return range_create(3, args->head[0], args->head[1], args->head[2]);
+        default:
+            if (args->size == 0) {
+                printf("TypeError: range expected at least 1 argument, got 0\n");
+            } else {
+                printf("TypeError: range expected at most 3 arguments, got %d\n", args->size);
+            }
+            panic();
+        }
 }

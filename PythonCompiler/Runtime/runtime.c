@@ -47,6 +47,10 @@ void startRuntime() {
     falseObject = pyObject_create_bool(false);
     debugPrint("falseObject: %p\n", falseObject);
 
+    signature_posOnly1 = signature_create(0, 1, 0, 0, 0, 0, 0);
+    signature_posOnly2 = signature_create(0, 2, 0, 0, 0, 0, 0);
+    signature_posOnly3 = signature_create(0, 3, 0, 0, 0, 0, 0);
+
     mainGlobals = dict_create(0);
     dict_setItem(mainGlobals, str_create("__name__"), str_create("__main__"));
     currentGlobals = mainGlobals;
@@ -173,6 +177,9 @@ void setAttribute(PyObject* target, PyObject* attr, PyObject* value) {
     }
 }
 
+//TODO:
+// getattr(object, name, /)
+// getattr(object, name, default, /)
 PyObject* getAttribute(PyObject* target, PyObject* attr, PyObject* defaultValue) {
     debugPrint("getAttribute(target: %p, attribute: %p)\n", target, attr);
     if (attr->type != STRING) {
@@ -262,14 +269,12 @@ PyObject* hasAttribute(PyObject* target, PyObject* attr) {
     return value == NULL ? falseObject : trueObject;
 }
 
-
 PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs) {
     debugPrint("callFunction(func: %p, argc: %d, args: %p, kwargs: %p)\n", func, argc, args, kwargs);
-
     Signature* sig = func->signature;
 
     const int standardCount = sig->standardParams->size;
-    const int posOnlyCount = sig->posOnlyParams->size;
+    const int posOnlyCount = sig->posOnlyCount;
     const int kwOnlyCount = sig->kwOnlyParams->size;
     const int positionalCount = posOnlyCount + standardCount;
     const bool hasVararg = sig->vararg != NULL;
@@ -311,18 +316,6 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
     // Keyword args
     for (int i = 0; i < kwargs->size; i++) {
         PyObject* key = kwargs->keys[i];
-
-        if (list_contains(sig->posOnlyParams, key)) {
-            // TODO CHECK: positional-only name as keyword?
-            if (hasKwarg) {
-                dict_setItem(kwargDict, key, kwargs->values[i]);
-                continue;
-            }
-            printf("TypeError: %s got some positional-only arguments passed as keyword arguments: ", func->name->data);
-            printPyObject(key, true);
-            printf("\n");
-            panic();
-        }
 
         int stdIndex = list_getIndex(sig->standardParams, key);
         if (stdIndex != -1) {

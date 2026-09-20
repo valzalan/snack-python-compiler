@@ -17,11 +17,11 @@ Function* function_create(PyString* name, void* ptr, Signature* signature, Cell*
     return func;
 }
 
-Signature* signature_create(PyList* defaultArgs, PyList* posOnlyParams, PyList* standardParams, PyList* kwOnlyParams, PyDict* kwOnlyDefaults, char* vararg, char* kwarg) {
+Signature* signature_create(PyList* defaultArgs, int posOnlyCount, PyList* standardParams, PyList* kwOnlyParams, PyDict* kwOnlyDefaults, char* vararg, char* kwarg) {
     Signature* signature = malloc(sizeof(Signature));
 
     signature->defaultArgs = defaultArgs == 0 ? list_create(0) : defaultArgs;
-    signature->posOnlyParams = posOnlyParams == 0 ? list_create(0) : posOnlyParams;
+    signature->posOnlyCount = posOnlyCount;
     signature->standardParams = standardParams == 0 ? list_create(0) : standardParams;
     signature->kwOnlyParams = kwOnlyParams == 0 ? list_create(0) : kwOnlyParams;
     signature->kwOnlyDefaults = kwOnlyDefaults;

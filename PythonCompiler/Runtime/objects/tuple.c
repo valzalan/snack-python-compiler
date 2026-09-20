@@ -43,7 +43,7 @@ void tuple_append(PyTuple* tuple, PyObject* item) {
 }
 
 PyObject* tuple_getItem(PyTuple* tuple, PyObject* indexObj) {
-    debugPrint("list_getItem(list: %p, indexObj: %p)\n", list, indexObj);
+    debugPrint("tuple_getItem(tuple: %p, indexObj: %p)\n", tuple, indexObj);
     int index = convertToIndex(indexObj, tuple->size, false);
     return tuple->head[index];
 }
@@ -57,7 +57,7 @@ PyObject* tuple_next(Iterator* iterator) {
 }
 
 PyTuple* tuple_slice(PyTuple* tuple, PySlice* slice) {
-    debugPrint("tuple_slice(tuple: %p, slice: %p)\n", list, slice);
+    debugPrint("tuple_slice(tuple: %p, slice: %p)\n", tuple, slice);
 
     Slice normal;
     slice_normalize(&normal, tuple->size, slice);

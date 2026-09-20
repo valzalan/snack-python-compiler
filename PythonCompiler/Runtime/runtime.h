@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include "objects/dict.h"
+#include "objects/function.h"
 #include "objects/instance.h"
 #include "objects/module.h"
 #include "objects/object.h"
@@ -43,6 +44,7 @@ PyObject* getAttribute(PyObject* target, PyObject* attr, PyObject* defaultValue)
 PyObject* hasAttribute(PyObject* target, PyObject* attr);
 PyObject* getSlice(PyObject* container, PySlice* slice);
 PyObject* callPyObject(PyObject* callable, int argc, PyObject** argv, PyDict* kwargs);
+PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs);
 
 void printPyObject(PyObject* obj, bool quoteStrings);
 

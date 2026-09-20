@@ -2,6 +2,7 @@
 #include "runtime.h"
 #include <stdlib.h>
 #include "util.h"
+#include "modules/builtins.h"
 #include "objects/iterator.h"
 #include "objects/zip.h"
 
@@ -34,20 +35,12 @@ int main(void)
 {
     startRuntime();
 
-    PyList* l1 = createIntList(2, 1, 2);
-    PyList* l2 = createIntList(2, 3, 4);
+    PyString* funcName = str_create("range");
+    Signature* rangeSig = signature_create(list_create(3, 0, 0, pyObject_create_int(1)), 3, 0, 0, 0, 0, 0);
+    Function* func = function_create(funcName, builtins_range, rangeSig, NULL);
+    func->isBuiltin = true;
 
-    PyTuple* iters = tuple_create(2, l1, l2);
-
-    Zip* zip = zip_create(iters, falseObject);
-
-    Iterator* iter = iterator_create(zip);
-
-    PyObject* next = iterator_next(iter);
-    while (next != NULL) {
-        printPyObject(next, false);
-        next = iterator_next(iter);
-    }
+    Range* range = callFunction(func, 1, allocate_ptr_array(1, pyObject_create_int(1)), dict_create(0));
 
 
     // PyString* str = str_create("hello");
