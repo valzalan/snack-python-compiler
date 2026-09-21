@@ -35,12 +35,18 @@ int main(void)
 {
     startRuntime();
 
-    PyString* funcName = str_create("range");
-    Signature* rangeSig = signature_create(list_create(3, 0, 0, pyObject_create_int(1)), 3, 0, 0, 0, 0, 0);
-    Function* func = function_create(funcName, builtins_range, rangeSig, NULL);
-    func->isBuiltin = true;
+    // PyString* funcName = str_create("range");
+    // Signature* rangeSig = signature_create(list_create(3, 0, 0, pyObject_create_int(1)), 3, 0, 0, 0, 0, 0);
+    // Function* func = function_create(funcName, builtins_range, rangeSig, NULL);
+    // func->isBuiltin = true;
+    //
+    // Range* range = callFunction(func, 1, allocate_ptr_array(1, pyObject_create_int(1)), dict_create(0));
 
-    Range* range = callFunction(func, 1, allocate_ptr_array(1, pyObject_create_int(1)), dict_create(0));
+
+    PyString* hi = str_create("hi");
+    PyString* hello = str_create("hello");
+
+    PyObject* res = str_startsWith(hi, hello, noneObject, noneObject);
 
 
     // PyString* str = str_create("hello");

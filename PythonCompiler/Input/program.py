@@ -1,6 +1,7 @@
 # import builtins
 
-len("asd")
+print(dict())
+
 
 # x = zip([1,2], [1,2,3], strict=0)
 # 

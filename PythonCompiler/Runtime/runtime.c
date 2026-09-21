@@ -66,6 +66,8 @@ void startRuntime() {
     listClass = list_initClass();
     setClass = set_initClass();
     strClass = str_initClass();
+
+    debugPrint("runtime init finished\n");
 }
 
 void stopRuntime() {
@@ -367,10 +369,12 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
         }
     }
 
-    for (int i = 0; i < positionalCount; i++) {
-        if (bound[i + offset] != 0) continue;
-        printf("TypeError: %s() missing required positional argument\n", func->name->data);
-        panic();
+    if (!func->isBuiltin) {
+        for (int i = 0; i < positionalCount; i++) {
+            if (bound[i + offset] != 0) continue;
+            printf("TypeError: %s() missing required positional argument\n", func->name->data);
+            panic();
+        }
     }
 
     // KwOnly defaults

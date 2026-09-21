@@ -14,7 +14,7 @@ PyObject* builtins_hash(PyObject* obj);
 PyObject* builtins_id(PyObject* obj);
 PyString* builtins_input(PyObject* prompt);
 PyObject* builtins_int(PyObject* obj);
-Iterator* builtins_iter(PyTuple* args);
+Iterator* builtins_iter(PyObject* obj, PyObject* sentinel);
 PyObject* builtins_len(PyObject* obj);
 PyList* builtins_list(Iterable* iterable);
 PyObject* builtins_next(Iterator* iter, PyObject* defaultValue);

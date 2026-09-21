@@ -257,8 +257,7 @@ public class IrBuilder
         var defaults = LoadNodes(func.Defaults, true);
         var defaultsReg = LoadCall(RuntimeFunctions.CreateList, [], defaults);
 
-        var posOnlyParams = LoadValues(func.PosOnlyParamNames, true);
-        var posOnly = LoadCall(RuntimeFunctions.CreateList, [], posOnlyParams);
+        var posOnlyCount = LoadValue(func.PosOnlyParamNames.Count, false);
         
         var standardParams = LoadValues(func.StandardParamNames, true);
         var standard = LoadCall(RuntimeFunctions.CreateList, [], standardParams);
@@ -277,7 +276,7 @@ public class IrBuilder
         var vararg = LoadValue(func.VarArg?.Name, false);
         var kwarg = LoadValue(func.KwArg?.Name, false);
         
-        var signature = LoadCall(RuntimeFunctions.CreateSignature, [defaultsReg, posOnly, standard, kwOnly, kwOnlyDefaults, vararg, kwarg]);
+        var signature = LoadCall(RuntimeFunctions.CreateSignature, [defaultsReg, posOnlyCount, standard, kwOnly, kwOnlyDefaults, vararg, kwarg]);
         
         return LoadCall(RuntimeFunctions.CreateFunction, [name, funcReg, signature, env]);
     }

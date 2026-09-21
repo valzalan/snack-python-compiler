@@ -16,6 +16,8 @@
 Module* builtins_initModule() {
     Module* builtins = module_create(str_create("builtins"), NULL);
 
+    Signature* argsSig = signature_create(0, 0, 0, 0, 0, "args", 0);
+
     registerBuiltinFuncWithParams(builtins, "abs", builtins_abs, sig_func_posOnly1);
 
     Signature* zipSig = signature_create(0, 0, 0, list_fromStrings(1, "strict"), dict_create(2, str_create("strict"), falseObject), "iterables", 0);
@@ -43,8 +45,7 @@ Module* builtins_initModule() {
     Signature* intSig = signature_create(list_create(1, pyObject_create_int(0)), 1, 0, 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "int", builtins_int, intSig);
 
-    Signature* argsSig = signature_create(0, 0, 0, 0, 0, "args", 0);
-    registerBuiltinFuncWithParams(builtins, "iter", builtins_iter, argsSig);
+    registerBuiltinFuncWithParams(builtins, "iter", builtins_iter, sig_func_posOnly2);
     registerBuiltinFuncWithParams(builtins, "len", builtins_len, sig_func_posOnly1);
     registerBuiltinFuncWithParams(builtins, "list", builtins_list, sig_func_posOnly1);
     registerBuiltinFuncWithParams(builtins, "next", builtins_next, sig_func_posOnly2);
@@ -176,48 +177,48 @@ PyString* builtins_input(PyObject* prompt) {
 PyObject* builtins_int(PyObject* obj) {
     if (obj == NULL) return pyObject_create_int(0);
     switch (obj->type) {
-    case INT: return obj;
-    case FLOAT: return pyObject_create_int(obj->floatValue);
-    case BOOL: return pyObject_create_int(obj->boolValue);
-    default:
-        printf("RUNTIME ERROR: Not yet supported.\n");
-        panic();
+        case INT: return obj;
+        case FLOAT: return pyObject_create_int(obj->floatValue);
+        case BOOL: return pyObject_create_int(obj->boolValue);
+        default:
+            printf("RUNTIME ERROR: Not yet supported.\n");
+            panic();
     }
 }
 
 //TODO:
 // iter(iterable, /)
 // iter(callable, sentinel, /)
-Iterator* builtins_iter(PyTuple* args) {
-    switch (args->size) {
-    case 1: return iterator_create(args->head[0]);
-    default:
-        if (args->size == 0) {
-            printf("TypeError: iter expected at least 1 argument, got 0\n");
-        } else if(args->size == 2) {
-            printf("RUNTIME ERROR: sentinel argument not yet supported.\n");
-        } else {
-            printf("TypeError: range expected at most 3 arguments, got %d\n", args->size);
-        }
+Iterator* builtins_iter(PyObject* obj, PyObject* sentinel) {
+    if (obj == NULL) {
+        printf("TypeError: iter expected at least 1 argument, got 0\n");
         panic();
     }
+    if (sentinel != NULL) {
+        printf("RUNTIME ERROR: sentinel argument not yet supported.\n");
+        panic();
+    }
+
+    //TODO: Type check for iterable or callable;
+
+    return iterator_create(obj);
 }
 
 PyObject* builtins_len(PyObject* obj) {
     switch (obj->type) {
-    case LIST:
-        return pyObject_create_int(((PyList*)obj)->size);
-    case TUPLE:
-        return pyObject_create_int(((PyTuple*)obj)->size);
-    case DICT:
-        return pyObject_create_int(((PyDict*)obj)->size);
-    case SET:
-        return pyObject_create_int(((PySet*)obj)->count);
-    case STRING:
-        return pyObject_create_int(((PyString*)obj)->codePointLength);
-    default:
-        printf("RUNTIME ERROR: len is not defined for type %d\n", obj->type);
-        panic();
+        case LIST:
+            return pyObject_create_int(((PyList*)obj)->size);
+        case TUPLE:
+            return pyObject_create_int(((PyTuple*)obj)->size);
+        case DICT:
+            return pyObject_create_int(((PyDict*)obj)->size);
+        case SET:
+            return pyObject_create_int(((PySet*)obj)->count);
+        case STRING:
+            return pyObject_create_int(((PyString*)obj)->codePointLength);
+        default:
+            printf("RUNTIME ERROR: len is not defined for type %d\n", obj->type);
+            panic();
     }
 }
 
@@ -291,6 +292,8 @@ void builtins_print(PyTuple* objects) {
     printf("\n");
 }
 
+// class range(stop, /)
+// class range(start, stop, step=1, /)
 Range* builtins_range(PyTuple* args) {
     switch (args->size) {
         case 1: return range_create(1, args->head[0]);
