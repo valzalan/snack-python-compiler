@@ -67,7 +67,7 @@ Module* builtins_initModule() {
     Signature* setSig = signature_create(list_create(1, set_create(0)), 1, 0, 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "set", builtins_set, setSig);
 
-    //TODO: slice()
+    registerBuiltinFuncWithParams(builtins, "slice", builtins_slice, argsSig);
 
     Signature* sumSig = signature_create(list_create(1, pyObject_create_int(0)), 1, list_fromStrings(1, "start"), 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "sum", builtins_sum, sumSig);
@@ -318,6 +318,21 @@ PySet* builtins_set(Iterable* iterable) {
         item = iterator_next(iterator);
     }
     return set;
+}
+
+Slice* builtins_slice(PyTuple* args) {
+    switch (args->size) {
+        case 1: return slice_create(1, args->head[0]);
+        case 2: return slice_create(2, args->head[0], args->head[1]);
+        case 3: return slice_create(3, args->head[0], args->head[1], args->head[2]);
+        default:
+            if (args->size == 0) {
+                printf("TypeError: slice() expected at least 1 argument, got 0\n");
+            } else {
+                printf("TypeError: slice() expected at most 3 arguments, got %d\n", args->size);
+            }
+            panic();
+    }
 }
 
 PyObject* builtins_sum(Iterable* iterable, PyObject* start) {

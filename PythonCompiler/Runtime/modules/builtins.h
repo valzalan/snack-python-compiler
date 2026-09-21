@@ -23,6 +23,7 @@ PyObject* builtins_pow(PyObject* base, PyObject* exp, PyObject* mod);
 void builtins_print(PyTuple* objects);
 Range* builtins_range(PyTuple* args);
 PySet* builtins_set(Iterable* iterable);
+Slice* builtins_slice(PyTuple* args);
 PyObject* builtins_sum(Iterable* iterable, PyObject* start);
 PyTuple* builtins_tuple(Iterable* iterable);
 
