@@ -33,7 +33,7 @@ Module* builtins_initModule() {
     registerBuiltinFuncWithParams(builtins, "dict", builtins_dict, dictSig);
 
     registerBuiltinFuncWithParams(builtins, "getattr", getAttribute, sig_func_posOnly3);
-    registerBuiltinFunc(builtins, "globals", getGlobals());
+    registerBuiltinFunc(builtins, "globals", getGlobals);
     registerBuiltinFuncWithParams(builtins, "hasattr", hasAttribute, sig_func_posOnly2);
     registerBuiltinFuncWithParams(builtins, "hash", builtins_hash, sig_func_posOnly1);
     registerBuiltinFuncWithParams(builtins, "id", builtins_id, sig_func_posOnly1);
