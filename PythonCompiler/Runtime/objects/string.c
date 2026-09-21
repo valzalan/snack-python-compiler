@@ -49,7 +49,7 @@ Class* str_initClass() {
     Signature* replaceSig = signature_create(list_create(1, pyObject_create_int(-1)), 3, list_fromStrings(1, "count"), 0, 0, 0, 0);
     registerMethodWithParams(cls, "replace", str_replace, replaceSig);
 
-    Signature* startsWithSig = signature_create(list_create(2, noneObject, noneObject), 0, list_fromStrings(3, "prefix", "start", "end"), 0, 0, 0, 0);
+    Signature* startsWithSig = signature_create(list_create(2, noneObject, noneObject), 1, list_fromStrings(3, "prefix", "start", "end"), 0, 0, 0, 0);
     registerMethodWithParams(cls, "startswith", str_startsWith, startsWithSig);
 
     return cls;
@@ -450,11 +450,14 @@ PyString* str_replace(PyString* self, PyObject* old, PyObject* new, PyObject* co
 
 PyObject* str_startsWith(PyString* self, PyObject* prefix, PyObject* start, PyObject* end) {
     debugPrint("str_startsWith(self: %p, prefix: %p, start: %p, end: %p)\n", self, prefix, start, end);
-
     if (prefix->type != STRING && prefix->type != TUPLE) {
         printf("'prefix' argument must be a string or tuple\n");
         panic();
     }
+
+    // if (start == NULL) start = noneObject;
+    // if (end == NULL) end = noneObject;
+
     if (start->type != NONE && start->type != INT) {
         printf("'start' argument must be an int\n");
         panic();
