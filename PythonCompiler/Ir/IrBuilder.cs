@@ -251,7 +251,15 @@ public class IrBuilder
         var funcReg = new VirtualRegister();
         Emit(new Address(funcReg, new Label(func.MangledName, true)));
 
-        var envArgs = LoadSymbols(func.Scope.FreeVars);
+        // NOTE: DO NOT call LoadSymbols for these, we have to load the Cells themselves, they would route through LoadCell otherwise
+        var envArgs = new List<IRegister>();
+        foreach (var freeVar in func.Scope.FreeVars)
+        {
+            var reg = new VirtualRegister();
+            Emit(new Load(reg, freeVar));
+            envArgs.Add(reg);
+        }
+        
         var env = LoadCall(RuntimeFunctions.AllocateArray, [], envArgs);
         
         var defaults = LoadNodes(func.Defaults, true);
