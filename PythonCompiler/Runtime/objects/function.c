@@ -5,7 +5,7 @@
 #include "extern.h"
 
 Function* function_create(PyString* name, void* ptr, Signature* signature, Cell** env) {
-    debugPrint("function_create(name: %s, ptr: %p, signature: %p, env: %p)\n", name, ptr, signature, env);
+    debugPrint("function_create(name: %s, ptr: %p, signature: %p, env: %p)\n", name->data, ptr, signature, env);
     Function* func = malloc(sizeof(Function));
     func->base.type = FUNCTION;
     func->name = name;
