@@ -43,7 +43,8 @@ Module* builtins_initModule() {
     Signature* intSig = signature_create(list_create(1, pyObject_create_int(0)), 1, 0, 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "int", builtins_int, intSig);
 
-    registerBuiltinFuncWithParams(builtins, "iter", builtins_iter, sig_func_posOnly2);
+    Signature* argsSig = signature_create(0, 0, 0, 0, 0, "args", 0);
+    registerBuiltinFuncWithParams(builtins, "iter", builtins_iter, argsSig);
     registerBuiltinFuncWithParams(builtins, "len", builtins_len, sig_func_posOnly1);
     registerBuiltinFuncWithParams(builtins, "list", builtins_list, sig_func_posOnly1);
     registerBuiltinFuncWithParams(builtins, "next", builtins_next, sig_func_posOnly2);
@@ -60,8 +61,7 @@ Module* builtins_initModule() {
     //TODO:
     // class range(stop, /)
     // class range(start, stop, step=1, /)
-    Signature* rangeSig = signature_create(0, 0, 0, 0, 0, "args", 0);
-    registerBuiltinFuncWithParams(builtins, "range", builtins_range, rangeSig);
+    registerBuiltinFuncWithParams(builtins, "range", builtins_range, argsSig);
 
     Signature* setSig = signature_create(list_create(1, set_create(0)), 1, 0, 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "set", builtins_set, setSig);
@@ -188,15 +188,19 @@ PyObject* builtins_int(PyObject* obj) {
 //TODO:
 // iter(iterable, /)
 // iter(callable, sentinel, /)
-Iterator* builtins_iter(PyObject* obj, PyObject* sentinel) {
-    //TODO: Better solution? Descriptor things maybe? something else?
-    if (obj->type != LIST && obj->type != SET && obj->type != DICT
-        && obj->type != STRING && obj->type != TUPLE) {
-        printf("RUNTIME ERROR: object is not iterable\n");
-        panic();
+Iterator* builtins_iter(PyTuple* args) {
+    switch (args->size) {
+    case 1: return iterator_create(args->head[0]);
+    default:
+        if (args->size == 0) {
+            printf("TypeError: iter expected at least 1 argument, got 0\n");
+        } else if(args->size == 2) {
+            printf("RUNTIME ERROR: sentinel argument not yet supported.\n");
+        } else {
+            printf("TypeError: range expected at most 3 arguments, got %d\n", args->size);
         }
-
-    return iterator_create(obj);
+        panic();
+    }
 }
 
 PyObject* builtins_len(PyObject* obj) {
@@ -299,7 +303,7 @@ Range* builtins_range(PyTuple* args) {
                 printf("TypeError: range expected at most 3 arguments, got %d\n", args->size);
             }
             panic();
-        }
+    }
 }
 
 PySet* builtins_set(Iterable* iterable) {
