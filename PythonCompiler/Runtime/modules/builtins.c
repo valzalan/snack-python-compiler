@@ -10,6 +10,7 @@
 #include "util.h"
 #include "objects/range.h"
 #include "objects/set.h"
+#include "objects/super.h"
 #include "objects/tuple.h"
 #include "objects/zip.h"
 
@@ -72,7 +73,12 @@ Module* builtins_initModule() {
     Signature* sumSig = signature_create(list_create(1, pyObject_create_int(0)), 1, list_fromStrings(1, "start"), 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "sum", builtins_sum, sumSig);
 
-    //TODO: super()
+    //TODO:
+    // class super
+    // class super(type, object_or_type=None, /)
+    Signature* superSig = signature_create(list_create(1, noneObject), 2, 0, 0, 0, 0, 0);
+    //TODO: Add builtins_super? For arg checking maybe?
+    registerBuiltinFuncWithParams(builtins, "super", super_create, superSig);
 
     Signature* tupleSig = signature_create(list_create(1, set_create(0)), 1, 0, 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "tuple", builtins_tuple, tupleSig);
