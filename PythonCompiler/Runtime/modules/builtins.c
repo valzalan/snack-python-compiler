@@ -60,22 +60,23 @@ Module* builtins_initModule() {
     Signature* printSig = signature_create(0, 0, 0, 0, 0, "objects", 0);
     registerBuiltinFuncWithParams(builtins, "print", builtins_print, printSig);
 
-    //TODO:
-    // class range(stop, /)
-    // class range(start, stop, step=1, /)
     registerBuiltinFuncWithParams(builtins, "range", builtins_range, argsSig);
 
     Signature* setSig = signature_create(list_create(1, set_create(0)), 1, 0, 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "set", builtins_set, setSig);
+
+    registerBuiltinFuncWithParams(builtins, "setattr", setAttribute, sig_func_posOnly3);
+    //TODO:
+    // class str(*, encoding='utf-8', errors='strict')
+    // class str(object)
+    // class str(object, encoding, errors='strict')
+    // class str(object, *, errors)
 
     registerBuiltinFuncWithParams(builtins, "slice", builtins_slice, argsSig);
 
     Signature* sumSig = signature_create(list_create(1, pyObject_create_int(0)), 1, list_fromStrings(1, "start"), 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "sum", builtins_sum, sumSig);
 
-    //TODO:
-    // class super
-    // class super(type, object_or_type=None, /)
     Signature* superSig = signature_create(list_create(1, noneObject), 2, 0, 0, 0, 0, 0);
     //TODO: Add builtins_super? For arg checking maybe?
     registerBuiltinFuncWithParams(builtins, "super", super_create, superSig);
