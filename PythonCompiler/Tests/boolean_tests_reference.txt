@@ -1,0 +1,160 @@
+----- Boolean: start -----
+----- Boolean: literals (fold path) -----
+False
+True
+False
+True
+False
+True
+False
+False
+2
+5
+----- Boolean: not -----
+False
+True
+True
+False
+False
+True
+----- Boolean: not precedence vs and/or -----
+False
+True
+False
+False
+True
+True
+----- Boolean: truthy/falsy via not -----
+True
+False
+False
+True
+True
+False
+True
+False
+True
+False
+True
+False
+True
+False
+True
+False
+False
+False
+False
+False
+----- Boolean: and (bool vars) -----
+True
+False
+False
+False
+----- Boolean: or (bool vars) -----
+True
+True
+True
+False
+----- Boolean: chained and/or (3+ operands, variables) -----
+True
+False
+False
+False
+False
+True
+True
+True
+True
+True
+True
+True
+False
+False
+----- Boolean: precedence -----
+True
+False
+True
+False
+False
+True
+True
+True
+----- Boolean: and/or return the operand, not a bool -----
+2
+1
+0
+0
+1
+5
+0
+a
+a
+
+
+[1]
+[1]
+[]
+1
+1
+None
+None
+3
+3
+0
+5
+0
+----- Boolean: with comparisons (non-constant) -----
+True
+True
+False
+False
+True
+True
+False
+----- Boolean: with if/while (truthiness in control flow, variables) -----
+if 0 false ok
+if 1 true ok
+if '' false ok
+if 'hi' true ok
+if [] false ok
+if [1] true ok
+not [] true ok
+not [1] false ok
+x and y false ok
+x or y true ok
+----- Boolean: short-circuit / side effects (call-count matters) -----
+False
+side_false called
+False
+side_true called
+True
+True
+side_true called
+True
+False
+True
+----- Boolean: nested parens -----
+True
+True
+2
+2
+----- Boolean: double/triple not with non-bools -----
+False
+True
+False
+True
+False
+True
+----- Boolean: floats -----
+0.0
+0.0
+1.0
+1.0
+True
+False
+----- Boolean: large chain -----
+False
+True
+1
+0
+----- Boolean: done -----

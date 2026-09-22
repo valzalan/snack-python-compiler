@@ -5,15 +5,26 @@ namespace PythonCompiler.Tests;
 public class Test
 {
     public static string ProjectDir = "/Users/valzalan/Projects/python-compiler/PythonCompiler/";
-
+    public static string TestDir = Path.Combine(ProjectDir, "Tests");
+    
+    public static string MainTest = Path.Combine(TestDir, "test.py");
+    public static string MainTestReference = Path.Combine(TestDir, "test_reference_output.txt");
+    
+    public static string BooleanTest = Path.Combine(TestDir, "boolean_tests.py");
+    public static string BooleanTestReference = Path.Combine(TestDir, "boolean_tests_reference.txt");
+    
     public static void Run()
     {
-        Console.WriteLine("Running test");
+        Console.WriteLine("Running tests");
+        // RunTest(MainTest, MainTestReference);
+        RunTest(BooleanTest, BooleanTestReference);
+    }
 
-        Program.Main([Path.Combine(ProjectDir, "Tests/test.py")]);
-
-        var referenceFilePath = Path.Combine(ProjectDir, "Tests/test_reference_output.txt");
-        var referenceFileContent = File.ReadAllText(referenceFilePath);
+    private static void RunTest(string filePath, string referencePath)
+    {
+        Program.Main([filePath]);
+        
+        var referenceFileContent = File.ReadAllText(referencePath);
         var referenceList = referenceFileContent.Split("\n");
         
         var startInfo = new ProcessStartInfo
