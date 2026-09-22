@@ -732,9 +732,6 @@ public class IrBuilder
     {
         var nodeType = node.GetNodeType(Scope);
 
-        // Skip boxing already boxed values
-        if (nodeType == PyType.Unknown) boxValue = false;
-
         var resultType = boxValue ? PyType.Unknown : nodeType;
         destination ??= new VirtualRegister(resultType);
 
@@ -897,13 +894,13 @@ public class IrBuilder
 
         if (result == null) result = new VirtualRegister(resultType);
 
-        var reg1 = LoadNode(boolOp.Values[0]);
+        var reg1 = LoadNode(boolOp.Values[0], null, true);
         for (var i = 1; i < boolOp.Values.Count; i++)
         {
             // https://docs.python.org/3.13/reference/expressions.html#boolean-operations
             // return type
             // var reg2 = new VirtualRegister();
-            var reg2 = LoadNode(boolOp.Values[i]);
+            var reg2 = LoadNode(boolOp.Values[i], null, true);
             switch (boolOp.Operator)
             {
                 case BooleanOperator.And:

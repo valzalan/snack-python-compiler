@@ -1,6 +1,17 @@
 # import builtins
 
-print(dict())
+print(True and False)
+
+# print(1 + 2)
+
+# def b():
+#     print("bran!")
+#     return True
+# 
+# a1 = True
+# a2 = False
+# 
+# print(a2 or a1 or a2 or a2 or b())
 
 
 # x = zip([1,2], [1,2,3], strict=0)

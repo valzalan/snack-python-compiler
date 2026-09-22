@@ -69,7 +69,6 @@ public static class Extensions
     {
         switch (node)
         {
-            //TODO: add every node possible!!
             case Name name:
             {
                 return PyType.Unknown;
@@ -101,12 +100,8 @@ public static class Extensions
             }
             case UnaryExpr unaryOp:
                 return unaryOp.Operand.GetNodeType(scope);
-            case BooleanExpr boolOp:
-            {
-                var types = boolOp.Values.Select(value => value.GetNodeType(scope)).ToList();
-                if (types.All(v => v == PyType.Boolean)) return PyType.Boolean;
+            case BooleanExpr:
                 return PyType.Unknown;
-            }
             case Compare:
                 return PyType.Boolean;
             case Parsing.Call:
@@ -119,24 +114,8 @@ public static class Extensions
                 return PyType.Dict;
             case SetLiteral:
                 return PyType.Set;
-            case Subscript subscript:
-            {
+            case Subscript:
                 return PyType.Unknown;
-                // var listName = subscript.Value.GetName();
-                // // Statically known index
-                // if (subscript.Slice.TryGetIntValue(out var index))
-                // {
-                //     var variable = scope.GetVariable(listName);
-                //     return variable.ItemTypes[index];
-                // }
-                // // Unknown index
-                // else
-                // {
-                //     //TODO: Later, if we know that this list contains only one type, we can return that.
-                //     return PyType.Unknown;
-                //     // throw new NotImplementedException();
-                // }
-            }
             case Parsing.Attribute:
                 return PyType.Unknown;
             case NoneLiteral:
