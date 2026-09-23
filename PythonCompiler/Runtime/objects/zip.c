@@ -12,7 +12,7 @@ Zip* zip_create(PyTuple* iterables, PyObject* strict) {
     zip->base.next = zip_next;
     zip->iters = list_create(0);
     for (int i = 0; i < iterables->size; i++) {
-        list_append(zip->iters, iterator_create(iterables->head[i]));
+        list_append(zip->iters, (PyObject*) iterator_create((Iterable*) iterables->head[i]));
     }
     zip->strict = pyObject_convertToBool(strict);
     return zip;

@@ -208,7 +208,7 @@ Iterator* builtins_iter(PyObject* obj, PyObject* sentinel) {
 
     //TODO: Type check for iterable or callable;
 
-    return iterator_create(obj);
+    return iterator_create((Iterable*) obj);
 }
 
 PyObject* builtins_len(PyObject* obj) {
@@ -327,7 +327,7 @@ PySet* builtins_set(Iterable* iterable) {
     return set;
 }
 
-Slice* builtins_slice(PyTuple* args) {
+PySlice* builtins_slice(PyTuple* args) {
     switch (args->size) {
         case 1: return slice_create(1, args->head[0]);
         case 2: return slice_create(2, args->head[0], args->head[1]);

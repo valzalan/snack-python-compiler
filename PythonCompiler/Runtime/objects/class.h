@@ -17,7 +17,7 @@ typedef struct Class {
 
 Class* class_create(char* name, int baseCount, ...);
 void class_setAttribute(Class* cls, PyObject* attr, PyObject* value);
-PyObject* class_getAttribute(Class* cls, PyString* attr);
+PyObject* class_getAttribute(Class* cls, PyObject* attr);
 PyObject* class_getAttributeOrNull(Class* cls, PyObject* attr);
 void class_print(Class* cls);
 PyTuple* class_computeMro(Class* class);

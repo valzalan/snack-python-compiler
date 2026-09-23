@@ -31,13 +31,13 @@ Signature* signature_create(PyList* defaultArgs, int posOnlyCount, PyList* stand
     return signature;
 }
 
-PyObject* function_getAttribute(Function* func, PyString* attr) {
+PyObject* function_getAttribute(Function* func, PyObject* attr) {
     debugPrint("function_getAttribute(func: %p, attr: %p)\n", func, attr);
     PyObject* result = function_getAttributeOrNull(func, attr);
 
     if (result == NULL) {
         printf("AttributeError: 'function' object has no attribute ");
-        str_print(attr, true);
+        str_print((PyString*) attr, true);
         printf("\n");
         panic();
     }
@@ -45,7 +45,7 @@ PyObject* function_getAttribute(Function* func, PyString* attr) {
     return result;
 }
 
-PyObject* function_getAttributeOrNull(Function* func, PyString* attr) {
+PyObject* function_getAttributeOrNull(Function* func, PyObject* attr) {
     debugPrint("function_getAttributeOrNull(func: %p, attr: %p)\n", func, attr);
     return dict_getItem(func->dict, attr, false);
 }

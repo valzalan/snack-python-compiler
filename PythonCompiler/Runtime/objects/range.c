@@ -34,7 +34,7 @@ Range* range_create(int argc, ...) {
 }
 
 PyObject* range_next(Iterator* iterator) {
-    Range* range = iterator->iterable;
+    Range* range = (Range*) iterator->iterable;
     int value = range->start + iterator->location * range->step;
     if (range->step > 0) {
         if (value < range->stop) {

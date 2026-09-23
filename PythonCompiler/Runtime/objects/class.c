@@ -22,10 +22,10 @@ Class* class_create(char* name, int baseCount, ...) {
         tuple_append(class->bases, va_arg(baseArgs, PyObject*));
     }
     va_end(baseArgs);
-    class_setAttribute(class, str_create("__bases__"), (PyObject*) class->bases);
+    class_setAttribute(class, (PyObject*) str_create("__bases__"), (PyObject*) class->bases);
 
     class->mro = class_computeMro(class);
-    class_setAttribute(class, str_create("__mro__"), (PyObject*) class->mro);
+    class_setAttribute(class, (PyObject*) str_create("__mro__"), (PyObject*) class->mro);
 
     debugPrint("class: %p\n", class);
     return class;
@@ -37,12 +37,12 @@ void class_setAttribute(Class* cls, PyObject* attr, PyObject* value) {
 }
 
 //TODO: Can attr be char* here?
-PyObject* class_getAttribute(Class* cls, PyString* attr) {
+PyObject* class_getAttribute(Class* cls, PyObject* attr) {
     debugPrint("class_getAttribute(cls: %p, attr: %p)\n", cls, attr);
     PyObject* result = class_getAttributeOrNull(cls, attr);
     if (result != NULL) return result;
     printf("RUNTIME ERROR: Attribute ");
-    str_print(attr, true);
+    str_print((PyString*) attr, true);
     printf("not found on class.\n");
     panic();
 }

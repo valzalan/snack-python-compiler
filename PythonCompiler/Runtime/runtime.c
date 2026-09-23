@@ -56,12 +56,12 @@ void startRuntime() {
     sig_method_posOnly3 = signature_create(0, 4, 0, 0, 0, 0, 0);
 
     mainGlobals = dict_create(0);
-    dict_setItem(mainGlobals, str_create("__name__"), str_create("__main__"));
+    dict_setItem(mainGlobals, (PyObject*) str_create("__name__"), (PyObject*) str_create("__main__"));
     currentGlobals = mainGlobals;
 
     builtins = builtins_initModule();
     modules = dict_create(0);
-    dict_setItem(modules, str_create("builtins"), builtins);
+    dict_setItem(modules, (PyObject*) str_create("builtins"), (PyObject*) builtins);
 
     listClass = list_initClass();
     setClass = set_initClass();
@@ -84,15 +84,15 @@ uint64_t unbox(PyObject* obj) {
 //TODO: Use ids instead of strings?
 //TODO: Use an explicit int dict instead of PyDict?
 void setGlobal(char* name, PyObject* obj) {
-    dict_setItem(currentGlobals, str_create(name), obj);
+    dict_setItem(currentGlobals, (PyObject*) str_create(name), obj);
 }
 
 //TODO: Use ids instead of strings?
 //TODO: Use an explicit int dict instead of PyDict?
 PyObject* getGlobal(char* name) {
-    PyObject* global = dict_getItem(currentGlobals, str_create(name), false);
+    PyObject* global = dict_getItem(currentGlobals, (PyObject*) str_create(name), false);
     if (global == NULL) {
-        PyObject* builtin = dict_getItem(builtins->dict, str_create(name), false);
+        PyObject* builtin = dict_getItem(builtins->dict, (PyObject*) str_create(name), false);
         if (builtin == NULL) {
             printf("NameError: name '%s' is not defined\n", name);
             panic();
@@ -155,7 +155,7 @@ PyObject* getSlice(PyObject* container, PySlice* slice) {
         case RANGE:
             return (PyObject*) range_slice((Range*) container, slice);
         case STRING:
-            return str_slice(container, slice);
+            return (PyObject*) str_slice((PyString*) container, slice);
         default:
             printf("RUNTIME ERROR: %d type does not support slicing!\n", container->type);
             panic();
@@ -229,7 +229,7 @@ PyObject* getAttribute(PyObject* target, PyObject* attr, PyObject* defaultValue)
     if (defaultValue != NULL) return defaultValue;
 
     printf("AttributeError: attribute ");
-    str_print(attr, true);
+    str_print((PyString*) attr, true);
     printf(" not found!\n");
     panic();
 }
@@ -328,7 +328,7 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
             int slot = posOnlyCount + stdIndex + offset;
             if (bound[slot] != 0) {
                 printf("TypeError: %s got multiple values for argument ", func->name->data);
-                str_print(sig->standardParams->head[stdIndex], true);
+                str_print((PyString*) sig->standardParams->head[stdIndex], true);
                 printf("\n");
                 panic();
             }
@@ -343,7 +343,7 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
             if (bound[slot] != 0) {
                 //(https://docs.python.org/3/reference/expressions.html#calls:~:text=If%20the%20slot%20is%20already%20filled%2C%20a%20TypeError%20exception%20is%20raised.)
                 printf("TypeError: %s got multiple values for keyword argument ", func->name->data);
-                str_print(sig->kwOnlyParams->head[kwIndex], true);
+                str_print((PyString*) sig->kwOnlyParams->head[kwIndex], true);
                 printf("\n");
                 panic();
             }
@@ -412,7 +412,7 @@ PyObject* instantiate(Class* cls, int argc, PyObject** args, PyDict* kwargs) {
     Instance* inst = instance_create(cls);
     //TODO: Use string key only dict for attributes?
     // Yes, but ALSO, just store the init func ptr on class struct and check that?
-    PyObject* init = class_getAttributeOrNull(cls, str_create("__init__"));
+    PyObject* init = class_getAttributeOrNull(cls, (PyObject*) str_create("__init__"));
     if (init) callBound((Function*) init, (PyObject*) inst, argc, args, kwargs);
     return (PyObject*) inst;
 }

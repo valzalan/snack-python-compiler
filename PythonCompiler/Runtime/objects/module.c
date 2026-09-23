@@ -12,30 +12,30 @@ Module* module_create(PyString* name, PyString* filePath) {
     module->name = name;
     module->filePath = filePath;
     module->dict = dict_create(0);
-    dict_setItem(module->dict, str_create("__name__"), name);
-    dict_setItem(module->dict, str_create("__file__"), filePath);
+    dict_setItem(module->dict, (PyObject*) str_create("__name__"), (PyObject*) name);
+    dict_setItem(module->dict, (PyObject*) str_create("__file__"), (PyObject*) filePath);
 
     debugPrint("module: %p\n", module);
     return module;
 }
 
-PyObject* module_getAttribute(Module* module, PyString* attr) {
+PyObject* module_getAttribute(Module* module, PyObject* attr) {
     debugPrint("module_getAttribute(module: %p, attr: %p)\n", module, attr);
     PyObject* result = module_getAttributeOrNull(module, attr);
     if (result != NULL) return result;
     printf("AttributeError: module ");
-    printf("'%s'", module->name);
+    printf("'%s'", module->name->data);
     printf(" has no attribute ");
-    str_print(attr, true);
+    str_print((PyString*) attr, true);
     printf("\n");
     panic();
 }
 
-PyObject* module_getAttributeOrNull(Module* module, PyString* attr) {
+PyObject* module_getAttributeOrNull(Module* module, PyObject* attr) {
     debugPrint("module_getAttributeOrNull(module: %p, attr: %p)\n", module, attr);
     //TODO: Special attribute handling is done through descriptors, not key comparisons
-    if (pyObject_eq(attr, str_create("__dict__"))) {
-        return module->dict;
+    if (pyObject_eq(attr, (PyObject*) str_create("__dict__"))) {
+        return (PyObject*) module->dict;
     }
     return dict_getItem(module->dict, attr, false);
 }

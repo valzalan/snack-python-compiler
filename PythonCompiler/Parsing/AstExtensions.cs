@@ -38,6 +38,17 @@ public static class AstExtensions
         type = PyType.Unknown;
         return false;
     }
+
+    public static bool IsLiteral(this Node node)
+    {
+        return node is Literal;
+    }
+
+    public static bool IsPrimitiveLiteral(this Node node)
+    {
+        //TODO: Should strings be here?
+        return node is IntLiteral or FloatLiteral or BoolLiteral or StringLiteral;
+    }
     
     public static bool TryGetIntValue(this Node node, out int value, bool coerce = false)
     {

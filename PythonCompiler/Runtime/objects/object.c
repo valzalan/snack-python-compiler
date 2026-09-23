@@ -35,7 +35,7 @@ PyObject* pyObject_create_bool(bool value) {
 
 PyObject* pyObject_add(PyObject* a, PyObject* b) {
     if (a->type == STRING || b->type == STRING) {
-        return str_concat(a, b);
+        return (PyObject*) str_concat(a, b);
     }
 
     PyObject* result = malloc(sizeof(PyObject));
@@ -66,10 +66,10 @@ PyObject* pyObject_sub(PyObject* a, PyObject* b) {
 
 PyObject* pyObject_mult(PyObject* a, PyObject* b) {
     if (a->type == STRING) {
-        return str_multiply(a, pyObject_cast_int(b));
+        return (PyObject*) str_multiply((PyString*) a, pyObject_cast_int(b));
     }
     if (b->type == STRING) {
-        return str_multiply(b, pyObject_cast_int(a));
+        return (PyObject*) str_multiply((PyString*) b, pyObject_cast_int(a));
     }
 
     PyObject* result = malloc(sizeof(PyObject));
@@ -377,6 +377,10 @@ bool pyObject_in(PyObject* a, PyObject* b) {
             printf("RUNTIME ERROR: Not yet implemented!\n");
             panic();
     }
+}
+
+PyObject* pyObject_cmp_obj(enum Comparison cmp, PyObject* a, PyObject* b) {
+    return pyObject_cmp(cmp, a, b) ? trueObject : falseObject;
 }
 
 uint64_t pyObject_cmp(enum Comparison cmp, PyObject* a, PyObject* b) {

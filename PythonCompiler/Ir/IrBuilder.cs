@@ -262,7 +262,7 @@ public class IrBuilder
         
         var env = LoadCall(RuntimeFunctions.AllocateArray, [], envArgs);
         
-        var defaults = LoadNodes(func.Defaults, true);
+        var defaults = LoadNodes(func.Defaults);
         var defaultsReg = LoadCall(RuntimeFunctions.CreateList, [], defaults);
 
         var posOnlyCount = LoadValue(func.PosOnlyParamNames.Count, false);
@@ -277,7 +277,7 @@ public class IrBuilder
         foreach (var pair in func.KeywordOnlyDefaults)
         {
             kwOnlyDefaultRegs.Add(LoadValue(pair.Key, true));
-            kwOnlyDefaultRegs.Add(LoadNode(pair.Value, null, true));
+            kwOnlyDefaultRegs.Add(LoadNode(pair.Value));
         }
         var kwOnlyDefaults = LoadCall(RuntimeFunctions.CreateDict, [], kwOnlyDefaultRegs);
         
@@ -298,8 +298,6 @@ public class IrBuilder
 
     public void BuildClassDef(ClassDef classDef)
     {
-        // var cls = SymbolTable.Classes[classDef.Id];
-
         var classVar = Scope.GetSymbol(classDef.Name);
 
         var nameReg = new VirtualRegister(PyType.String);
@@ -331,7 +329,7 @@ public class IrBuilder
                 case Assign assign:
                 {
                     var attr = LoadValue((assign.Targets[0] as Name).Id, true);
-                    var value = LoadNode(assign.Value, null, true);
+                    var value = LoadNode(assign.Value);
                     Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
                     break;
                 }
@@ -364,7 +362,7 @@ public class IrBuilder
         if (ret.Value != null && ret.Value is not NoneLiteral)
         {
             _hasNonVoidReturn = true;
-            var value = LoadNode(ret.Value, null, true);
+            var value = LoadNode(ret.Value);
             Emit(new Store(_returnVar.Name, value));
         }
 
@@ -395,7 +393,7 @@ public class IrBuilder
         }
 
         SetCurrentBlock(testBlock);
-        var reg = LoadNode(whileNode.Test, null, true);
+        var reg = LoadNode(whileNode.Test);
         var testReg = new VirtualRegister();
         Emit(new Cast(testReg, PyType.Boolean, reg));
         Emit(new Brif(testReg, bodyBlock, hasElse ? elseBlock : endBlock));
@@ -445,8 +443,8 @@ public class IrBuilder
             case Subscript subscript:
             {
                 var container = LoadNode(subscript.Value);
-                var index = LoadNode(subscript.Slice, null, true);
-                var item = LoadNode(node.Value, null, true);
+                var index = LoadNode(subscript.Slice);
+                var item = LoadNode(node.Value);
                 Emit(new Call(RuntimeFunctions.SetItem, [container, index, item]));
                 break;
             }
@@ -455,7 +453,7 @@ public class IrBuilder
                 //TODO: THIS WILL NEED TO BE A LOADNODE AS WELL!!?
                 var target = LoadSymbol(attribute.Value.GetName());
                 var attrName = LoadValue(attribute.Attr, true);
-                var value = LoadNode(node.Value, null, true);
+                var value = LoadNode(node.Value);
                 Emit(new Call(RuntimeFunctions.SetAttribute, [target, attrName, value]));
                 break;
             }
@@ -466,8 +464,8 @@ public class IrBuilder
     
     public void BuildAugAssign(AugAssign node)
     {
-        var type = node.GetNodeType(Scope);
-        var reg = LoadBinOp(node.Operator, node.Target, node.Value, type);
+        var type = node.GetNodeType();
+        var reg = LoadBinOp(node.Operator, node.Target, node.Value);
 
         switch (node.Target)
         {
@@ -481,7 +479,7 @@ public class IrBuilder
             case Subscript subscript:
             {
                 var container = LoadSymbol(subscript.Value.GetName());
-                var index = LoadNode(subscript.Slice, null, true);
+                var index = LoadNode(subscript.Slice);
                 Emit(new Call(RuntimeFunctions.SetItem, [container, index, reg]));
                 break;
             }
@@ -510,7 +508,7 @@ public class IrBuilder
         var name = (forNode.Target as Name).Id;
         var loopVar = Scope.GetSymbol(name);
 
-        var iterable = LoadNode(forNode.Iter, null, true);
+        var iterable = LoadNode(forNode.Iter);
         var iterator = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.IteratorCreate, [iterable], iterator));
 
@@ -552,7 +550,7 @@ public class IrBuilder
         var bodyBlock = new BasicBlock(Context.GetNewLocalLabel());
         var endBlock = new BasicBlock(Context.GetNewLocalLabel());
         
-        var reg = LoadNode(node.Test, null, true);
+        var reg = LoadNode(node.Test);
         var testReg = new VirtualRegister();
         Emit(new Cast(testReg, PyType.Boolean, reg));
 
@@ -586,62 +584,25 @@ public class IrBuilder
     }
 
     //TODO: Handle multiple comparisons
-    public IRegister BuildCompare(Compare compare, bool boxResult = false, IRegister? result = null)
+    public IRegister BuildCompare(Compare compare, IRegister? result = null)
     {
         result ??= new VirtualRegister();
-        
-        var leftType = compare.Left.GetNodeType(Scope);
+
         //TODO: Multiple compare operators?
-        var rightType = compare.Comparators[0].GetNodeType(Scope);
-
-        var leftReg = LoadNode(compare.Left, null, true);
-        var rightReg = LoadNode(compare.Comparators[0], null, true);
-
-        if (rightType == PyType.Float && leftType == PyType.Int)
-        {
-            leftReg = Convert(leftReg, PyType.Int, PyType.Float);
-            leftType = PyType.Float;
-        }
-
-        if (leftType == PyType.Float && rightType == PyType.Int)
-        {
-            rightReg = Convert(rightReg, PyType.Int, PyType.Float);
-            rightType = PyType.Float;
-        }
-
-        var isFloat = leftType == PyType.Float || rightType == PyType.Float;
-        var isInt = leftType == PyType.Int && rightType == PyType.Int;
+        var leftReg = LoadNode(compare.Left);
+        var rightReg = LoadNode(compare.Comparators[0]);
         var cond = compare.Operators[0].ToComparison();
 
-        if (isInt)
-        {
-            Emit(new Cmp(cond, result, leftReg, rightReg));
-        }
-        else if (isFloat)
-        {
-            Emit(new Fcmp(cond, result, leftReg, rightReg));
-        }
-        else
-        {
-            Emit(new Rcmp(cond, result, leftReg, rightReg));
-        }
-
-        if (boxResult)
-        {
-            var boxReg = new VirtualRegister();
-            Emit(new Box(boxReg, result, PyType.Boolean));
-            return boxReg;
-        }
-
+        Emit(new Cmp(cond, result, leftReg, rightReg));
         return result;
     }
 
-    private List<IRegister> LoadNodes(List<Node> nodes, bool boxValues)
+    private List<IRegister> LoadNodes(List<Node> nodes)
     {
         var result = new List<IRegister>();
         foreach (var node in nodes)
         {
-            var reg = LoadNode(node, null, boxValues);
+            var reg = LoadNode(node);
             result.Add(reg);
         }
         return result;
@@ -682,13 +643,13 @@ public class IrBuilder
     private void LoadCallArguments(Parsing.Call call, VirtualRegister argc, VirtualRegister args, VirtualRegister kwargs)
     {
         Emit(new Load(argc, call.Args.Count));
-        Emit(new Call(RuntimeFunctions.AllocateArray, [], LoadNodes(call.Args, true), args));
+        Emit(new Call(RuntimeFunctions.AllocateArray, [], LoadNodes(call.Args), args));
         
         var dictRegs = new List<IRegister>();
         foreach (var keyword in call.Keywords)
         {
             dictRegs.Add(LoadValue(keyword.Name, true));
-            dictRegs.Add(LoadNode(keyword.Value, null, true));
+            dictRegs.Add(LoadNode(keyword.Value));
         }
 
         Emit(new Call(RuntimeFunctions.CreateDict, [], dictRegs, kwargs));
@@ -728,30 +689,27 @@ public class IrBuilder
         return result;
     }
 
-    public IRegister LoadNode(Node node, IRegister? destination = null, bool boxValue = false)
+    public IRegister LoadNode(Node node, IRegister? destination = null)
     {
-        var nodeType = node.GetNodeType(Scope);
-
-        var resultType = boxValue ? PyType.Unknown : nodeType;
-        destination ??= new VirtualRegister(resultType);
+        destination ??= new VirtualRegister();
 
         var loadReg = destination;
 
         if (node.TryGetIntValue(out var intVal))
         {
-            Emit(boxValue ? new Box(loadReg, intVal) : new Load(loadReg, intVal));
+            Emit(new Box(loadReg, intVal));
         }
         else if (node.TryGetFloatValue(out var floatVal))
         {
-            Emit(boxValue ? new Box(loadReg, floatVal) : new Load(loadReg, floatVal));
+            Emit(new Box(loadReg, floatVal));
         }
         else if (node.TryGetBoolValue(out var boolVal))
         {
-            Emit(boxValue ? new Box(loadReg, boolVal) : new Load(loadReg, boolVal));
+            Emit(new Box(loadReg, boolVal));
         }
         else if(node.TryGetStringValue(out var str))
         {
-            Emit(boxValue ? new Box(loadReg, str) : new Load(loadReg, str));
+            Emit(new Box(loadReg, str));
         }
         else
         {
@@ -761,10 +719,10 @@ public class IrBuilder
                     loadReg = LoadSymbol(name.Id, loadReg);
                     break;
                 case AugAssign augAssign:
-                    loadReg = LoadBinOp(augAssign.Operator, augAssign.Target, augAssign.Value, nodeType, loadReg);
+                    loadReg = LoadBinOp(augAssign.Operator, augAssign.Target, augAssign.Value, loadReg);
                     break;
                 case BinaryExpr binOp:
-                    loadReg = LoadBinOp(binOp.Operator, binOp.Left, binOp.Right, nodeType, loadReg);
+                    loadReg = LoadBinOp(binOp.Operator, binOp.Left, binOp.Right, loadReg);
                     break;
                 case UnaryExpr unaryOp:
                     loadReg = LoadUnaryOp(unaryOp, loadReg);
@@ -773,7 +731,7 @@ public class IrBuilder
                     loadReg = LoadBoolOp(boolOp, loadReg);
                     break;
                 case Compare compare:
-                    loadReg = BuildCompare(compare, boxValue, loadReg);
+                    loadReg = BuildCompare(compare, loadReg);
                     break;
                 case ListLiteral list:
                     loadReg = LoadList(list, loadReg);
@@ -803,14 +761,13 @@ public class IrBuilder
                     throw new NotImplementedException();
             }
         }
-
         return loadReg;
     }
 
     private IRegister LoadAttribute(Parsing.Attribute attribute, IRegister? result = null)
     {
         result ??= new VirtualRegister();
-        var target = LoadNode(attribute.Value, null, true);
+        var target = LoadNode(attribute.Value);
         var attrName = LoadValue(attribute.Attr, true);
         Emit(new Call(RuntimeFunctions.GetAttribute, [target, attrName], result));
         return result;
@@ -818,30 +775,30 @@ public class IrBuilder
 
     private IRegister LoadList(ListLiteral listNode, IRegister? result = null)
     {
-        result ??= new VirtualRegister(PyType.List);
-        var argRegs = LoadNodes(listNode.Elements, true);
+        result ??= new VirtualRegister();
+        var argRegs = LoadNodes(listNode.Elements);
         Emit(new Call(RuntimeFunctions.CreateList, [], argRegs, result));
         return result;
     }
 
     private IRegister LoadTuple(TupleLiteral tupleNode, IRegister? result = null)
     {
-        result ??= new VirtualRegister(PyType.Tuple);
-        var argRegs = LoadNodes(tupleNode.Elements, true);
+        result ??= new VirtualRegister();
+        var argRegs = LoadNodes(tupleNode.Elements);
         Emit(new Call(RuntimeFunctions.CreateTuple, [], argRegs, result));
         return result;
     }
 
     private IRegister LoadDict(DictLiteral dictNode, IRegister? result = null)
     {
-        result ??= new VirtualRegister(PyType.Dict);
+        result ??= new VirtualRegister();
 
         var argRegs = new List<IRegister>();
 
         for (var i = 0; i < dictNode.Keys.Count; i++)
         {
-            argRegs.Add(LoadNode(dictNode.Keys[i], null, true));
-            argRegs.Add(LoadNode(dictNode.Values[i], null, true));
+            argRegs.Add(LoadNode(dictNode.Keys[i]));
+            argRegs.Add(LoadNode(dictNode.Values[i]));
         }
 
         Emit(new Call(RuntimeFunctions.CreateDict, [], argRegs, result));
@@ -851,8 +808,8 @@ public class IrBuilder
 
     private IRegister LoadSet(SetLiteral setNode, IRegister? result = null)
     {
-        result ??= new VirtualRegister(PyType.Set);
-        var argRegs = LoadNodes(setNode.Elements, true);
+        result ??= new VirtualRegister();
+        var argRegs = LoadNodes(setNode.Elements);
         Emit(new Call(RuntimeFunctions.CreateSet, [], argRegs, result));
         return result;
     }
@@ -861,19 +818,19 @@ public class IrBuilder
     {
         result ??= new VirtualRegister();
 
-        var target = LoadNode(subscript.Value, null, true);
+        var target = LoadNode(subscript.Value);
         if (subscript.Slice is Slice slice)
         {
-            var start = LoadNode(slice.Start, null, true);
-            var stop = LoadNode(slice.Stop, null, true);
-            var step = LoadNode(slice.Step, null, true);
+            var start = LoadNode(slice.Start);
+            var stop = LoadNode(slice.Stop);
+            var step = LoadNode(slice.Step);
             var sliceReg = new VirtualRegister();
             Emit(new Call(RuntimeFunctions.CreateSlice, [], [start, stop, step], sliceReg));
             Emit(new Call(RuntimeFunctions.GetSlice, [target, sliceReg], result));
         }
         else
         {
-            var index = LoadNode(subscript.Slice, null, true);
+            var index = LoadNode(subscript.Slice);
             Emit(new Call(RuntimeFunctions.GetItem, [target, index], result));
         }
         return result;
@@ -889,39 +846,22 @@ public class IrBuilder
 
         //TODO: Note that neither and nor or restrict the value and type they return to False and True,
         // but rather return the last evaluated argument.
-        var resultType = boolOp.GetNodeType(Scope);
-        var isUnknown = resultType == PyType.Unknown;
+        result ??= new VirtualRegister();
 
-        if (result == null) result = new VirtualRegister(resultType);
-
-        var reg1 = LoadNode(boolOp.Values[0], null, true);
+        var reg1 = LoadNode(boolOp.Values[0]);
         for (var i = 1; i < boolOp.Values.Count; i++)
         {
             // https://docs.python.org/3.13/reference/expressions.html#boolean-operations
             // return type
             // var reg2 = new VirtualRegister();
-            var reg2 = LoadNode(boolOp.Values[i], null, true);
+            var reg2 = LoadNode(boolOp.Values[i]);
             switch (boolOp.Operator)
             {
                 case BooleanOperator.And:
-                    if (isUnknown)
-                    {
-                        Emit(new Rand(result, reg1, reg2));
-                    }
-                    else
-                    {
-                        Emit(new And(result, reg1, reg2));
-                    }
+                    Emit(new And(result, reg1, reg2));
                     break;
                 case BooleanOperator.Or:
-                    if (isUnknown)
-                    {
-                        Emit(new Ror(result, reg1, reg2));
-                    }
-                    else
-                    {
-                        Emit(new Or(result, reg1, reg2));
-                    }
+                    Emit(new Or(result, reg1, reg2));
                     break;
             }
         }
@@ -931,31 +871,15 @@ public class IrBuilder
 
     private IRegister LoadUnaryOp(UnaryExpr unaryOp, IRegister? result = null)
     {
-        var type = unaryOp.Operand.GetNodeType(Scope);
-
-        result ??= new VirtualRegister(type);
-
+        result ??= new VirtualRegister();
         var value = LoadNode(unaryOp.Operand);
         
         switch (unaryOp.Operator)
         {
             // -
             case UnaryOperator.USub:
-            {
-                if (type == PyType.Unknown)
-                {
-                    Emit(new RNeg(result, value));
-                }
-                else if (type == PyType.Float)
-                {
-                    Emit(new FNeg(result, value));
-                }
-                else
-                {
-                    Emit(new Neg(result, value));
-                }
+                Emit(new Neg(result, value));
                 break;
-            }
             // +
             case UnaryOperator.UAdd:
                 //TODO:?
@@ -963,32 +887,15 @@ public class IrBuilder
                 break;
             // not
             case UnaryOperator.Not:
-            {
-                if (type == PyType.Unknown)
-                {
-                    Emit(new RNot(result, value));
-                }
-                else
-                {
-                    Emit(new Not(result, value));
-                }
+                Emit(new Not(result, value));
                 break;
-            }
             // ~
             case UnaryOperator.Invert:
-                if (type == PyType.Unknown)
-                {
-                    Emit(new RInvert(result, value));
-                }
-                else
-                {
-                    Emit(new Invert(result, value));
-                }
+                Emit(new Invert(result, value));
                 break;
             default:
                 throw new NotImplementedException();
         }
-
         return result;
     }
 
@@ -999,114 +906,32 @@ public class IrBuilder
         return result;
     }
 
-    public IRegister LoadBinOp(BinaryOperator binOp, Node leftNode, Node rightNode, PyType resultType, IRegister? result = null)
+    public IRegister LoadBinOp(BinaryOperator binOp, Node leftNode, Node rightNode, IRegister? result = null)
     {
-        result ??= new VirtualRegister(resultType);
-
-        var isUnknown = resultType == PyType.Unknown;
-        var isFloat = resultType == PyType.Float;
-
-        var leftType = leftNode.GetNodeType(Scope);
-        var rightType = rightNode.GetNodeType(Scope);
-        var boxLeft = isUnknown && leftType != PyType.Unknown;
-        var boxRight = isUnknown && rightType != PyType.Unknown;
-
-        var isDiv = binOp is BinaryOperator.Div;
-
-        var leftReg = LoadNode(leftNode, null, boxLeft);
-        // For division, we convert any int values to floats
-        if ((!boxLeft && isDiv && leftType == PyType.Int) || (rightType == PyType.Float && leftType == PyType.Int))
-        {
-            leftReg = Convert(leftReg, PyType.Int, PyType.Float);
-            leftType = PyType.Float;
-        }
-
-        var rightReg = LoadNode(rightNode, null, boxRight);
-        if ((!boxRight && isDiv && rightType == PyType.Int) || (leftType == PyType.Float && rightType == PyType.Int))
-        {
-            rightReg = Convert(rightReg, PyType.Int, PyType.Float);
-            rightType = PyType.Float;
-        }
+        result ??= new VirtualRegister();
+        
+        var leftReg = LoadNode(leftNode);
+        var rightReg = LoadNode(rightNode);
 
         switch (binOp)
         {
             case BinaryOperator.Add:
-                if (isUnknown)
-                {
-                    Emit(new Radd(result, leftReg, rightReg));
-                }
-                else if (isFloat)
-                {
-                    Emit(new Fadd(result, leftReg, rightReg));
-                }
-                else
-                {
-                    Emit(new Add(result, leftReg, rightReg));
-                }
+                Emit(new Add(result, leftReg, rightReg));
                 break;
             case BinaryOperator.Sub:
-                if (isUnknown)
-                {
-                    Emit(new Rsub(result, leftReg, rightReg));
-                }
-                else if (isFloat)
-                {
-                    Emit(new Fsub(result, leftReg, rightReg));
-                }
-                else
-                {
-                    Emit(new Sub(result, leftReg, rightReg));
-                }
+                Emit(new Sub(result, leftReg, rightReg));
                 break;
             case BinaryOperator.Mult:
-                if (isUnknown)
-                {
-                    Emit(new Rmult(result, leftReg, rightReg));
-                }
-                else if (isFloat)
-                {
-                    Emit(new Fmult(result, leftReg, rightReg));
-                }
-                else
-                {
-                    Emit(new Mult(result, leftReg, rightReg));
-                }
+                Emit(new Mult(result, leftReg, rightReg));
                 break;
-
             case BinaryOperator.Div:
-                if (isUnknown)
-                {
-                    Emit(new Rdiv(result, leftReg, rightReg));
-                }
-                else
-                {
-                    //TODO: Is div ALWAYS going to be an fdiv? Division of integers results in a float...
-                    Emit(new Fdiv(result, leftReg, rightReg));
-                }
+                Emit(new Div(result, leftReg, rightReg));
                 break;
             case BinaryOperator.FloorDiv:
-                if (isUnknown)
-                {
-                    Emit(new FloorDiv(result, leftReg, rightReg));
-                }
-                else
-                {
-                    Emit(new Div(result, leftReg, rightReg));
-                }
+                Emit(new FloorDiv(result, leftReg, rightReg));
                 break;
             case BinaryOperator.Mod:
-                if (isUnknown)
-                {
-                    Emit(new Rmod(result, leftReg, rightReg));
-                }
-                else if (isFloat)
-                {
-                    Emit(new Fmod(result, leftReg, rightReg));
-                }
-                else
-                {
-                    Emit(new Mod(result, leftReg, rightReg));
-                }
+                Emit(new Mod(result, leftReg, rightReg));
                 break;
             case BinaryOperator.Pow:
                 Emit(new Pow(result, leftReg, rightReg));
@@ -1115,66 +940,29 @@ public class IrBuilder
                 throw new NotImplementedException();
                 break;
             case BinaryOperator.BitAnd:
-                if (isUnknown)
-                {
-                    Emit(new RBitAnd(result, leftReg, rightReg));
-                }
-                else
-                {
-                    Emit(new BitAnd(result, leftReg, rightReg));
-                }
+                Emit(new BitAnd(result, leftReg, rightReg));
                 break;
             case BinaryOperator.BitOr:
-                if (isUnknown)
-                {
-                    Emit(new RBitOr(result, leftReg, rightReg));
-                }
-                else
-                {
-                    Emit(new BitOr(result, leftReg, rightReg));
-                }
+                Emit(new BitOr(result, leftReg, rightReg));
                 break;
             case BinaryOperator.BitXor:
-                if (isUnknown)
-                {
-                    Emit(new RBitXor(result, leftReg, rightReg));
-                }
-                else
-                {
-                    Emit(new BitXor(result, leftReg, rightReg));
-                }
+                Emit(new BitXor(result, leftReg, rightReg));
                 break;
             case BinaryOperator.LShift:
-                if (isUnknown)
-                {
-                    Emit(new RLshift(result, leftReg, rightReg));
-                }
-                else
-                {
-                    Emit(new Lshift(result, leftReg, rightReg));
-                }
+                Emit(new Lshift(result, leftReg, rightReg));
                 break;
             case BinaryOperator.RShift:
-                if (isUnknown)
-                {
-                    Emit(new RRshift(result, leftReg, rightReg));
-                }
-                else
-                {
-                    Emit(new Rshift(result, leftReg, rightReg));
-                }
+                Emit(new Rshift(result, leftReg, rightReg));
                 break;
             default:
                 throw new NotImplementedException();
         }
-
         return result;
     }
     
     public IRegister LoadSymbol(string name, IRegister? result = null)
     {
         result ??= new VirtualRegister();
-        
         if (!Scope.TryGetSymbol(name, out var symbol))
         {
             // NOTE: Global symbols are dynamic, name might not be bound, but still be valid.
@@ -1182,9 +970,7 @@ public class IrBuilder
             Emit(new LoadGlobal(result, name));
             return result;
         }
-
         LoadSymbol(symbol, result);
-        
         return result;
     }
     
@@ -1220,7 +1006,7 @@ public class IrBuilder
     public Symbol Store(Node node, string name)
     {
         var symbol = Scope.GetSymbol(name);
-        var reg = LoadNode(node, null, true);
+        var reg = LoadNode(node);
         EmitStore(symbol, reg);
         return symbol;
     }

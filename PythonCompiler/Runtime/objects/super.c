@@ -15,17 +15,17 @@ Super* super_create(Class* startClass, Instance* self) {
     return super;
 }
 
-PyObject* super_getAttribute(Super* super, PyString* attr) {
+PyObject* super_getAttribute(Super* super, PyObject* attr) {
     debugPrint("super_getAttribute(super: %p, attr: %p)\n", super, attr);
     PyObject* result = super_getAttributeOrNull(super, attr);
     if (result != NULL) return result;
     printf("RUNTIME ERROR: super object has no attribute ");
-    str_print(attr, false);
+    str_print((PyString*) attr, false);
     printf(".\n");
     panic();
 }
 
-PyObject* super_getAttributeOrNull(Super* super, PyString* attr) {
+PyObject* super_getAttributeOrNull(Super* super, PyObject* attr) {
     debugPrint("super_getAttributeOrNull(super: %p, attr: %p)\n", super, attr);
     PyTuple* mro = super->self->class->mro;
     int i = 0;

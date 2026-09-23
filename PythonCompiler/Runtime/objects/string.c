@@ -340,6 +340,8 @@ PyString* str_strip(PyString* self, PyObject* chars) {
         panic();
     }
 
+    PyString* charsStr = (PyString*) chars;
+
     int startIndex = 0;
     int endByte = 0;
     bool foundStart = false;
@@ -349,7 +351,7 @@ PyString* str_strip(PyString* self, PyObject* chars) {
         int width;
         unsigned int cp = utf8_decode((const unsigned char*) self->data + i, &width);
         bool keep = (whiteSpace && !isWhitespaceCodePoint(cp)) ||
-                    (!whiteSpace && !str_containsCodePoint(chars, cp));
+                    (!whiteSpace && !str_containsCodePoint(charsStr, cp));
         if (keep) {
             if (!foundStart) {
                 startIndex = i;

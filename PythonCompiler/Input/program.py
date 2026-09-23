@@ -1,6 +1,7 @@
 # import builtins
 
-print(True and False)
+a = 1
+print(not (a == a))
 
 # print(1 + 2)
 

@@ -87,7 +87,7 @@ void registerBuiltinFuncWithParams(Module* builtins, char* name, void* funcPtr, 
     PyString* funcName = str_create(name);
     Function* func = function_create(funcName, funcPtr, sig, NULL);
     func->isBuiltin = true;
-    module_setAttribute(builtins, funcName, func);
+    module_setAttribute(builtins, (PyObject*) funcName, (PyObject*) func);
 }
 
 void registerBuiltinFunc(Module* builtins, char* name, void* funcPtr) {
