@@ -2,16 +2,10 @@ using PythonCompiler.Codegen.Assembly;
 using PythonCompiler.Ir;
 using PythonCompiler.Runtime;
 using PythonCompiler.SemanticAnalysis;
-using Add = PythonCompiler.Codegen.Assembly.Add;
-using And = PythonCompiler.Codegen.Assembly.And;
 using Call = PythonCompiler.Codegen.Assembly.Call;
 using Cmp = PythonCompiler.Codegen.Assembly.Cmp;
 using Load = PythonCompiler.Ir.Load;
-using Neg = PythonCompiler.Codegen.Assembly.Neg;
-using Not = PythonCompiler.Codegen.Assembly.Not;
-using Or = PythonCompiler.Codegen.Assembly.Or;
 using Store = PythonCompiler.Ir.Store;
-using Sub = PythonCompiler.Codegen.Assembly.Sub;
 
 namespace PythonCompiler.Codegen;
 
@@ -143,38 +137,14 @@ public class CodeGenerator
             case Ir.Add add:
                 GenAdd(add);
                 break;
-            case Fadd fadd:
-                GenFAdd(fadd);
-                break;
-            case Radd radd:
-                GenRAdd(radd);
-                break;
             case Ir.Sub sub:
                 GenSub(sub);
-                break;
-            case Fsub fsub:
-                GenFSub(fsub);
-                break;
-            case Rsub rsub:
-                GenRSub(rsub);
                 break;
             case Mult mult:
                 GenMult(mult);
                 break;
-            case Fmult fmult:
-                GenFMult(fmult);
-                break;
-            case Rmult rmult:
-                GenRMult(rmult);
-                break;
             case Div div:
                 GenDiv(div);
-                break;
-            case Fdiv fdiv:
-                GenFDiv(fdiv);
-                break;
-            case Rdiv rdiv:
-                GenRDiv(rdiv);
                 break;
             case FloorDiv floordiv:
                 GenFloorDiv(floordiv);
@@ -182,77 +152,38 @@ public class CodeGenerator
             case Mod mod:
                 GenMod(mod);
                 break;
-            case Fmod fmod:
-                GenFMod(fmod);
-                break;
-            case Rmod rmod:
-                GenRMod(rmod);
-                break;
             case Pow pow:
                 GenPow(pow);
                 break;
             case BitAnd bitand:
                 GenBitAnd(bitand);
                 break;
-            case RBitAnd rbitand:
-                GenRBitAnd(rbitand);
-                break;
             case BitOr bitor:
                 GenBitOr(bitor);
-                break;
-            case RBitOr rbitor:
-                GenRBitOr(rbitor);
                 break;
             case BitXor bitxor:
                 GenBitXor(bitxor);
                 break;
-            case RBitXor rbitxor:
-                GenRBitXor(rbitxor);
-                break;
             case Lshift lshift:
                 GenLshift(lshift);
-                break;
-            case RLshift rlshift:
-                GenRLshift(rlshift);
                 break;
             case Rshift rshift:
                 GenRshift(rshift);
                 break;
-            case RRshift rrshift:
-                GenRRshift(rrshift);
-                break;
             case Ir.Neg neg:
                 GenNeg(neg);
-                break;
-            case FNeg fneg:
-                GenFneg(fneg);
-                break;
-            case RNeg rneg:
-                GenRNeg(rneg);
                 break;
             case Ir.Not not:
                 GenNot(not);
                 break;
-            case RNot rnot:
-                GenRNot(rnot);
-                break;
             case Invert invert:
                 GenInvert(invert);
-                break;
-            case RInvert rinvert:
-                GenRInvert(rinvert);
                 break;
             case Ir.And and:
                 GenAnd(and);
                 break;
-            case Rand rand:
-                GenRAnd(rand);
-                break;
             case Ir.Or or:
                 GenOr(or);
-                break;
-            case Ror ror:
-                GenROr(ror);
                 break;
             case Load load:
                 GenLoad(load);
@@ -289,12 +220,6 @@ public class CodeGenerator
                 break;
             case Ir.Cmp cmp:
                 GenCmp(cmp);
-                break;
-            case Fcmp fcmp:
-                GenFcmp(fcmp);
-                break;
-            case Rcmp rcmp:
-                GenRcmp(rcmp);
                 break;
             case Brif brif:
                 GenBrif(brif);
@@ -386,19 +311,7 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    public void GenAdd(Ir.Add irAdd)
-    {
-        Emit(new Mov(irAdd.Result, irAdd.Operand1));
-        Emit(new Add(irAdd.Result, irAdd.Operand2));
-    }
-
-    public void GenFAdd(Fadd fadd)
-    {
-        Emit(new Movsd(fadd.Result, fadd.Operand1));
-        Emit(new Addsd(fadd.Result, fadd.Operand2));
-    }
-
-    public void GenRAdd(Radd ir)
+    public void GenAdd(Ir.Add ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
@@ -406,19 +319,7 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    public void GenSub(Ir.Sub irSub)
-    {
-        Emit(new Mov(irSub.Result, irSub.Operand1));
-        Emit(new Sub(irSub.Result, irSub.Operand2));
-    }
-
-    public void GenFSub(Fsub irFsub)
-    {
-        Emit(new Movsd(irFsub.Result, irFsub.Operand1));
-        Emit(new Subsd(irFsub.Result, irFsub.Operand2));
-    }
-
-    public void GenRSub(Rsub ir)
+    public void GenSub(Ir.Sub ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
@@ -426,19 +327,7 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    public void GenMult(Mult irMult)
-    {
-        Emit(new Mov(irMult.Result, irMult.Operand1));
-        Emit(new Imul(irMult.Result, irMult.Operand2));
-    }
-
-    public void GenFMult(Fmult irFmult)
-    {
-        Emit(new Movsd(irFmult.Result, irFmult.Operand1));
-        Emit(new Mulsd(irFmult.Result, irFmult.Operand2));
-    }
-
-    public void GenRMult(Rmult ir)
+    public void GenMult(Mult ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
@@ -446,22 +335,7 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    //TODO: How to collapse to two address?
-    public void GenDiv(Div irDiv)
-    {
-        Emit(new Mov(Registers.RAX, irDiv.Operand1));
-        Emit(new Cdq());
-        Emit(new Idiv(irDiv.Operand2));
-        Emit(new Mov(irDiv.Result, Registers.RAX));
-    }
-
-    public void GenFDiv(Fdiv irFdiv)
-    {
-        Emit(new Movsd(irFdiv.Result, irFdiv.Operand1));
-        Emit(new Divsd(irFdiv.Result, irFdiv.Operand2));
-    }
-
-    private void GenRDiv(Rdiv ir)
+    private void GenDiv(Ir.Div ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
@@ -477,21 +351,7 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenMod(Mod irMod)
-    {
-        Emit(new Mov(Registers.RAX, irMod.Operand1));
-        Emit(new Cdq());
-        Emit(new Idiv(irMod.Operand2));
-        Emit(new Mov(irMod.Result, Registers.RDX));
-    }
-
-    private void GenFMod(Fmod irFmod)
-    {
-        //TODO: Can implement using fmod() from math.h
-        throw new NotImplementedException();
-    }
-
-    private void GenRMod(Rmod ir)
+    private void GenMod(Mod ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
@@ -507,13 +367,7 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenBitAnd(BitAnd bitAnd)
-    {
-        Emit(new Mov(bitAnd.Result, bitAnd.Operand1));
-        Emit(new And(bitAnd.Result, bitAnd.Operand2));
-    }
-
-    private void GenRBitAnd(RBitAnd ir)
+    private void GenBitAnd(BitAnd ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
@@ -521,27 +375,15 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenBitOr(BitOr bitOr)
-    {
-        Emit(new Mov(bitOr.Result, bitOr.Operand1));
-        Emit(new Or(bitOr.Result, bitOr.Operand2));
-    }
-
-    private void GenRBitOr(RBitOr ir)
+    private void GenBitOr(BitOr ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
         Emit(new Call(RuntimeFunctions.BitOr));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
-
-    private void GenBitXor(BitXor bitXor)
-    {
-        Emit(new Mov(bitXor.Result, bitXor.Operand1));
-        Emit(new Xor(bitXor.Result, bitXor.Operand2));
-    }
-
-    private void GenRBitXor(RBitXor ir)
+    
+    private void GenBitXor(BitXor ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
@@ -549,14 +391,7 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenLshift(Lshift lshift)
-    {
-        Emit(new Mov(Registers.RCX, lshift.Operand2));
-        Emit(new Mov(lshift.Result, lshift.Operand1));
-        Emit(new Sal(lshift.Result));
-    }
-
-    private void GenRLshift(RLshift ir)
+    private void GenLshift(Lshift ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
@@ -564,78 +399,53 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenRshift(Rshift rshift)
-    {
-        Emit(new Mov(Registers.RCX, rshift.Operand2));
-        Emit(new Mov(rshift.Result, rshift.Operand1));
-        Emit(new Sar(rshift.Result));
-    }
-
-    private void GenRRshift(RRshift ir)
+    private void GenRshift(Rshift ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
         Emit(new Call(RuntimeFunctions.Rshift));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
+    
+    //
+    // private void GenFneg(FNeg fneg)
+    // {
+    //     //TODO: Revert to older version, using a STORED sign bit mask, and XORPS-ing in place is actually more efficient.
+    //     var reg = new VirtualRegister(PyType.Float);
+    //     Emit(new Movd(reg, fneg.Operand1));
+    //     Emit(new Xor(reg, AssemblyEmitter.SignBitMask32));
+    //     Emit(new Movd(fneg.Result, reg));
+    // }
 
-    private void GenNeg(Ir.Neg neg)
-    {
-        Emit(new Mov(neg.Result, neg.Operand1));
-        //TODO: Or just sub value from 0?
-        Emit(new Neg(neg.Result));
-    }
-
-    private void GenFneg(FNeg fneg)
-    {
-        //TODO: Revert to older version, using a STORED sign bit mask, and XORPS-ing in place is actually more efficient.
-        var reg = new VirtualRegister(PyType.Float);
-        Emit(new Movd(reg, fneg.Operand1));
-        Emit(new Xor(reg, AssemblyEmitter.SignBitMask32));
-        Emit(new Movd(fneg.Result, reg));
-    }
-
-    private void GenRNeg(RNeg ir)
+    private void GenNeg(Ir.Neg ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Call(RuntimeFunctions.Neg));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenNot(Ir.Not not)
-    {
-        Emit(new Mov(not.Result, not.Operand1));
-        // 1: Mask
-        Emit(new Xor(not.Result, 1));
-    }
+    // private void GenNot(Ir.Not not)
+    // {
+    //     Emit(new Mov(not.Result, not.Operand1));
+    //     // 1: Mask
+    //     Emit(new Xor(not.Result, 1));
+    // }
 
-    private void GenRNot(RNot ir)
+    private void GenNot(Ir.Not ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Call(RuntimeFunctions.Not));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenInvert(Invert invert)
-    {
-        Emit(new Mov(invert.Result, invert.Operand1));
-        Emit(new Not(invert.Result));
-    }
-
-    private void GenRInvert(RInvert ir)
+    private void GenInvert(Invert ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Call(RuntimeFunctions.Invert));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenAnd(Ir.And and)
-    {
-        Emit(new Mov(and.Result, and.Operand1));
-        Emit(new And(and.Result, and.Operand2));
-    }
-
-    private void GenRAnd(Rand ir)
+    private void GenAnd(Ir.And ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
@@ -643,13 +453,7 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
-    private void GenOr(Ir.Or or)
-    {
-        Emit(new Mov(or.Result, or.Operand1));
-        Emit(new Or(or.Result, or.Operand2));
-    }
-
-    private void GenROr(Ror ir)
+    private void GenOr(Ir.Or ir)
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Mov(Registers.RSI, ir.Operand2));
@@ -753,25 +557,25 @@ public class CodeGenerator
     // movss   xmm0, DWORD PTR [rbp-16]
     // ucomiss xmm0, DWORD PTR [rbp-12]
     // je      .L4
+    // private void GenCmp(Ir.Cmp ir)
+    // {
+    //     // Emit a comparison that sets flags
+    //     Emit(new Cmp(ir.Operand1, ir.Operand2));
+    //     // Materialize a boolean value from those flags
+    //     var condition = ir.Comparison.ToConditionCode(false, false);
+    //     Emit(new Setcc(condition, ir.Result));
+    // }
+    //
+    // private void GenFcmp(Fcmp ir)
+    // {
+    //     // Emit a comparison that sets flags
+    //     Emit(new Comisd(ir.Operand1, ir.Operand2));
+    //     // Materialize a boolean value from those flags
+    //     var condition = ir.Comparison.ToConditionCode(true, false);
+    //     Emit(new Setcc(condition, ir.Result));
+    // }
+
     private void GenCmp(Ir.Cmp ir)
-    {
-        // Emit a comparison that sets flags
-        Emit(new Cmp(ir.Operand1, ir.Operand2));
-        // Materialize a boolean value from those flags
-        var condition = ir.Comparison.ToConditionCode(false, false);
-        Emit(new Setcc(condition, ir.Result));
-    }
-
-    private void GenFcmp(Fcmp ir)
-    {
-        // Emit a comparison that sets flags
-        Emit(new Comisd(ir.Operand1, ir.Operand2));
-        // Materialize a boolean value from those flags
-        var condition = ir.Comparison.ToConditionCode(true, false);
-        Emit(new Setcc(condition, ir.Result));
-    }
-
-    private void GenRcmp(Rcmp ir)
     {
         Emit(new Mov(Registers.RDI, (int) ir.Comparison));
         Emit(new Mov(Registers.RSI, ir.Operand1));

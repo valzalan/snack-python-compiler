@@ -211,7 +211,7 @@ else:
 if x or y:
     print("x or y true ok")
 
-print("----- Boolean: short-circuit / side effects (call-count matters) -----")
+print("----- Boolean: short-circuit / side effects -----")
 # Functions with side effects prove the branch is actually skipped, not just that
 # the value is correct. A compiler that evaluates eagerly will print extra lines here.
 def side_true():

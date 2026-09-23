@@ -41,6 +41,7 @@ PyObject* pyObject_not(PyObject* obj);
 PyObject* pyObject_and(PyObject* a, PyObject* b);
 PyObject* pyObject_or(PyObject* a, PyObject* b);
 
+PyObject* pyObject_cmp_obj(enum Comparison cmp, PyObject* a, PyObject* b);
 uint64_t pyObject_cmp(enum Comparison cmp, PyObject* a, PyObject* b);
 bool pyObject_eq(PyObject* a, PyObject* b);
 

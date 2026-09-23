@@ -379,6 +379,10 @@ bool pyObject_in(PyObject* a, PyObject* b) {
     }
 }
 
+PyObject* pyObject_cmp_obj(enum Comparison cmp, PyObject* a, PyObject* b) {
+    return pyObject_cmp(cmp, a, b) ? trueObject : falseObject;
+}
+
 uint64_t pyObject_cmp(enum Comparison cmp, PyObject* a, PyObject* b) {
     switch (cmp) {
         case EQ:

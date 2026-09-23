@@ -21,8 +21,8 @@ public static class RuntimeFunctions
 
     // PyObject
     public static ExternFunction ConvertToBool = new("_pyObject_convertToBool", 1);
-    public static ExternFunction Compare = new("_pyObject_cmp", 3);
-
+    public static ExternFunction Compare = new("_pyObject_cmp_obj", 3);
+    
     // Binary operations
     public static ExternFunction Add = new("_pyObject_add", 2);
     public static ExternFunction Sub = new("_pyObject_sub", 2);

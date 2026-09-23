@@ -1,6 +1,5 @@
 using PythonCompiler.Codegen.Assembly;
 using PythonCompiler.Parsing;
-using PythonCompiler.SemanticAnalysis;
 
 namespace PythonCompiler.Ir;
 
@@ -65,7 +64,7 @@ public static class Extensions
     }
 
     //TODO: Rename to GetPyType? Or get result type? This is for getting the type that will represent the result?
-    public static PyType GetNodeType(this Node node, Scope scope)
+    public static PyType GetNodeType(this Node node)
     {
         switch (node)
         {
@@ -85,21 +84,21 @@ public static class Extensions
             case BoolLiteral:
                 return PyType.Boolean;
             case Assign assign:
-                return assign.Value.GetNodeType(scope);
+                return assign.Value.GetNodeType();
             case AugAssign augAssign:
             {
-                var leftType = augAssign.Target.GetNodeType(scope);
-                var rightType = augAssign.Value.GetNodeType(scope);
+                var leftType = augAssign.Target.GetNodeType();
+                var rightType = augAssign.Value.GetNodeType();
                 return GetBinOpResultType(augAssign.Operator, leftType, rightType);
             }
             case BinaryExpr binOp:
             {
-                var leftType = binOp.Left.GetNodeType(scope);
-                var rightType = binOp.Right.GetNodeType(scope);
+                var leftType = binOp.Left.GetNodeType();
+                var rightType = binOp.Right.GetNodeType();
                 return GetBinOpResultType(binOp.Operator, leftType, rightType);
             }
             case UnaryExpr unaryOp:
-                return unaryOp.Operand.GetNodeType(scope);
+                return unaryOp.Operand.GetNodeType();
             case BooleanExpr:
                 return PyType.Unknown;
             case Compare:
@@ -142,113 +141,33 @@ public static class Extensions
 
     public static IrOp ToIrOp(this BooleanOperator boolOp)
     {
-        switch (boolOp)
+        return boolOp switch
         {
-            case BooleanOperator.And:
-                return IrOp.And;
-            case BooleanOperator.Or:
-                return IrOp.Or;
-            default:
-                throw new NotImplementedException();
-        }
+            BooleanOperator.And => IrOp.And,
+            BooleanOperator.Or => IrOp.Or,
+            _ => throw new NotImplementedException()
+        };
     }
 
-    public static IrOp ToIrOp(this BinaryOperator binOp, PyType type)
+    public static IrOp ToIrOp(this BinaryOperator binOp)
     {
-        switch (binOp)
+        return binOp switch
         {
-            case BinaryOperator.Add:
-                if (type == PyType.Int) return IrOp.Add;
-                if (type == PyType.Float) return IrOp.Fadd;
-                if (type == PyType.Unknown) return IrOp.Radd;
-                break;
-            case BinaryOperator.Sub:
-                if (type == PyType.Int) return IrOp.Sub;
-                if (type == PyType.Float) return IrOp.Fsub;
-                if (type == PyType.Unknown) return IrOp.Rsub;
-                break;
-            case BinaryOperator.Mult:
-                if (type == PyType.Int) return IrOp.Mult;
-                if (type == PyType.Float) return IrOp.Fmult;
-                if (type == PyType.Unknown) return IrOp.Rmult;
-                break;
-            case BinaryOperator.Div:
-                if (type == PyType.Int) return IrOp.Div;
-                if (type == PyType.Float) return IrOp.Fdiv;
-                if (type == PyType.Unknown) return IrOp.Rdiv;
-                break;
-            case BinaryOperator.Mod:
-                return IrOp.Mod;
-            // case BinaryOperator.Pow:
-            //     Emit(Operation.Convert, [VirtualRegister.FloatArg1, leftReg, PyType.Double, leftType]);
-            //     Emit(Operation.Convert, [VirtualRegister.FloatArg2, rightReg, PyType.Double, rightType]);
-            //     Emit(Operation.Call, [Generator.PowLabel]);
-            //     Emit(Operation.Convert, [register, VirtualRegister.FloatReturn, resultType, PyType.Double]);
-            //     break;
-            // //TODO: Check
-            // case BinaryOperator.FloorDiv:
-            //     Emit(new Instructions.Mov(Registers.RAX, leftReg));
-            //     Emit(new Instructions.Cdq());
-            //     Emit(new Instructions.Idiv(rightReg));
-            //     return Registers.RAX;
+            BinaryOperator.Add => IrOp.Add,
+            BinaryOperator.Sub => IrOp.Sub,
+            BinaryOperator.Mult => IrOp.Mult,
+            BinaryOperator.Div => IrOp.Div,
+            BinaryOperator.Mod => IrOp.Mod,
+            BinaryOperator.Pow => IrOp.Pow,
+            BinaryOperator.FloorDiv => IrOp.FloorDiv,
             // case BinaryOperator.MatMult:
             //     throw new NotImplementedException();
-            // &
-            case BinaryOperator.BitAnd:
-                return IrOp.BitAnd;
-            // |
-            case BinaryOperator.BitOr:
-                return IrOp.BitOr;
-            // ^
-            case BinaryOperator.BitXor:
-                return IrOp.BitXor;
-            // <<
-            case BinaryOperator.LShift:
-                return IrOp.Lshift;
-            // >>
-            case BinaryOperator.RShift:
-                return IrOp.Rshift;
-            default:
-                throw new NotImplementedException();
-        }
-
-        throw new Exception();
+            BinaryOperator.BitAnd => IrOp.BitAnd,
+            BinaryOperator.BitOr => IrOp.BitOr,
+            BinaryOperator.BitXor => IrOp.BitXor,
+            BinaryOperator.LShift => IrOp.Lshift,
+            BinaryOperator.RShift => IrOp.Rshift,
+            _ => throw new NotImplementedException()
+        };
     }
-
-    // public static IrOp ToJumpIrOp(this ComparisonOperator comparison, bool invert, bool isFloat)
-    // {
-    //     switch (comparison)
-    //     {
-    //         case ComparisonOperators.Eq:
-    //             return invert ? IrOp.JmpNotEq : IrOp.JmpEq;
-    //         case ComparisonOperators.NotEq:
-    //             return invert ? IrOp.JmpEq : IrOp.JmpNotEq;
-    //         case ComparisonOperators.Lt:
-    //             if (isFloat)
-    //             {
-    //                 return invert ? IrOp.JmpAboveEq : IrOp.JmpBelow;
-    //             }
-    //             return invert ? IrOp.JmpGreaterEq : IrOp.JmpLess;
-    //         case ComparisonOperators.LtE:
-    //             if (isFloat)
-    //             {
-    //                 return invert ? IrOp.JmpAbove : IrOp.JmpBelowEq;
-    //             }
-    //             return invert ? IrOp.JmpGreater : IrOp.JmpLessEq;
-    //         case ComparisonOperators.Gt:
-    //             if (isFloat)
-    //             {
-    //                 return invert ? IrOp.JmpBelowEq : IrOp.JmpAbove;
-    //             }
-    //             return invert ? IrOp.JmpLessEq : IrOp.JmpGreater;
-    //         case ComparisonOperators.GtE:
-    //             if (isFloat)
-    //             {
-    //                 return invert ? IrOp.JmpBelow : IrOp.JmpAboveEq;
-    //             }
-    //             return invert ? IrOp.JmpLess : IrOp.JmpGreaterEq;
-    //         default:
-    //             throw new NotImplementedException();
-    //     }
-    // }
 }
