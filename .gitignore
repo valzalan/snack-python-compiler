@@ -15,4 +15,5 @@ PythonCompiler/Build/
 PythonCompiler/Include/Bin/
 PythonCompiler/Runtime/cmake-build-debug/
 docs/
-scripts/
+scripts
+PythonCompiler/RustRuntime
