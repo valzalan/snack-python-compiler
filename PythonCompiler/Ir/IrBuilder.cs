@@ -85,20 +85,18 @@ public class IrBuilder
 
     public void Build(Module module)
     {
-        //TODO: TEMP?
-        Name = "_main";
+        Name = module.Name;
         Scope = module.Scope;
         BuildNodes(module.Body);
     }
 
     public void Build(Function function)
     {
-        //TODO: TEMP?
         Name = function.MangledName;
         Scope = function.Scope;
         
-        _returnVar = Scope.CreateNewLocal("__ret");
-        _env = Scope.CreateNewLocal("__env");
+        _returnVar = Scope.CreateNewLocal("?ret");
+        _env = Scope.CreateNewLocal("?env");
         
         Emit(new Store(_env.Name, Registers.RDI));
         
@@ -843,29 +841,23 @@ public class IrBuilder
         var endBlock = new BasicBlock(Context.GetNewLocalLabel(), [result]);
         var rightBlock = new BasicBlock(Context.GetNewLocalLabel());
 
+        var left = LoadNode(boolOp.Left);
+        var boolReg = LoadCall(RuntimeFunctions.ConvertToBool, [left]);
+        
         if (boolOp.Operator == BooleanOperator.Or)
         {
-            var left = LoadNode(boolOp.Left);
-            var boolReg = LoadCall(RuntimeFunctions.ConvertToBool, [left]);
             Emit(new Brif(boolReg, new BasicBlockOperand(endBlock, [left]), new BasicBlockOperand(rightBlock)));
-            CloseCurrentBlock();
-            SetCurrentBlock(rightBlock);
-            var right = LoadNode(boolOp.Right);
-            Emit(new Br(new BasicBlockOperand(endBlock, [right])));
-            CloseCurrentBlock();
         }
         else if (boolOp.Operator == BooleanOperator.And)
         {
-            var left = LoadNode(boolOp.Left);
-            var boolReg = LoadCall(RuntimeFunctions.ConvertToBool, [left]);
             Emit(new Brif(boolReg, new BasicBlockOperand(rightBlock), new BasicBlockOperand(endBlock, [left])));
-            CloseCurrentBlock();
-            SetCurrentBlock(rightBlock);
-            var right = LoadNode(boolOp.Right);
-            Emit(new Br(new BasicBlockOperand(endBlock, [right])));
-            CloseCurrentBlock();
         }
         
+        CloseCurrentBlock();
+        SetCurrentBlock(rightBlock);
+        var right = LoadNode(boolOp.Right);
+        Emit(new Br(new BasicBlockOperand(endBlock, [right])));
+        CloseCurrentBlock();
         SetCurrentBlock(endBlock);
         return result;
     }
