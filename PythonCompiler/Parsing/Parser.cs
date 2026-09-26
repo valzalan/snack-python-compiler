@@ -568,23 +568,26 @@ public class Parser
         return new TupleLiteral(elements);
     }
     
-    private Node ParseExpression() => ParseBoolean(0);
-    
-    private Node ParseBoolean(int minPrecedence)
+    private Node ParseExpression() => ParseOr();
+
+    private Node ParseOr()
     {
-        var left = ParseNot();
+        var first = ParseAnd();
+        if (!Check(TokenType.Or)) return first;
+
+        var values = new List<Node> { first };
+        while (Match(TokenType.Or)) values.Add(ParseAnd());
+        return new BooleanExpr(BooleanOperator.Or, values);
+    }
+
+    private Node ParseAnd()
+    {
+        var first = ParseNot();
+        if(!Check(TokenType.And)) return first;
         
-        while (Peek().IsBooleanOperator())
-        {
-            var precedence = Peek().Precedence();
-            if (precedence < minPrecedence) break;
-
-            var op = Advance().ToBooleanOperator();
-            var right = ParseBoolean(precedence + 1);
-            left = new BooleanExpr(op, [left, right]);
-        }
-
-        return left;
+        var values = new List<Node> { first };
+        while (Match(TokenType.And)) values.Add(ParseNot());
+        return new BooleanExpr(BooleanOperator.And, values);
     }
 
     private Node ParseNot()
