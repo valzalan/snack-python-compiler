@@ -400,9 +400,12 @@ public class RegisterAllocator
                 if (instr.Op == AsmOp.Call)
                 {
                     // Add live values at the instruction level
-                    var liveValues = block.GetLiveValuesAt(i);
+                    var liveValues = new HashSet<int>(block.GetLiveValuesAt(i));
                     // Add values that are live throughout the block from a prev block.
-                    liveValues.AddRange(block.LiveIn.Intersect(block.LiveOut));
+                    foreach (var value in block.LiveIn.Intersect(block.LiveOut))
+                    {
+                        liveValues.Add(value);
+                    }
 
                     foreach (var live in liveValues)
                     {
