@@ -3,14 +3,34 @@ using PythonCompiler.Codegen.Assembly;
 namespace PythonCompiler.Ir;
 
 
+//TODO: Maybe this is actually redundant. Arguments could be just as easily supplied in Br and Brif.
+public class BasicBlockOperand : IOperand
+{
+    public BasicBlockOperand(BasicBlock basicBlock, List<IRegister>? arguments = null)
+    {
+        BasicBlock = basicBlock;
+        Arguments = arguments ?? [];
+    }
+
+    public BasicBlock BasicBlock { get; }
+    public List<IRegister> Arguments { get; }
+
+    public override string ToString()
+    {
+        var args = Arguments.Count > 0 ? $"({string.Join(", ", Arguments)})" : "";
+        return $"BB{BasicBlock.Id}{args}";
+    }
+}
+
 public class BasicBlock : IOperand
 {
     private static int _count;
 
-    public BasicBlock(Label? label = null)
+    public BasicBlock(Label? label = null, List<IRegister>? parameters = null)
     {
         Id = _count++;
         Label = label;
+        Parameters = parameters ?? [];
     }
 
     public readonly int Id;
@@ -27,9 +47,7 @@ public class BasicBlock : IOperand
     public HashSet<BasicBlock> Predecessors = [];
     public HashSet<BasicBlock> Successors = [];
 
-    // vreg id?
-    public HashSet<int> Parameters = [];
-    // public List<IOperand> Parameters = [];
+    public List<IRegister> Parameters = [];
 
     // Dataflow sets (used by allocators/optimizers)
     // value is vreg id?
@@ -46,7 +64,7 @@ public class BasicBlock : IOperand
             if (instr.Def != null) Defs.Add(instr.Def.Value);
             foreach (var use in instr.Uses)
             {
-                if(!Defs.Contains(use)) Uses.Add(use);
+                if (!Defs.Contains(use)) Uses.Add(use);
             }
 
             Instructions.Add(instr);
@@ -55,7 +73,7 @@ public class BasicBlock : IOperand
         }
         else
         {
-            throw new Exception();
+            throw new Exception("Cannot emit instruction into a closed block.");
         }
     }
 
@@ -139,7 +157,10 @@ public class BasicBlock : IOperand
     //TODO: DON'T use toString, its misleading here aswell?
     public override string ToString()
     {
-        return $"<BB {Id}" + (Label != null ? $" {Label}" : "") + ">";
+        var label = Label != null ? $" {Label}" : "";
+        var param = Parameters.Count > 0 ? $"({string.Join(", ", Parameters)}) " : "";
+        return $"BB{Id}";
+        return $"<BB{param}{Id}{label}>";
     }
 
     public string GetShortInfo()
@@ -158,7 +179,8 @@ public class BasicBlock : IOperand
         var defs = string.Join(",", Defs);
         var suc = string.Join(",", Successors.Select(bb => bb.Id));
         var pred = string.Join(",", Predecessors.Select(bb => bb.Id));
-        return $"<BB id: {Id}, label: {Label}, suc: [{suc}], pred: [{pred}], defs: [{defs}], uses: [{uses}]>";
+        var param = string.Join(",", Parameters);
+        return $"<BB id: {Id}, label: {Label}, params:[{param}] suc: [{suc}], pred: [{pred}], defs: [{defs}], uses: [{uses}]>";
     }
 
     public void PrintDebugHeader()

@@ -386,7 +386,7 @@ public class IrBuilder
 
         SetCurrentBlock(bodyBlock);
         BuildNodes(whileNode.Body);
-        if (!_currentBlock.IsClosed)
+        if (!IsCurrentBlockClosed())
         {
             Emit(new Br(testBlock));
             CloseCurrentBlock();
@@ -520,7 +520,7 @@ public class IrBuilder
         SetCurrentBlock(bodyBlock);
         EmitStore(loopVar, item);
         BuildNodes(forNode.Body);
-        if (!_currentBlock.IsClosed)
+        if (!IsCurrentBlockClosed())
         {
             Emit(new Br(testBlock));
             CloseCurrentBlock();
@@ -556,7 +556,7 @@ public class IrBuilder
 
         SetCurrentBlock(bodyBlock);
         BuildNodes(node.Body);
-        if (!_currentBlock.IsClosed)
+        if (!IsCurrentBlockClosed())
         {
             Emit(new Br(endBlock));
             CloseCurrentBlock();

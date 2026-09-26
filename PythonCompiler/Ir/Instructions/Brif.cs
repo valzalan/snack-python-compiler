@@ -4,25 +4,30 @@ namespace PythonCompiler.Ir;
 
 public class Brif : IrInstruction
 {
-    public Brif(IRegister value, BasicBlock trueBlock, BasicBlock falseBlock) : base(IrOp.Brif)
+    public Brif(IRegister value, BasicBlockOperand trueTarget, BasicBlockOperand falseTarget) : base(IrOp.Brif)
     {
         Value = value;
         Operand1 = value;
         if (value is VirtualRegister vr) Uses.Add(vr.Id);
-        TrueBlock = trueBlock;
-        Operand2 = trueBlock;
-        FalseBlock = falseBlock;
-        Operand3 = falseBlock;
+        TrueTarget = trueTarget;
+        Operand2 = trueTarget;
+        FalseTarget = falseTarget;
+        Operand3 = falseTarget;
+    }
+    
+    public Brif(IRegister value, BasicBlock trueBlock, BasicBlock falseBlock) 
+        : this(value, new BasicBlockOperand(trueBlock), new BasicBlockOperand(falseBlock))
+    {
     }
 
     public IRegister Value;
-    public BasicBlock TrueBlock;
-    public BasicBlock FalseBlock;
+    public BasicBlockOperand TrueTarget;
+    public BasicBlockOperand FalseTarget;
 
     public override bool IsTerminator => true;
 
     public override string ToString()
     {
-        return $"brif {Value}, {TrueBlock}, {FalseBlock}";
+        return $"brif {Value}, {TrueTarget}, {FalseTarget}";
     }
 }

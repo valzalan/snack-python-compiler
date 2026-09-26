@@ -517,17 +517,31 @@ public class CodeGenerator
         }
     }
 
+    private void LoadBasicBlockArguments(BasicBlockOperand operand)
+    {
+        var paramList = operand.BasicBlock.Parameters;
+        for (var i = 0; i < paramList.Count; i++)
+        {
+            var param = paramList[i];
+            var arg = operand.Arguments[i];
+            Emit(new Mov(param, arg));
+        }
+    }
+    
     private void GenBr(Br br)
     {
-        var label = br.Block.Label;
+        var label = br.Target.BasicBlock.Label;
+        LoadBasicBlockArguments(br.Target);
         Emit(new Jmp(label));
     }
 
     private void GenBrif(Brif brif)
     {
+        LoadBasicBlockArguments(brif.FalseTarget);
         Emit(AsmOp.Cmp, brif.Value, 0);
-        Emit(AsmOp.Je, brif.FalseBlock.Label);
-        Emit(AsmOp.Jmp, brif.TrueBlock.Label);
+        Emit(AsmOp.Je, brif.FalseTarget.BasicBlock.Label);
+        LoadBasicBlockArguments(brif.TrueTarget);
+        Emit(AsmOp.Jmp, brif.TrueTarget.BasicBlock.Label);
     }
 
     private void GenReturn(Ir.Ret ret)

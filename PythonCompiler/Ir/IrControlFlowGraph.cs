@@ -102,21 +102,21 @@ public class IrControlFlowGraph
             var instr = block.GetTerminator();
             if (instr is Br br)
             {
-                if (swaps.ContainsKey(br.Block))
+                if (swaps.ContainsKey(br.Target.BasicBlock))
                 {
-                    br.Block = swaps[br.Block];
+                    br.Target = new BasicBlockOperand(swaps[br.Target.BasicBlock]);
                 }
             }
             if (instr is Brif brif)
             {
-                if (swaps.ContainsKey(brif.TrueBlock))
+                if (swaps.ContainsKey(brif.TrueTarget.BasicBlock))
                 {
-                    brif.TrueBlock = swaps[brif.TrueBlock];
+                    brif.TrueTarget = new BasicBlockOperand(swaps[brif.TrueTarget.BasicBlock]);
                 }
 
-                if (swaps.ContainsKey(brif.FalseBlock))
+                if (swaps.ContainsKey(brif.FalseTarget.BasicBlock))
                 {
-                    brif.FalseBlock = swaps[brif.FalseBlock];
+                    brif.FalseTarget = new BasicBlockOperand(swaps[brif.FalseTarget.BasicBlock]);
                 }
             }
         }
