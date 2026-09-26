@@ -291,7 +291,8 @@ public abstract class AstVisitor
 
     public virtual void VisitBooleanExpr(BooleanExpr booleanExpr)
     {
-        VisitNodes(booleanExpr.Values);
+        VisitNode(booleanExpr.Left);
+        VisitNode(booleanExpr.Right);
     }
 
     public virtual void VisitCompare(Compare compare)

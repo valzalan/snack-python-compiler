@@ -572,22 +572,24 @@ public class Parser
 
     private Node ParseOr()
     {
-        var first = ParseAnd();
-        if (!Check(TokenType.Or)) return first;
-
-        var values = new List<Node> { first };
-        while (Match(TokenType.Or)) values.Add(ParseAnd());
-        return new BooleanExpr(BooleanOperator.Or, values);
+        var left = ParseAnd();
+        while (Match(TokenType.Or))
+        {
+            var right = ParseAnd();
+            left = new BooleanExpr(BooleanOperator.Or, left, right);
+        }
+        return left;
     }
 
     private Node ParseAnd()
     {
-        var first = ParseNot();
-        if(!Check(TokenType.And)) return first;
-        
-        var values = new List<Node> { first };
-        while (Match(TokenType.And)) values.Add(ParseNot());
-        return new BooleanExpr(BooleanOperator.And, values);
+        var left = ParseNot();
+        while (Match(TokenType.And))
+        {
+            var right = ParseNot();
+            left = new BooleanExpr(BooleanOperator.And, left, right);
+        }
+        return left;
     }
 
     private Node ParseNot()

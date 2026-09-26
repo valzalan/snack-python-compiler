@@ -122,7 +122,7 @@ not [] true ok
 not [1] false ok
 x and y false ok
 x or y true ok
------ Boolean: short-circuit / side effects (call-count matters) -----
+----- Boolean: short-circuit / side effects -----
 False
 side_false called
 False

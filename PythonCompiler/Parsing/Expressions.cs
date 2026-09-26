@@ -107,16 +107,19 @@ public class BinaryExpr : Node
     public Node Right;
 }
 
+//TODO: Codegen might actually produce better code with a list of values instead of left and right. Idk, it's simpler this way?
 public class BooleanExpr : Node
 {
-    public BooleanExpr(BooleanOperator op, List<Node> values)
+    public BooleanExpr(BooleanOperator op, Node left, Node right)
     {
         Operator = op;
-        Values = values;
+        Left = left;
+        Right = right;
     }
 
     public BooleanOperator Operator;
-    public List<Node> Values;
+    public Node Left;
+    public Node Right;
 }
 
 public class Compare : Node

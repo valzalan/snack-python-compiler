@@ -1,8 +1,29 @@
 # import builtins
 
-a = 1
-print(not (a == a))
+# a = 1
+# print(not (a == a))
+f1 = False
+f2 = False
+f3 = False
+f4 = False
+t1 = True
+t2 = "asd"
 
+print(f1 or f2 or f3 or f4)
+
+
+# else:
+#     print("else")
+    
+# print("asd" or "")
+
+# x = True
+# y = 0
+# if x and y:
+#     print("x and y true FAIL")
+# else:
+#     print("x and y false ok")
+    
 # print(1 + 2)
 
 # def b():

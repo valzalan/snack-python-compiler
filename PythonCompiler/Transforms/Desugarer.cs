@@ -93,10 +93,8 @@ public class Desugarer
                 b.Right = RewriteExpression(b.Right);
                 return b;
             case BooleanExpr b:
-                for (var i = 0; i < b.Values.Count; i++)
-                {
-                    b.Values[i] = RewriteExpression(b.Values[i]);
-                }
+                b.Left = RewriteExpression(b.Left);
+                b.Right = RewriteExpression(b.Right);
                 return b;
             case Compare c:
                 c.Left = RewriteExpression(c.Left);

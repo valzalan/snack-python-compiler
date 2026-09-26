@@ -175,9 +175,9 @@ public static class AstExtensions
     private static bool TryGetBoolValue(this BooleanExpr boolOp, out bool value)
     {
         bool result;
-        if (boolOp.Values[0].TryGetBoolValue(out var firstVal))
+        if (boolOp.Left.TryGetBoolValue(out var leftVal))
         {
-            result = firstVal;
+            result = leftVal;
         }
         else
         {
@@ -185,25 +185,22 @@ public static class AstExtensions
             return false;
         }
            
-        foreach (var item in boolOp.Values)
+        if (boolOp.Right.TryGetBoolValue(out var rightVal))
         {
-            if (item.TryGetBoolValue(out var itemVal))
+            switch (boolOp.Operator)
             {
-                switch (boolOp.Operator)
-                {
-                    case BooleanOperator.And:
-                        result = result && itemVal;
-                        break;
-                    case BooleanOperator.Or:
-                        result = result || itemVal;
-                        break;
-                }
+                case BooleanOperator.And:
+                    result = result && rightVal;
+                    break;
+                case BooleanOperator.Or:
+                    result = result || rightVal;
+                    break;
             }
-            else
-            {
-                value = false;
-                return false;
-            }
+        }
+        else
+        {
+            value = false;
+            return false;
         }
 
         value = result;
@@ -363,7 +360,8 @@ public static class AstExtensions
                 CollectNamesInto(unaryOp.Operand, result);
                 return;
             case BooleanExpr boolOp:
-                foreach (var value in boolOp.Values) CollectNamesInto(value, result);
+                CollectNamesInto(boolOp.Left, result);
+                CollectNamesInto(boolOp.Right, result);
                 return;
             case Compare compare:
                 CollectNamesInto(compare.Left, result);

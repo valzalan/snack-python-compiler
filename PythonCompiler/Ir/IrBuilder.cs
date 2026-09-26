@@ -836,36 +836,37 @@ public class IrBuilder
         return result;
     }
 
-    //TODO: Implement short-circuiting!!!!
     private IRegister LoadBoolOp(BooleanExpr boolOp, IRegister? result = null)
     {
-        // In the context of Boolean operations, and also when expressions are used by control flow statements,
-        // the following values are interpreted as false: False, None, numeric zero of all types, and empty strings
-        // and containers (including strings, tuples, lists, dictionaries, sets and frozensets).
-        // All other values are interpreted as true.
-
-        //TODO: Note that neither and nor or restrict the value and type they return to False and True,
-        // but rather return the last evaluated argument.
         result ??= new VirtualRegister();
+        
+        var endBlock = new BasicBlock(Context.GetNewLocalLabel(), [result]);
+        var rightBlock = new BasicBlock(Context.GetNewLocalLabel());
 
-        var reg1 = LoadNode(boolOp.Values[0]);
-        for (var i = 1; i < boolOp.Values.Count; i++)
+        if (boolOp.Operator == BooleanOperator.Or)
         {
-            // https://docs.python.org/3.13/reference/expressions.html#boolean-operations
-            // return type
-            // var reg2 = new VirtualRegister();
-            var reg2 = LoadNode(boolOp.Values[i]);
-            switch (boolOp.Operator)
-            {
-                case BooleanOperator.And:
-                    Emit(new And(result, reg1, reg2));
-                    break;
-                case BooleanOperator.Or:
-                    Emit(new Or(result, reg1, reg2));
-                    break;
-            }
+            var left = LoadNode(boolOp.Left);
+            var boolReg = LoadCall(RuntimeFunctions.ConvertToBool, [left]);
+            Emit(new Brif(boolReg, new BasicBlockOperand(endBlock, [left]), new BasicBlockOperand(rightBlock)));
+            CloseCurrentBlock();
+            SetCurrentBlock(rightBlock);
+            var right = LoadNode(boolOp.Right);
+            Emit(new Br(new BasicBlockOperand(endBlock, [right])));
+            CloseCurrentBlock();
         }
-
+        else if (boolOp.Operator == BooleanOperator.And)
+        {
+            var left = LoadNode(boolOp.Left);
+            var boolReg = LoadCall(RuntimeFunctions.ConvertToBool, [left]);
+            Emit(new Brif(boolReg, new BasicBlockOperand(rightBlock), new BasicBlockOperand(endBlock, [left])));
+            CloseCurrentBlock();
+            SetCurrentBlock(rightBlock);
+            var right = LoadNode(boolOp.Right);
+            Emit(new Br(new BasicBlockOperand(endBlock, [right])));
+            CloseCurrentBlock();
+        }
+        
+        SetCurrentBlock(endBlock);
         return result;
     }
 
