@@ -139,16 +139,6 @@ public static class Extensions
         return PyType.Int;
     }
 
-    public static IrOp ToIrOp(this BooleanOperator boolOp)
-    {
-        return boolOp switch
-        {
-            BooleanOperator.And => IrOp.And,
-            BooleanOperator.Or => IrOp.Or,
-            _ => throw new NotImplementedException()
-        };
-    }
-
     public static IrOp ToIrOp(this BinaryOperator binOp)
     {
         return binOp switch

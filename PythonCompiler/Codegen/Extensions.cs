@@ -67,8 +67,6 @@ public static class Extensions
             IrOp.BitAnd => AsmOp.And,
             IrOp.BitOr => AsmOp.Or,
             IrOp.BitXor => AsmOp.Xor,
-            IrOp.And => AsmOp.And,
-            IrOp.Or => AsmOp.Or,
             _ => throw new NotImplementedException()
         };
     }

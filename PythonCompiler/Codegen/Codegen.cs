@@ -179,12 +179,6 @@ public class CodeGenerator
             case Invert invert:
                 GenInvert(invert);
                 break;
-            case Ir.And and:
-                GenAnd(and);
-                break;
-            case Ir.Or or:
-                GenOr(or);
-                break;
             case Load load:
                 GenLoad(load);
                 break;
@@ -442,22 +436,6 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Call(RuntimeFunctions.Invert));
-        Emit(new Mov(ir.Result, Registers.RAX));
-    }
-
-    private void GenAnd(Ir.And ir)
-    {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(RuntimeFunctions.And));
-        Emit(new Mov(ir.Result, Registers.RAX));
-    }
-
-    private void GenOr(Ir.Or ir)
-    {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
-        Emit(new Call(RuntimeFunctions.Or));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 

@@ -214,20 +214,6 @@ public class Rshift : IrInstruction
     }
 }
 
-public class And : IrInstruction
-{
-    public And(IRegister result, IOperand op1, IOperand op2) : base(IrOp.And, op1, op2, result)
-    {
-    }
-}
-
-public class Or : IrInstruction
-{
-    public Or(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Or, op1, op2, result)
-    {
-    }
-}
-
 public class Neg : IrInstruction
 {
     public Neg(IRegister result, IOperand op) : base(IrOp.Neg, op, result)

@@ -19,8 +19,7 @@ public enum IrOp
     Unbox,
     Cast,
     Address,
-
-    //TODO: Maybe add type info and just have regular bin ops?
+    
     Add,
     Sub,
     Mult,
@@ -36,8 +35,6 @@ public enum IrOp
     Neg,
     Not,
     Invert,
-    And,
-    Or,
     
     Br,
     Brif,
