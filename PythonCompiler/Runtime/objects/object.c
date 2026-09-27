@@ -250,7 +250,7 @@ double pyObject_cast_float(PyObject* obj) {
         case FLOAT:
             return obj->floatValue;
         default:
-            printf("RUNTIME ERROR: Value can not be interpreted as a float!\n");
+            printf("RUNTIME ERROR: Type %d can not be interpreted as a float!\n", obj->type);
             panic();
     }
 }
@@ -303,7 +303,7 @@ bool pyObject_eq(PyObject* a, PyObject* b) {
             PyString* strB = (PyString*) b;
             return strcmp(strA->data, strB->data) == 0;
         default:
-            printf("RUNTIME ERROR: Not yet implemented!\n");
+            printf("RUNTIME ERROR: Equality between types %d and %d is not supported!\n", a->type, b->type);
             panic();
     }
 }
@@ -317,7 +317,7 @@ bool pyObject_lt(PyObject* a, PyObject* b) {
         case BOOL:
             return a->boolValue < b->boolValue;
         default:
-            printf("RUNTIME ERROR: Not yet implemented!\n");
+            printf("RUNTIME ERROR: '<' comparison between types %d and %d is not supported!\n", a->type, b->type);
             panic();
     }
 }
@@ -331,7 +331,7 @@ bool pyObject_lte(PyObject* a, PyObject* b) {
         case BOOL:
             return a->boolValue <= b->boolValue;
         default:
-            printf("RUNTIME ERROR: Not yet implemented!\n");
+            printf("RUNTIME ERROR: '<=' comparison between types %d and %d is not supported!\n", a->type, b->type);
             panic();
     }
 }
@@ -345,7 +345,7 @@ bool pyObject_gt(PyObject* a, PyObject* b) {
         case BOOL:
             return a->boolValue > b->boolValue;
         default:
-            printf("RUNTIME ERROR: Not yet implemented!\n");
+            printf("RUNTIME ERROR: '>' comparison between types %d and %d is not supported!\n", a->type, b->type);
             panic();
     }
 }
@@ -359,7 +359,7 @@ bool pyObject_gte(PyObject* a, PyObject* b) {
         case BOOL:
             return a->boolValue >= b->boolValue;
         default:
-            printf("RUNTIME ERROR: Not yet implemented!\n");
+            printf("RUNTIME ERROR: '>=' comparison between types %d and %d is not supported!\n", a->type, b->type);
             panic();
     }
 }
@@ -380,7 +380,7 @@ bool pyObject_in(PyObject* a, PyObject* b) {
             panic();
         }
         default:
-            printf("RUNTIME ERROR: Not yet implemented!\n");
+            printf("RUNTIME ERROR: 'in' operation with type %d is not supported!\n", b->type);
             panic();
     }
 }
@@ -412,7 +412,7 @@ uint64_t pyObject_cmp(enum Comparison cmp, PyObject* a, PyObject* b) {
         case IS_NOT:
             return a != b;
         default:
-            printf("RUNTIME ERROR: Invalid Comparison value!\n");
+            printf("RUNTIME ERROR: Invalid comparison type: %d!\n", cmp);
             panic();
     }
 }
