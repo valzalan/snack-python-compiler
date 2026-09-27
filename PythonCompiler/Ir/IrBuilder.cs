@@ -544,14 +544,16 @@ public class IrBuilder
     public void BuildIf(If node)
     {
         var hasOrElse = node.ElseBody.Count != 0;
-        var prevBlock = _currentBlock;
         var bodyBlock = new BasicBlock(Context.GetNewLocalLabel());
         var endBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var elseBlock = new BasicBlock(Context.GetNewLocalLabel());
         
         var reg = LoadNode(node.Test);
         var testReg = new VirtualRegister();
         Emit(new Cast(testReg, PyType.Boolean, reg));
-
+        Emit(new Brif(testReg, bodyBlock, hasOrElse ? elseBlock : endBlock));
+        CloseCurrentBlock();
+        
         SetCurrentBlock(bodyBlock);
         BuildNodes(node.Body);
         if (!IsCurrentBlockClosed())
@@ -559,10 +561,8 @@ public class IrBuilder
             Emit(new Br(endBlock));
             CloseCurrentBlock();
         }
-
         if (hasOrElse)
         {
-            var elseBlock = new BasicBlock(Context.GetNewLocalLabel());
             SetCurrentBlock(elseBlock);
             BuildNodes(node.ElseBody);
             if (!elseBlock.IsClosed)
@@ -570,14 +570,7 @@ public class IrBuilder
                 elseBlock.Emit(new Br(endBlock));
                 elseBlock.Close();
             }
-            prevBlock.Emit(new Brif(testReg, bodyBlock, elseBlock));
         }
-        else
-        {
-            prevBlock.Emit(new Brif(testReg, bodyBlock, endBlock));
-        }
-        prevBlock.Close();
-
         SetCurrentBlock(endBlock);
     }
 

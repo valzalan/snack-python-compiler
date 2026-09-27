@@ -144,6 +144,7 @@ public class AssemblyEmitter
     public string GetDataDeclaration(string value, string name)
     {
         //TODO: Add literal string instead of byte array when possible. (for better readability)
+        // Or just add a comment above it
         var bytes = System.Text.Encoding.UTF8.GetBytes(value);
         var parts = bytes.Select(b => b.ToString()).Append("0");
         return $"    {name}: db {string.Join(", ", parts)}\n";
