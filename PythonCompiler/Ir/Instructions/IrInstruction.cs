@@ -84,9 +84,9 @@ public class IrInstruction
     public List<BasicBlock> GetBasicBlockOperands()
     {
         var result = new List<BasicBlock>();
-        if (Operand1 is BasicBlock bb1) result.Add(bb1);
-        if (Operand2 is BasicBlock bb2) result.Add(bb2);
-        if (Operand3 is BasicBlock bb3) result.Add(bb3);
+        if (Operand1 is BasicBlockOperand bb1) result.Add(bb1.BasicBlock);
+        if (Operand2 is BasicBlockOperand bb2) result.Add(bb2.BasicBlock);
+        if (Operand3 is BasicBlockOperand bb3) result.Add(bb3.BasicBlock);
         return result;
     }
     

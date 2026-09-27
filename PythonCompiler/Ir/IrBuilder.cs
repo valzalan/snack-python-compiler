@@ -631,7 +631,6 @@ public class IrBuilder
 
     private void LoadCallArguments(Parsing.Call call, VirtualRegister argc, VirtualRegister args, VirtualRegister kwargs)
     {
-        Emit(new Load(argc, call.Args.Count));
         Emit(new Call(RuntimeFunctions.AllocateArray, [], LoadNodes(call.Args), args));
         
         var dictRegs = new List<IRegister>();
@@ -642,6 +641,7 @@ public class IrBuilder
         }
 
         Emit(new Call(RuntimeFunctions.CreateDict, [], dictRegs, kwargs));
+        Emit(new Load(argc, call.Args.Count));
     }
     
     public IRegister BuildCall(Parsing.Call callNode, IRegister? result = null)

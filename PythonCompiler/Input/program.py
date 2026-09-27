@@ -1,17 +1,50 @@
 # import builtins
 
+def side_true():
+    print("side_true called")
+    return True
+# def side_false():
+#     print("side_false called")
+#     return False
+
+t = True
+# f = False
+
+print(t and side_true())
+
+
+
+# False
+# side_false called
+# False
+# side_true called
+# True
+# True
+# side_true called
+# True
+# False
+# True
+
+
+
+
 # a = 1
 # print(not (a == a))
-f1 = False
-f2 = False
-f3 = False
-f4 = False
-t1 = True
-t2 = "asd"
+# f1 = False
+# f2 = False
+# f3 = False
+# f4 = False
+# t1 = True
+# t2 = "asd"
+# 
+# print(f1 or f2 or f3 or f4)
 
-print(f1 or f2 or f3 or f4)
-
-
+# x = 5
+# y = 0
+# if x and y:
+#     print("here")
+    
+    
 # else:
 #     print("else")
     

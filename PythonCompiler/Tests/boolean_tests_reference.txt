@@ -146,10 +146,10 @@ True
 False
 True
 ----- Boolean: floats -----
-0.0
-0.0
-1.0
-1.0
+0.000000
+0.000000
+1.000000
+1.000000
 True
 False
 ----- Boolean: large chain -----

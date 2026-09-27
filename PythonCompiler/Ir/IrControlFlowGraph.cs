@@ -76,6 +76,7 @@ public class IrControlFlowGraph
                     {
                         pred.Successors.Remove(block);
                         pred.Successors.Add(nextBlock);
+                        nextBlock.Predecessors.Add(pred);
                     }
 
                     if (block.Successors.Count > 0)
