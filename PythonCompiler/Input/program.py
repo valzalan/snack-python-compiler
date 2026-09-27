@@ -1,29 +1,47 @@
 # import builtins
 
-def side_true():
-    print("side_true called")
-    return True
-# def side_false():
-#     print("side_false called")
-#     return False
-
-t = True
-# f = False
-
-print(t and side_true())
+print("---- list multiply -----")
+print([1] * 3)
+print([1, 2] * -3)
 
 
 
-# False
-# side_false called
-# False
-# side_true called
-# True
-# True
-# side_true called
-# True
-# False
-# True
+# a = b = c = 9
+# 
+# print(a, b, c)
+
+# fruits = ("apple", "banana", "cherry")
+# fruits = 1
+# 
+# green, yellow, red = fruits
+
+
+
+# print(green)
+# print(yellow)
+# print(red)
+
+
+# pairs = [("a", 1), ("b", 2), ("c", 3)]
+# 
+# for k, v in pairs:
+#     print(k, v)
+
+# s = {1,2,3}
+
+# pairs = [["a", 1], {"b", 2}, ("c", 3)]
+# # pairs = [["a"], {"b", 2}, ("c", 3)]
+# 
+# for k, v in pairs:
+#     print(k, v)
+
+
+
+# pairs = [[1,2,3], {"b", 2,3}, ("c", 3,3)]
+# 
+# for k, v in pairs:
+#     print(k, v)
+
 
 
 

@@ -92,10 +92,6 @@ True
 False
 False
 True
------ Assignments -----
-5
-7
-7
 ----- Binary operators -----
 int add:
 3
@@ -183,6 +179,9 @@ lshift:
 2760
 rshift:
 43
+---- list multiply -----
+[1, 1, 1]
+[]
 and:
 False
 3

@@ -1,6 +1,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "list.h"
 #include "class.h"
 #include "function.h"
@@ -129,6 +130,23 @@ int list_getIndex(PyList* list, PyObject* obj) {
         if (pyObject_cmp(EQ, list->head[i], obj)) return i;
     }
     return -1;
+}
+
+PyList* list_multiply(PyList* list, int n) {
+    debugPrint("list_multiply(list: %p, n: %d)\n", list, n);
+
+    if (n < 0) n = 0;
+    int size = list->size * n;
+
+    PyList* result = list_create(0);
+    result->head = realloc(result->head, sizeof(PyObject*) * size);
+    result->size = size;
+    for (int i = 0; i < n; i++) {
+        memcpy(result->head + i * list->size, list->head, sizeof(PyObject*) * list->size);
+    }
+
+    debugPrint("result: %p\n", result);
+    return result;
 }
 
 void list_print(PyList* list) {

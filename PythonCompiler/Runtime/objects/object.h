@@ -9,6 +9,7 @@
 //TODO: We could add a PyValue struct for boxed values exclusively? PyObjects should be actual objects? Idk it works now quite nicely.
 // Yeah PyObject should be the "Instance" struct we have currently? eeh nah
 typedef struct PyObject {
+    //TODO: Add type object instead? Could have type name in there that way
     enum PyType type;
     union {
         int64_t intValue;

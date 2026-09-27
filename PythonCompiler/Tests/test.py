@@ -112,19 +112,6 @@ print("hello".startswith(("x", "y", "z")))
 print("hello".startswith(()))
 print("hello".startswith(""))
 
-# Assignments
-print("----- Assignments -----")
-x = 7
-y = 5
-z = x
-print(y)
-print(z)
-print(x)
-
-#TODO: Add multiple assignments, unpacking!
-# a = b = 1
-# a,b = c
-
 # Arithmetic
 # TODO: Add constant variations as well!
 # TODO: FloorDiv missing!
@@ -377,6 +364,10 @@ b = 3
 x = a >> b
 print("rshift:")
 print(x)
+
+print("---- list multiply -----")
+print([1] * 3)
+print([1, 2] * -3)
 
 x = True
 y = False

@@ -25,6 +25,7 @@ PyList* list_slice(PyList* list, PySlice* slice);
 bool list_contains(PyList* list, PyObject* obj);
 PyObject* list_next(Iterator* iterator);
 int list_getIndex(PyList* list, PyObject* obj);
+PyList* list_multiply(PyList* list, int n);
 void list_print(PyList* list);
 
 #endif //LIST_H

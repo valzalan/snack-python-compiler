@@ -71,6 +71,12 @@ PyObject* pyObject_mult(PyObject* a, PyObject* b) {
     if (b->type == STRING) {
         return (PyObject*) str_multiply((PyString*) b, pyObject_cast_int(a));
     }
+    if (a->type == LIST) {
+        return (PyObject*) list_multiply((PyList*) a, pyObject_cast_int(b));
+    }
+    if (b->type == LIST) {
+        return (PyObject*) list_multiply((PyList*) b, pyObject_cast_int(a));
+    }
 
     PyObject* result = malloc(sizeof(PyObject));
     bool hasFloat = a->type == FLOAT || b->type == FLOAT;
@@ -230,7 +236,7 @@ int64_t pyObject_cast_int(PyObject* obj) {
         case INT:
             return obj->intValue;
         default:
-            printf("RUNTIME ERROR: Value can not be interpreted as an integer!\n");
+            printf("RUNTIME ERROR: Type %d can not be interpreted as an integer!\n", obj->type);
             panic();
     }
 }
