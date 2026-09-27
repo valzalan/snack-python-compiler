@@ -17,7 +17,6 @@ public enum IrOp
     Call,
     Box,
     Unbox,
-    Cast,
     Address,
     
     Add,

@@ -203,9 +203,6 @@ public class CodeGenerator
             case Unbox unbox:
                 GenUnbox(unbox);
                 break;
-            case Cast cast:
-                GenCast(cast);
-                break;
             case Ir.Convert convert:
                 GenConvert(convert);
                 break;
@@ -293,15 +290,6 @@ public class CodeGenerator
     {
         Emit(new Mov(Registers.RDI, ir.Operand1));
         Emit(new Call(RuntimeFunctions.Unbox));
-        Emit(new Mov(ir.Result, Registers.RAX));
-    }
-
-    //TODO: Rename to Convert? The IR instr as well!
-    private void GenCast(Cast ir)
-    {
-        //TODO: Add other types
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Call(RuntimeFunctions.ConvertToBool));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 

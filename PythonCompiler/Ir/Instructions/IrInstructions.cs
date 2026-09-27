@@ -114,22 +114,6 @@ public class Unbox : IrInstruction
     }
 }
 
-//TODO: We also have a convert!
-public class Cast : IrInstruction
-{
-    public Cast(IRegister result, PyType type, IOperand op) : base(IrOp.Cast, op, result)
-    {
-        Type = type;
-    }
-
-    public PyType Type;
-
-    public override string ToString()
-    {
-        return $"{Result} = cast {Type.ToString().ToLower()} {Operand1}";
-    }
-}
-
 public class Add : IrInstruction
 {
     public Add(IRegister result, IOperand op1, IOperand op2) : base(IrOp.Add, op1, op2, result)
