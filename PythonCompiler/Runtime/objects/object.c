@@ -372,6 +372,8 @@ bool pyObject_in(PyObject* a, PyObject* b) {
             return dict_containsKey((PyDict*) b, a);
         case SET:
             return set_contains((PySet*) b, a);
+        case TUPLE:
+            return tuple_contains((PyTuple*) b, a);
         case STRING: {
             if (a->type == STRING) {
                 return str_containsSubstr((PyString*) b, (PyString*) a);

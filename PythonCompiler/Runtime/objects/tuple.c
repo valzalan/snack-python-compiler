@@ -78,6 +78,14 @@ PyTuple* tuple_slice(PyTuple* tuple, PySlice* slice) {
     return result;
 }
 
+bool tuple_contains(PyTuple* tuple, PyObject* obj) {
+    debugPrint("tuple_contains(tuple: %p, obj: %p)\n", tuple, obj);
+    for (int i = 0; i < tuple->size; i++) {
+        if (pyObject_cmp(EQ, tuple->head[i], obj)) return true;
+    }
+    return false;
+}
+
 void tuple_print(PyTuple* tuple) {
     printf("(");
     for(int i = 0; i < tuple->size; i++) {

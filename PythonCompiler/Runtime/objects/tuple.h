@@ -18,6 +18,7 @@ void tuple_append(PyTuple* tuple, PyObject* item);
 PyObject* tuple_getItem(PyTuple* tuple, PyObject* indexObj);
 PyObject* tuple_next(Iterator* iterator);
 PyTuple* tuple_slice(PyTuple* tuple, PySlice* slice);
+bool tuple_contains(PyTuple* tuple, PyObject* obj);
 void tuple_print(PyTuple* tuple);
 
 #endif //TUPLE_H
