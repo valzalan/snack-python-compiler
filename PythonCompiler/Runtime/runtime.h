@@ -48,4 +48,10 @@ void printPyObject(PyObject* obj, bool quoteStrings);
 
 Class* super(Class* cls, Instance* self);
 
+__attribute__((format(printf, 1, 2), noreturn))
+void error_fmt(const char* msg, ...);
+
+__attribute__((noreturn))
+void error(char* msg);
+
 #endif //RUNTIME_H

@@ -7,6 +7,7 @@ public static class RuntimeFunctions
 {
     public static ExternFunction StartRuntime = new("_startRuntime");
     public static ExternFunction StopRuntime = new("_stopRuntime");
+    public static ExternFunction Error = new("_error", 1);
 
     public static ExternFunction SetGlobal = new("_setGlobal", 2);
     public static ExternFunction GetGlobal = new("_getGlobal", 1);

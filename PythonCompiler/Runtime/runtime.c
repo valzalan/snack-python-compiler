@@ -429,8 +429,7 @@ PyObject* callPyObject(PyObject* callable, int argc, PyObject** args, PyDict* kw
         case CLASS:
             return instantiate((Class*) callable, argc, args, kwargs);
         default:
-            printf("RUNTIME ERROR: Object type is not callable!\n");
-            panic();
+            error_fmt("Object type %d is not callable!", callable->type);
     }
 }
 
@@ -490,7 +489,23 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             zip_print((Zip*) obj);
             break;
         default:
-            printf("RUNTIME ERROR: Printing not implemented for type: %d\n", obj->type);
-            panic();
+            error_fmt("Printing not implemented for type: %d", obj->type);
     }
+}
+
+void error_fmt(const char* msg, ...) {
+    printf("RUNTIME ERROR: ");
+
+    va_list args;
+    va_start(args, msg);
+    vprintf(msg, args);
+    va_end(args);
+
+    printf("\n");
+    panic();
+}
+
+void error(char* msg) {
+    printf("RUNTIME ERROR: %s\n", msg);
+    panic();
 }
