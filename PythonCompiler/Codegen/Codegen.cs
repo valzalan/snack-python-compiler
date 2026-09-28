@@ -224,9 +224,19 @@ public class CodeGenerator
             case Address addr:
                 GenAddress(addr);
                 break;
+            case Error error:
+                GenError(error);
+                break;
             default:
                 throw new NotImplementedException();
         }
+    }
+
+    private void GenError(Error error)
+    {
+        var strData = _assemblyEmitter.DeclareStringData(error.Message);
+        Emit(new Lea(Registers.RDI, strData));
+        Emit(new Call(RuntimeFunctions.Error));
     }
 
     private void GenAddress(Address addr)

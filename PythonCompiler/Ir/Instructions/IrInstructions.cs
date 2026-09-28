@@ -16,11 +16,19 @@ public class Ret : IrInstruction
     }
 
     public override bool IsTerminator => true;
+    public override string ToString() => "ret";
+}
 
-    public override string ToString()
+public class Error : IrInstruction
+{
+    public Error(string message) : base(IrOp.Error)
     {
-        return "ret";
+        Message = message;
     }
+
+    public override bool IsTerminator => true;
+    public string Message;
+    public override string ToString() => $"error \"{Message}\"";
 }
 
 public class Cmp : IrInstruction

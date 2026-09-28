@@ -40,4 +40,5 @@ public enum IrOp
     Cmp,
     Ret,
     Convert,
+    Error,
 }
