@@ -326,9 +326,13 @@ public class IrBuilder
                 }
                 case Assign assign:
                 {
-                    var attr = LoadValue((assign.Targets[0] as Name).Id, true);
                     var value = LoadNode(assign.Value);
-                    Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
+                    foreach (var target in assign.Targets)
+                    {
+                        var name = target as Name;
+                        var attr = LoadValue(name.Id, true);
+                        Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
+                    }
                     break;
                 }
                 case Pass:
