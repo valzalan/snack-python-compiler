@@ -412,23 +412,35 @@ public class IrBuilder
         SetCurrentBlock(endBlock);
     }
 
-    //TODO: Nested unpacking?
-    public void BuildUnpack(IEnumerable<Name> targets, IRegister container)
+    //TODO: Error handling is pretty basic here, and also error block is redundantly emitted for every level 
+    public void BuildUnpack(IEnumerable<Node> targets, IRegister container)
     {
         var endBlock = new BasicBlock(Context.GetNewLocalLabel());
         var continueBlock = new BasicBlock(Context.GetNewLocalLabel());
         var errorBlock = new BasicBlock(Context.GetNewLocalLabel());
         
         var iter = LoadCall(RuntimeFunctions.IteratorCreate, [container]);
-        foreach (var name in targets)
+      
+        foreach (var target in targets)
         {
-            var symbol = Scope.GetSymbol(name.Id);
             var reg = LoadCall(RuntimeFunctions.IteratorNext, [iter]);
-            Emit(new Brif(reg, continueBlock, errorBlock));
-            CloseCurrentBlock();
-            SetCurrentBlock(continueBlock);
-            EmitStore(symbol, reg);
-            continueBlock = new BasicBlock(Context.GetNewLocalLabel());
+            if (target is Name name)
+            {
+                var symbol = Scope.GetSymbol(name.Id);
+                Emit(new Brif(reg, continueBlock, errorBlock));
+                CloseCurrentBlock();
+                SetCurrentBlock(continueBlock);
+                EmitStore(symbol, reg);
+                continueBlock = new BasicBlock(Context.GetNewLocalLabel());
+            }
+            else if (target is TupleLiteral tuple)
+            {
+                BuildUnpack(tuple.Elements, reg);
+            }
+            else if (target is ListLiteral list)
+            {
+                BuildUnpack(list.Elements, reg);
+            }
         }
         
         var nullReg = LoadCall(RuntimeFunctions.IteratorNext, [iter]);
@@ -456,7 +468,12 @@ public class IrBuilder
                 }
                 case TupleLiteral tuple:
                 {
-                    BuildUnpack(tuple.Elements.Cast<Name>(), value);
+                    BuildUnpack(tuple.Elements, value);
+                    break;
+                }
+                case ListLiteral list:
+                {
+                    BuildUnpack(list.Elements, value);
                     break;
                 }
                 case Subscript subscript:
