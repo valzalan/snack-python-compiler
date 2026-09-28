@@ -411,61 +411,64 @@ public class IrBuilder
 
         SetCurrentBlock(endBlock);
     }
-
-    //TODO: We could also store the actual value of a variable in context when known, update it while we can,
-    // could be useful. (eg.: to statically get index value for simple cases)
+    
     public void BuildAssign(Assign node)
     {
-        switch (node.Targets[0])
+        var value = LoadNode(node.Value);
+        
+        foreach (var target in node.Targets)
         {
-            case Name name:
-                Store(node.Value, name.Id);
-                break;
-            case TupleLiteral tuple:
+            switch (target)
             {
-                if (node.Value is TupleLiteral valueTuple)
+                case Name name:
+                    var symbol = Scope.GetSymbol(name.Id);
+                    EmitStore(symbol, value);
+                    break;
+                //TODO: This is an unpacking!
+                // case TupleLiteral tuple:
+                // {
+                //     if (node.Value is TupleLiteral valueTuple)
+                //     {
+                //         for (var i = 0; i < tuple.Elements.Count; i++)
+                //         {
+                //             var targetName = tuple.Elements[i] as Name;
+                //             Store(valueTuple.Elements[i], targetName.Id);
+                //         }
+                //     }
+                //     else
+                //     {
+                //         // foreach (var item in tuple.Elements)
+                //         // {
+                //         //     var targetItem = item as Name;
+                //         //     Store(node.Value, targetItem.Id);
+                //         // }
+                //         throw new Exception();
+                //     }
+                //     break;
+                // }
+                case Subscript subscript:
                 {
-                    for (var i = 0; i < tuple.Elements.Count; i++)
-                    {
-                        var targetName = tuple.Elements[i] as Name;
-                        Store(valueTuple.Elements[i], targetName.Id);
-                    }
+                    var container = LoadNode(subscript.Value);
+                    var index = LoadNode(subscript.Slice);
+                    Emit(new Call(RuntimeFunctions.SetItem, [container, index, value]));
+                    break;
                 }
-                else
+                case Parsing.Attribute attribute:
                 {
-                    foreach (var item in tuple.Elements)
-                    {
-                        var targetItem = item as Name;
-                        Store(node.Value, targetItem.Id);
-                    }
+                    //TODO: THIS WILL NEED TO BE A LOADNODE AS WELL!!?
+                    var attrTarget = LoadSymbol(attribute.Value.GetName());
+                    var attrName = LoadValue(attribute.Attr, true);
+                    Emit(new Call(RuntimeFunctions.SetAttribute, [attrTarget, attrName, value]));
+                    break;
                 }
-                break;
+                default:
+                    throw new NotImplementedException();
             }
-            case Subscript subscript:
-            {
-                var container = LoadNode(subscript.Value);
-                var index = LoadNode(subscript.Slice);
-                var item = LoadNode(node.Value);
-                Emit(new Call(RuntimeFunctions.SetItem, [container, index, item]));
-                break;
-            }
-            case Parsing.Attribute attribute:
-            {
-                //TODO: THIS WILL NEED TO BE A LOADNODE AS WELL!!?
-                var target = LoadSymbol(attribute.Value.GetName());
-                var attrName = LoadValue(attribute.Attr, true);
-                var value = LoadNode(node.Value);
-                Emit(new Call(RuntimeFunctions.SetAttribute, [target, attrName, value]));
-                break;
-            }
-            default:
-                throw new NotImplementedException();
         }
     }
     
     public void BuildAugAssign(AugAssign node)
     {
-        var type = node.GetNodeType();
         var reg = LoadBinOp(node.Operator, node.Target, node.Value);
 
         switch (node.Target)
@@ -488,7 +491,7 @@ public class IrBuilder
             {
                 var name = node.Target.GetName();
                 var symbol = Scope.GetSymbol(name);
-                EmitStore(symbol, reg, type);
+                EmitStore(symbol, reg);
                 break;
             }
         }
@@ -504,14 +507,13 @@ public class IrBuilder
 
         Context.CurrentLoopEndBlock = endBlock;
         Context.CurrentNextLoopBlock = testBlock;
-
-        //TODO: Tuple targets! what else?
-        var name = (forNode.Target as Name).Id;
-        var loopVar = Scope.GetSymbol(name);
+        
+        var names = forNode.Target.CollectNames();
+        var symbols = names.Select(name => Scope.GetSymbol(name.Id)).ToList();
+        var unpack = names.Count > 1;
 
         var iterable = LoadNode(forNode.Iter);
-        var iterator = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.IteratorCreate, [iterable], iterator));
+        var iterator = LoadCall(RuntimeFunctions.IteratorCreate, [iterable]);
 
         var item = new VirtualRegister();
         
@@ -519,7 +521,22 @@ public class IrBuilder
         CloseCurrentBlock();
 
         SetCurrentBlock(bodyBlock);
-        EmitStore(loopVar, item);
+        //TODO: Unpacking is an actual operation.
+        //TODO: Unpacking error handling: Python throws an error if there are more items!!
+        if (unpack)
+        {
+            var itemIter = LoadCall(RuntimeFunctions.IteratorCreate, [item]);
+            for (var i = 0; i < symbols.Count; i++)
+            {
+                var reg = LoadCall(RuntimeFunctions.IteratorNext, [itemIter]);
+                EmitStore(symbols[i], reg);
+            }
+        }
+        else
+        {
+            EmitStore(symbols[0], item);
+        }
+        
         BuildNodes(forNode.Body);
         if (!IsCurrentBlockClosed())
         {
