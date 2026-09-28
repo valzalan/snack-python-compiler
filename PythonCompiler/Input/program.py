@@ -1,8 +1,8 @@
 # import builtins
 
-print("---- list multiply -----")
-print([1] * 3)
-print([1, 2] * -3)
+# print("---- list multiply -----")
+# print([1] * 3)
+# print([1, 2] * -3)
 
 
 
@@ -10,22 +10,20 @@ print([1, 2] * -3)
 # 
 # print(a, b, c)
 
-# fruits = ("apple", "banana", "cherry")
+fruits = ("apple", "banana", "cherry")
 # fruits = 1
-# 
-# green, yellow, red = fruits
+
+(green, yellow, red) = fruits
+
+print(green)
+print(yellow)
+print(red)
 
 
+pairs = [("a", 1), ("b", 2), ("c", 3)]
 
-# print(green)
-# print(yellow)
-# print(red)
-
-
-# pairs = [("a", 1), ("b", 2), ("c", 3)]
-# 
-# for k, v in pairs:
-#     print(k, v)
+for k, v in pairs:
+    print(k, v)
 
 # s = {1,2,3}
 

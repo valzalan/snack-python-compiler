@@ -411,6 +411,34 @@ public class IrBuilder
 
         SetCurrentBlock(endBlock);
     }
+
+    //TODO: Nested unpacking?
+    public void BuildUnpack(IEnumerable<Name> targets, IRegister container)
+    {
+        var endBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var continueBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var errorBlock = new BasicBlock(Context.GetNewLocalLabel());
+        
+        var iter = LoadCall(RuntimeFunctions.IteratorCreate, [container]);
+        foreach (var name in targets)
+        {
+            var symbol = Scope.GetSymbol(name.Id);
+            var reg = LoadCall(RuntimeFunctions.IteratorNext, [iter]);
+            Emit(new Brif(reg, continueBlock, errorBlock));
+            CloseCurrentBlock();
+            SetCurrentBlock(continueBlock);
+            EmitStore(symbol, reg);
+            continueBlock = new BasicBlock(Context.GetNewLocalLabel());
+        }
+        
+        var nullReg = LoadCall(RuntimeFunctions.IteratorNext, [iter]);
+        Emit(new Brif(nullReg, errorBlock, endBlock));
+        CloseCurrentBlock();
+        SetCurrentBlock(errorBlock);
+        Emit(new Error("Value count does not match target count for unpacking."));
+        CloseCurrentBlock();
+        SetCurrentBlock(endBlock);
+    }
     
     public void BuildAssign(Assign node)
     {
@@ -421,31 +449,16 @@ public class IrBuilder
             switch (target)
             {
                 case Name name:
+                {
                     var symbol = Scope.GetSymbol(name.Id);
                     EmitStore(symbol, value);
                     break;
-                //TODO: This is an unpacking!
-                // case TupleLiteral tuple:
-                // {
-                //     if (node.Value is TupleLiteral valueTuple)
-                //     {
-                //         for (var i = 0; i < tuple.Elements.Count; i++)
-                //         {
-                //             var targetName = tuple.Elements[i] as Name;
-                //             Store(valueTuple.Elements[i], targetName.Id);
-                //         }
-                //     }
-                //     else
-                //     {
-                //         // foreach (var item in tuple.Elements)
-                //         // {
-                //         //     var targetItem = item as Name;
-                //         //     Store(node.Value, targetItem.Id);
-                //         // }
-                //         throw new Exception();
-                //     }
-                //     break;
-                // }
+                }
+                case TupleLiteral tuple:
+                {
+                    BuildUnpack(tuple.Elements.Cast<Name>(), value);
+                    break;
+                }
                 case Subscript subscript:
                 {
                     var container = LoadNode(subscript.Value);
@@ -521,16 +534,9 @@ public class IrBuilder
         CloseCurrentBlock();
 
         SetCurrentBlock(bodyBlock);
-        //TODO: Unpacking is an actual operation.
-        //TODO: Unpacking error handling: Python throws an error if there are more items!!
         if (unpack)
         {
-            var itemIter = LoadCall(RuntimeFunctions.IteratorCreate, [item]);
-            for (var i = 0; i < symbols.Count; i++)
-            {
-                var reg = LoadCall(RuntimeFunctions.IteratorNext, [itemIter]);
-                EmitStore(symbols[i], reg);
-            }
+            BuildUnpack(names, item);
         }
         else
         {
