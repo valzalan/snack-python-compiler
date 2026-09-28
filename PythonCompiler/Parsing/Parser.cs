@@ -146,15 +146,21 @@ public class Parser
 
     private void ValidateTarget(Node target)
     {
-        if (target is Name) return;
-        if (target is Attribute) return;
-        if (target is Subscript) return;
-        if (target is TupleLiteral tuple)
+        switch (target)
         {
-            foreach (var element in tuple.Elements) ValidateTarget(element);
-            return;
+            case Name:
+            case Attribute:
+            case Subscript:
+                return;
+            case TupleLiteral tuple:
+                foreach (var element in tuple.Elements) ValidateTarget(element);
+                return;
+            case ListLiteral list:
+                foreach (var element in list.Elements) ValidateTarget(element);
+                return;
+            default:
+                throw new SyntaxError($"cannot assign to {target}");
         }
-        throw new SyntaxError($"cannot assign to {target}");
     }
     
     private Nonlocal ParseNonlocal()
