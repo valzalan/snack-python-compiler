@@ -20,6 +20,6 @@ public class IrContext
         return new Label(GetNewLocalLabelName());
     }
 
-    public BasicBlock CurrentLoopEndBlock;
-    public BasicBlock CurrentNextLoopBlock;
+    public BasicBlock LoopEndBlock;
+    public BasicBlock NextLoopBlock;
 }

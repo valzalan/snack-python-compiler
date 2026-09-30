@@ -346,13 +346,13 @@ public class IrBuilder
 
     public void BuildContinue()
     {
-        Emit(new Br(Context.CurrentNextLoopBlock));
+        Emit(new Br(Context.NextLoopBlock));
         CloseCurrentBlock();
     }
 
     public void BuildBreak()
     {
-        Emit(new Br(Context.CurrentLoopEndBlock));
+        Emit(new Br(Context.LoopEndBlock));
         CloseCurrentBlock();
     }
 
@@ -380,8 +380,8 @@ public class IrBuilder
         var elseBlock = new BasicBlock(Context.GetNewLocalLabel());
         var endBlock = new BasicBlock(Context.GetNewLocalLabel());
 
-        Context.CurrentLoopEndBlock = endBlock;
-        Context.CurrentNextLoopBlock = testBlock;
+        Context.LoopEndBlock = endBlock;
+        Context.NextLoopBlock = testBlock;
 
         Emit(new Br(testBlock));
         CloseCurrentBlock();
@@ -479,6 +479,7 @@ public class IrBuilder
                 case Subscript subscript:
                 {
                     var container = LoadNode(subscript.Value);
+                    //TODO: Actual slice index!
                     var index = LoadNode(subscript.Slice);
                     Emit(new Call(RuntimeFunctions.SetItem, [container, index, value]));
                     break;
@@ -535,8 +536,8 @@ public class IrBuilder
         var elseBlock = new BasicBlock(Context.GetNewLocalLabel());
         var endBlock = new BasicBlock(Context.GetNewLocalLabel());
 
-        Context.CurrentLoopEndBlock = endBlock;
-        Context.CurrentNextLoopBlock = testBlock;
+        Context.LoopEndBlock = endBlock;
+        Context.NextLoopBlock = testBlock;
         
         var names = forNode.Target.CollectNames();
         var symbols = names.Select(name => Scope.GetSymbol(name.Id)).ToList();
@@ -787,6 +788,9 @@ public class IrBuilder
                 case Parsing.Attribute attr:
                     loadReg = LoadAttribute(attr);
                     break;
+                case Slice slice:
+                    loadReg = LoadSlice(slice, loadReg);
+                    break;
                 case NoneLiteral:
                     Emit(new Load(loadReg, new Label("_noneObject", true), PyType.None));
                     break;
@@ -795,6 +799,16 @@ public class IrBuilder
             }
         }
         return loadReg;
+    }
+
+    private IRegister LoadSlice(Slice slice, IRegister? result = null)
+    {
+        result ??= new VirtualRegister();
+        var start = LoadNode(slice.Start);
+        var stop = LoadNode(slice.Stop);
+        var step = LoadNode(slice.Step);
+        Emit(new Call(RuntimeFunctions.CreateSlice, [], [start, stop, step], result));
+        return result;
     }
 
     private IRegister LoadAttribute(Parsing.Attribute attribute, IRegister? result = null)
