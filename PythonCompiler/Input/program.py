@@ -15,8 +15,8 @@
 
 def func(a, b, c, d, e, f):
     print(a, b, c, d, e, f)
-# 
-# 
+ 
+ 
 x = [1,2,3]
 y = [*x]
 print("printing y:", y)

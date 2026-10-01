@@ -853,17 +853,17 @@ public class IrBuilder
     private IRegister LoadList(ListLiteral listNode, IRegister? result = null)
     {
         result ??= new VirtualRegister();
-        var listReg = LoadCall(RuntimeFunctions.CreateList, [], []);
+        Emit(new Call(RuntimeFunctions.CreateList, [], [], result));
         foreach (var item in listNode.Elements)
         {
             if (item is Starred starred)
             {
-                BuildUnpack(listReg, starred.Value, RuntimeFunctions.ListAppend);
+                BuildUnpack(result, starred.Value, RuntimeFunctions.ListAppend);
             }
             else
             {
                 var itemReg = LoadNode(item);
-                Emit(new Call(RuntimeFunctions.ListAppend, [listReg, itemReg]));
+                Emit(new Call(RuntimeFunctions.ListAppend, [result, itemReg]));
             }
         }
         return result;
@@ -897,8 +897,19 @@ public class IrBuilder
     private IRegister LoadSet(SetLiteral setNode, IRegister? result = null)
     {
         result ??= new VirtualRegister();
-        var argRegs = LoadNodes(setNode.Elements);
-        Emit(new Call(RuntimeFunctions.CreateSet, [], argRegs, result));
+        Emit(new Call(RuntimeFunctions.CreateSet, [], [], result));
+        foreach (var item in setNode.Elements)
+        {
+            if (item is Starred starred)
+            {
+                BuildUnpack(result, starred.Value, RuntimeFunctions.SetAdd);
+            }
+            else
+            {
+                var itemReg = LoadNode(item);
+                Emit(new Call(RuntimeFunctions.SetAdd, [result, itemReg]));
+            }
+        }
         return result;
     }
 
