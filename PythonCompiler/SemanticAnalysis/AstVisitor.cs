@@ -79,6 +79,9 @@ public abstract class AstVisitor
             case Subscript subscript:
                 VisitSubscript(subscript);
                 break;
+            case Starred starred:
+                VisitStarred(starred);
+                break;
             case Slice slice:
                 VisitSlice(slice);
                 break;
@@ -273,6 +276,11 @@ public abstract class AstVisitor
         }
     }
 
+    public virtual void VisitStarred(Starred starred)
+    {
+        VisitNode(starred.Value);
+    }
+    
     public virtual void VisitKeyword(Keyword keyword)
     {
         VisitNode(keyword.Value);

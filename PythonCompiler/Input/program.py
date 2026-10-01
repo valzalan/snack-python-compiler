@@ -4,26 +4,66 @@
 # print([1] * 3)
 # print([1, 2] * -3)
 
+# a = [1,2,3]
+
+# q,w,e = (*a)
+
+# b = [(*a)]
+
+# x = *a
+
+
+def func(a, b, c, d, e, f):
+    print(a, b, c, d, e, f)
+# 
+# 
+x = [1,2,3]
+y = [*x]
+print("printing y:", y)
+
+func(1, *x, 1, 2)
+
+
+# lst = [0, 0, 0, 0]
+# one = 1
+# three = 3
+# lst[one:three] = other = [8, 9]
+# print(lst, other)               # [0, 8, 9, 0] [8, 9]
 
 
 # a = b = c = 9
 # 
 # print(a, b, c)
 
-fruits = ("apple", "banana", "cherry")
-# fruits = 1
+# 1 2 3
+# 1 2 3 4
+# a b c
 
-(green, yellow, red) = fruits
+# (a, b), c = (1, 2), 3
+# print(a, b, c)          # 1 2 3
+# 
+# a, (b, (c, d)) = 1, (2, (3))
+# print(a, b, c, d)       # 1 2 3 4
+# 
+# [x, [y, z]] = "a", "bc"
+# print(x, y, z)          # a b c
 
-print(green)
-print(yellow)
-print(red)
 
 
-pairs = [("a", 1), ("b", 2), ("c", 3)]
-
-for k, v in pairs:
-    print(k, v)
+# fruits = ("apple", "banana", "cherry")
+# # fruits = 1
+# 
+# [green, yellow, red] = fruits
+# 
+# print(green)
+# print(yellow)
+# print(red)
+# 
+# 
+# pairs = [("a", 1), ("b", 2), ("c", 3)]
+# 
+# for k, v in pairs:
+#     print(k, v)
 
 # s = {1,2,3}
 

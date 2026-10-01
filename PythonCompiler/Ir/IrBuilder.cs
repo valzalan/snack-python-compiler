@@ -413,6 +413,7 @@ public class IrBuilder
     }
 
     //TODO: Error handling is pretty basic here, and also error block is redundantly emitted for every level 
+    //TODO: Rename UnpackForTargets?
     public void BuildUnpack(IEnumerable<Node> targets, IRegister container)
     {
         var endBlock = new BasicBlock(Context.GetNewLocalLabel());
@@ -451,6 +452,11 @@ public class IrBuilder
         CloseCurrentBlock();
         SetCurrentBlock(endBlock);
     }
+
+    // private List<IRegister> LoadStarred(Starred starred)
+    // {
+    //     var result = new List<IRegister>()
+    // }
     
     public void BuildAssign(Assign node)
     {
@@ -674,9 +680,35 @@ public class IrBuilder
         return result;
     }
 
-    private void LoadCallArguments(Parsing.Call call, VirtualRegister argc, VirtualRegister args, VirtualRegister kwargs)
+    private void LoadCallArguments(Parsing.Call call, VirtualRegister args, VirtualRegister kwargs)
     {
-        Emit(new Call(RuntimeFunctions.AllocateArray, [], LoadNodes(call.Args), args));
+        Emit(new Call(RuntimeFunctions.CreateList, [], [], args));
+        // var argList = LoadCall(RuntimeFunctions.CreateList, [], []);
+        foreach (var arg in call.Args)
+        {
+            if (arg is Starred starred)
+            {
+                var endBlock = new BasicBlock(Context.GetNewLocalLabel());
+                var itemReg = new VirtualRegister();
+                var continueBlock = new BasicBlock(Context.GetNewLocalLabel(), [itemReg]);
+                var container = LoadNode(starred.Value);
+                var iter = LoadCall(RuntimeFunctions.IteratorCreate, [container]);
+                var reg = LoadCall(RuntimeFunctions.IteratorNext, [iter]);
+                Emit(new Brif(reg, new BasicBlockOperand(continueBlock, [reg]), new BasicBlockOperand(endBlock)));
+                CloseCurrentBlock();
+                SetCurrentBlock(continueBlock);
+                Emit(new Call(RuntimeFunctions.ListAppend, [args, itemReg]));
+                var reg2 = LoadCall(RuntimeFunctions.IteratorNext, [iter]);
+                Emit(new Brif(reg2, new BasicBlockOperand(continueBlock, [reg2]), new BasicBlockOperand(endBlock)));
+                CloseCurrentBlock();
+                SetCurrentBlock(endBlock);
+            }
+            else
+            {
+                Emit(new Call(RuntimeFunctions.ListAppend, [args, LoadNode(arg)]));
+            }
+        }
+        // Emit(new Call(RuntimeFunctions.AllocateArray, [], LoadNodes(call.Args), args));
         
         var dictRegs = new List<IRegister>();
         foreach (var keyword in call.Keywords)
@@ -686,38 +718,36 @@ public class IrBuilder
         }
 
         Emit(new Call(RuntimeFunctions.CreateDict, [], dictRegs, kwargs));
-        Emit(new Load(argc, call.Args.Count));
     }
     
     public IRegister BuildCall(Parsing.Call callNode, IRegister? result = null)
     {
         result ??= new VirtualRegister();
-
-        var argc = new VirtualRegister();
+        
         var args = new VirtualRegister();
         var kwargs = new VirtualRegister();
         
         if (callNode.Func is Name name)
         {
-            LoadCallArguments(callNode, argc, args, kwargs);
+            LoadCallArguments(callNode, args, kwargs);
             var callable = LoadSymbol(name.Id);
-            Emit(new Call(RuntimeFunctions.Call, [callable, argc, args, kwargs], result));
+            Emit(new Call(RuntimeFunctions.Call, [callable, args, kwargs], result));
         }
         // Method call
         else if (callNode.Func is Parsing.Attribute attr)
         {
-            LoadCallArguments(callNode, argc, args, kwargs);
+            LoadCallArguments(callNode, args, kwargs);
             //TODO: Need to distinguish between user defined and builtin calls here as well?
             // In case of modules it's not a "method" but whatever
             var method = LoadAttribute(attr);
-            Emit(new Call(RuntimeFunctions.Call, [method, argc, args, kwargs], result));
+            Emit(new Call(RuntimeFunctions.Call, [method, args, kwargs], result));
         }
         else
         {
             //TODO:!!! This can't happen?
-            LoadCallArguments(callNode, argc, args, kwargs);
+            LoadCallArguments(callNode, args, kwargs);
             var callable = LoadNode(callNode.Func);
-            Emit(new Call(RuntimeFunctions.Call, [callable, argc, args, kwargs], result));
+            Emit(new Call(RuntimeFunctions.Call, [callable, args, kwargs], result));
         }
 
         return result;
@@ -794,6 +824,8 @@ public class IrBuilder
                 case NoneLiteral:
                     Emit(new Load(loadReg, new Label("_noneObject", true), PyType.None));
                     break;
+                // case Starred starred:
+                    // BuildUnpack();
                 default:
                     throw new NotImplementedException();
             }

@@ -275,8 +275,10 @@ PyObject* hasAttribute(PyObject* target, PyObject* attr) {
     return value == NULL ? falseObject : trueObject;
 }
 
-PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs) {
-    debugPrint("callFunction(func: %p, argc: %d, args: %p, kwargs: %p)\n", func, argc, args, kwargs);
+PyObject* callFunction(Function* func, PyList* args, PyDict* kwargs) {
+    debugPrint("callFunction(func: %p, args: %p, kwargs: %p)\n", func, args, kwargs);
+    const int argc = args->size;
+
     Signature* sig = func->signature;
 
     const int standardCount = sig->standardParams->size;
@@ -304,12 +306,12 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
     }
 
     // Positional args
-    for (int i = 0; i < min(positionalCount, argc); i++) bound[i + offset] = args[i];
+    for (int i = 0; i < min(positionalCount, argc); i++) bound[i + offset] = args->head[i];
 
     if (hasVararg) {
         int extra = argc > positionalCount ? argc - positionalCount : 0;
         PyObject* varargs[extra];
-        for (int i = 0; i < extra; i++) varargs[i] = args[positionalCount + i];
+        for (int i = 0; i < extra; i++) varargs[i] = args->head[positionalCount + i];
         bound[varargSlot + offset] = (PyObject*) tuple_createFromArray(extra, varargs);
     }
 
@@ -399,35 +401,33 @@ PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs
 }
 
 // Prepends self, then defer to callFunction.
-PyObject* callBound(Function* func, PyObject* self, int argc, PyObject** args, PyDict* kwargs) {
-    debugPrint("callBound(func: %p, self: %p, argc: %d, argv: %p, kwargs: %p)\n", func, self, argc, args, kwargs);
-    PyObject* bound[argc + 1];
-    bound[0] = self;
-    for (int i = 0; i < argc; i++) bound[i + 1] = args[i];
-    return callFunction(func, argc + 1, bound, kwargs);
+PyObject* callBound(Function* func, PyObject* self, PyList* args, PyDict* kwargs) {
+    debugPrint("callBound(func: %p, self: %p, args: %p, kwargs: %p)\n", func, self, args, kwargs);
+    list_prepend(args, self);
+    return callFunction(func, args, kwargs);
 }
 
-PyObject* instantiate(Class* cls, int argc, PyObject** args, PyDict* kwargs) {
-    debugPrint("instantiate(cls: %p, argc: %d, argv: %p, kwargs: %p)\n", cls, argc, args, kwargs);
+PyObject* instantiate(Class* cls, PyList* args, PyDict* kwargs) {
+    debugPrint("instantiate(cls: %p, args: %p, kwargs: %p)\n", cls, args, kwargs);
     Instance* inst = instance_create(cls);
     //TODO: Use string key only dict for attributes?
     // Yes, but ALSO, just store the init func ptr on class struct and check that?
     PyObject* init = class_getAttributeOrNull(cls, (PyObject*) str_create("__init__"));
-    if (init) callBound((Function*) init, (PyObject*) inst, argc, args, kwargs);
+    if (init) callBound((Function*) init, (PyObject*) inst, args, kwargs);
     return (PyObject*) inst;
 }
 
-PyObject* callPyObject(PyObject* callable, int argc, PyObject** args, PyDict* kwargs) {
-    debugPrint("callPyObject(callable: %p, argc: %d, args: %p, kwargs: %p)\n", callable, argc, args, kwargs);
+PyObject* callPyObject(PyObject* callable, PyList* args, PyDict* kwargs) {
+    debugPrint("callPyObject(callable: %p, args: %p, kwargs: %p)\n", callable, args, kwargs);
 
     switch (callable->type) {
         case FUNCTION:
-            return callFunction((Function*) callable, argc, args, kwargs);
+            return callFunction((Function*) callable, args, kwargs);
         case METHOD:
             Method* method = (Method*) callable;
-            return callBound(method->func, method->self, argc, args, kwargs);
+            return callBound(method->func, method->self, args, kwargs);
         case CLASS:
-            return instantiate((Class*) callable, argc, args, kwargs);
+            return instantiate((Class*) callable, args, kwargs);
         default:
             error_fmt("Object type %d is not callable!", callable->type);
     }

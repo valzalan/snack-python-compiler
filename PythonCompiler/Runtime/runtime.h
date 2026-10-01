@@ -41,8 +41,8 @@ void setAttribute(PyObject* target, PyObject* attr, PyObject* value);
 PyObject* getAttribute(PyObject* target, PyObject* attr, PyObject* defaultValue);
 PyObject* hasAttribute(PyObject* target, PyObject* attr);
 PyObject* getSlice(PyObject* container, PySlice* slice);
-PyObject* callPyObject(PyObject* callable, int argc, PyObject** argv, PyDict* kwargs);
-PyObject* callFunction(Function* func, int argc, PyObject** args, PyDict* kwargs);
+PyObject* callPyObject(PyObject* callable, PyList* args, PyDict* kwargs);
+PyObject* callFunction(Function* func, PyList* args, PyDict* kwargs);
 
 void printPyObject(PyObject* obj, bool quoteStrings);
 
