@@ -143,6 +143,19 @@ public class Parser
 
         return first;
     }
+    
+    private void ValidateTargets(List<Node> elements)
+    {
+        if (elements.Count(e => e is Starred) > 1)
+        {
+            throw new SyntaxError("multiple starred expressions in assignment");
+        }
+
+        foreach (var e in elements)
+        {
+            ValidateTarget(e is Starred s ? s.Value : e);
+        }
+    }
 
     private void ValidateTarget(Node target)
     {
@@ -153,10 +166,10 @@ public class Parser
             case Subscript:
                 return;
             case TupleLiteral tuple:
-                foreach (var element in tuple.Elements) ValidateTarget(element);
+                ValidateTargets(tuple.Elements);
                 return;
             case ListLiteral list:
-                foreach (var element in list.Elements) ValidateTarget(element);
+                ValidateTargets(list.Elements);
                 return;
             default:
                 throw new SyntaxError($"cannot assign to {target}");
@@ -282,7 +295,7 @@ public class Parser
         {
             // Empty braces are an empty dict; there is no empty-set literal.
             if (Match(TokenType.RBrace)) return new DictLiteral([], []);
-            var first = ParseExpression();
+            var first = ParseStarExpression();
             return Check(TokenType.Colon) ? ParseDict(first) : ParseSet(first);
         }
         
@@ -290,14 +303,14 @@ public class Parser
         {
             if (Match(TokenType.RParen)) return new TupleLiteral([]);
             
-            var first = ParseExpression();
+            var first = ParseStarExpression();
             // Simple grouping
             if (Match(TokenType.RParen)) return first;
 
             var elements = new List<Node> { first };
             while (Match(TokenType.Comma) && !Check(TokenType.RParen))
             {
-                elements.Add(ParseExpression());
+                elements.Add(ParseStarExpression());
             }
             Expect(TokenType.RParen, "expected ')'");
             return new TupleLiteral(elements);
@@ -332,7 +345,7 @@ public class Parser
             return new ListLiteral([]);
         }
 
-        var first = ParseExpression();
+        var first = ParseStarExpression();
 
         // List comprehension
         if (Check(TokenType.For))
@@ -346,7 +359,7 @@ public class Parser
         var elements = new List<Node> { first };
         while (Match(TokenType.Comma) && !Check(TokenType.RBracket))
         {
-            elements.Add(ParseExpression());
+            elements.Add(ParseStarExpression());
         }
         Expect(TokenType.RBracket, "expected ']'");
         return new ListLiteral(elements);
@@ -389,7 +402,7 @@ public class Parser
         var elements = new List<Node> { first };
         while (Match(TokenType.Comma) && !Check(TokenType.RBrace))
         {
-            elements.Add(ParseExpression());
+            elements.Add(ParseStarExpression());
         }
 
         Expect(TokenType.RBrace, "expected '}'");
@@ -518,7 +531,7 @@ public class Parser
         {
             do
             {
-                var arg = ParseExpression();
+                var arg = ParseStarExpression();
                 if (Peek().Type == TokenType.Equal)
                 {
                     if (arg is Name name)
@@ -550,31 +563,41 @@ public class Parser
     
     private Node ParseTargetList()
     {
-        var first = ParsePrimary();
+        var first = Match(TokenType.Star) ? new Starred(ParsePrimary()) : ParsePrimary();
         if (!Check(TokenType.Comma)) return first;
 
         var elements = new List<Node> { first };
         while (Match(TokenType.Comma) && Peek().CanStartExpression())
         {
-            elements.Add(ParsePrimary());
+            elements.Add(Match(TokenType.Star) ? new Starred(ParsePrimary()) : ParsePrimary());
         }
         return new TupleLiteral(elements);
     }
     
     private Node ParseExpressionList()
     {
-        var first = ParseExpression();
-        if (!Check(TokenType.Comma)) return first;
+        var first = ParseStarExpression();
+        if (!Check(TokenType.Comma))
+        {
+            if (first is Starred) throw new SyntaxError("can't use starred expression here.");
+            return first;
+        }
 
         var elements = new List<Node> { first };
         while (Match(TokenType.Comma) && Peek().CanStartExpression())
         {
-            elements.Add(ParseExpression());
+            elements.Add(ParseStarExpression());
         }
         return new TupleLiteral(elements);
     }
     
     private Node ParseExpression() => ParseOr();
+    
+    private Node ParseStarExpression()
+    {
+        if (!Match(TokenType.Star)) return ParseExpression();
+        return new Starred(ParseBinaryExpression(0));
+    }
 
     private Node ParseOr()
     {

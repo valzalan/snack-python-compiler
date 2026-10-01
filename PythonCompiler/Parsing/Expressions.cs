@@ -81,6 +81,16 @@ public class Keyword : Node
     public Node Value;
 }
 
+public class Starred : Node
+{
+    public Starred(Node value)
+    {
+        Value = value;
+    }
+
+    public Node Value;
+}
+
 public class UnaryExpr : Node
 {
     public UnaryExpr(UnaryOperator op, Node operand)

@@ -128,6 +128,7 @@ public static class Extensions
             or TokenType.Plus 
             or TokenType.Minus 
             or TokenType.Tilde 
-            or TokenType.Not;
+            or TokenType.Not
+            or TokenType.Star;
     }
 }
