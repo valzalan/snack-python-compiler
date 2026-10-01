@@ -413,8 +413,7 @@ public class IrBuilder
     }
 
     //TODO: Error handling is pretty basic here, and also error block is redundantly emitted for every level 
-    //TODO: Rename UnpackForTargets?
-    public void BuildUnpack(IEnumerable<Node> targets, IRegister container)
+    public void UnpackForTargets(IEnumerable<Node> targets, IRegister container)
     {
         var endBlock = new BasicBlock(Context.GetNewLocalLabel());
         var continueBlock = new BasicBlock(Context.GetNewLocalLabel());
@@ -436,11 +435,11 @@ public class IrBuilder
             }
             else if (target is TupleLiteral tuple)
             {
-                BuildUnpack(tuple.Elements, reg);
+                UnpackForTargets(tuple.Elements, reg);
             }
             else if (target is ListLiteral list)
             {
-                BuildUnpack(list.Elements, reg);
+                UnpackForTargets(list.Elements, reg);
             }
         }
         
@@ -453,10 +452,23 @@ public class IrBuilder
         SetCurrentBlock(endBlock);
     }
 
-    // private List<IRegister> LoadStarred(Starred starred)
-    // {
-    //     var result = new List<IRegister>()
-    // }
+    private void BuildUnpack(IRegister targetContainer, Node source, ExternFunction appendFunc)
+    {
+        var endBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var itemReg = new VirtualRegister();
+        var continueBlock = new BasicBlock(Context.GetNewLocalLabel(), [itemReg]);
+        var container = LoadNode(source);
+        var iter = LoadCall(RuntimeFunctions.IteratorCreate, [container]);
+        var reg = LoadCall(RuntimeFunctions.IteratorNext, [iter]);
+        Emit(new Brif(reg, new BasicBlockOperand(continueBlock, [reg]), new BasicBlockOperand(endBlock)));
+        CloseCurrentBlock();
+        SetCurrentBlock(continueBlock);
+        Emit(new Call(appendFunc, [targetContainer, itemReg]));
+        var reg2 = LoadCall(RuntimeFunctions.IteratorNext, [iter]);
+        Emit(new Brif(reg2, new BasicBlockOperand(continueBlock, [reg2]), new BasicBlockOperand(endBlock)));
+        CloseCurrentBlock();
+        SetCurrentBlock(endBlock);
+    }
     
     public void BuildAssign(Assign node)
     {
@@ -474,12 +486,12 @@ public class IrBuilder
                 }
                 case TupleLiteral tuple:
                 {
-                    BuildUnpack(tuple.Elements, value);
+                    UnpackForTargets(tuple.Elements, value);
                     break;
                 }
                 case ListLiteral list:
                 {
-                    BuildUnpack(list.Elements, value);
+                    UnpackForTargets(list.Elements, value);
                     break;
                 }
                 case Subscript subscript:
@@ -560,7 +572,7 @@ public class IrBuilder
         SetCurrentBlock(bodyBlock);
         if (unpack)
         {
-            BuildUnpack(names, item);
+            UnpackForTargets(names, item);
         }
         else
         {
@@ -683,32 +695,18 @@ public class IrBuilder
     private void LoadCallArguments(Parsing.Call call, VirtualRegister args, VirtualRegister kwargs)
     {
         Emit(new Call(RuntimeFunctions.CreateList, [], [], args));
-        // var argList = LoadCall(RuntimeFunctions.CreateList, [], []);
+        
         foreach (var arg in call.Args)
         {
             if (arg is Starred starred)
             {
-                var endBlock = new BasicBlock(Context.GetNewLocalLabel());
-                var itemReg = new VirtualRegister();
-                var continueBlock = new BasicBlock(Context.GetNewLocalLabel(), [itemReg]);
-                var container = LoadNode(starred.Value);
-                var iter = LoadCall(RuntimeFunctions.IteratorCreate, [container]);
-                var reg = LoadCall(RuntimeFunctions.IteratorNext, [iter]);
-                Emit(new Brif(reg, new BasicBlockOperand(continueBlock, [reg]), new BasicBlockOperand(endBlock)));
-                CloseCurrentBlock();
-                SetCurrentBlock(continueBlock);
-                Emit(new Call(RuntimeFunctions.ListAppend, [args, itemReg]));
-                var reg2 = LoadCall(RuntimeFunctions.IteratorNext, [iter]);
-                Emit(new Brif(reg2, new BasicBlockOperand(continueBlock, [reg2]), new BasicBlockOperand(endBlock)));
-                CloseCurrentBlock();
-                SetCurrentBlock(endBlock);
+                BuildUnpack(args, starred.Value, RuntimeFunctions.ListAppend);
             }
             else
             {
                 Emit(new Call(RuntimeFunctions.ListAppend, [args, LoadNode(arg)]));
             }
         }
-        // Emit(new Call(RuntimeFunctions.AllocateArray, [], LoadNodes(call.Args), args));
         
         var dictRegs = new List<IRegister>();
         foreach (var keyword in call.Keywords)
@@ -855,8 +853,19 @@ public class IrBuilder
     private IRegister LoadList(ListLiteral listNode, IRegister? result = null)
     {
         result ??= new VirtualRegister();
-        var argRegs = LoadNodes(listNode.Elements);
-        Emit(new Call(RuntimeFunctions.CreateList, [], argRegs, result));
+        var listReg = LoadCall(RuntimeFunctions.CreateList, [], []);
+        foreach (var item in listNode.Elements)
+        {
+            if (item is Starred starred)
+            {
+                BuildUnpack(listReg, starred.Value, RuntimeFunctions.ListAppend);
+            }
+            else
+            {
+                var itemReg = LoadNode(item);
+                Emit(new Call(RuntimeFunctions.ListAppend, [listReg, itemReg]));
+            }
+        }
         return result;
     }
 

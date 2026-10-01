@@ -20,6 +20,8 @@ def func(a, b, c, d, e, f):
 x = [1,2,3]
 y = [*x]
 print("printing y:", y)
+z = {*x}
+print("printing z:", z)
 
 func(1, *x, 1, 2)
 
