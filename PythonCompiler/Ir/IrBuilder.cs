@@ -752,16 +752,22 @@ public class IrBuilder
                 Emit(new Call(RuntimeFunctions.ListAppend, [args, LoadNode(arg)]));
             }
         }
+
+        Emit(new Call(RuntimeFunctions.CreateDict, [], [], kwargs));
         
-        var dictRegs = new List<IRegister>();
         foreach (var keyword in call.Keywords)
         {
-            //TODO: Handle ** here
-            dictRegs.Add(LoadValue(keyword.Name, true));
-            dictRegs.Add(LoadNode(keyword.Value));
+            if (keyword.Name == null)
+            {
+                BuildDictUnpack(kwargs, LoadNode(keyword.Value));
+            }
+            else
+            {
+                var keyReg = LoadValue(keyword.Value, true);
+                var valueReg = LoadNode(keyword.Value);
+                Emit(new Call(RuntimeFunctions.DictSetItem, [kwargs, keyReg, valueReg]));
+            }
         }
-
-        Emit(new Call(RuntimeFunctions.CreateDict, [], dictRegs, kwargs));
     }
     
     public IRegister BuildCall(Parsing.Call callNode, IRegister? result = null)
