@@ -91,6 +91,8 @@ public static class RuntimeFunctions
 
     // Dict
     public static ExternFunction CreateDict = new("_dict_create", 0, true);
+    public static ExternFunction DictSetItem = new("_dict_setItem", 3);
+    public static ExternFunction DictGetValue = new("_dict_getValue", 1);
 
     // Set
     public static ExternFunction CreateSet = new("_set_create", 0, true);

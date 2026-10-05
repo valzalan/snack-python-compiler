@@ -27,6 +27,15 @@ PyDict* dict_create(int argc, ...) {
     return dict;
 }
 
+PyObject* dict_getValue(Iterator* iterator) {
+    debugPrint("dict_getValue(iterator: %p)\n", iterator);
+    PyDict* dict = (PyDict*) iterator->iterable;
+    if (iterator->location < dict->size) {
+        return dict->values[iterator->location];
+    }
+    return NULL;
+}
+
 PyObject* dict_next(Iterator* iterator) {
     debugPrint("dict_next(iterator: %p)\n", iterator);
     PyDict* dict = (PyDict*) iterator->iterable;

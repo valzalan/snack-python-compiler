@@ -14,6 +14,7 @@ typedef struct PyDict {
 } PyDict;
 
 PyDict* dict_create(int argc, ...);
+PyObject* dict_getValue(Iterator* iterator);
 PyObject* dict_next(Iterator* iterator);
 PyObject* dict_getItem(PyDict* dict, PyObject* key, bool throwError);
 int dict_getKeyIndex(PyDict* dict, PyObject* key);

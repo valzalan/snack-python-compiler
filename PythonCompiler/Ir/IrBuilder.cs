@@ -412,16 +412,20 @@ public class IrBuilder
         SetCurrentBlock(endBlock);
     }
 
-    //TODO: Error handling is pretty basic here, and also error block is redundantly emitted for every level 
+    //TODO: Error handling is pretty basic here, and also error block is redundantly emitted for every level
     public void UnpackForTargets(IEnumerable<Node> targets, IRegister container)
     {
+        var targetList = targets.ToList();
+        
         var endBlock = new BasicBlock(Context.GetNewLocalLabel());
         var continueBlock = new BasicBlock(Context.GetNewLocalLabel());
         var errorBlock = new BasicBlock(Context.GetNewLocalLabel());
         
+        var hasStarred = targetList.Any(t => t is Starred);
+        
         var iter = LoadCall(RuntimeFunctions.IteratorCreate, [container]);
       
-        foreach (var target in targets)
+        foreach (var target in targetList)
         {
             var reg = LoadCall(RuntimeFunctions.IteratorNext, [iter]);
             if (target is Name name)
@@ -432,6 +436,11 @@ public class IrBuilder
                 SetCurrentBlock(continueBlock);
                 EmitStore(symbol, reg);
                 continueBlock = new BasicBlock(Context.GetNewLocalLabel());
+            }
+            else if (target is Starred starred)
+            {
+                throw new Exception("Not yet supported.");
+                // var symbol = Scope.GetSymbol(starred.Id);
             }
             else if (target is TupleLiteral tuple)
             {
@@ -452,21 +461,57 @@ public class IrBuilder
         SetCurrentBlock(endBlock);
     }
 
+    //TODO: Rename BuildUnpacking?
     private void BuildUnpack(IRegister targetContainer, Node source, ExternFunction appendFunc)
     {
-        var endBlock = new BasicBlock(Context.GetNewLocalLabel());
-        var itemReg = new VirtualRegister();
-        var continueBlock = new BasicBlock(Context.GetNewLocalLabel(), [itemReg]);
         var container = LoadNode(source);
         var iter = LoadCall(RuntimeFunctions.IteratorCreate, [container]);
+
+        var testBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var itemReg = new VirtualRegister();
+        var bodyBlock = new BasicBlock(Context.GetNewLocalLabel(), [itemReg]);
+        var endBlock = new BasicBlock(Context.GetNewLocalLabel());
+        
+        Emit(new Br(testBlock));
+        CloseCurrentBlock();
+        
+        SetCurrentBlock(testBlock);
         var reg = LoadCall(RuntimeFunctions.IteratorNext, [iter]);
-        Emit(new Brif(reg, new BasicBlockOperand(continueBlock, [reg]), new BasicBlockOperand(endBlock)));
+        Emit(new Brif(reg, new BasicBlockOperand(bodyBlock, [reg]), new BasicBlockOperand(endBlock)));
         CloseCurrentBlock();
-        SetCurrentBlock(continueBlock);
+        
+        SetCurrentBlock(bodyBlock);
         Emit(new Call(appendFunc, [targetContainer, itemReg]));
-        var reg2 = LoadCall(RuntimeFunctions.IteratorNext, [iter]);
-        Emit(new Brif(reg2, new BasicBlockOperand(continueBlock, [reg2]), new BasicBlockOperand(endBlock)));
+        Emit(new Br(testBlock));
         CloseCurrentBlock();
+        
+        SetCurrentBlock(endBlock);
+    }
+
+    private void BuildDictUnpack(IRegister targetDict, IRegister sourceDict)
+    {
+        var iter = LoadCall(RuntimeFunctions.IteratorCreate, [sourceDict]);
+
+        var testBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var keyRegParam = new VirtualRegister();
+        var valueRegParam = new VirtualRegister();
+        var bodyBlock = new BasicBlock(Context.GetNewLocalLabel(), [keyRegParam, valueRegParam]);
+        var endBlock = new BasicBlock(Context.GetNewLocalLabel());
+        
+        Emit(new Br(testBlock));
+        CloseCurrentBlock();
+        
+        SetCurrentBlock(testBlock);
+        var valueReg = LoadCall(RuntimeFunctions.DictGetValue, [iter]);
+        var keyReg = LoadCall(RuntimeFunctions.IteratorNext, [iter]);
+        Emit(new Brif(keyReg, new BasicBlockOperand(bodyBlock, [keyReg, valueReg]), new BasicBlockOperand(endBlock)));
+        CloseCurrentBlock();
+        
+        SetCurrentBlock(bodyBlock);
+        Emit(new Call(RuntimeFunctions.DictSetItem, [targetDict, keyRegParam, valueRegParam]));
+        Emit(new Br(testBlock));
+        CloseCurrentBlock();
+        
         SetCurrentBlock(endBlock);
     }
     
@@ -881,19 +926,20 @@ public class IrBuilder
     private IRegister LoadDict(DictLiteral dictNode, IRegister? result = null)
     {
         result ??= new VirtualRegister();
-
-        var argRegs = new List<IRegister>();
-
+        Emit(new Call(RuntimeFunctions.CreateDict, [], [], result));
         for (var i = 0; i < dictNode.Keys.Count; i++)
         {
-            //TODO: Handle ** here
-            
-            argRegs.Add(LoadNode(dictNode.Keys[i]));
-            argRegs.Add(LoadNode(dictNode.Values[i]));
+            if (dictNode.Keys[i] == null)
+            {
+                BuildDictUnpack(result, LoadNode(dictNode.Values[i]));
+            }
+            else
+            {
+                var keyReg = LoadNode(dictNode.Keys[i]!);
+                var valueReg = LoadNode(dictNode.Values[i]);
+                Emit(new Call(RuntimeFunctions.DictSetItem, [result, keyReg, valueReg]));
+            }
         }
-
-        Emit(new Call(RuntimeFunctions.CreateDict, [], argRegs, result));
-
         return result;
     }
 

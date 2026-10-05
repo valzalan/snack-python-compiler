@@ -6,7 +6,6 @@ using PythonCompiler.Parsing;
 using PythonCompiler.Runtime;
 using PythonCompiler.SemanticAnalysis;
 using PythonCompiler.Transforms;
-using Call = PythonCompiler.Ir.Call;
 
 namespace PythonCompiler;
 
@@ -19,7 +18,11 @@ public static class Program
         }
         
         var scriptPath = args[0];
-        // var scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/test.py";
+        
+        // scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/assignment_tests.py";
+        
+        // scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/Examples/collatz.py";
+        
         var mainModule = CompileModule(scriptPath);
         
         var instr = new List<Instruction>

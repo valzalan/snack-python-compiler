@@ -35,15 +35,20 @@
 # 
 # print(**p)
 
+# {'x': 1, 'y': 2, 'z': 3}
+# {None: {'x': 1, 'y': 2}, 'z': 3}
+
+print(hash(None))
+
 a = {"x": 1, "y": 2}
 # b = {"y": 20, "z": 30}
 
-for i in a:
-    print(i)
-    
+# for i in a:
+#     print(i)
 
-# print({**a, "z": 3})
-# print({None: a, "z": 3})
+
+print({**a, "z": 3})
+print({None: a, "z": 3})
 
 # # TODO:!!!
 # a, *b, c = [1, 2, 3, 4, 5]
