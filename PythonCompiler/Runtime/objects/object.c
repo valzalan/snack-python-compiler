@@ -431,6 +431,9 @@ PyObject* pyObject_copy(PyObject* obj) {
 // This ensures that 1, 1.0, and even complex numbers with zero imaginary parts result in the same hash.
 uint64_t pyObject_hash(PyObject* obj) {
     switch (obj->type) {
+        case NONE:
+            // Fixed large, arbitrary number
+            return 0xFCA86420;
         case STRING:
             PyString* str = (PyString*) obj;
             return hash_string(str->data, str->byteLength);
