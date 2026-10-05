@@ -71,13 +71,13 @@ public class Call : Node
 
 public class Keyword : Node
 {
-    public Keyword(string name, Node value)
+    public Keyword(string? name, Node value)
     {
         Name = name;
         Value = value;
     }
 
-    public string Name;
+    public string? Name;
     public Node Value;
 }
 

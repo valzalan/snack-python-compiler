@@ -13,17 +13,73 @@
 # x = *a
 
 
-def func(a, b, c, d, e, f):
-    print(a, b, c, d, e, f)
- 
- 
-x = [1,2,3]
-y = [*x]
-print("printing y:", y)
-z = {*x}
-print("printing z:", z)
 
-func(1, *x, 1, 2)
+# def inner(a, b):
+#     return a + b
+# 
+# def outer(*args, **kwargs):
+#     return inner(*args, **kwargs)
+# 
+# print(outer(1, b=2))
+# print(outer(**{"a": 10, "b": 20}))
+
+# def intro(name, age, city):
+#     print("My name is", name, ", I'm", age, "years old and I live in", city,".")
+# 
+# 
+# p = {
+#     "name": "Prajjwa'",
+#     "age": 23,
+#     "city": "Prayagraj"
+# }
+# 
+# print(**p)
+
+a = {"x": 1, "y": 2}
+# b = {"y": 20, "z": 30}
+
+for i in a:
+    print(i)
+    
+
+# print({**a, "z": 3})
+# print({None: a, "z": 3})
+
+# # TODO:!!!
+# a, *b, c = [1, 2, 3, 4, 5]
+# # TODO: What about this? THERE IS A DIFFERENCE, yes:
+# # a, *(b, c), d = [1, 2, 3, 4]
+# # a, (b, c), d = [1, 2, 3, 4]
+# print(a)
+# print(b)
+# print(c)
+
+
+# TODO: Add to tests:
+# a = [1, 2, 3]
+# b = [4, 5, 6]
+# 
+# # Use the unpacking operator * to merge the two lists into one
+# c = [*a, *b]
+# print(c)
+
+
+# TODO: Add to tests:
+# def func(a, b, c, d, e, f):
+#     print(a, b, c, d, e, f)
+#  
+#  
+# x = [1,2,3]
+# y = [*x]
+# print("printing y:", y)
+# z = {*x}
+# print("printing z:", z)
+# 
+# func(1, *x, 1, 2)
+
+
+
+
 
 
 # lst = [0, 0, 0, 0]

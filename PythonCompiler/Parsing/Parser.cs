@@ -295,8 +295,12 @@ public class Parser
         {
             // Empty braces are an empty dict; there is no empty-set literal.
             if (Match(TokenType.RBrace)) return new DictLiteral([], []);
+            if (Match(TokenType.DoubleStar)) return ParseDict(null, ParseBinaryExpression(0));
+
             var first = ParseStarExpression();
-            return Check(TokenType.Colon) ? ParseDict(first) : ParseSet(first);
+            if (!Match(TokenType.Colon)) return ParseSet(first);
+            if (first is Starred) throw new SyntaxError("cannot use a starred expression in a dictionary key");
+            return ParseDict(first, ParseExpression());
         }
         
         if (Match(TokenType.LParen))
@@ -409,25 +413,28 @@ public class Parser
         return new SetLiteral(elements);
     }
     
-    private Node ParseDict(Node firstKey)
+    private Node ParseDict(Node? firstKey, Node firstValue)
     {
-        Expect(TokenType.Colon, "expected ':' in dict entry");
-        
-        var firstValue = ParseExpression();
-
         // Dict comprehension
         if (Check(TokenType.For))
         {
+            if (firstKey == null) throw new SyntaxError("dict unpacking cannot be used in dict comprehension");
             var generators = ParseComprehensions();
             Expect(TokenType.RBrace, "expected '}'");
             return new DictComprehension(firstKey, firstValue, generators);
         }
-        
+
         // Plain dict
-        var keys = new List<Node> { firstKey };
+        var keys = new List<Node?> { firstKey };
         var values = new List<Node> { firstValue };
         while (Match(TokenType.Comma) && !Check(TokenType.RBrace))
         {
+            if (Match(TokenType.DoubleStar))
+            {
+                keys.Add(null);
+                values.Add(ParseBinaryExpression(0));
+                continue;
+            }
             keys.Add(ParseExpression());
             Expect(TokenType.Colon, "expected ':' in dict entry");
             values.Add(ParseExpression());
@@ -526,11 +533,20 @@ public class Parser
         var keywords = new List<Keyword>();
 
         var keywordSeen = false;
+        var doubleStarSeen = false;
         
         if (!Check(TokenType.RParen))
         {
             do
             {
+                if (Match(TokenType.DoubleStar))
+                {
+                    keywords.Add(new Keyword(null, ParseExpression()));
+                    keywordSeen = true;
+                    doubleStarSeen = true;
+                    continue;
+                }
+
                 var arg = ParseStarExpression();
                 if (Peek().Type == TokenType.Equal)
                 {
@@ -546,6 +562,11 @@ public class Parser
                     {
                         throw new Exception("Syntax error: Keyword argument name must be an identifier");
                     }
+                }
+                else if (arg is Starred)
+                {
+                    if (doubleStarSeen) throw new SyntaxError("iterable argument unpacking follows keyword argument unpacking");
+                    arguments.Add(arg);
                 }
                 else if(keywordSeen)
                 {

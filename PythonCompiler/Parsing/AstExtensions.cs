@@ -410,7 +410,8 @@ public static class AstExtensions
                 foreach (var element in set.Elements) CollectNamesInto(element, result);
                 return;
             case DictLiteral dict:
-                foreach (var key in dict.Keys) CollectNamesInto(key, result);
+                // Skips null keys
+                foreach (var key in dict.Keys.OfType<Node>()) CollectNamesInto(key, result);
                 foreach (var value in dict.Values) CollectNamesInto(value, result);
                 return;
             case Assign assign:

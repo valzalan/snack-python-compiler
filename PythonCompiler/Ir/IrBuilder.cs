@@ -711,6 +711,7 @@ public class IrBuilder
         var dictRegs = new List<IRegister>();
         foreach (var keyword in call.Keywords)
         {
+            //TODO: Handle ** here
             dictRegs.Add(LoadValue(keyword.Name, true));
             dictRegs.Add(LoadNode(keyword.Value));
         }
@@ -885,6 +886,8 @@ public class IrBuilder
 
         for (var i = 0; i < dictNode.Keys.Count; i++)
         {
+            //TODO: Handle ** here
+            
             argRegs.Add(LoadNode(dictNode.Keys[i]));
             argRegs.Add(LoadNode(dictNode.Values[i]));
         }

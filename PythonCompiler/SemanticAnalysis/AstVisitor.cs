@@ -359,7 +359,7 @@ public abstract class AstVisitor
 
     public virtual void VisitDictLiteral(DictLiteral dictLiteral)
     {
-        VisitNodes(dictLiteral.Keys);
+        VisitNodes(dictLiteral.Keys.OfType<Node>().ToList());
         VisitNodes(dictLiteral.Values);
     }
 

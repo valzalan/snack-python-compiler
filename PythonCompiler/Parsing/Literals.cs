@@ -82,7 +82,7 @@ public class SetLiteral : Literal
 
 public class DictLiteral : Literal
 {
-    public DictLiteral(List<Node> keys, List<Node> values)
+    public DictLiteral(List<Node?> keys, List<Node> values)
     {
         Keys = keys;
         Values = values;
@@ -92,7 +92,7 @@ public class DictLiteral : Literal
     {
     }
 
-    public List<Node> Keys;
+    public List<Node?> Keys;
     public List<Node> Values;
 }
 

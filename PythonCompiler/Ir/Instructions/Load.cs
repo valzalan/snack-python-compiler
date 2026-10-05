@@ -39,7 +39,7 @@ public class Load : IrInstruction
     {
         if (Operand1 is Symbol)
         {
-            return $"{Result} = load ${Operand1}, {Type.ToString().ToLower()}";
+            return $"{Result} = load ${Operand1}";
         }
         return $"{Result} = load {Operand1}, {Type.ToString().ToLower()}";
     }

@@ -167,7 +167,10 @@ public class Desugarer
             case DictLiteral d:
                 for (var i = 0; i < d.Keys.Count; i++)
                 {
-                    d.Keys[i] = RewriteExpression(d.Keys[i]);
+                    if (d.Keys[i] != null)
+                    {
+                        d.Keys[i] = RewriteExpression(d.Keys[i]!);
+                    }
                     d.Values[i] = RewriteExpression(d.Values[i]);
                 }
                 return d;
