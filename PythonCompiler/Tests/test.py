@@ -940,6 +940,18 @@ print("----- Dict comprehensions -----")
 print({x: x * x for x in range(5)})
 print({x: x * x for x in range(10) if x % 2 == 0})
 
+print("----- Dict unpacking -----")
+a = {"x": 1, "y": 2}
+print({**a, "z": 3})
+print({None: a, "z": 3})
+
+def dictUnpackFunc(x, y, z):
+    print(x, y, z)
+
+d = {'x': 1, 'y': 2, 'z': 3}
+
+dictUnpackFunc(**d)
+
 print("----- Range slicing -----")
 rs = range(1,6)
 

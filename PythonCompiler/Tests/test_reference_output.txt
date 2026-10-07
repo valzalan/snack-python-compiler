@@ -480,6 +480,10 @@ list comp with multiple generators:
 ----- Dict comprehensions -----
 {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}
 {0: 0, 2: 4, 4: 16, 6: 36, 8: 64}
+----- Dict unpacking -----
+{'x': 1, 'y': 2, 'z': 3}
+{None: {'x': 1, 'y': 2}, 'z': 3}
+1 2 3
 ----- Range slicing -----
 range(2, 5)
 range(1, 4)
