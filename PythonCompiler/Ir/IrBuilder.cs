@@ -237,7 +237,6 @@ public class IrBuilder
                 Emit(new Address(moduleInit, initLabel));
                 var reg = LoadCall(RuntimeFunctions.LoadModule, [moduleName, moduleInit]);
                 EmitStore(Scope.GetSymbol(alias.GetName()), reg);
-                // Emit(new Call(RuntimeFunctions.LoadModule, [moduleName, moduleInit]));
             }
             else
             {

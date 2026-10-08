@@ -78,16 +78,19 @@ public class AssemblyEmitter
     }
 
     private HashSet<string> _globalLabels = [];
-    public HashSet<string> ExternLabels = [NoneObject.Name, TrueObject.Name, FalseObject.Name];
+    public HashSet<string> ExternLabels = [];
 
     public static string TextSectionStr = "section .text\n\n";
     public static string DataSectionStr = "section .data\n";
 
     public static readonly int SignBitMask32 = -2147483648;
 
-    public static readonly Label NoneObject = new("_noneObject", true);
-    public static readonly Label TrueObject = new("_trueObject", true);
-    public static readonly Label FalseObject = new("_falseObject", true);
+    public static readonly MemoryAddress NoneObject = new(new Label("_noneObject", true));
+    public static readonly MemoryAddress TrueObject = new(new Label("_trueObject", true));
+    public static readonly MemoryAddress FalseObject = new(new Label("_falseObject", true));
+    // public static readonly Label NoneObject = new("_noneObject", true);
+    // public static readonly Label TrueObject = new("_trueObject", true);
+    // public static readonly Label FalseObject = new("_falseObject", true);
 
     private Dictionary<string, DeclaredData<int>> _allDeclaredIntData = new();
     private Dictionary<int, string> _declaredIntValues = new();

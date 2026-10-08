@@ -9,16 +9,10 @@ public static class Util
     {
         switch (type)
         {
-            case PyType.Int:
-            case PyType.Boolean:
-            case PyType.String:
-            case PyType.List:
-            case PyType.Unknown:
-                return AsmOp.Mov;
             case PyType.Float:
                 return AsmOp.Movsd;
             default:
-                throw new NotImplementedException();
+                return AsmOp.Mov;
         }
     }
 
