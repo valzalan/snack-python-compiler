@@ -1,4 +1,16 @@
-# import builtins
+import builtins
+import random
+
+print(builtins)
+print(random)
+
+print(random.random())
+
+print()
+
+
+
+
 
 # print("---- list multiply -----")
 # print([1] * 3)
@@ -11,45 +23,6 @@
 # b = [(*a)]
 
 # x = *a
-
-
-
-# def inner(a, b):
-#     return a + b
-# 
-# def outer(*args, **kwargs):
-#     return inner(*args, **kwargs)
-# 
-# print(outer(1, b=2))
-# print(outer(**{"a": 10, "b": 20}))
-
-def intro(name, age, city):
-    print("My name is", name, ", I'm", age, "years old and I live in", city,".")
-
-
-p = {
-    "name": "Prajjwa'",
-    "age": 23,
-    "city": "Prayagraj"
-}
-
-intro(**p)
-
-def dictUnpackFunc(x, y, z):
-    print(x, y, z)
-
-d = {'x': 1, 'y': 2, 'z': 3}
-
-dictUnpackFunc(**d)
-
-# {None: {'x': 1, 'y': 2}, 'z': 3}
-
-print(hash(None))
-
-# TODO: Add to tests:
-a = {"x": 1, "y": 2}
-print({**a, "z": 3})
-print({None: a, "z": 3})
 
 # # TODO:!!!
 # a, *b, c = [1, 2, 3, 4, 5]

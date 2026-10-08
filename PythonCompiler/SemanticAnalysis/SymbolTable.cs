@@ -1,3 +1,5 @@
+using PythonCompiler.Codegen.Assembly;
+
 namespace PythonCompiler.SemanticAnalysis;
 
 public class SymbolTable
@@ -12,6 +14,14 @@ public class SymbolTable
     public Module Module;
     
     public List<string> Imports = [];
+    
+    // public static HashSet<string> BuiltinModules = ["builtins", "random"];
+
+    public static Dictionary<string, Label> BuiltinModules = new()
+    {
+        {"builtins", new Label("_builtins_initModule", true)},
+        {"random", new Label("_random_initModule", true)},
+    };
     
     public Dictionary<string, Module> ImportedModules = [];
     

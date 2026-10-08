@@ -59,8 +59,8 @@ void startRuntime() {
     dict_setItem(mainGlobals, (PyObject*) str_create("__name__"), (PyObject*) str_create("__main__"));
     currentGlobals = mainGlobals;
 
-    builtins = builtins_initModule();
     modules = dict_create(0);
+    builtins = builtins_initModule();
     dict_setItem(modules, (PyObject*) str_create("builtins"), (PyObject*) builtins);
 
     listClass = list_initClass();
@@ -111,6 +111,15 @@ PyDict* getGlobals() {
 void setCurrentModule(Module* module) {
     //TODO: "main" shouldn't be special. This null check won't work later.
     currentGlobals = module == NULL ? mainGlobals : module->dict;
+}
+
+Module* loadModule(PyString* name, ModuleInitFunc init) {
+    debugPrint("loadModule(name: %s)\n", name->data);
+    Module* module = (Module*) dict_getItem(modules, (PyObject*) name, false);
+    if (module != NULL) return module;
+    module = init();
+    dict_setItem(modules, (PyObject*) name, (PyObject*) module);
+    return module;
 }
 
 PyObject* getItem(PyObject* container, PyObject* subscript) {

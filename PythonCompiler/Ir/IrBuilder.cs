@@ -1,4 +1,5 @@
 using System.Collections;
+using PythonCompiler.Codegen;
 using PythonCompiler.Codegen.Assembly;
 using PythonCompiler.Parsing;
 using PythonCompiler.Runtime;
@@ -228,15 +229,28 @@ public class IrBuilder
     {
         foreach (var alias in import.Names)
         {
-            var module = SymbolTable.ImportedModules[alias.OriginalName];
-            var name = LoadValue(module.Name, true);
-            var path = LoadValue(module.FilePath, true);
-            var reg = LoadCall(RuntimeFunctions.CreateModule, [name, path]);
-            var symbol = Scope.GetSymbol(alias.GetName());
-            EmitStore(symbol, reg);
-            Emit(new Call(RuntimeFunctions.SetCurrentModule, [reg]));
-            Emit(new Call(module.EntryLabel, true));
-            Emit(new Call(RuntimeFunctions.SetCurrentModule));
+            //TODO: We can also track if we have already imported a certain builtin here in c#
+            if (SymbolTable.BuiltinModules.TryGetValue(alias.OriginalName, out var initLabel))
+            {
+                var moduleName = LoadValue(alias.OriginalName, true);
+                var moduleInit = new VirtualRegister();
+                Emit(new Address(moduleInit, initLabel));
+                var reg = LoadCall(RuntimeFunctions.LoadModule, [moduleName, moduleInit]);
+                EmitStore(Scope.GetSymbol(alias.GetName()), reg);
+                // Emit(new Call(RuntimeFunctions.LoadModule, [moduleName, moduleInit]));
+            }
+            else
+            {
+                var module = SymbolTable.ImportedModules[alias.OriginalName];
+                var name = LoadValue(module.Name, true);
+                var path = LoadValue(module.FilePath, true);
+                var reg = LoadCall(RuntimeFunctions.CreateModule, [name, path]);
+                var symbol = Scope.GetSymbol(alias.GetName());
+                EmitStore(symbol, reg);
+                Emit(new Call(RuntimeFunctions.SetCurrentModule, [reg]));
+                Emit(new Call(module.EntryLabel, true));
+                Emit(new Call(RuntimeFunctions.SetCurrentModule));
+            }
         }
     }
     

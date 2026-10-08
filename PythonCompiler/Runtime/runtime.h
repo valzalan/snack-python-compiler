@@ -1,7 +1,6 @@
 #ifndef RUNTIME_H
 #define RUNTIME_H
 
-#include <stdbool.h>
 #include "objects/dict.h"
 #include "objects/function.h"
 #include "objects/instance.h"
@@ -18,6 +17,8 @@ extern PyObject* noneObject;
 extern PyObject* trueObject;
 extern PyObject* falseObject;
 
+typedef Module* (*ModuleInitFunc)(void);
+
 void startRuntime();
 void stopRuntime();
 
@@ -25,6 +26,7 @@ void setGlobal(char* name, PyObject* obj);
 PyObject* getGlobal(char* name);
 PyDict* getGlobals();
 void setCurrentModule(Module* module);
+Module* loadModule(PyString* name, ModuleInitFunc init);
 
 //TODO: Might remove
 void storePyObject(int id, PyObject* obj);

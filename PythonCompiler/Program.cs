@@ -63,7 +63,7 @@ public static class Program
         var symbolTableBuilder = new SymbolTableBuilder();
         var symbolTable = symbolTableBuilder.Build(module);
         
-        foreach (var name in symbolTable.Imports)
+        foreach (var name in symbolTable.Imports.Where(name => !SymbolTable.BuiltinModules.ContainsKey(name)))
         {
             var dirPath = Path.GetDirectoryName(path);
             var importPath = Path.Combine(dirPath, name + ".py");

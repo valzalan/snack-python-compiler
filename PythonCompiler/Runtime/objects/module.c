@@ -46,6 +46,11 @@ void module_setAttribute(Module* module, PyObject* attr, PyObject* value) {
 }
 
 void module_print(Module* module) {
-    //eg.: <module 'mymodule' from '/Users/valzalan/Projects/python-compiler/PythonCompiler/Input/mymodule.py'>
-    printf("<module '%s' from '%s'>", module->name->data, module->filePath->data);
+    //TODO: Is this really true? check later
+    if (module->filePath == NULL) {
+        printf("<module '%s' (built-in)>", module->name->data);
+    } else {
+        //eg.: <module 'mymodule' from '/Users/valzalan/Projects/python-compiler/PythonCompiler/Input/mymodule.py'>
+        printf("<module '%s' from '%s'>", module->name->data, module->filePath->data);
+    }
 }
