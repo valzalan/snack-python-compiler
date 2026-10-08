@@ -68,11 +68,11 @@ public class AssemblyEmitter
     private void ProcessSubroutine(Subroutine subroutine)
     {
         _globalLabels.Add(subroutine.Label.Name);
-        foreach (var item in subroutine.Instructions)
+        foreach (var instr in subroutine.Instructions)
         {
-            if (item is Call { IsExtern: true } call)
+            foreach (var label in instr.CollectLabels().Where(l => l.IsExtern))
             {
-                ExternLabels.Add(call.TargetName);
+                ExternLabels.Add(label.Name);
             }
         }
     }

@@ -5,6 +5,16 @@ namespace PythonCompiler.Codegen;
 
 public static class Extensions
 {
+    public static List<Label> CollectLabels(this Instruction instr)
+    {
+        var result = new List<Label>();
+        if (instr.Operand1 is Label l1) result.Add(l1);
+        if (instr.Operand2 is Label l2) result.Add(l2);
+        if (instr.Operand1 is MemoryAddress { Label: not null } m1) result.Add(m1.Label);
+        if (instr.Operand2 is MemoryAddress { Label: not null } m2) result.Add(m2.Label);
+        return result;
+    }
+    
     public static Condition ToConditionCode(this Comparison comp, bool isFloat, bool invert)
     {
         switch (comp)

@@ -247,7 +247,7 @@ public class IrBuilder
         var name = LoadValue(func.DefinedName, true);
         
         var funcReg = new VirtualRegister();
-        Emit(new Address(funcReg, new Label(func.MangledName, true)));
+        Emit(new Address(funcReg, new Label(func.MangledName)));
 
         // NOTE: DO NOT call LoadSymbols for these, we have to load the Cells themselves, they would route through LoadCell otherwise
         var envArgs = new List<IRegister>();
@@ -872,7 +872,7 @@ public class IrBuilder
                     loadReg = LoadSlice(slice, loadReg);
                     break;
                 case NoneLiteral:
-                    Emit(new Load(loadReg, new Label("_noneObject", true), PyType.None));
+                    Emit(new Load(loadReg, AssemblyEmitter.NoneObject, PyType.None));
                     break;
                 // case Starred starred:
                     // BuildUnpack();

@@ -7,14 +7,12 @@ public class Call : Instruction
         TargetName = label.Name;
     }
 
-    public Call(string label, bool isExtern = false) : this(new Label(label))
+    public Call(string label, bool isExtern = false) : this(new Label(label, isExtern))
     {
-        IsExtern = isExtern;
     }
 
-    public Call(ExternFunction externFunction) : this(externFunction.Name)
+    public Call(ExternFunction externFunction) : this(externFunction.Name, true)
     {
-        IsExtern = true;
     }
 
     public Call(IRegister register) : base(AsmOp.Call, register)
@@ -27,8 +25,7 @@ public class Call : Instruction
         get => base.Operand1!;
         set => base.Operand1 = value;
     }
-
-    public bool IsExtern;
+    
     public string? TargetName;
 }
 

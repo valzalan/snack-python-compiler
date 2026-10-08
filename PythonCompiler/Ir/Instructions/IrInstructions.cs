@@ -4,7 +4,11 @@ namespace PythonCompiler.Ir;
 
 public class Address : IrInstruction
 {
-    public Address(IRegister result, IOperand op) : base(IrOp.Address, op, result)
+    public Address(IRegister result, MemoryAddress op) : base(IrOp.Address, op, result)
+    {
+    }
+
+    public Address(IRegister result, Label label) : this(result, new MemoryAddress(label))
     {
     }
 }
