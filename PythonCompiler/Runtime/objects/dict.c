@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <string.h>
 #include "dict.h"
 #include "extern.h"
 #include "iterator.h"
@@ -88,6 +89,18 @@ void dict_setItem(PyDict* dict, PyObject* key, PyObject* value) {
 bool dict_containsKey(PyDict* dict, PyObject* key) {
     debugPrint("dict_containsKey(dict: %p, key: %p)\n", dict, key);
     return dict_getKeyIndex(dict, key) != -1;
+}
+
+PyDict* dict_copy(PyDict* dict) {
+    debugPrint("dict_copy(dict: %p)\n", dict);
+    PyDict* result = dict_create(0);
+    result->size = dict->size;
+    if (dict->size == 0) return result;
+    result->keys = malloc(sizeof(PyObject*) * dict->size);
+    result->values = malloc(sizeof(PyObject*) * dict->size);
+    memcpy(result->keys, dict->keys, sizeof(PyObject*) * dict->size);
+    memcpy(result->values, dict->values, sizeof(PyObject*) * dict->size);
+    return result;
 }
 
 //TODO: Maybe these would be faster if we built the string into a buffer and then just call printf once. But then we need a dynamic buffer with realloc. Ehh

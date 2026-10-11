@@ -36,6 +36,13 @@ PyObject* instance_getAttributeOrNull(Instance* self, PyObject* attr) {
     return bindAttribute(class_getAttributeOrNull(self->class, attr), (PyObject*) self);
 }
 
+Instance* instance_copy(Instance* instance) {
+    debugPrint("instance_copy(instance: %p)\n", instance);
+    Instance* result = instance_create(instance->class);
+    result->attrs = dict_copy(instance->attrs);
+    return result;
+}
+
 void instance_print(Instance* obj) {
     //eg.: <__main__.A object at 0x1059ef910>
     //TODO: Print actual module name too

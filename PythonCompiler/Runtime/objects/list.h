@@ -27,6 +27,7 @@ PyObject* list_next(Iterator* iterator);
 int list_getIndex(PyList* list, PyObject* obj);
 PyList* list_concat(PyList* a, PyList* b);
 PyList* list_multiply(PyList* list, int n);
+PyList* list_copy(PyList* list);
 void list_print(PyList* list);
 
 #endif //LIST_H

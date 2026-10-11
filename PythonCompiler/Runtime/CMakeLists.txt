@@ -57,6 +57,10 @@ add_executable(Runtime main.c
         modules/builtins.h
         objects/zip.c
         objects/zip.h
+        modules/random.c
+        modules/random.h
+        modules/copy.c
+        modules/copy.h
 )
 
 target_include_directories(Runtime PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

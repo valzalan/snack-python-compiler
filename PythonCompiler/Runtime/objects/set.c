@@ -137,6 +137,25 @@ void set_remove(PySet* set, PyObject* item) {
     panic();
 }
 
+PySet* set_copy(PySet* set) {
+    debugPrint("set_copy(set: %p)\n", set);
+    PySet* result = calloc(1, sizeof(PySet));
+    result->base.base.type = SET;
+    result->base.next = set_next;
+    result->size = set->size;
+    result->count = set->count;
+    result->buckets = calloc(set->size, sizeof(Node*));
+    for (int i = 0; i < set->size; i++) {
+        for (Node* cursor = set->buckets[i]; cursor != NULL; cursor = cursor->next) {
+            Node* node = malloc(sizeof(Node));
+            node->data = cursor->data;
+            node->next = result->buckets[i];
+            result->buckets[i] = node;
+        }
+    }
+    return result;
+}
+
 //NOTE: eg.: {1, 2, 3}
 void set_print(PySet* set) {
     debugPrint("set_print(set: %p)\n", set);

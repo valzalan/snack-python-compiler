@@ -158,6 +158,17 @@ PyList* list_multiply(PyList* list, int n) {
     return result;
 }
 
+PyList* list_copy(PyList* list) {
+    debugPrint("list_copy(list: %p)\n", list);
+    PyList* result = malloc(sizeof(PyList));
+    result->base.base.type = LIST;
+    result->base.next = list_next;
+    result->size = list->size;
+    result->head = malloc(sizeof(PyObject*) * list->size);
+    memcpy(result->head, list->head, sizeof(PyObject*) * list->size);
+    return result;
+}
+
 void list_print(PyList* list) {
     printf("[");
     for(int i = 0; i < list->size; i++) {
