@@ -453,6 +453,7 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             printf("%lld", obj->intValue);
             break;
         case FLOAT:
+            //TODO: Could use %g, but it prints with scientific notations...
             printf("%f", obj->floatValue);
             break;
         case BOOL:

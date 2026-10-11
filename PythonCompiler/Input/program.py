@@ -1,13 +1,31 @@
-import builtins
-import random
+# import builtins
+# import random as asd
+# 
+# print(builtins)
+# print(asd)
+# 
+# print(asd.random())
+# 
+# print()
 
-print(builtins)
-print(random)
+# x = 0x80
+# print(x)
 
-print(random.random())
+print(0)
+# print(7j)
+print(1000000)
+print(1_000)
+print(1_000_000)
+print(10_00)
 
-print()
+# print(float(False))
 
+
+# a = [1,2]
+# b = [3,4]
+# 
+# c = a + b
+# print(c)
 
 
 

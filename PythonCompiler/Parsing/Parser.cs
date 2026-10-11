@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using PythonCompiler.Lexing;
 
 namespace PythonCompiler.Parsing;
@@ -331,13 +332,65 @@ public class Parser
             : value[1..^1];
     }
     
+    //TODO: 64bit literals (actually arbitrarily large is needed later)
     private Node ParseNumberLiteral(Token token)
     {
-        if (token.Value.Contains('.'))
+        var body = token.Value.Replace("_", "");
+
+        if (body.EndsWith('j') || body.EndsWith('J'))
         {
-            return new FloatLiteral(double.Parse(token.Value, CultureInfo.InvariantCulture));
+            throw new NotImplementedException($"Complex numbers are not supported yet (line {token.Line}, col {token.Column})");
         }
-        return new IntLiteral(int.Parse(token.Value, CultureInfo.InvariantCulture));
+        
+        var radix = 10;
+        if (body.StartsWith("0x") || body.StartsWith("0X"))
+        {
+            radix = 16; body = body[2..];
+        }
+        else if (body.StartsWith("0o") || body.StartsWith("0O"))
+        {
+            radix = 8;  body = body[2..];
+        }
+        else if (body.StartsWith("0b") || body.StartsWith("0B"))
+        {
+            radix = 2;  body = body[2..];
+        }
+
+        if (radix == 10 && (body.Contains('.') || body.Contains('e') || body.Contains('E')))
+        {
+            return new FloatLiteral(double.Parse(body, CultureInfo.InvariantCulture));
+        }
+
+        if (radix == 10 && body.Length > 1 && body[0] == '0')
+        {
+            throw new SyntaxError("leading zeros in decimal integer literals are not permitted");
+        }
+
+        var value = radix == 10
+            ? BigInteger.Parse(body, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture)
+            : ParseInBase(body, radix);
+
+        if (value > int.MaxValue)
+        {
+            throw new SyntaxError($"integer literal too large for a 32-bit int (line {token.Line}, col {token.Column})");
+        }
+
+        return new IntLiteral((int)value);
+    }
+
+    private BigInteger ParseInBase(string digits, int radix)
+    {
+        var value = BigInteger.Zero;
+        foreach (var c in digits)
+        {
+            var d = c <= '9' ? c - '0' : char.ToLowerInvariant(c) - 'a' + 10;
+            if (d < 0 || d >= radix)
+            {
+                throw new SyntaxError($"invalid digit '{c}' in base-{radix} literal");
+            }
+            value = value * radix + d;
+        }
+        return value;
     }
     
     private Node ParseList()
