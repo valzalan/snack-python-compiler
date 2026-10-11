@@ -8,7 +8,7 @@
 
 PyList* createIntList(int size, ...) {
     PyList* list = malloc(sizeof(PyList));
-    list->base.base.type = LIST;
+    list->base.base.typeTag = LIST;
     list->size = size;
     list->base.next = list_next;
     list->head = malloc(sizeof(PyObject*) * size);

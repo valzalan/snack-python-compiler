@@ -20,7 +20,7 @@ PyString* str_create_len(char* data, int byteLength) {
     debugPrint("str_create_len(data: %p, byteLength: %d)\n", data, byteLength);
 
     PyString* str = malloc(sizeof(PyString));
-    str->base.base.type = STRING;
+    str->base.base.typeTag = STRING;
     str->base.next = str_next;
     str->byteLength = byteLength;
     str->codePointLength = utf8_count(data, byteLength);
@@ -58,7 +58,7 @@ PyType* str_initClass() {
 PyString* str_concat(PyObject* a, PyObject* b) {
     debugPrint("str_concat(a: %p, b: %p)\n", a, b);
 
-    if (a->type != STRING || b->type != STRING) {
+    if (a->typeTag != STRING || b->typeTag != STRING) {
         printf("RUNTIME ERROR: String concatenation requires both types to be strings!\n");
         panic();
     }
@@ -204,7 +204,7 @@ PyString* str_join(PyString* self, Iterable* iterable) {
 
     int dataLength = 0;
     while (item != NULL) {
-        if (item->type != STRING) {
+        if (item->typeTag != STRING) {
             printf("TYPE ERROR: str.join() requires all items to be strings!\n");
             panic();
         }
@@ -266,17 +266,17 @@ PyList* str_splitWhitespace(PyString* str, int maxSplit) {
 
 PyList* str_split(PyString* self, PyObject* sep, PyObject* maxSplit) {
     debugPrint("str_split(self: %p, sep: %p, maxSplit: %p)\n", self, sep, maxSplit);
-    if (sep->type != NONE && sep->type != STRING) {
+    if (sep->typeTag != NONE && sep->typeTag != STRING) {
         printf("'sep' argument must be a string\n");
         panic();
     }
-    if (maxSplit->type != INT) {
+    if (maxSplit->typeTag != INT) {
         printf("'maxSplit' argument must be an int\n");
         panic();
     }
 
     int max = maxSplit->intValue;
-    if (sep->type == NONE) return str_splitWhitespace(self, max);
+    if (sep->typeTag == NONE) return str_splitWhitespace(self, max);
 
     PyString* sepStr = (PyString*) sep;
     int splitCount = 0;
@@ -334,8 +334,8 @@ PyObject* str_isSpace(PyString* self) {
 PyString* str_strip(PyString* self, PyObject* chars) {
     debugPrint("str_strip(self: %p, chars: %p)\n", self, chars);
 
-    bool whiteSpace = chars->type == NONE;
-    if (chars->type != STRING && chars->type != NONE) {
+    bool whiteSpace = chars->typeTag == NONE;
+    if (chars->typeTag != STRING && chars->typeTag != NONE) {
         printf("'chars' argument must be a string\n");
         panic();
     }
@@ -371,18 +371,18 @@ PyString* str_strip(PyString* self, PyObject* chars) {
 
 PyString* str_replace(PyString* self, PyObject* old, PyObject* new, PyObject* count) {
     debugPrint("str_strip(self: %p, old: %p, new: %p, count: %p)\n", self, old, new, count);
-    if (old->type != STRING || new->type != STRING) {
+    if (old->typeTag != STRING || new->typeTag != STRING) {
         printf("'old' and 'new' arguments must be strings\n");
         panic();
     }
-    if (count->type != INT && count->type != NONE) {
+    if (count->typeTag != INT && count->typeTag != NONE) {
         printf("'count' argument must be an int\n");
         panic();
     }
 
     PyString* oldStr = (PyString*) old;
     PyString* newStr = (PyString*) new;
-    int maxCount = count->type == NONE ? -1 : count->intValue;
+    int maxCount = count->typeTag == NONE ? -1 : count->intValue;
 
     if (oldStr->byteLength == 0) {
         int points = self->codePointLength + 1;
@@ -452,7 +452,7 @@ PyString* str_replace(PyString* self, PyObject* old, PyObject* new, PyObject* co
 
 PyObject* str_startsWith(PyString* self, PyObject* prefix, PyObject* start, PyObject* end) {
     debugPrint("str_startsWith(self: %p, prefix: %p, start: %p, end: %p)\n", self, prefix, start, end);
-    if (prefix->type != STRING && prefix->type != TUPLE) {
+    if (prefix->typeTag != STRING && prefix->typeTag != TUPLE) {
         printf("'prefix' argument must be a string or tuple\n");
         panic();
     }
@@ -460,20 +460,20 @@ PyObject* str_startsWith(PyString* self, PyObject* prefix, PyObject* start, PyOb
     // if (start == NULL) start = noneObject;
     // if (end == NULL) end = noneObject;
 
-    if (start->type != NONE && start->type != INT) {
+    if (start->typeTag != NONE && start->typeTag != INT) {
         printf("'start' argument must be an int\n");
         panic();
     }
-    if (end->type != NONE && end->type != INT) {
+    if (end->typeTag != NONE && end->typeTag != INT) {
         printf("'end' argument must be an int\n");
         panic();
     }
 
     PyTuple* prefixTuple = (PyTuple*) prefix;
-    int count = prefix->type == STRING ? 1 : prefixTuple->size;
+    int count = prefix->typeTag == STRING ? 1 : prefixTuple->size;
 
-    int startIndex = start->type == NONE ? 0 : start->intValue;
-    int endIndex = end->type == NONE ? self->codePointLength : end->intValue;
+    int startIndex = start->typeTag == NONE ? 0 : start->intValue;
+    int endIndex = end->typeTag == NONE ? self->codePointLength : end->intValue;
 
     int startByte = codePointIndexToByteOffset(self, startIndex);
     int endByte = codePointIndexToByteOffset(self, endIndex);
@@ -482,7 +482,7 @@ PyObject* str_startsWith(PyString* self, PyObject* prefix, PyObject* start, PyOb
 
     bool found = false;
     for (int i = 0; i < count && !found; i++) {
-        PyString* prefixStr = prefix->type == STRING ? (PyString*) prefix : (PyString*) prefixTuple->head[i];
+        PyString* prefixStr = prefix->typeTag == STRING ? (PyString*) prefix : (PyString*) prefixTuple->head[i];
         if (prefixStr->byteLength > len) continue;
         if (memcmp(self->data + startByte, prefixStr->data, prefixStr->byteLength) == 0) {
             found = true;

@@ -8,7 +8,7 @@
 Module* module_create(PyString* name, PyString* filePath) {
     debugPrint("module_create(name: %s, path: %s)\n", name->data, filePath != NULL ? filePath->data : "(null)");
     Module* module = malloc(sizeof(Module));
-    module->base.type = MODULE;
+    module->base.typeTag = MODULE;
     module->name = name;
     module->filePath = filePath;
     module->dict = dict_create(0);

@@ -27,7 +27,7 @@ Module* random_initModule() {
 // random.seed(a=None, version=2)
 //TODO: Return noneObject instead of void?
 void random_seed(PyObject* a) {
-    if (a == NULL || a->type == NONE) {
+    if (a == NULL || a->typeTag == NONE) {
         srand(arc4random());
     } else {
         srand(pyObject_cast_int(a));

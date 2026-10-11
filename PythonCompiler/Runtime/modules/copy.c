@@ -15,7 +15,7 @@ Module* copy_initModule() {
 }
 
 PyObject* copy_copy(PyObject* obj) {
-    switch (obj->type) {
+    switch (obj->typeTag) {
         case LIST: return (PyObject*) list_copy((PyList*) obj);
         case DICT: return (PyObject*) dict_copy((PyDict*) obj);
         case SET: return (PyObject*) set_copy((PySet*) obj);
@@ -36,6 +36,6 @@ PyObject* copy_copy(PyObject* obj) {
             return obj;
 
         default:
-            error_fmt("copy.copy() is not supported for type %d", obj->type);
+            error_fmt("copy.copy() is not supported for type %d", obj->typeTag);
         }
 }

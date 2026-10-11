@@ -8,7 +8,7 @@
 
 PySlice* slice_create(int argc, ...) {
     PySlice* result = malloc(sizeof(PySlice));
-    result->base.type = SLICE;
+    result->base.typeTag = SLICE;
     va_list args;
     va_start(args, argc);
     if (argc == 1) {
@@ -32,28 +32,28 @@ PySlice* slice_create(int argc, ...) {
 void slice_normalize(Slice* result, int size, PySlice* slice) {
     debugPrint("normalizeSlice(size: %d, slice: %p)\n", size, slice);
 
-    bool isReverse = slice->step->type == INT && slice->step->intValue < 0;
+    bool isReverse = slice->step->typeTag == INT && slice->step->intValue < 0;
 
     int start = isReverse ? size - 1 : 0;
-    if (slice->start->type != NONE) start = convertToIndex(slice->start, size, true);
+    if (slice->start->typeTag != NONE) start = convertToIndex(slice->start, size, true);
     result->start = start;
 
     int stop = isReverse ? -1 : size;
-    if (slice->stop->type == INT) {
+    if (slice->stop->typeTag == INT) {
         //NOTE: Clamping larger values to index would be 1 short, those should stay list->size
         if (slice->stop->intValue < size) {
             stop = convertToIndex(slice->stop, size, true);
         }
-    } else if (slice->stop->type != NONE) {
+    } else if (slice->stop->typeTag != NONE) {
         printf("RUNTIME ERROR: stop must be an integer!\n");
         panic();
     }
     result->stop = stop;
 
     int step = 1;
-    if (slice->step->type == INT) {
+    if (slice->step->typeTag == INT) {
         step = slice->step->intValue;
-    } else if (slice->step->type != NONE) {
+    } else if (slice->step->typeTag != NONE) {
         printf("RUNTIME ERROR: step must be an integer!\n");
         panic();
     }

@@ -12,9 +12,9 @@
 PyType* type_create(char* name, int baseCount, ...) {
     debugPrint("type_create(name: %p, baseCount: %d)\n", name, baseCount);
     PyType* class = calloc(1, sizeof(PyType));
-    class->base.type = TYPE;
+    class->base.typeTag = TYPE;
     class->name = strdup(name);
-    class->attrs = dict_create(0);
+    class->dict = dict_create(0);
     class->bases = tuple_create(0);
 
     va_list baseArgs;
@@ -34,7 +34,7 @@ PyType* type_create(char* name, int baseCount, ...) {
 
 void type_setAttribute(PyType* type, PyObject* attr, PyObject* value) {
     debugPrint("type_setAttribute(type: %p, attr: %p, value: %p)\n", type, attr, value);
-    dict_setItem(type->attrs, attr, value);
+    dict_setItem(type->dict, attr, value);
 }
 
 //TODO: Can attr be char* here?
@@ -52,7 +52,7 @@ PyObject* type_getAttributeOrNull(PyType* type, PyObject* attr) {
     debugPrint("type_getAttributeOrNull(type: %p, attr: %p)\n", type, attr);
     for (int i = 0; i < type->mro->size; i++) {
         PyType* base = (PyType*) type->mro->head[i];
-        PyObject* result = dict_getItem(base->attrs, attr, false);
+        PyObject* result = dict_getItem(base->dict, attr, false);
         if (result != NULL) return result;
     }
     return NULL;

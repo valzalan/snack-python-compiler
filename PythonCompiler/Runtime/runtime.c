@@ -38,7 +38,7 @@ void startRuntime() {
     debugPrint("runtime.c:startRuntime\n");
 
     noneObject = calloc(1, sizeof(PyObject));
-    noneObject->type = NONE;
+    noneObject->typeTag = NONE;
     debugPrint("noneObject: %p\n", noneObject);
 
     trueObject = pyObject_create_bool(true);
@@ -124,7 +124,7 @@ Module* loadModule(PyString* name, ModuleInitFunc init) {
 
 PyObject* getItem(PyObject* container, PyObject* subscript) {
     debugPrint("getItem(container: %p, subscript: %p)\n", container, subscript);
-    switch (container->type) {
+    switch (container->typeTag) {
         case LIST:
             return list_getItem((PyList*) container, subscript);
         case DICT:
@@ -134,14 +134,14 @@ PyObject* getItem(PyObject* container, PyObject* subscript) {
         case STRING:
             return (PyObject*) str_charAt_obj((PyString*) container, subscript);
         default:
-            printf("RUNTIME ERROR: %d type does not support subscripting!\n", container->type);
+            printf("RUNTIME ERROR: %d type does not support subscripting!\n", container->typeTag);
             panic();
     }
 }
 
 void setItem(PyObject* container, PyObject* subscript, PyObject* value) {
     debugPrint("getItem(container: %p, subscript: %p)\n", container, subscript);
-    switch (container->type) {
+    switch (container->typeTag) {
         case LIST:
             list_setItem((PyList*) container, subscript, value);
             break;
@@ -149,14 +149,14 @@ void setItem(PyObject* container, PyObject* subscript, PyObject* value) {
             dict_setItem((PyDict*) container, subscript, value);
             break;
         default:
-            printf("RUNTIME ERROR: %d type does not support subscripting!\n", container->type);
+            printf("RUNTIME ERROR: %d type does not support subscripting!\n", container->typeTag);
             panic();
     }
 }
 
 PyObject* getSlice(PyObject* container, PySlice* slice) {
     debugPrint("getSlice(container: %p, slice: %p)\n", container, slice);
-    switch (container->type) {
+    switch (container->typeTag) {
         case LIST:
             return (PyObject*) list_slice((PyList*) container, slice);
         case TUPLE:
@@ -166,14 +166,14 @@ PyObject* getSlice(PyObject* container, PySlice* slice) {
         case STRING:
             return (PyObject*) str_slice((PyString*) container, slice);
         default:
-            printf("RUNTIME ERROR: %d type does not support slicing!\n", container->type);
+            printf("RUNTIME ERROR: %d type does not support slicing!\n", container->typeTag);
             panic();
     }
 }
 
 void setAttribute(PyObject* target, PyObject* attr, PyObject* value) {
     debugPrint("setAttribute(target: %p, attribute: %p, value: %p)\n", target, attr, value);
-    switch (target->type) {
+    switch (target->typeTag) {
         case TYPE:
             type_setAttribute((PyType*) target, attr, value);
             break;
@@ -187,7 +187,7 @@ void setAttribute(PyObject* target, PyObject* attr, PyObject* value) {
             function_setAttribute((Function*) target, attr, value);
             break;
         default:
-            printf("RUNTIME ERROR: setAttribute for type %d is not implemented!\n", target->type);
+            printf("RUNTIME ERROR: setAttribute for type %d is not implemented!\n", target->typeTag);
             panic();
     }
 }
@@ -197,14 +197,14 @@ void setAttribute(PyObject* target, PyObject* attr, PyObject* value) {
 // getattr(object, name, default, /)
 PyObject* getAttribute(PyObject* target, PyObject* attr, PyObject* defaultValue) {
     debugPrint("getAttribute(target: %p, attribute: %p)\n", target, attr);
-    if (attr->type != STRING) {
+    if (attr->typeTag != STRING) {
         printf("RUNTIME ERROR: attribute name must be string\n");
         panic();
     }
 
     PyObject* value = NULL;
 
-    switch (target->type) {
+    switch (target->typeTag) {
         case TYPE:
             value = type_getAttributeOrNull((PyType*) target, attr);
             break;
@@ -230,7 +230,7 @@ PyObject* getAttribute(PyObject* target, PyObject* attr, PyObject* defaultValue)
             value = function_getAttributeOrNull((Function*) target, attr);
             break;
         default:
-            printf("RUNTIME ERROR: getAttribute for type %d is not implemented!\n", target->type);
+            printf("RUNTIME ERROR: getAttribute for type %d is not implemented!\n", target->typeTag);
             panic();
     }
 
@@ -245,13 +245,13 @@ PyObject* getAttribute(PyObject* target, PyObject* attr, PyObject* defaultValue)
 
 PyObject* hasAttribute(PyObject* target, PyObject* attr) {
     debugPrint("hasAttribute(target: %p, attr: %p)\n", target, attr);
-    if (attr->type != STRING) {
+    if (attr->typeTag != STRING) {
         printf("RUNTIME ERROR: attribute name must be string\n");
         panic();
     }
 
     PyObject* value = NULL;
-    switch (target->type) {
+    switch (target->typeTag) {
         case TYPE:
             value = type_getAttributeOrNull((PyType*) target, attr);
             break;
@@ -277,7 +277,7 @@ PyObject* hasAttribute(PyObject* target, PyObject* attr) {
             value = function_getAttributeOrNull((Function*) target, attr);
             break;
         default:
-            printf("RUNTIME ERROR: hasAttribute for type %d is not implemented!\n", target->type);
+            printf("RUNTIME ERROR: hasAttribute for type %d is not implemented!\n", target->typeTag);
             panic();
     }
 
@@ -429,7 +429,7 @@ PyObject* instantiate(PyType* cls, PyList* args, PyDict* kwargs) {
 PyObject* callPyObject(PyObject* callable, PyList* args, PyDict* kwargs) {
     debugPrint("callPyObject(callable: %p, args: %p, kwargs: %p)\n", callable, args, kwargs);
 
-    switch (callable->type) {
+    switch (callable->typeTag) {
         case FUNCTION:
             return callFunction((Function*) callable, args, kwargs);
         case METHOD:
@@ -438,14 +438,14 @@ PyObject* callPyObject(PyObject* callable, PyList* args, PyDict* kwargs) {
         case TYPE:
             return instantiate((PyType*) callable, args, kwargs);
         default:
-            error_fmt("Object type %d is not callable!", callable->type);
+            error_fmt("Object type %d is not callable!", callable->typeTag);
     }
 }
 
 //TODO: Function pointer on PyObject maybe?
 void printPyObject(PyObject* obj, bool quoteStrings) {
     debugPrint("printPyObject(obj: %p, quoteStrings: %d)\n", obj, quoteStrings);
-    switch (obj->type) {
+    switch (obj->typeTag) {
         case NONE:
             printf("None");
             break;
@@ -499,7 +499,7 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             zip_print((Zip*) obj);
             break;
         default:
-            error_fmt("Printing not implemented for type: %d", obj->type);
+            error_fmt("Printing not implemented for type: %d", obj->typeTag);
     }
 }
 

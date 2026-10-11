@@ -9,7 +9,7 @@
 Range* range_create(int argc, ...) {
     debugPrint("range_create(argc: %d)\n", argc);
     Range* range = malloc(sizeof(Range));
-    range->base.base.type = RANGE;
+    range->base.base.typeTag = RANGE;
     range->base.next = range_next;
     va_list args;
     va_start(args, argc);
@@ -59,7 +59,7 @@ Range* range_slice(Range* range, PySlice* slice) {
     slice_normalize(&normal, size, slice);
 
     Range* result = malloc(sizeof(Range));
-    result->base.base.type = RANGE;
+    result->base.base.typeTag = RANGE;
     result->base.next = range_next;
     result->start = range->start + normal.start;
     result->stop = range->start + normal.stop;

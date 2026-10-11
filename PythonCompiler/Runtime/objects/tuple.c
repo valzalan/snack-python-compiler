@@ -11,7 +11,7 @@
 
 PyTuple* tuple_create(int size, ...) {
     PyTuple* tuple = malloc(sizeof(PyTuple));
-    tuple->base.base.type = TUPLE;
+    tuple->base.base.typeTag = TUPLE;
     tuple->size = size;
     tuple->base.next = tuple_next;
     tuple->head = malloc(sizeof(PyObject*) * size);
@@ -26,7 +26,7 @@ PyTuple* tuple_create(int size, ...) {
 
 PyTuple* tuple_createFromArray(int size, PyObject** items) {
     PyTuple* tuple = malloc(sizeof(PyTuple));
-    tuple->base.base.type = TUPLE;
+    tuple->base.base.typeTag = TUPLE;
     tuple->size = size;
     tuple->base.next = tuple_next;
     tuple->head = malloc(sizeof(PyObject*) * size);

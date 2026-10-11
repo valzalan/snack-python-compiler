@@ -12,7 +12,7 @@
 PyDict* dict_create(int argc, ...) {
     debugPrint("dict_create(argc: %d)\n", argc);
     PyDict* dict = calloc(1, sizeof(PyDict));
-    dict->base.base.type = DICT;
+    dict->base.base.typeTag = DICT;
     dict->base.next = dict_next;
     // dict->key_hashes = malloc(sizeof(uint64_t) * size);
 

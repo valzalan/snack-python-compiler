@@ -9,7 +9,7 @@
 Instance* instance_create(PyType* type) {
     debugPrint("instance_create(type: %p)\n", type);
     Instance* instance = malloc(sizeof(Instance));
-    instance->base.type = INSTANCE;
+    instance->base.typeTag = INSTANCE;
     instance->type = type;
     instance->attrs = dict_create(0);
     debugPrint("instance: %p\n", instance);

@@ -8,7 +8,7 @@
 //TODO: Type check iterables items!
 Zip* zip_create(PyTuple* iterables, PyObject* strict) {
     Zip* zip = malloc(sizeof(Zip));
-    zip->base.base.type = ZIP;
+    zip->base.base.typeTag = ZIP;
     zip->base.next = zip_next;
     zip->iters = list_create(0);
     for (int i = 0; i < iterables->size; i++) {

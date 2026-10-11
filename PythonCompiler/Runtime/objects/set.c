@@ -12,7 +12,7 @@
 PySet* set_create(int argc, ...) {
     debugPrint("set_create(argc: %d)\n", argc);
     PySet* set = calloc(1, sizeof(PySet));
-    set->base.base.type = SET;
+    set->base.base.typeTag = SET;
     set->base.next = set_next;
     int size = max(8, argc * 2);
     set->size = size;
@@ -140,7 +140,7 @@ void set_remove(PySet* set, PyObject* item) {
 PySet* set_copy(PySet* set) {
     debugPrint("set_copy(set: %p)\n", set);
     PySet* result = calloc(1, sizeof(PySet));
-    result->base.base.type = SET;
+    result->base.base.typeTag = SET;
     result->base.next = set_next;
     result->size = set->size;
     result->count = set->count;

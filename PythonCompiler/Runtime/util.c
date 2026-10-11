@@ -17,7 +17,7 @@ int64_t min(int64_t a, int64_t b) {
 
 int convertToIndex(PyObject* obj, int size, bool clamp) {
     debugPrint("convertToIndex(obj: %p, size: %d, clamp: %d)\n", obj, size, clamp);
-    if (obj->type != INT) {
+    if (obj->typeTag != INT) {
         printf("RUNTIME ERROR: Index must be an integer!\n");
         panic();
     }

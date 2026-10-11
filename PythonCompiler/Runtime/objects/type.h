@@ -7,11 +7,11 @@
 typedef struct PyType {
     PyObject base;
     char* name;
-    PyDict* attrs;
+    PyDict* dict;
     PyTuple* bases;
     PyTuple* mro;
-    //TODO: We could do things like these so no attr lookup?
-    // void* initMethodPtr;
+    //TODO: Why do i need this?
+    // PyType* type;
 } PyType;
 
 PyType* type_create(char* name, int baseCount, ...);

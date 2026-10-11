@@ -95,7 +95,7 @@ Module* builtins_initModule() {
 }
 
 PyObject* builtins_abs(PyObject* number) {
-    switch (number->type) {
+    switch (number->typeTag) {
     case INT:
         return pyObject_create_int(llabs(number->intValue));
     case FLOAT:
@@ -154,8 +154,8 @@ PyDict* builtins_dict(PyObject* iterable, PyDict* kwargs) {
 }
 
 PyObject* builtins_float(PyObject* obj) {
-    if (obj->type == FLOAT) return obj;
-    if (obj->type == STRING) {
+    if (obj->typeTag == FLOAT) return obj;
+    if (obj->typeTag == STRING) {
         error("Float parsing not yet supported.");
     }
     return pyObject_create_float(pyObject_cast_float(obj));
@@ -197,7 +197,7 @@ PyString* builtins_input(PyObject* prompt) {
 //TODO: This should actually be a class registered at the module level and int() should call the constructor??
 PyObject* builtins_int(PyObject* obj) {
     if (obj == NULL) return pyObject_create_int(0);
-    switch (obj->type) {
+    switch (obj->typeTag) {
         case INT: return obj;
         case FLOAT: return pyObject_create_int(obj->floatValue);
         case BOOL: return pyObject_create_int(obj->boolValue);
@@ -226,7 +226,7 @@ Iterator* builtins_iter(PyObject* obj, PyObject* sentinel) {
 }
 
 PyObject* builtins_len(PyObject* obj) {
-    switch (obj->type) {
+    switch (obj->typeTag) {
         case LIST:
             return pyObject_create_int(((PyList*)obj)->size);
         case TUPLE:
@@ -238,7 +238,7 @@ PyObject* builtins_len(PyObject* obj) {
         case STRING:
             return pyObject_create_int(((PyString*)obj)->codePointLength);
         default:
-            printf("RUNTIME ERROR: len is not defined for type %d\n", obj->type);
+            printf("RUNTIME ERROR: len is not defined for type %d\n", obj->typeTag);
             panic();
     }
 }
@@ -269,7 +269,7 @@ PyObject* builtins_next(Iterator* iter, PyObject* defaultValue) {
 }
 
 PyObject* builtins_ord(PyObject* character) {
-    if (character->type != STRING) {
+    if (character->typeTag != STRING) {
         printf("RUNTIME ERROR: argument must be a string.\n");
         panic();
     }
@@ -288,8 +288,8 @@ PyObject* builtins_ord(PyObject* character) {
 
 PyObject* builtins_pow(PyObject* base, PyObject* exp, PyObject* mod) {
     PyObject* powResult = pyObject_pow(base, exp);
-    if (mod != NULL && mod->type != NONE) {
-        if (mod->type != INT) {
+    if (mod != NULL && mod->typeTag != NONE) {
+        if (mod->typeTag != INT) {
             printf("RUNTIME ERROR: mod argument must be an integer.\n");
             panic();
         }
@@ -357,7 +357,7 @@ PySlice* builtins_slice(PyTuple* args) {
 }
 
 PyObject* builtins_sum(Iterable* iterable, PyObject* start) {
-    if (start->type == STRING) {
+    if (start->typeTag == STRING) {
         printf("RUNTIME ERROR: start argument can not be a string\n");
         panic();
     }

@@ -9,7 +9,7 @@
 Super* super_create(PyType* startType, Instance* self) {
     debugPrint("super_create(startType: %p, self: %p)\n", startType, self);
     Super* super = malloc(sizeof(Super));
-    super->base.type = SUPER;
+    super->base.typeTag = SUPER;
     super->startType = startType;
     super->self = self;
     return super;
@@ -35,7 +35,7 @@ PyObject* super_getAttributeOrNull(Super* super, PyObject* attr) {
 
     for (i = i + 1; i < mro->size; i++) {
         PyType* cls = (PyType*) mro->head[i];
-        PyObject* result = dict_getItem(cls->attrs, attr, false);
+        PyObject* result = dict_getItem(cls->dict, attr, false);
         if (result != NULL) {
             return bindAttribute(result, (PyObject*) super->self);
         }

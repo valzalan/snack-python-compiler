@@ -14,7 +14,7 @@
 PyList* list_create(int size, ...) {
     debugPrint("list_create(size: %d)\n", size)
     PyList* list = malloc(sizeof(PyList));
-    list->base.base.type = LIST;
+    list->base.base.typeTag = LIST;
     list->size = size;
     list->base.next = list_next;
     list->head = malloc(sizeof(PyObject*) * size);
@@ -161,7 +161,7 @@ PyList* list_multiply(PyList* list, int n) {
 PyList* list_copy(PyList* list) {
     debugPrint("list_copy(list: %p)\n", list);
     PyList* result = malloc(sizeof(PyList));
-    result->base.base.type = LIST;
+    result->base.base.typeTag = LIST;
     result->base.next = list_next;
     result->size = list->size;
     result->head = malloc(sizeof(PyObject*) * list->size);

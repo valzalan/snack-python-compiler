@@ -13,7 +13,7 @@
 PyObject* pyObject_create_int(int64_t value) {
     debugPrint("pyObject_create_int(value: %lld)\n", value);
     PyObject* result = malloc(sizeof(PyObject));
-    result->type = INT;
+    result->typeTag = INT;
     result->intValue = value;
     debugPrint("result: %p\n", result);
     return result;
@@ -21,33 +21,33 @@ PyObject* pyObject_create_int(int64_t value) {
 
 PyObject* pyObject_create_float(double value) {
     PyObject* result = malloc(sizeof(PyObject));
-    result->type = FLOAT;
+    result->typeTag = FLOAT;
     result->floatValue = value;
     return result;
 }
 
 PyObject* pyObject_create_bool(bool value) {
     PyObject* result = calloc(1, sizeof(PyObject));
-    result->type = BOOL;
+    result->typeTag = BOOL;
     result->boolValue = value;
     return result;
 }
 
 PyObject* pyObject_add(PyObject* a, PyObject* b) {
-    if (a->type == STRING || b->type == STRING) {
+    if (a->typeTag == STRING || b->typeTag == STRING) {
         return (PyObject*) str_concat(a, b);
     }
-    if (a->type == LIST && b->type == LIST) {
+    if (a->typeTag == LIST && b->typeTag == LIST) {
         return list_concat(a, b);
     }
 
     PyObject* result = malloc(sizeof(PyObject));
-    bool hasFloat = a->type == FLOAT || b->type == FLOAT;
+    bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat) {
-        result->type = FLOAT;
+        result->typeTag = FLOAT;
         result->floatValue = pyObject_cast_float(a) + pyObject_cast_float(b);
     } else {
-        result->type = INT;
+        result->typeTag = INT;
         result->intValue = pyObject_cast_int(a) + pyObject_cast_int(b);
     }
 
@@ -56,39 +56,39 @@ PyObject* pyObject_add(PyObject* a, PyObject* b) {
 
 PyObject* pyObject_sub(PyObject* a, PyObject* b) {
     PyObject* result = malloc(sizeof(PyObject));
-    bool hasFloat = a->type == FLOAT || b->type == FLOAT;
+    bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat) {
-        result->type = FLOAT;
+        result->typeTag = FLOAT;
         result->floatValue = pyObject_cast_float(a) - pyObject_cast_float(b);
     } else {
-        result->type = INT;
+        result->typeTag = INT;
         result->intValue = pyObject_cast_int(a) - pyObject_cast_int(b);
     }
     return result;
 }
 
 PyObject* pyObject_mult(PyObject* a, PyObject* b) {
-    if (a->type == STRING) {
+    if (a->typeTag == STRING) {
         return (PyObject*) str_multiply((PyString*) a, pyObject_cast_int(b));
     }
-    if (b->type == STRING) {
+    if (b->typeTag == STRING) {
         return (PyObject*) str_multiply((PyString*) b, pyObject_cast_int(a));
     }
-    if (a->type == LIST) {
+    if (a->typeTag == LIST) {
         return (PyObject*) list_multiply((PyList*) a, pyObject_cast_int(b));
     }
-    if (b->type == LIST) {
+    if (b->typeTag == LIST) {
         return (PyObject*) list_multiply((PyList*) b, pyObject_cast_int(a));
     }
 
     PyObject* result = malloc(sizeof(PyObject));
-    bool hasFloat = a->type == FLOAT || b->type == FLOAT;
+    bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat) {
-        result->type = FLOAT;
+        result->typeTag = FLOAT;
         result->floatValue = pyObject_cast_float(a) * pyObject_cast_float(b);
     }
     else {
-        result->type = INT;
+        result->typeTag = INT;
         result->intValue = pyObject_cast_int(a) * pyObject_cast_int(b);
     }
     return result;
@@ -99,7 +99,7 @@ PyObject* pyObject_div(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_floorDiv(PyObject* a, PyObject* b) {
-    bool hasFloat = a->type == FLOAT || b->type == FLOAT;
+    bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat) {
         return pyObject_create_float(floor(pyObject_cast_float(a) / pyObject_cast_float(b)));
     }
@@ -107,7 +107,7 @@ PyObject* pyObject_floorDiv(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_mod(PyObject* a, PyObject* b) {
-    bool hasFloat = a->type == FLOAT || b->type == FLOAT;
+    bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat) {
         return pyObject_create_float(fmod(pyObject_cast_float(a), pyObject_cast_float(b)));
     }
@@ -115,11 +115,11 @@ PyObject* pyObject_mod(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_pow(PyObject* a, PyObject* b) {
-    bool hasFloat = a->type == FLOAT || b->type == FLOAT;
-    if (hasFloat || (b->type == INT && b->intValue < 0)) {
+    bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
+    if (hasFloat || (b->typeTag == INT && b->intValue < 0)) {
         return pyObject_create_float(pow(pyObject_cast_float(a), pyObject_cast_float(b)));
     }
-    if (a->type == INT && b->type == INT) {
+    if (a->typeTag == INT && b->typeTag == INT) {
         return pyObject_create_int(pow(pyObject_cast_int(a), pyObject_cast_int(b)));
     }
 
@@ -128,67 +128,67 @@ PyObject* pyObject_pow(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_bitAnd(PyObject* a, PyObject* b) {
-    if (a->type != INT || b->type != INT) {
+    if (a->typeTag != INT || b->typeTag != INT) {
         printf("RUNTIME ERROR: Both arguments must be integers.\n");
         panic();
     }
     PyObject* result = malloc(sizeof(PyObject));
-    result->type = INT;
+    result->typeTag = INT;
     result->intValue = a->intValue & b->intValue;
     return result;
 }
 
 PyObject* pyObject_bitOr(PyObject* a, PyObject* b) {
-    if (a->type != INT || b->type != INT) {
+    if (a->typeTag != INT || b->typeTag != INT) {
         printf("RUNTIME ERROR: Both arguments must be integers.\n");
         panic();
     }
     PyObject* result = malloc(sizeof(PyObject));
-    result->type = INT;
+    result->typeTag = INT;
     result->intValue = a->intValue | b->intValue;
     return result;
 }
 
 PyObject* pyObject_bitXor(PyObject* a, PyObject* b) {
-    if (a->type != INT || b->type != INT) {
+    if (a->typeTag != INT || b->typeTag != INT) {
         printf("RUNTIME ERROR: Both arguments must be integers.\n");
         panic();
     }
     PyObject* result = malloc(sizeof(PyObject));
-    result->type = INT;
+    result->typeTag = INT;
     result->intValue = a->intValue ^ b->intValue;
     return result;
 }
 
 PyObject* pyObject_lshift(PyObject* a, PyObject* b) {
-    if (a->type != INT || b->type != INT) {
+    if (a->typeTag != INT || b->typeTag != INT) {
         printf("RUNTIME ERROR: Both arguments must be integers.\n");
         panic();
     }
     PyObject* result = malloc(sizeof(PyObject));
-    result->type = INT;
+    result->typeTag = INT;
     result->intValue = a->intValue << b->intValue;
     return result;
 }
 
 PyObject* pyObject_rshift(PyObject* a, PyObject* b) {
-    if (a->type != INT || b->type != INT) {
+    if (a->typeTag != INT || b->typeTag != INT) {
         printf("RUNTIME ERROR: Both arguments must be integers.\n");
         panic();
     }
     PyObject* result = malloc(sizeof(PyObject));
-    result->type = INT;
+    result->typeTag = INT;
     result->intValue = a->intValue >> b->intValue;
     return result;
 }
 
 PyObject* pyObject_neg(PyObject* obj) {
     PyObject* result = malloc(sizeof(PyObject));
-    if (obj->type == INT) {
-        result->type = INT;
+    if (obj->typeTag == INT) {
+        result->typeTag = INT;
         result->intValue = -obj->intValue;
-    } else if(obj->type == FLOAT) {
-        result->type = FLOAT;
+    } else if(obj->typeTag == FLOAT) {
+        result->typeTag = FLOAT;
         result->floatValue = -obj->floatValue;
     }
     else {
@@ -199,19 +199,19 @@ PyObject* pyObject_neg(PyObject* obj) {
 }
 
 PyObject* pyObject_invert(PyObject* obj) {
-    if (obj->type != INT) {
+    if (obj->typeTag != INT) {
         printf("RUNTIME ERROR: Value must be an integer.\n");
         panic();
     }
     PyObject* result = malloc(sizeof(PyObject));
-    result->type = INT;
+    result->typeTag = INT;
     result->intValue = ~obj->intValue;
     return result;
 }
 
 PyObject* pyObject_not(PyObject* obj) {
     PyObject* result = malloc(sizeof(PyObject));
-    result->type = BOOL;
+    result->typeTag = BOOL;
     result->boolValue = !pyObject_convertToBool(obj);
     return result;
 }
@@ -233,19 +233,19 @@ PyObject* pyObject_or(PyObject* a, PyObject* b) {
 //TODO: This should be convertToInt? Or just pyObject_toInt?
 int64_t pyObject_cast_int(PyObject* obj) {
     debugPrint("pyObject_cast_int(obj: %p)\n", obj);
-    switch (obj->type) {
+    switch (obj->typeTag) {
         case BOOL:
             return obj->boolValue ? 1 : 0;
         case INT:
             return obj->intValue;
         default:
-            printf("RUNTIME ERROR: Type %d can not be interpreted as an integer!\n", obj->type);
+            printf("RUNTIME ERROR: Type %d can not be interpreted as an integer!\n", obj->typeTag);
             panic();
     }
 }
 
 double pyObject_cast_float(PyObject* obj) {
-    switch (obj->type) {
+    switch (obj->typeTag) {
         case BOOL:
             return obj->boolValue ? 1 : 0;
         case INT:
@@ -253,7 +253,7 @@ double pyObject_cast_float(PyObject* obj) {
         case FLOAT:
             return obj->floatValue;
         default:
-            printf("RUNTIME ERROR: Type %d can not be interpreted as a float!\n", obj->type);
+            printf("RUNTIME ERROR: Type %d can not be interpreted as a float!\n", obj->typeTag);
             panic();
     }
 }
@@ -265,7 +265,7 @@ PyObject* pyObject_convertToBoolObj(PyObject* obj) {
 uint64_t pyObject_convertToBool(PyObject* obj) {
     if (obj == NULL) return false;
 
-    switch (obj->type) {
+    switch (obj->typeTag) {
         case NONE: return false;
         case STRING:
             PyString* str = (PyString*)obj;
@@ -291,10 +291,10 @@ uint64_t pyObject_convertToBool(PyObject* obj) {
 }
 
 bool pyObject_eq(PyObject* a, PyObject* b) {
-    if (a->type == NONE || b->type == NONE) {
-        return a->type == b->type;
+    if (a->typeTag == NONE || b->typeTag == NONE) {
+        return a->typeTag == b->typeTag;
     }
-    switch (a->type) {
+    switch (a->typeTag) {
         case INT:
             return a->intValue == b->intValue;
         case FLOAT:
@@ -306,13 +306,13 @@ bool pyObject_eq(PyObject* a, PyObject* b) {
             PyString* strB = (PyString*) b;
             return strcmp(strA->data, strB->data) == 0;
         default:
-            printf("RUNTIME ERROR: Equality between types %d and %d is not supported!\n", a->type, b->type);
+            printf("RUNTIME ERROR: Equality between types %d and %d is not supported!\n", a->typeTag, b->typeTag);
             panic();
     }
 }
 
 bool pyObject_lt(PyObject* a, PyObject* b) {
-    switch (a->type) {
+    switch (a->typeTag) {
         case INT:
             return a->intValue < b->intValue;
         case FLOAT:
@@ -320,13 +320,13 @@ bool pyObject_lt(PyObject* a, PyObject* b) {
         case BOOL:
             return a->boolValue < b->boolValue;
         default:
-            printf("RUNTIME ERROR: '<' comparison between types %d and %d is not supported!\n", a->type, b->type);
+            printf("RUNTIME ERROR: '<' comparison between types %d and %d is not supported!\n", a->typeTag, b->typeTag);
             panic();
     }
 }
 
 bool pyObject_lte(PyObject* a, PyObject* b) {
-    switch (a->type) {
+    switch (a->typeTag) {
         case INT:
             return a->intValue <= b->intValue;
         case FLOAT:
@@ -334,13 +334,13 @@ bool pyObject_lte(PyObject* a, PyObject* b) {
         case BOOL:
             return a->boolValue <= b->boolValue;
         default:
-            printf("RUNTIME ERROR: '<=' comparison between types %d and %d is not supported!\n", a->type, b->type);
+            printf("RUNTIME ERROR: '<=' comparison between types %d and %d is not supported!\n", a->typeTag, b->typeTag);
             panic();
     }
 }
 
 bool pyObject_gt(PyObject* a, PyObject* b) {
-    switch (a->type) {
+    switch (a->typeTag) {
         case INT:
             return a->intValue > b->intValue;
         case FLOAT:
@@ -348,13 +348,13 @@ bool pyObject_gt(PyObject* a, PyObject* b) {
         case BOOL:
             return a->boolValue > b->boolValue;
         default:
-            printf("RUNTIME ERROR: '>' comparison between types %d and %d is not supported!\n", a->type, b->type);
+            printf("RUNTIME ERROR: '>' comparison between types %d and %d is not supported!\n", a->typeTag, b->typeTag);
             panic();
     }
 }
 
 bool pyObject_gte(PyObject* a, PyObject* b) {
-    switch (a->type) {
+    switch (a->typeTag) {
         case INT:
             return a->intValue >= b->intValue;
         case FLOAT:
@@ -362,13 +362,13 @@ bool pyObject_gte(PyObject* a, PyObject* b) {
         case BOOL:
             return a->boolValue >= b->boolValue;
         default:
-            printf("RUNTIME ERROR: '>=' comparison between types %d and %d is not supported!\n", a->type, b->type);
+            printf("RUNTIME ERROR: '>=' comparison between types %d and %d is not supported!\n", a->typeTag, b->typeTag);
             panic();
     }
 }
 
 bool pyObject_in(PyObject* a, PyObject* b) {
-    switch (b->type) {
+    switch (b->typeTag) {
         case LIST:
             return list_contains((PyList*) b, a);
         case DICT:
@@ -378,14 +378,14 @@ bool pyObject_in(PyObject* a, PyObject* b) {
         case TUPLE:
             return tuple_contains((PyTuple*) b, a);
         case STRING: {
-            if (a->type == STRING) {
+            if (a->typeTag == STRING) {
                 return str_containsSubstr((PyString*) b, (PyString*) a);
             }
             printf("RUNTIME ERROR: operand must be string, not yet implemented! Conversion?\n");
             panic();
         }
         default:
-            printf("RUNTIME ERROR: 'in' operation with type %d is not supported!\n", b->type);
+            printf("RUNTIME ERROR: 'in' operation with type %d is not supported!\n", b->typeTag);
             panic();
     }
 }
@@ -424,7 +424,7 @@ uint64_t pyObject_cmp(enum Comparison cmp, PyObject* a, PyObject* b) {
 
 PyObject* pyObject_copy(PyObject* obj) {
     PyObject* copy = malloc(sizeof(PyObject));
-    copy->type = obj->type;
+    copy->typeTag = obj->typeTag;
     copy->rawBits = obj->rawBits;
     return copy;
 }
@@ -433,7 +433,7 @@ PyObject* pyObject_copy(PyObject* obj) {
 // NOTE: Actual Python handles this by hashing numbers based on their value modulo a large prime (2^61 - 1 on 64-bit systems).
 // This ensures that 1, 1.0, and even complex numbers with zero imaginary parts result in the same hash.
 uint64_t pyObject_hash(PyObject* obj) {
-    switch (obj->type) {
+    switch (obj->typeTag) {
         case NONE:
             // Fixed large, arbitrary number
             return 0xFCA86420;
@@ -447,7 +447,7 @@ uint64_t pyObject_hash(PyObject* obj) {
         case BOOL:
             return hash_numeric(obj->boolValue);
         default:
-            printf("RUNTIME ERROR: Hashing type %d is not supported!\n", obj->type);
+            printf("RUNTIME ERROR: Hashing type %d is not supported!\n", obj->typeTag);
             panic();
     }
 }

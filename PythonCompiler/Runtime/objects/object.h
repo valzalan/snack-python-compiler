@@ -10,7 +10,7 @@
 // Yeah PyObject should be the "Instance" struct we have currently? eeh nah
 typedef struct PyObject {
     //TODO: Add type object instead? Could have type name in there that way
-    enum PyTypeEnum type;
+    enum PyTypeEnum typeTag;
     union {
         int64_t intValue;
         double floatValue;
