@@ -33,6 +33,12 @@ Module* builtins_initModule() {
     Signature* dictSig = signature_create(0, 1, 0, 0, 0, 0, "kwargs");
     registerBuiltinFuncWithParams(builtins, "dict", builtins_dict, dictSig);
 
+    //TODO:
+    // class float(number=0.0, /)
+    // class float(string, /)
+    Signature* floatSig = signature_create(list_create(1, pyObject_create_int(0)), 1, 0, 0, 0, 0, 0);
+    registerBuiltinFuncWithParams(builtins, "float", builtins_float, floatSig);
+
     registerBuiltinFuncWithParams(builtins, "getattr", getAttribute, sig_func_posOnly3);
     registerBuiltinFunc(builtins, "globals", getGlobals);
     registerBuiltinFuncWithParams(builtins, "hasattr", hasAttribute, sig_func_posOnly2);
@@ -145,6 +151,14 @@ PyDict* builtins_dict(PyObject* iterable, PyDict* kwargs) {
         item = iterator_next(iterator);
     }
     return dict;
+}
+
+PyObject* builtins_float(PyObject* obj) {
+    if (obj->type == FLOAT) return obj;
+    if (obj->type == STRING) {
+        error("Float parsing not yet supported.");
+    }
+    return pyObject_create_float(pyObject_cast_float(obj));
 }
 
 PyObject* builtins_hash(PyObject* obj) {

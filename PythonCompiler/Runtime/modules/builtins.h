@@ -10,6 +10,7 @@ PyObject* builtins_abs(PyObject* number);
 PyObject* builtins_all(Iterable* iterable);
 PyObject* builtins_any(Iterable* iterable);
 PyDict* builtins_dict(PyObject* iterable, PyDict* kwargs);
+PyObject* builtins_float(PyObject* obj);
 PyObject* builtins_hash(PyObject* obj);
 PyObject* builtins_id(PyObject* obj);
 PyString* builtins_input(PyObject* prompt);
