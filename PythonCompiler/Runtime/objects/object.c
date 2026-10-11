@@ -37,6 +37,9 @@ PyObject* pyObject_add(PyObject* a, PyObject* b) {
     if (a->type == STRING || b->type == STRING) {
         return (PyObject*) str_concat(a, b);
     }
+    if (a->type == LIST && b->type == LIST) {
+        return list_concat(a, b);
+    }
 
     PyObject* result = malloc(sizeof(PyObject));
     bool hasFloat = a->type == FLOAT || b->type == FLOAT;

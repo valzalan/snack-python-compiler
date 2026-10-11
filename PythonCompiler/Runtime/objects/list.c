@@ -132,6 +132,15 @@ int list_getIndex(PyList* list, PyObject* obj) {
     return -1;
 }
 
+PyList* list_concat(PyList* a, PyList* b) {
+    debugPrint("list_concat(a: %p, b: %p)\n", a, b);
+    PyList* result = list_create(0);
+    //TODO: This could be done more efficiently
+    for (int i = 0; i < a->size; i++) list_append(result, a->head[i]);
+    for (int i = 0; i < b->size; i++) list_append(result, b->head[i]);
+    return result;
+}
+
 PyList* list_multiply(PyList* list, int n) {
     debugPrint("list_multiply(list: %p, n: %d)\n", list, n);
 
