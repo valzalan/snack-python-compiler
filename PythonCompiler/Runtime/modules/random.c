@@ -19,6 +19,8 @@ Module* random_initModule() {
     Signature* randintSig = signature_create(0, 0, list_fromStrings(2, "a", "b"), 0, 0, 0, 0);
     registerBuiltinFuncWithParams(random, "randint", random_randint, randintSig);
 
+    srand(arc4random());
+
     return random;
 }
 
@@ -26,8 +28,7 @@ Module* random_initModule() {
 //TODO: Return noneObject instead of void?
 void random_seed(PyObject* a) {
     if (a == NULL || a->type == NONE) {
-        //TODO: This resolution is only seconds, use something else
-        srand(time(NULL));
+        srand(arc4random());
     } else {
         srand(pyObject_cast_int(a));
     }
