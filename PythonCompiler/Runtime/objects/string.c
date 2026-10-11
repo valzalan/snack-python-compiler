@@ -33,8 +33,8 @@ PyString* str_create(char* data) {
     return str_create_len(data, strlen(data));
 }
 
-Class* str_initClass() {
-    Class* cls = class_create("str", 0);
+PyType* str_initClass() {
+    PyType* cls = type_create("str", 0);
 
     registerMethodWithParams(cls, "join", str_join, sig_method_posOnly1);
 

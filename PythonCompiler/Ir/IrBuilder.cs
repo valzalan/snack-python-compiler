@@ -322,7 +322,7 @@ public class IrBuilder
         }
 
         var clsReg = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.CreateClass, [nameReg], bases, clsReg));
+        Emit(new Call(RuntimeFunctions.CreateType, [nameReg], bases, clsReg));
         
         EmitStore(classVar, clsReg);
 
@@ -776,7 +776,7 @@ public class IrBuilder
             }
             else
             {
-                var keyReg = LoadValue(keyword.Value, true);
+                var keyReg = LoadValue(keyword.Name, true);
                 var valueReg = LoadNode(keyword.Value);
                 Emit(new Call(RuntimeFunctions.DictSetItem, [kwargs, keyReg, valueReg]));
             }

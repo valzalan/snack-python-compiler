@@ -1,4 +1,5 @@
 using PythonCompiler.Codegen.Assembly;
+using PythonCompiler.Parsing;
 
 namespace PythonCompiler.Ir;
 
@@ -106,15 +107,23 @@ public class IrInstruction
                 return new ValueOperand<int>(0);
             case int intVal:
                 return new ValueOperand<int>(intVal);
+            case IntLiteral intLiteral:
+                return new ValueOperand<int>(intLiteral.Value);
             case float floatVal:
                 // There shouldn't be any floats used, but convert it to double just in case
                 return new ValueOperand<double>(floatVal);
             case double doubleVal:
                 return new ValueOperand<double>(doubleVal);
+            case FloatLiteral floatLiteral:
+                return new ValueOperand<double>(floatLiteral.Value);
             case bool boolVal:
                 return new ValueOperand<bool>(boolVal);
+            case BoolLiteral boolLiteral:
+                return new ValueOperand<bool>(boolLiteral.Value);
             case string strVal:
                 return new ValueOperand<string>(strVal);
+            case StringLiteral stringLiteral:
+                return new ValueOperand<string>(stringLiteral.Value);
             case PyType type:
                 return new TypeOperand(type);
             // case string:

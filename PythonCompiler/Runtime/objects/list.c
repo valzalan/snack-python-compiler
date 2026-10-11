@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "list.h"
-#include "class.h"
+#include "PyTypeEnum.h"
 #include "function.h"
 #include "iterator.h"
 #include "runtime.h"
@@ -51,9 +51,9 @@ PyList* list_fromInts(int size, ...) {
     return list;
 }
 
-Class* list_initClass() {
+PyType* list_initClass() {
     //TODO: Actual bases of list?
-    Class* cls = class_create("list", 0);
+    PyType* cls = type_create("list", 0);
     registerMethodWithParams(cls, "append", list_append, sig_method_posOnly1);
     return cls;
 }

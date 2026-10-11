@@ -29,13 +29,13 @@ PySet* set_create(int argc, ...) {
     return set;
 }
 
-Class* set_initClass() {
+PyType* set_initClass() {
     //TODO: Actual bases of set?
-    Class* cls = class_create("set", 0);
+    PyType* type = type_create("set", 0);
 
-    registerMethodWithParams(cls, "add", set_add, sig_method_posOnly1);
-    registerMethodWithParams(cls, "remove", set_remove, sig_method_posOnly1);
-    return cls;
+    registerMethodWithParams(type, "add", set_add, sig_method_posOnly1);
+    registerMethodWithParams(type, "remove", set_remove, sig_method_posOnly1);
+    return type;
 }
 
 //TODO: Optimize?

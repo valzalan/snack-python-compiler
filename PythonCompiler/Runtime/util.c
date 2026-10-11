@@ -73,14 +73,14 @@ void** allocate_ptr_array(int count, ...) {
     return arr;
 }
 
-void registerMethod(Class* cls, char* name, void* func) {
+void registerMethod(PyType* cls, char* name, void* func) {
     registerMethodWithParams(cls, name, func, sig_func_posOnly1);
 }
 
-void registerMethodWithParams(Class* cls, char* name, void* func, Signature* sig) {
+void registerMethodWithParams(PyType* cls, char* name, void* func, Signature* sig) {
     PyString* methodName = str_create(name);
     PyObject* method = (PyObject*) function_create(methodName, func, sig, NULL);
-    class_setAttribute(cls, (PyObject*) methodName, method);
+    type_setAttribute(cls, (PyObject*) methodName, method);
 }
 
 void registerBuiltinFuncWithParams(Module* builtins, char* name, void* funcPtr, Signature* sig) {

@@ -15,7 +15,7 @@ add_executable(Runtime main.c
         runtime.h
         map.c
         map.h
-        pytype.h
+        PyTypeEnum.h
         extern.h
         comparison.h
         util.c
@@ -37,8 +37,8 @@ add_executable(Runtime main.c
         objects/dict.h
         objects/set.c
         objects/set.h
-        objects/class.c
-        objects/class.h
+        objects/type.c
+        objects/type.h
         objects/instance.c
         objects/instance.h
         objects/function.c
@@ -61,6 +61,7 @@ add_executable(Runtime main.c
         modules/random.h
         modules/copy.c
         modules/copy.h
+        objects/type.c
 )
 
 target_include_directories(Runtime PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

@@ -6,11 +6,11 @@
 #include "method.h"
 #include "runtime.h"
 
-Instance* instance_create(Class* cls) {
-    debugPrint("instance_create(class: %p)\n", cls);
+Instance* instance_create(PyType* type) {
+    debugPrint("instance_create(type: %p)\n", type);
     Instance* instance = malloc(sizeof(Instance));
     instance->base.type = INSTANCE;
-    instance->class = cls;
+    instance->type = type;
     instance->attrs = dict_create(0);
     debugPrint("instance: %p\n", instance);
     return instance;
@@ -33,12 +33,12 @@ PyObject* instance_getAttributeOrNull(Instance* self, PyObject* attr) {
     debugPrint("instance_getAttributeOrNull(self: %p, attr: %p)\n", self, attr);
     PyObject* obj = dict_getItem(self->attrs, attr, false);
     if (obj != NULL) return obj;
-    return bindAttribute(class_getAttributeOrNull(self->class, attr), (PyObject*) self);
+    return bindAttribute(type_getAttributeOrNull(self->type, attr), (PyObject*) self);
 }
 
 Instance* instance_copy(Instance* instance) {
     debugPrint("instance_copy(instance: %p)\n", instance);
-    Instance* result = instance_create(instance->class);
+    Instance* result = instance_create(instance->type);
     result->attrs = dict_copy(instance->attrs);
     return result;
 }
@@ -46,5 +46,5 @@ Instance* instance_copy(Instance* instance) {
 void instance_print(Instance* obj) {
     //eg.: <__main__.A object at 0x1059ef910>
     //TODO: Print actual module name too
-    printf("<__main__.%s' object at %p>", obj->class->name, obj);
+    printf("<__main__.%s' object at %p>", obj->type->name, obj);
 }

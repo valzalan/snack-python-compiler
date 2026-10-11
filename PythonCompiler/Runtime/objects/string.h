@@ -5,7 +5,7 @@
 #include "object.h"
 #include "slice.h"
 
-typedef struct Class Class;
+typedef struct PyType PyType;
 
 typedef struct PyString {
     Iterable base;
@@ -16,7 +16,7 @@ typedef struct PyString {
 
 PyString* str_create_len(char* data, int byteLength);
 PyString* str_create(char* data);
-Class* str_initClass();
+PyType* str_initClass();
 PyString* str_concat(PyObject* a, PyObject* b);
 PyString* str_multiply(PyString* a, int n);
 PyString* str_charAt(PyString* str, int index);

@@ -32,7 +32,7 @@ PyObject* copy_copy(PyObject* obj) {
         case SLICE:
         case FUNCTION:
         case METHOD:
-        case CLASS:
+        case TYPE:
             return obj;
 
         default:

@@ -6,11 +6,11 @@
 #include "runtime.h"
 #include "string.h"
 
-Super* super_create(Class* startClass, Instance* self) {
-    debugPrint("super_create(startClass: %p, self: %p)\n", startClass, self);
+Super* super_create(PyType* startType, Instance* self) {
+    debugPrint("super_create(startType: %p, self: %p)\n", startType, self);
     Super* super = malloc(sizeof(Super));
     super->base.type = SUPER;
-    super->startClass = startClass;
+    super->startType = startType;
     super->self = self;
     return super;
 }
@@ -27,14 +27,14 @@ PyObject* super_getAttribute(Super* super, PyObject* attr) {
 
 PyObject* super_getAttributeOrNull(Super* super, PyObject* attr) {
     debugPrint("super_getAttributeOrNull(super: %p, attr: %p)\n", super, attr);
-    PyTuple* mro = super->self->class->mro;
+    PyTuple* mro = super->self->type->mro;
     int i = 0;
-    while (i < mro->size && (Class*) mro->head[i] != super->startClass) {
+    while (i < mro->size && (PyType*) mro->head[i] != super->startType) {
         i++;
     }
 
     for (i = i + 1; i < mro->size; i++) {
-        Class* cls = (Class*) mro->head[i];
+        PyType* cls = (PyType*) mro->head[i];
         PyObject* result = dict_getItem(cls->attrs, attr, false);
         if (result != NULL) {
             return bindAttribute(result, (PyObject*) super->self);

@@ -5,7 +5,7 @@
 #include "object.h"
 #include "slice.h"
 
-typedef struct Class Class;
+typedef struct PyType PyType;
 
 typedef struct PyList {
     Iterable base;
@@ -16,7 +16,7 @@ typedef struct PyList {
 PyList* list_create(int size, ...);
 PyList* list_fromStrings(int size, ...);
 PyList* list_fromInts(int size, ...);
-Class* list_initClass();
+PyType* list_initClass();
 void list_append(PyList* list, PyObject* obj);
 void list_prepend(PyList* list, PyObject* item);
 PyObject* list_getItem(PyList* list, PyObject* index);

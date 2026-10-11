@@ -1,7 +1,7 @@
 #ifndef UTIL_H
 #define UTIL_H
 
-#include "objects/class.h"
+#include "objects/type.h"
 #include "objects/function.h"
 #include "objects/module.h"
 #include "objects/object.h"
@@ -13,8 +13,8 @@ int convertToIndex(PyObject* obj, int size, bool clamp);
 unsigned long hash_string(char* str, int length);
 uint64_t hash_numeric(double canonicalValue);
 void** allocate_ptr_array(int count, ...);
-void registerMethod(Class* cls, char* name, void* func);
-void registerMethodWithParams(Class* cls, char* name, void* func, Signature* sig);
+void registerMethod(PyType* cls, char* name, void* func);
+void registerMethodWithParams(PyType* cls, char* name, void* func, Signature* sig);
 void registerBuiltinFunc(Module* builtins, char* name, void* funcPtr);
 void registerBuiltinFuncWithParams(Module* module, char* name, void* funcPtr, Signature* sig);
 

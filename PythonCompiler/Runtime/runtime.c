@@ -20,9 +20,9 @@ PyDict* currentGlobals;
 PyDict* modules;
 Module* builtins;
 
-Class* listClass;
-Class* setClass;
-Class* strClass;
+PyType* listClass;
+PyType* setClass;
+PyType* strClass;
 
 PyObject* noneObject;
 PyObject* trueObject;
@@ -174,8 +174,8 @@ PyObject* getSlice(PyObject* container, PySlice* slice) {
 void setAttribute(PyObject* target, PyObject* attr, PyObject* value) {
     debugPrint("setAttribute(target: %p, attribute: %p, value: %p)\n", target, attr, value);
     switch (target->type) {
-        case CLASS:
-            class_setAttribute((Class*) target, attr, value);
+        case TYPE:
+            type_setAttribute((PyType*) target, attr, value);
             break;
         case INSTANCE:
             instance_setAttribute((Instance*) target, attr, value);
@@ -205,8 +205,8 @@ PyObject* getAttribute(PyObject* target, PyObject* attr, PyObject* defaultValue)
     PyObject* value = NULL;
 
     switch (target->type) {
-        case CLASS:
-            value = class_getAttributeOrNull((Class*) target, attr);
+        case TYPE:
+            value = type_getAttributeOrNull((PyType*) target, attr);
             break;
         case INSTANCE:
             value = instance_getAttributeOrNull((Instance*) target, attr);
@@ -215,13 +215,13 @@ PyObject* getAttribute(PyObject* target, PyObject* attr, PyObject* defaultValue)
             value = super_getAttributeOrNull((Super*) target, attr);
             break;
         case LIST:
-            value = bindAttribute(class_getAttributeOrNull(listClass, attr), target);
+            value = bindAttribute(type_getAttributeOrNull(listClass, attr), target);
             break;
         case SET:
-            value = bindAttribute(class_getAttributeOrNull(setClass, attr), target);
+            value = bindAttribute(type_getAttributeOrNull(setClass, attr), target);
             break;
         case STRING:
-            value = bindAttribute(class_getAttributeOrNull(strClass, attr), target);
+            value = bindAttribute(type_getAttributeOrNull(strClass, attr), target);
             break;
         case MODULE:
             value = module_getAttributeOrNull((Module*) target, attr);
@@ -252,8 +252,8 @@ PyObject* hasAttribute(PyObject* target, PyObject* attr) {
 
     PyObject* value = NULL;
     switch (target->type) {
-        case CLASS:
-            value = class_getAttributeOrNull((Class*) target, attr);
+        case TYPE:
+            value = type_getAttributeOrNull((PyType*) target, attr);
             break;
         case INSTANCE:
             value = instance_getAttributeOrNull((Instance*) target, attr);
@@ -262,13 +262,13 @@ PyObject* hasAttribute(PyObject* target, PyObject* attr) {
             value = super_getAttributeOrNull((Super*) target, attr);
             break;
         case LIST:
-            value = class_getAttributeOrNull(listClass, attr);
+            value = type_getAttributeOrNull(listClass, attr);
             break;
         case SET:
-            value = class_getAttributeOrNull(setClass, attr);
+            value = type_getAttributeOrNull(setClass, attr);
             break;
         case STRING:
-            value = class_getAttributeOrNull(strClass, attr);
+            value = type_getAttributeOrNull(strClass, attr);
             break;
         case MODULE:
             value = module_getAttributeOrNull((Module*) target, attr);
@@ -416,12 +416,12 @@ PyObject* callBound(Function* func, PyObject* self, PyList* args, PyDict* kwargs
     return callFunction(func, args, kwargs);
 }
 
-PyObject* instantiate(Class* cls, PyList* args, PyDict* kwargs) {
+PyObject* instantiate(PyType* cls, PyList* args, PyDict* kwargs) {
     debugPrint("instantiate(cls: %p, args: %p, kwargs: %p)\n", cls, args, kwargs);
     Instance* inst = instance_create(cls);
     //TODO: Use string key only dict for attributes?
     // Yes, but ALSO, just store the init func ptr on class struct and check that?
-    PyObject* init = class_getAttributeOrNull(cls, (PyObject*) str_create("__init__"));
+    PyObject* init = type_getAttributeOrNull(cls, (PyObject*) str_create("__init__"));
     if (init) callBound((Function*) init, (PyObject*) inst, args, kwargs);
     return (PyObject*) inst;
 }
@@ -435,8 +435,8 @@ PyObject* callPyObject(PyObject* callable, PyList* args, PyDict* kwargs) {
         case METHOD:
             Method* method = (Method*) callable;
             return callBound(method->func, method->self, args, kwargs);
-        case CLASS:
-            return instantiate((Class*) callable, args, kwargs);
+        case TYPE:
+            return instantiate((PyType*) callable, args, kwargs);
         default:
             error_fmt("Object type %d is not callable!", callable->type);
     }
@@ -480,8 +480,8 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
         case SLICE:
             slice_print((PySlice*) obj);
             break;
-        case CLASS:
-            class_print((Class*) obj);
+        case TYPE:
+            type_print((PyType*) obj);
             break;
         case INSTANCE:
             instance_print((Instance*) obj);

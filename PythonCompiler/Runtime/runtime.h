@@ -48,7 +48,7 @@ PyObject* callFunction(Function* func, PyList* args, PyDict* kwargs);
 
 void printPyObject(PyObject* obj, bool quoteStrings);
 
-Class* super(Class* cls, Instance* self);
+PyType* super(PyType* cls, Instance* self);
 
 __attribute__((format(printf, 1, 2), noreturn))
 void error_fmt(const char* msg, ...);

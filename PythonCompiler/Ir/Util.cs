@@ -1,4 +1,5 @@
 using PythonCompiler.Codegen.Assembly;
+using PythonCompiler.Parsing;
 
 namespace PythonCompiler.Ir;
 
@@ -8,10 +9,10 @@ public static class Util
     {
         return value switch
         {
-            int or null => PyType.Int,
-            double => PyType.Float,
-            bool => PyType.Boolean,
-            string => PyType.String,
+            IntLiteral or int or null => PyType.Int,
+            FloatLiteral or double => PyType.Float,
+            BoolLiteral or bool => PyType.Boolean,
+            StringLiteral or string => PyType.String,
             _ => PyType.Unknown
         };
     }
