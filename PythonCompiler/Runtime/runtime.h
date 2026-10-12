@@ -13,6 +13,7 @@
 
 #define debugPrint(...) if(DEBUG) printf(__VA_ARGS__);
 
+extern PyType* typeType;
 extern PyType* objType;
 extern PyType* intType;
 extern PyType* floatType;

@@ -13,6 +13,7 @@ PyType* type_create(char* name, int baseCount, ...) {
     debugPrint("type_create(name: %p, baseCount: %d)\n", name, baseCount);
     PyType* result = calloc(1, sizeof(PyType));
     result->base.typeTag = TYPE;
+    result->base.type = typeType;
     result->name = strdup(name);
     result->dict = dict_create(0);
     result->bases = tuple_create(0);

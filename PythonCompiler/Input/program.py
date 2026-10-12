@@ -34,9 +34,13 @@
 # str
 # (<class 'str'>, <class 'object'>)
 
-
 # object
 # <class 'object'>
+t = type(type(object))
+print(t)
+print(t.__name__)
+print(t.__mro__)
+
 print(object)
 # object
 print(object.__name__)

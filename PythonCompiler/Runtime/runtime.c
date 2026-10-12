@@ -20,6 +20,7 @@ PyDict* currentGlobals;
 PyDict* modules;
 Module* builtins;
 
+PyType* typeType;
 PyType* objType;
 PyType* intType;
 PyType* floatType;
@@ -43,7 +44,13 @@ void startRuntime() {
 
     debugPrint("runtime.c:startRuntime\n");
 
+    typeType = type_create("type", 0);
+    typeType->base.type = typeType;
+
     objType = type_create("object", 0);
+    tuple_append(typeType->bases, objType);
+    tuple_append(typeType->mro, objType);
+    
     intType = type_create("int", 1, objType);
     floatType = type_create("float", 1, objType);
     boolType = type_create("bool", 1, intType);
