@@ -11,25 +11,27 @@
 
 PyType* type_create(char* name, int baseCount, ...) {
     debugPrint("type_create(name: %p, baseCount: %d)\n", name, baseCount);
-    PyType* class = calloc(1, sizeof(PyType));
-    class->base.typeTag = TYPE;
-    class->name = strdup(name);
-    class->dict = dict_create(0);
-    class->bases = tuple_create(0);
+    PyType* result = calloc(1, sizeof(PyType));
+    result->base.typeTag = TYPE;
+    result->name = strdup(name);
+    result->dict = dict_create(0);
+    result->bases = tuple_create(0);
 
     va_list baseArgs;
     va_start(baseArgs, baseCount);
     for (int i = 0; i < baseCount; i++) {
-        tuple_append(class->bases, va_arg(baseArgs, PyObject*));
+        tuple_append(result->bases, va_arg(baseArgs, PyObject*));
     }
     va_end(baseArgs);
-    type_setAttribute(class, (PyObject*) str_create("__bases__"), (PyObject*) class->bases);
 
-    class->mro = type_computeMro(class);
-    type_setAttribute(class, (PyObject*) str_create("__mro__"), (PyObject*) class->mro);
+    type_setAttribute(result, str_create("__name__"), str_create(name));
+    type_setAttribute(result, (PyObject*) str_create("__bases__"), (PyObject*) result->bases);
 
-    debugPrint("class: %p\n", class);
-    return class;
+    result->mro = type_computeMro(result);
+    type_setAttribute(result, (PyObject*) str_create("__mro__"), (PyObject*) result->mro);
+
+    debugPrint("class: %p\n", result);
+    return result;
 }
 
 void type_setAttribute(PyType* type, PyObject* attr, PyObject* value) {
@@ -60,8 +62,8 @@ PyObject* type_getAttributeOrNull(PyType* type, PyObject* attr) {
 
 void type_print(PyType* type) {
     //eg.: <class '__main__.A'>
-    //TODO: Print actual module name too
-    printf("<class '__main__.%s'>", type->name);
+    //TODO: Print module name too (except for builtins)
+    printf("<class '%s'>", type->name);
 }
 
 // Helper function to compute MRO

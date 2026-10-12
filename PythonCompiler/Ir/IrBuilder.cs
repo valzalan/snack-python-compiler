@@ -73,6 +73,9 @@ public class IrBuilder
                 BuildImport(import);
                 //TODO: Emit call to run top level code of imported module and possibly some kind of init?? idk
                 break;
+            //TODO: Add everything that could appear as a statement. Eg.: Compare, Attribute, etc. They shouldn't just be ignored.
+            //TODO: This might not have to be ignored. They don't "do" anything as statements, but they could have side effects? Also the same for Name maybe
+            // case Attribute:
             case Global:
             case Nonlocal:
             case Pass:

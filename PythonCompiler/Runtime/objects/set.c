@@ -13,6 +13,7 @@ PySet* set_create(int argc, ...) {
     debugPrint("set_create(argc: %d)\n", argc);
     PySet* set = calloc(1, sizeof(PySet));
     set->base.base.typeTag = SET;
+    set->base.base.type = setType;
     set->base.next = set_next;
     int size = max(8, argc * 2);
     set->size = size;
@@ -29,7 +30,7 @@ PySet* set_create(int argc, ...) {
     return set;
 }
 
-PyType* set_initClass() {
+PyType* set_initType() {
     //TODO: Actual bases of set?
     PyType* type = type_create("set", 0);
 

@@ -19,8 +19,6 @@ public static class Program
         
         var scriptPath = args[0];
         
-        // scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/assignment_tests.py";
-        
         // scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/Examples/collatz.py";
         
         var mainModule = CompileModule(scriptPath);

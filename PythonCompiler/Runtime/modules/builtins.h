@@ -27,5 +27,6 @@ PySet* builtins_set(Iterable* iterable);
 PySlice* builtins_slice(PyTuple* args);
 PyObject* builtins_sum(Iterable* iterable, PyObject* start);
 PyTuple* builtins_tuple(Iterable* iterable);
+PyType* builtins_type(PyObject* obj);
 
 #endif //BUILTINS_H

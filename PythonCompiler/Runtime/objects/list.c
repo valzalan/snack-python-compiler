@@ -15,6 +15,7 @@ PyList* list_create(int size, ...) {
     debugPrint("list_create(size: %d)\n", size)
     PyList* list = malloc(sizeof(PyList));
     list->base.base.typeTag = LIST;
+    list->base.base.type = listType;
     list->size = size;
     list->base.next = list_next;
     list->head = malloc(sizeof(PyObject*) * size);
@@ -51,7 +52,7 @@ PyList* list_fromInts(int size, ...) {
     return list;
 }
 
-PyType* list_initClass() {
+PyType* list_initType() {
     //TODO: Actual bases of list?
     PyType* cls = type_create("list", 0);
     registerMethodWithParams(cls, "append", list_append, sig_method_posOnly1);

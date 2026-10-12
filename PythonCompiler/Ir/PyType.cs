@@ -1,6 +1,7 @@
 namespace PythonCompiler.Ir;
 
-//NOTE: Keep in sync with runtime!
+//TODO: This will have to be removed, rename for it's actual purpose after cleaned up.
+//TODO: What is it's actual purpose?
 public enum PyType
 {
     None,

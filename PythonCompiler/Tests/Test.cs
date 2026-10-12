@@ -22,10 +22,10 @@ public class Test
     public static void Run()
     {
         Console.WriteLine("Running tests");
-        // RunTest(MainTest, MainTestReference);
+        RunTest(MainTest, MainTestReference);
         // RunTest(BooleanTest, BooleanTestReference);
         // RunTest(AssignmentTest, AssignmentTestReference);
-        RunTest(NumberLiteralTest, NumberLiteralTestReference);
+        // RunTest(NumberLiteralTest, NumberLiteralTestReference);
     }
 
     private static void RunTest(string filePath, string referencePath)

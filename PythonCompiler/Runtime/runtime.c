@@ -20,9 +20,14 @@ PyDict* currentGlobals;
 PyDict* modules;
 Module* builtins;
 
-PyType* listClass;
-PyType* setClass;
-PyType* strClass;
+PyType* intType;
+PyType* floatType;
+PyType* boolType;
+PyType* noneType;
+PyType* listType;
+PyType* dictType;
+PyType* setType;
+PyType* stringType;
 
 PyObject* noneObject;
 PyObject* trueObject;
@@ -37,8 +42,18 @@ void startRuntime() {
 
     debugPrint("runtime.c:startRuntime\n");
 
+    intType = type_create("int", 0);
+    floatType = type_create("float", 0);
+    boolType = type_create("bool", 0);
+    noneType = type_create("NoneType", 0);
+    listType = list_initType();
+    dictType = type_create("dict", 0);
+    setType = set_initType();
+    stringType = str_initType();
+
     noneObject = calloc(1, sizeof(PyObject));
     noneObject->typeTag = NONE;
+    noneObject->type = noneType;
     debugPrint("noneObject: %p\n", noneObject);
 
     trueObject = pyObject_create_bool(true);
@@ -62,10 +77,6 @@ void startRuntime() {
     modules = dict_create(0);
     builtins = builtins_initModule();
     dict_setItem(modules, (PyObject*) str_create("builtins"), (PyObject*) builtins);
-
-    listClass = list_initClass();
-    setClass = set_initClass();
-    strClass = str_initClass();
 
     debugPrint("runtime init finished\n");
 }
@@ -215,13 +226,13 @@ PyObject* getAttribute(PyObject* target, PyObject* attr, PyObject* defaultValue)
             value = super_getAttributeOrNull((Super*) target, attr);
             break;
         case LIST:
-            value = bindAttribute(type_getAttributeOrNull(listClass, attr), target);
+            value = bindAttribute(type_getAttributeOrNull(listType, attr), target);
             break;
         case SET:
-            value = bindAttribute(type_getAttributeOrNull(setClass, attr), target);
+            value = bindAttribute(type_getAttributeOrNull(setType, attr), target);
             break;
         case STRING:
-            value = bindAttribute(type_getAttributeOrNull(strClass, attr), target);
+            value = bindAttribute(type_getAttributeOrNull(stringType, attr), target);
             break;
         case MODULE:
             value = module_getAttributeOrNull((Module*) target, attr);
@@ -262,13 +273,13 @@ PyObject* hasAttribute(PyObject* target, PyObject* attr) {
             value = super_getAttributeOrNull((Super*) target, attr);
             break;
         case LIST:
-            value = type_getAttributeOrNull(listClass, attr);
+            value = type_getAttributeOrNull(listType, attr);
             break;
         case SET:
-            value = type_getAttributeOrNull(setClass, attr);
+            value = type_getAttributeOrNull(setType, attr);
             break;
         case STRING:
-            value = type_getAttributeOrNull(strClass, attr);
+            value = type_getAttributeOrNull(stringType, attr);
             break;
         case MODULE:
             value = module_getAttributeOrNull((Module*) target, attr);

@@ -13,6 +13,15 @@
 
 #define debugPrint(...) if(DEBUG) printf(__VA_ARGS__);
 
+extern PyType* intType;
+extern PyType* floatType;
+extern PyType* boolType;
+extern PyType* noneType;
+extern PyType* listType;
+extern PyType* dictType;
+extern PyType* setType;
+extern PyType* stringType;
+
 extern PyObject* noneObject;
 extern PyObject* trueObject;
 extern PyObject* falseObject;

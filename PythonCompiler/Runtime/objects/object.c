@@ -14,6 +14,7 @@ PyObject* pyObject_create_int(int64_t value) {
     debugPrint("pyObject_create_int(value: %lld)\n", value);
     PyObject* result = malloc(sizeof(PyObject));
     result->typeTag = INT;
+    result->type = intType;
     result->intValue = value;
     debugPrint("result: %p\n", result);
     return result;
@@ -22,6 +23,7 @@ PyObject* pyObject_create_int(int64_t value) {
 PyObject* pyObject_create_float(double value) {
     PyObject* result = malloc(sizeof(PyObject));
     result->typeTag = FLOAT;
+    result->type = floatType;
     result->floatValue = value;
     return result;
 }
@@ -29,6 +31,7 @@ PyObject* pyObject_create_float(double value) {
 PyObject* pyObject_create_bool(bool value) {
     PyObject* result = calloc(1, sizeof(PyObject));
     result->typeTag = BOOL;
+    result->type = boolType;
     result->boolValue = value;
     return result;
 }

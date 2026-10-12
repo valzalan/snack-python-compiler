@@ -21,6 +21,7 @@ PyString* str_create_len(char* data, int byteLength) {
 
     PyString* str = malloc(sizeof(PyString));
     str->base.base.typeTag = STRING;
+    str->base.base.type = stringType;
     str->base.next = str_next;
     str->byteLength = byteLength;
     str->codePointLength = utf8_count(data, byteLength);
@@ -33,7 +34,7 @@ PyString* str_create(char* data) {
     return str_create_len(data, strlen(data));
 }
 
-PyType* str_initClass() {
+PyType* str_initType() {
     PyType* cls = type_create("str", 0);
 
     registerMethodWithParams(cls, "join", str_join, sig_method_posOnly1);

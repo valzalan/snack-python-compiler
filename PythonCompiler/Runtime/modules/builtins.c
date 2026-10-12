@@ -49,12 +49,14 @@ Module* builtins_initModule() {
     //TODO:
     // class int(number=0, /)
     // class int(string, /, base=10)
-    Signature* intSig = signature_create(list_create(1, pyObject_create_int(0)), 1, 0, 0, 0, 0, 0);
-    registerBuiltinFuncWithParams(builtins, "int", builtins_int, intSig);
+    // Signature* intSig = signature_create(list_create(1, pyObject_create_int(0)), 1, 0, 0, 0, 0, 0);
+    // registerBuiltinFuncWithParams(builtins, "int", builtins_int, intSig);
+    module_setAttribute(builtins, str_create("int"), intType);
 
     registerBuiltinFuncWithParams(builtins, "iter", builtins_iter, sig_func_posOnly2);
     registerBuiltinFuncWithParams(builtins, "len", builtins_len, sig_func_posOnly1);
-    registerBuiltinFuncWithParams(builtins, "list", builtins_list, sig_func_posOnly1);
+    module_setAttribute(builtins, str_create("list"), listType);
+    // registerBuiltinFuncWithParams(builtins, "list", builtins_list, sig_func_posOnly1);
     registerBuiltinFuncWithParams(builtins, "next", builtins_next, sig_func_posOnly2);
     registerBuiltinFuncWithParams(builtins, "ord", builtins_ord, sig_func_posOnly1);
 
@@ -90,6 +92,7 @@ Module* builtins_initModule() {
     Signature* tupleSig = signature_create(list_create(1, set_create(0)), 1, 0, 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "tuple", builtins_tuple, tupleSig);
 
+    registerBuiltinFuncWithParams(builtins, "type", builtins_type, sig_func_posOnly1);
 
     return builtins;
 }
@@ -380,4 +383,8 @@ PyTuple* builtins_tuple(Iterable* iterable) {
         item = iterator_next(iterator);
     }
     return tuple;
+}
+
+PyType* builtins_type(PyObject* obj) {
+    return obj->type;
 }

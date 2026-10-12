@@ -16,7 +16,7 @@ typedef struct PyList {
 PyList* list_create(int size, ...);
 PyList* list_fromStrings(int size, ...);
 PyList* list_fromInts(int size, ...);
-PyType* list_initClass();
+PyType* list_initType();
 void list_append(PyList* list, PyObject* obj);
 void list_prepend(PyList* list, PyObject* item);
 PyObject* list_getItem(PyList* list, PyObject* index);
