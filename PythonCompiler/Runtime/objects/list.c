@@ -54,7 +54,7 @@ PyList* list_fromInts(int size, ...) {
 
 PyType* list_initType() {
     //TODO: Actual bases of list?
-    PyType* cls = type_create("list", 0);
+    PyType* cls = type_create("list", 1, objType);
     registerMethodWithParams(cls, "append", list_append, sig_method_posOnly1);
     return cls;
 }

@@ -27,17 +27,20 @@ Module* builtins_initModule() {
     registerBuiltinFuncWithParams(builtins, "all", builtins_all, sig_func_posOnly1);
     registerBuiltinFuncWithParams(builtins, "any", builtins_any, sig_func_posOnly1);
 
-    Signature* boolSig = signature_create(list_create(1, falseObject), 1, 0, 0, 0, 0, 0);
-    registerBuiltinFuncWithParams(builtins, "bool", pyObject_convertToBoolObj, boolSig);
+    // Signature* boolSig = signature_create(list_create(1, falseObject), 1, 0, 0, 0, 0, 0);
+    // registerBuiltinFuncWithParams(builtins, "bool", pyObject_convertToBoolObj, boolSig);
+    module_setAttribute(builtins, str_create("bool"), boolType);
 
-    Signature* dictSig = signature_create(0, 1, 0, 0, 0, 0, "kwargs");
-    registerBuiltinFuncWithParams(builtins, "dict", builtins_dict, dictSig);
+    // Signature* dictSig = signature_create(0, 1, 0, 0, 0, 0, "kwargs");
+    // registerBuiltinFuncWithParams(builtins, "dict", builtins_dict, dictSig);
+    module_setAttribute(builtins, str_create("dict"), dictType);
 
     //TODO:
     // class float(number=0.0, /)
     // class float(string, /)
-    Signature* floatSig = signature_create(list_create(1, pyObject_create_int(0)), 1, 0, 0, 0, 0, 0);
-    registerBuiltinFuncWithParams(builtins, "float", builtins_float, floatSig);
+    // Signature* floatSig = signature_create(list_create(1, pyObject_create_int(0)), 1, 0, 0, 0, 0, 0);
+    // registerBuiltinFuncWithParams(builtins, "float", builtins_float, floatSig);
+    module_setAttribute(builtins, str_create("float"), floatType);
 
     registerBuiltinFuncWithParams(builtins, "getattr", getAttribute, sig_func_posOnly3);
     registerBuiltinFunc(builtins, "globals", getGlobals);
@@ -55,9 +58,10 @@ Module* builtins_initModule() {
 
     registerBuiltinFuncWithParams(builtins, "iter", builtins_iter, sig_func_posOnly2);
     registerBuiltinFuncWithParams(builtins, "len", builtins_len, sig_func_posOnly1);
-    module_setAttribute(builtins, str_create("list"), listType);
     // registerBuiltinFuncWithParams(builtins, "list", builtins_list, sig_func_posOnly1);
+    module_setAttribute(builtins, str_create("list"), listType);
     registerBuiltinFuncWithParams(builtins, "next", builtins_next, sig_func_posOnly2);
+    module_setAttribute(builtins, str_create("object"), objType);
     registerBuiltinFuncWithParams(builtins, "ord", builtins_ord, sig_func_posOnly1);
 
     Signature* powSig = signature_create(list_create(1, noneObject), 0, list_fromStrings(3, "base", "exp", "mod"), 0, 0, 0, 0);
@@ -70,8 +74,9 @@ Module* builtins_initModule() {
 
     registerBuiltinFuncWithParams(builtins, "range", builtins_range, argsSig);
 
-    Signature* setSig = signature_create(list_create(1, set_create(0)), 1, 0, 0, 0, 0, 0);
-    registerBuiltinFuncWithParams(builtins, "set", builtins_set, setSig);
+    // Signature* setSig = signature_create(list_create(1, set_create(0)), 1, 0, 0, 0, 0, 0);
+    // registerBuiltinFuncWithParams(builtins, "set", builtins_set, setSig);
+    module_setAttribute(builtins, str_create("set"), setType);
 
     registerBuiltinFuncWithParams(builtins, "setattr", setAttribute, sig_func_posOnly3);
     //TODO:
@@ -79,6 +84,7 @@ Module* builtins_initModule() {
     // class str(object)
     // class str(object, encoding, errors='strict')
     // class str(object, *, errors)
+    module_setAttribute(builtins, str_create("str"), strType);
 
     registerBuiltinFuncWithParams(builtins, "slice", builtins_slice, argsSig);
 

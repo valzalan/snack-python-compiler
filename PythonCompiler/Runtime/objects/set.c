@@ -32,7 +32,7 @@ PySet* set_create(int argc, ...) {
 
 PyType* set_initType() {
     //TODO: Actual bases of set?
-    PyType* type = type_create("set", 0);
+    PyType* type = type_create("set", 1, objType);
 
     registerMethodWithParams(type, "add", set_add, sig_method_posOnly1);
     registerMethodWithParams(type, "remove", set_remove, sig_method_posOnly1);

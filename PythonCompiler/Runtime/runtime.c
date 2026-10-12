@@ -20,6 +20,7 @@ PyDict* currentGlobals;
 PyDict* modules;
 Module* builtins;
 
+PyType* objType;
 PyType* intType;
 PyType* floatType;
 PyType* boolType;
@@ -27,7 +28,7 @@ PyType* noneType;
 PyType* listType;
 PyType* dictType;
 PyType* setType;
-PyType* stringType;
+PyType* strType;
 
 PyObject* noneObject;
 PyObject* trueObject;
@@ -42,14 +43,15 @@ void startRuntime() {
 
     debugPrint("runtime.c:startRuntime\n");
 
-    intType = type_create("int", 0);
-    floatType = type_create("float", 0);
-    boolType = type_create("bool", 0);
-    noneType = type_create("NoneType", 0);
+    objType = type_create("object", 0);
+    intType = type_create("int", 1, objType);
+    floatType = type_create("float", 1, objType);
+    boolType = type_create("bool", 1, intType);
+    noneType = type_create("NoneType", 1, objType);
     listType = list_initType();
-    dictType = type_create("dict", 0);
+    dictType = type_create("dict", 1, objType);
     setType = set_initType();
-    stringType = str_initType();
+    strType = str_initType();
 
     noneObject = calloc(1, sizeof(PyObject));
     noneObject->typeTag = NONE;
@@ -232,7 +234,7 @@ PyObject* getAttribute(PyObject* target, PyObject* attr, PyObject* defaultValue)
             value = bindAttribute(type_getAttributeOrNull(setType, attr), target);
             break;
         case STRING:
-            value = bindAttribute(type_getAttributeOrNull(stringType, attr), target);
+            value = bindAttribute(type_getAttributeOrNull(strType, attr), target);
             break;
         case MODULE:
             value = module_getAttributeOrNull((Module*) target, attr);
@@ -279,7 +281,7 @@ PyObject* hasAttribute(PyObject* target, PyObject* attr) {
             value = type_getAttributeOrNull(setType, attr);
             break;
         case STRING:
-            value = type_getAttributeOrNull(stringType, attr);
+            value = type_getAttributeOrNull(strType, attr);
             break;
         case MODULE:
             value = module_getAttributeOrNull((Module*) target, attr);

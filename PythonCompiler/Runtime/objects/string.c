@@ -18,10 +18,9 @@
 
 PyString* str_create_len(char* data, int byteLength) {
     debugPrint("str_create_len(data: %p, byteLength: %d)\n", data, byteLength);
-
     PyString* str = malloc(sizeof(PyString));
     str->base.base.typeTag = STRING;
-    str->base.base.type = stringType;
+    str->base.base.type = strType;
     str->base.next = str_next;
     str->byteLength = byteLength;
     str->codePointLength = utf8_count(data, byteLength);
@@ -35,25 +34,25 @@ PyString* str_create(char* data) {
 }
 
 PyType* str_initType() {
-    PyType* cls = type_create("str", 0);
+    PyType* type = type_create("str", 1, objType);
 
-    registerMethodWithParams(cls, "join", str_join, sig_method_posOnly1);
+    registerMethodWithParams(type, "join", str_join, sig_method_posOnly1);
 
     Signature* splitSig = signature_create(list_create(2, noneObject, pyObject_create_int(-1)), 1, list_fromStrings(2, "sep", "maxsplit"), 0, 0, 0, 0);
-    registerMethodWithParams(cls, "split", str_split, splitSig);
+    registerMethodWithParams(type, "split", str_split, splitSig);
 
-    registerMethod(cls, "isspace", str_isSpace);
+    registerMethod(type, "isspace", str_isSpace);
 
     Signature* stripSig = signature_create(list_create(1, noneObject), 2, 0, 0, 0, 0, 0);
-    registerMethodWithParams(cls, "strip", str_strip, stripSig);
+    registerMethodWithParams(type, "strip", str_strip, stripSig);
 
     Signature* replaceSig = signature_create(list_create(1, pyObject_create_int(-1)), 3, list_fromStrings(1, "count"), 0, 0, 0, 0);
-    registerMethodWithParams(cls, "replace", str_replace, replaceSig);
+    registerMethodWithParams(type, "replace", str_replace, replaceSig);
 
     Signature* startsWithSig = signature_create(list_create(2, noneObject, noneObject), 1, list_fromStrings(3, "prefix", "start", "end"), 0, 0, 0, 0);
-    registerMethodWithParams(cls, "startswith", str_startsWith, startsWithSig);
+    registerMethodWithParams(type, "startswith", str_startsWith, startsWithSig);
 
-    return cls;
+    return type;
 }
 
 PyString* str_concat(PyObject* a, PyObject* b) {
