@@ -594,8 +594,8 @@ b
 Captured class:
 C
 Multiple inheritance:
-(<class '__main__.Swimmer'>, <class '__main__.Flyer'>)
-(<class '__main__.Duck'>, <class '__main__.Swimmer'>, <class '__main__.Flyer'>, <class '__main__.Animal'>)
+(<class 'Swimmer'>, <class 'Flyer'>)
+(<class 'Duck'>, <class 'Swimmer'>, <class 'Flyer'>, <class 'Animal'>)
 a duck
 a swimmer
 a flyer
