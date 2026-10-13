@@ -44,21 +44,25 @@ void startRuntime() {
 
     debugPrint("runtime.c:startRuntime\n");
 
+    sig_func_posOnly1 = signature_create(0, 1, 0, 0, 0, 0, 0);
+    sig_func_posOnly2 = signature_create(0, 2, 0, 0, 0, 0, 0);
+    sig_func_posOnly3 = signature_create(0, 3, 0, 0, 0, 0, 0);
+
+    sig_method_posOnly1 = signature_create(0, 2, 0, 0, 0, 0, 0);
+    sig_method_posOnly2 = signature_create(0, 3, 0, 0, 0, 0, 0);
+    sig_method_posOnly3 = signature_create(0, 4, 0, 0, 0, 0, 0);
+
     typeType = type_create("type", 0);
     typeType->base.type = typeType;
 
     objType = type_create("object", 0);
     tuple_append(typeType->bases, objType);
     tuple_append(typeType->mro, objType);
-    
+
     intType = type_create("int", 1, objType);
     floatType = type_create("float", 1, objType);
     boolType = type_create("bool", 1, intType);
     noneType = type_create("NoneType", 1, objType);
-    listType = list_initType();
-    dictType = type_create("dict", 1, objType);
-    setType = set_initType();
-    strType = str_initType();
 
     noneObject = calloc(1, sizeof(PyObject));
     noneObject->typeTag = NONE;
@@ -71,13 +75,10 @@ void startRuntime() {
     falseObject = pyObject_create_bool(false);
     debugPrint("falseObject: %p\n", falseObject);
 
-    sig_func_posOnly1 = signature_create(0, 1, 0, 0, 0, 0, 0);
-    sig_func_posOnly2 = signature_create(0, 2, 0, 0, 0, 0, 0);
-    sig_func_posOnly3 = signature_create(0, 3, 0, 0, 0, 0, 0);
-
-    sig_method_posOnly1 = signature_create(0, 2, 0, 0, 0, 0, 0);
-    sig_method_posOnly2 = signature_create(0, 3, 0, 0, 0, 0, 0);
-    sig_method_posOnly3 = signature_create(0, 4, 0, 0, 0, 0, 0);
+    listType = list_initType();
+    dictType = type_create("dict", 1, objType);
+    setType = set_initType();
+    strType = str_initType();
 
     mainGlobals = dict_create(0);
     dict_setItem(mainGlobals, (PyObject*) str_create("__name__"), (PyObject*) str_create("__main__"));
@@ -449,6 +450,7 @@ PyObject* instantiate(PyType* cls, PyList* args, PyDict* kwargs) {
 PyObject* callPyObject(PyObject* callable, PyList* args, PyDict* kwargs) {
     debugPrint("callPyObject(callable: %p, args: %p, kwargs: %p)\n", callable, args, kwargs);
 
+    //TODO: This is where we need to do something.
     switch (callable->typeTag) {
         case FUNCTION:
             return callFunction((Function*) callable, args, kwargs);
