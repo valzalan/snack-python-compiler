@@ -19,11 +19,14 @@ public class Test
     public static string NumberLiteralTest = Path.Combine(TestDir, "Lexing/number_test.py");
     public static string NumberLiteralTestReference = Path.Combine(TestDir, "Lexing/number_test_reference.txt");
 
-    public static string DictTest = Path.Combine(TestDir, "dict_tests.py");
-    public static string DictTestReference = Path.Combine(TestDir, "dict_tests_reference.txt");
+    public static string DictTest = Path.Combine(TestDir, "Types/dict_tests.py");
+    public static string DictTestReference = Path.Combine(TestDir, "Types/dict_tests_reference.txt");
     
-    public static string ListTest = Path.Combine(TestDir, "list_tests.py");
-    public static string ListTestReference = Path.Combine(TestDir, "list_tests_reference.txt");
+    public static string ListTest = Path.Combine(TestDir, "Types/list_tests.py");
+    public static string ListTestReference = Path.Combine(TestDir, "Types/list_tests_reference.txt");
+    
+    public static string SetTest = Path.Combine(TestDir, "Types/set_tests.py");
+    public static string SetTestReference = Path.Combine(TestDir, "Types/set_tests_reference.txt");
     
     public static void Run()
     {
@@ -33,7 +36,8 @@ public class Test
         // RunTest(AssignmentTest, AssignmentTestReference);
         // RunTest(NumberLiteralTest, NumberLiteralTestReference);
         // RunTest(DictTest, DictTestReference);
-        RunTest(ListTest, ListTestReference);
+        // RunTest(ListTest, ListTestReference);
+        RunTest(SetTest, SetTestReference);
     }
 
     private static void RunTest(string filePath, string referencePath)

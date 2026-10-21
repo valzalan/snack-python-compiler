@@ -30,13 +30,46 @@ PySet* set_create(int argc, ...) {
     return set;
 }
 
-PyType* set_initType() {
-    //TODO: Actual bases of set?
+PyType* set_createType() {
     PyType* type = type_create("set", 1, objType);
+    type->tp_new = set_new;
+    type->tp_init = set_init;
 
     registerMethodWithParams(type, "add", set_add, sig_method_posOnly1);
     registerMethodWithParams(type, "remove", set_remove, sig_method_posOnly1);
     return type;
+}
+
+PyObject* set_new() {
+    debugPrint("set_new()\n");
+    PySet* set = calloc(1, sizeof(PySet));
+    set->base.base.typeTag = SET;
+    set->base.base.type = setType;
+    set->base.next = set_next;
+    set->size = 8;
+    set->buckets = calloc(8, sizeof(Node*));
+    debugPrint("result: %p\n", set);
+    return set;
+}
+
+// set(iterable=(), /)
+void set_init(PyObject* obj, PyList* args, PyDict* kwargs) {
+    debugPrint("set_init(set: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
+
+    PySet* set = (PySet*) obj;
+
+    //TODO: Type check arg?
+    if (args->size == 1) {
+        PyObject* iterable = args->head[0];
+        Iterator* iterator = iterator_create((Iterable*) iterable);
+        PyObject* item = iterator_next(iterator);
+        while (item != NULL) {
+            set_add(set, item);
+            item = iterator_next(iterator);
+        }
+    } else if (args->size > 1) {
+        error_fmt("TypeError: set expected at most 1 argument, got %d", args->size);
+    }
 }
 
 //TODO: Optimize?
@@ -166,17 +199,17 @@ void set_print(PySet* set) {
         return;
     }
 
-    int printed = 0;
+    bool first = true;
     printf("{");
     for(int i = 0; i < set->size; i++) {
         Node* cursor = set->buckets[i];
         while(cursor != NULL) {
-            printPyObject(cursor->data, true);
-            printed++;
-            cursor = cursor->next;
-            if(cursor != NULL || printed < set->count - 1) {
+            if (!first) {
                 printf(", ");
             }
+            printPyObject(cursor->data, true);
+            first = false;
+            cursor = cursor->next;
         }
     }
     printf("}");

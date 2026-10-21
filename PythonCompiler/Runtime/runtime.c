@@ -78,7 +78,7 @@ void startRuntime() {
 
     dictType = dict_createType();
     listType = list_createType();
-    setType = set_initType();
+    setType = set_createType();
     strType = str_initType();
 
 

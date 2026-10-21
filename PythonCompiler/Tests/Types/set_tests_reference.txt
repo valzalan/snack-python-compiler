@@ -1,0 +1,23 @@
+----- set type -----
+<class 'set'>
+<class 'set'>
+----- set(): empty -----
+set()
+----- set(): from list -----
+set()
+{1}
+{1, 2, 3}
+{8, 7}
+{1, 2, 3}
+----- set(): from tuple -----
+set()
+{1, 2, 3}
+----- set(): from range -----
+set()
+{0, 1, 2}
+----- set(): from dict (iterates keys) -----
+set()
+{1, 2}
+----- set(): via variables (runtime path) -----
+{1, 2, 3}
+{4, 5}
