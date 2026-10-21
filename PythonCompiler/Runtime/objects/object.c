@@ -432,25 +432,37 @@ PyObject* pyObject_copy(PyObject* obj) {
     return copy;
 }
 
-//TODO: Refine hashing to handle edge-cases
-// NOTE: Actual Python handles this by hashing numbers based on their value modulo a large prime (2^61 - 1 on 64-bit systems).
-// This ensures that 1, 1.0, and even complex numbers with zero imaginary parts result in the same hash.
 uint64_t pyObject_hash(PyObject* obj) {
     switch (obj->typeTag) {
         case NONE:
             // Fixed large, arbitrary number
             return 0xFCA86420;
-        case STRING:
+        case STRING: {
             PyString* str = (PyString*) obj;
             return hash_string(str->data, str->byteLength);
-        case INT:
-            return hash_numeric(obj->intValue);
-        case FLOAT:
-            return hash_numeric(obj->floatValue);
+        }
         case BOOL:
-            return hash_numeric(obj->boolValue);
+            return obj->boolValue ? 1 : 0;
+        case INT: {
+            int64_t value = obj->intValue;
+            //NOTE: hash(-1) == hash(-2)
+            if (value == -1) return -2;
+            return value;
+        }
+        case FLOAT: {
+            double value = obj->floatValue;
+            // normalize -0.0
+            if (value == 0.0) value = 0.0;
+            uint64_t bits;
+            memcpy(&bits, &value, sizeof(bits));
+            // splitmix64 finalizer: smears the high bits down into the low bits,
+            // so integral floats no longer all land in bucket 0 either
+            bits ^= bits >> 33;
+            bits *= 0xff51afd7ed558ccdULL;
+            bits ^= bits >> 33;
+            return bits;
+        }
         default:
-            printf("RUNTIME ERROR: Hashing type %d is not supported!\n", obj->typeTag);
-            panic();
+            error_fmt("Hashing type %d is not supported!", obj->typeTag);
     }
 }
