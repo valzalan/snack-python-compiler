@@ -35,41 +35,12 @@
 # (<class 'str'>, <class 'object'>)
 
 
-print("----- set type -----")
-print(set)
-print(type({1}))
+print("----- str type -----")
+print(str)
+print(type(""))
 
-print("----- set(): empty -----")
-print(set())                          # set()
-
-print("----- set(): from list -----")
-print(set([]))                        # set()
-print(set([1]))                       # {1}
-print(set([1, 2, 3]))                 # {3, 2, 1}
-print(set([7, 7, 8]))                 # {8, 7}
-print(set([3, 1, 2]))                 # {2, 1, 3}
-
-print("----- set(): from tuple -----")
-print(set(()))                        # set()
-print(set((1, 2, 3)))                 # {3, 2, 1}
-
-print("----- set(): from string -----")
-print(set(""))                        # set()
-print(set("abc"))                     # {'c', 'a', 'b'}
-
-print("----- set(): from range -----")
-print(set(range(0)))                  # set()
-print(set(range(3)))                  # {2, 1, 0}
-
-print("----- set(): from dict (iterates keys) -----")
-print(set({}))                        # set()
-print(set({1: 1, 2: 2}))              # {2, 1}
-
-print("----- set(): via variables (runtime path) -----")
-s = [1, 2, 3]
-print(set(s))                         # {3, 2, 1}
-t = (4, 5)
-print(set(t))                         # {5, 4}
+print("----- str(): empty -----")
+print(str())                         
 
 
 # print(hash(-1) == hash(-2))

@@ -1,0 +1,85 @@
+<class 'str'>
+<class 'str'>
+
+
+single quoted
+multiline
+
+string
+
+
+double
+
+quoted multiline string
+
+implicit string literal joining:
+spameggsthird
+newlinesingletriple
+
+end
+unicode characters:
+öüóőúáűéí语言处理😊🎈🎉🎊
+len: bytes vs code points:
+4
+3
+2
+2
+indexing:
+é
+é
+😀
+λ
+slicing:
+af
+βγ
+😀🎈
+δγβα
+éfac
+🎉🎈😀
+t
+tri
+str
+
+ringy
+concat, multiply:
+5
+asdfgh
+ééé
+3
+True
+equality, hashing:
+True
+True
+True
+True
+False
+True
+builtin string methods:
+join:
+P-y-t-h-o-n
+spam, spam, spam
+split:
+['1', '2', '3']
+['1', '2,3']
+['1', '2', '', '3', '']
+['1', '2', '3<4']
+['1', '2', '3']
+['1', '2 3']
+['1', '2', '3']
+spacious
+example
+Section 3.2.1 Issue #32
+-a-b-c-d-e-
+eggs, eggs, eggs
+eggs, spam, spam
+False
+False
+True
+True
+True
+False
+False
+True
+False
+False
+True

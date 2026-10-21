@@ -79,7 +79,7 @@ void startRuntime() {
     dictType = dict_createType();
     listType = list_createType();
     setType = set_createType();
-    strType = str_initType();
+    strType = str_createType();
 
 
     mainGlobals = dict_create(0);

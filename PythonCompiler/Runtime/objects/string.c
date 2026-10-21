@@ -33,8 +33,10 @@ PyString* str_create(char* data) {
     return str_create_len(data, strlen(data));
 }
 
-PyType* str_initType() {
+PyType* str_createType() {
     PyType* type = type_create("str", 1, objType);
+    type->tp_new = str_new;
+    type->tp_init = str_init;
 
     registerMethodWithParams(type, "join", str_join, sig_method_posOnly1);
 
@@ -51,8 +53,27 @@ PyType* str_initType() {
 
     Signature* startsWithSig = signature_create(list_create(2, noneObject, noneObject), 1, list_fromStrings(3, "prefix", "start", "end"), 0, 0, 0, 0);
     registerMethodWithParams(type, "startswith", str_startsWith, startsWithSig);
-
     return type;
+}
+
+PyObject* str_new() {
+    debugPrint("str_new()\n");
+    PyString* str = calloc(1, sizeof(PyString));
+    str->base.base.typeTag = STRING;
+    str->base.base.type = strType;
+    str->base.next = str_next;
+    debugPrint("result: %p\n", str);
+    return str;
+}
+
+// class str(*, encoding='utf-8', errors='strict')
+// class str(object)
+// class str(object, encoding, errors='strict')
+// class str(object, *, errors)
+void str_init(PyObject* obj, PyList* args, PyDict* kwargs) {
+    debugPrint("str_init(str: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
+    //TODO: Needs __str__ and __repr__ first.
+    // Need to rework printPyObject then? i think so
 }
 
 PyString* str_concat(PyObject* a, PyObject* b) {

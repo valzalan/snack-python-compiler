@@ -28,6 +28,9 @@ public class Test
     public static string SetTest = Path.Combine(TestDir, "Types/set_tests.py");
     public static string SetTestReference = Path.Combine(TestDir, "Types/set_tests_reference.txt");
     
+    public static string StringTest = Path.Combine(TestDir, "Types/str_tests.py");
+    public static string StringTestReference = Path.Combine(TestDir, "Types/str_tests_reference.txt");
+    
     public static void Run()
     {
         Console.WriteLine("Running tests");
@@ -37,7 +40,8 @@ public class Test
         // RunTest(NumberLiteralTest, NumberLiteralTestReference);
         // RunTest(DictTest, DictTestReference);
         // RunTest(ListTest, ListTestReference);
-        RunTest(SetTest, SetTestReference);
+        // RunTest(SetTest, SetTestReference);
+        RunTest(StringTest, StringTestReference);
     }
 
     private static void RunTest(string filePath, string referencePath)
