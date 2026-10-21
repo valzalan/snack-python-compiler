@@ -51,19 +51,6 @@ void testMap() {
     printf("map.c:testMap\n");
     Map* map = malloc(sizeof(Map));
     map->size = 0;
-
-    PyObject* obj1 = malloc(sizeof(PyObject));
-    obj1->intValue = 10;
-    insert(map, 1, obj1);
-
-    PyObject* obj2 = malloc(sizeof(PyObject));
-    obj2->intValue = 11;
-    insert(map, 2, obj2);
-
-    PyObject* obj3 = malloc(sizeof(PyObject));
-    obj3->intValue = 12;
-    insert(map, 3, obj3);
-
     printf("Printing map:\n");
     printMap(map);
 

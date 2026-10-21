@@ -10,6 +10,7 @@
 #include "objects/function.h"
 #include "objects/iterator.h"
 #include "objects/method.h"
+#include "objects/pyInt.h"
 #include "objects/range.h"
 #include "objects/super.h"
 #include "objects/zip.h"
@@ -59,7 +60,7 @@ void startRuntime() {
     tuple_append(typeType->bases, objType);
     tuple_append(typeType->mro, objType);
 
-    intType = type_create("int", 1, objType);
+    intType = int_createType();
     floatType = type_create("float", 1, objType);
     boolType = type_create("bool", 1, intType);
     noneType = type_create("NoneType", 1, objType);
@@ -476,7 +477,7 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             printf("None");
             break;
         case INT:
-            printf("%lld", obj->intValue);
+            int_print((PyInt*) obj);
             break;
         case FLOAT:
             //TODO: Could use %g, but it prints with scientific notations...

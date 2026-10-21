@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "slice.h"
 #include "extern.h"
+#include "pyInt.h"
 #include "runtime.h"
 #include "util.h"
 
@@ -32,7 +33,7 @@ PySlice* slice_create(int argc, ...) {
 void slice_normalize(Slice* result, int size, PySlice* slice) {
     debugPrint("normalizeSlice(size: %d, slice: %p)\n", size, slice);
 
-    bool isReverse = slice->step->typeTag == INT && slice->step->intValue < 0;
+    bool isReverse = slice->step->typeTag == INT && ((PyInt*)slice->step)->value < 0;
 
     int start = isReverse ? size - 1 : 0;
     if (slice->start->typeTag != NONE) start = convertToIndex(slice->start, size, true);
@@ -41,7 +42,7 @@ void slice_normalize(Slice* result, int size, PySlice* slice) {
     int stop = isReverse ? -1 : size;
     if (slice->stop->typeTag == INT) {
         //NOTE: Clamping larger values to index would be 1 short, those should stay list->size
-        if (slice->stop->intValue < size) {
+        if (((PyInt*)slice->stop)->value < size) {
             stop = convertToIndex(slice->stop, size, true);
         }
     } else if (slice->stop->typeTag != NONE) {
@@ -52,7 +53,7 @@ void slice_normalize(Slice* result, int size, PySlice* slice) {
 
     int step = 1;
     if (slice->step->typeTag == INT) {
-        step = slice->step->intValue;
+        step = ((PyInt*)slice->step)->value;
     } else if (slice->step->typeTag != NONE) {
         printf("RUNTIME ERROR: step must be an integer!\n");
         panic();

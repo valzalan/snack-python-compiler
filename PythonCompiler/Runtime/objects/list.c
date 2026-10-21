@@ -6,6 +6,7 @@
 #include "PyTypeEnum.h"
 #include "function.h"
 #include "iterator.h"
+#include "pyInt.h"
 #include "runtime.h"
 #include "slice.h"
 #include "string.h"
@@ -46,7 +47,7 @@ PyList* list_fromInts(int size, ...) {
     va_list args;
     va_start(args, size);
     for(int i = 0; i < size; i++) {
-        list_append(list, pyObject_create_int(va_arg(args, int)));
+        list_append(list, int_newFrom(va_arg(args, int)));
     }
     va_end(args);
     return list;

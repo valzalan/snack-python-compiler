@@ -17,7 +17,7 @@ public static class RuntimeFunctions
     public static ExternFunction LoadModule = new("_loadModule", 2);
     
     // Value boxing
-    public static ExternFunction BoxInt = new("_pyObject_create_int", 1);
+    public static ExternFunction BoxInt = new("_int_newFrom", 1);
     public static ExternFunction BoxFloat = new("_pyObject_create_float", 1);
     public static ExternFunction Unbox = new("_unbox", 1);
 

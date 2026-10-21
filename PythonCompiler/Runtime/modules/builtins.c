@@ -8,6 +8,7 @@
 #include "extern.h"
 #include "runtime.h"
 #include "util.h"
+#include "objects/pyInt.h"
 #include "objects/range.h"
 #include "objects/set.h"
 #include "objects/super.h"
@@ -49,11 +50,6 @@ Module* builtins_initModule() {
     registerBuiltinFuncWithParams(builtins, "id", builtins_id, sig_func_posOnly1);
     registerBuiltinFuncWithParams(builtins, "input", builtins_input, sig_func_posOnly1);
 
-    //TODO:
-    // class int(number=0, /)
-    // class int(string, /, base=10)
-    // Signature* intSig = signature_create(list_create(1, pyObject_create_int(0)), 1, 0, 0, 0, 0, 0);
-    // registerBuiltinFuncWithParams(builtins, "int", builtins_int, intSig);
     module_setAttribute(builtins, str_create("int"), intType);
 
     registerBuiltinFuncWithParams(builtins, "iter", builtins_iter, sig_func_posOnly2);
@@ -88,7 +84,7 @@ Module* builtins_initModule() {
 
     registerBuiltinFuncWithParams(builtins, "slice", builtins_slice, argsSig);
 
-    Signature* sumSig = signature_create(list_create(1, pyObject_create_int(0)), 1, list_fromStrings(1, "start"), 0, 0, 0, 0);
+    Signature* sumSig = signature_create(list_create(1, int_newFrom(0)), 1, list_fromStrings(1, "start"), 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "sum", builtins_sum, sumSig);
 
     Signature* superSig = signature_create(list_create(1, noneObject), 2, 0, 0, 0, 0, 0);
@@ -106,11 +102,11 @@ Module* builtins_initModule() {
 PyObject* builtins_abs(PyObject* number) {
     switch (number->typeTag) {
         case INT:
-            return pyObject_create_int(llabs(number->intValue));
+            return int_newFrom(llabs(((PyInt*)number)->value));
         case FLOAT:
             return pyObject_create_float(fabs(number->floatValue));
         case BOOL:
-            return pyObject_create_int(number->boolValue);
+            return int_newFrom(number->boolValue);
         default:
             printf("RUNTIME ERROR: Value must be a number!\n");
             panic();
@@ -171,11 +167,11 @@ PyObject* builtins_float(PyObject* obj) {
 }
 
 PyObject* builtins_hash(PyObject* obj) {
-    return pyObject_create_int(pyObject_hash(obj));
+    return int_newFrom(pyObject_hash(obj));
 }
 
 PyObject* builtins_id(PyObject* obj) {
-    return pyObject_create_int((uintptr_t) obj);
+    return int_newFrom((uintptr_t) obj);
 }
 
 //TODO:
@@ -205,11 +201,11 @@ PyString* builtins_input(PyObject* prompt) {
 
 //TODO: This should actually be a class registered at the module level and int() should call the constructor??
 PyObject* builtins_int(PyObject* obj) {
-    if (obj == NULL) return pyObject_create_int(0);
+    if (obj == NULL) return int_newFrom(0);
     switch (obj->typeTag) {
         case INT: return obj;
-        case FLOAT: return pyObject_create_int(obj->floatValue);
-        case BOOL: return pyObject_create_int(obj->boolValue);
+        case FLOAT: return int_newFrom(obj->floatValue);
+        case BOOL: return int_newFrom(obj->boolValue);
         default:
             printf("RUNTIME ERROR: Not yet supported.\n");
             panic();
@@ -237,15 +233,15 @@ Iterator* builtins_iter(PyObject* obj, PyObject* sentinel) {
 PyObject* builtins_len(PyObject* obj) {
     switch (obj->typeTag) {
         case LIST:
-            return pyObject_create_int(((PyList*)obj)->size);
+            return int_newFrom(((PyList*)obj)->size);
         case TUPLE:
-            return pyObject_create_int(((PyTuple*)obj)->size);
+            return int_newFrom(((PyTuple*)obj)->size);
         case DICT:
-            return pyObject_create_int(((PyDict*)obj)->size);
+            return int_newFrom(((PyDict*)obj)->size);
         case SET:
-            return pyObject_create_int(((PySet*)obj)->count);
+            return int_newFrom(((PySet*)obj)->count);
         case STRING:
-            return pyObject_create_int(((PyString*)obj)->codePointLength);
+            return int_newFrom(((PyString*)obj)->codePointLength);
         default:
             printf("RUNTIME ERROR: len is not defined for type %d\n", obj->typeTag);
             panic();
@@ -279,32 +275,28 @@ PyObject* builtins_next(Iterator* iter, PyObject* defaultValue) {
 
 PyObject* builtins_ord(PyObject* character) {
     if (character->typeTag != STRING) {
-        printf("RUNTIME ERROR: argument must be a string.\n");
-        panic();
+        error("argument must be a string.");
     }
 
     PyString* str = (PyString*) character;
 
     if (str->codePointLength != 1) {
-        printf("RUNTIME ERROR: expected a string of length 1.\n");
-        panic();
+        error("expected a string of length 1.");
     }
 
     int width;
     unsigned int codePoint = utf8_decode((unsigned char*) str->data, &width);
-    return pyObject_create_int(codePoint);
+    return int_newFrom(codePoint);
 }
 
 PyObject* builtins_pow(PyObject* base, PyObject* exp, PyObject* mod) {
     PyObject* powResult = pyObject_pow(base, exp);
     if (mod != NULL && mod->typeTag != NONE) {
         if (mod->typeTag != INT) {
-            printf("RUNTIME ERROR: mod argument must be an integer.\n");
-            panic();
+            error("mod argument must be an integer.");
         }
-        if (mod->intValue == 0) {
-            printf("RUNTIME ERROR: mod argument must be non-zero.\n");
-            panic();
+        if (((PyInt*)mod)->value == 0) {
+            error("mod argument must be non-zero.");
         }
         return pyObject_mod(powResult, mod);
     }
@@ -372,7 +364,7 @@ PyObject* builtins_sum(Iterable* iterable, PyObject* start) {
     }
     Iterator* iterator = iterator_create(iterable);
     PyObject* item = iterator_next(iterator);
-    PyObject* result = pyObject_create_int(0);
+    PyObject* result = int_newFrom(0);
     while(item != NULL) {
         result = pyObject_add(result, item);
         item = iterator_next(iterator);

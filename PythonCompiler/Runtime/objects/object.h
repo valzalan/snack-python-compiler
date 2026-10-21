@@ -15,14 +15,14 @@ typedef struct PyObject {
     enum PyTypeEnum typeTag;
     PyType* type;
     union {
-        int64_t intValue;
+        // int64_t intValue;
         double floatValue;
         bool boolValue;
         uint64_t rawBits; // Overlay to read the raw bits
     };
 } PyObject;
 
-PyObject* pyObject_create_int(int64_t value);
+// PyObject* pyObject_create_int(int64_t value);
 PyObject* pyObject_create_float(double value);
 PyObject* pyObject_create_bool(bool value);
 

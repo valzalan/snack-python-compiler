@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include "range.h"
 #include "iterator.h"
+#include "pyInt.h"
 #include "runtime.h"
 #include "slice.h"
 
@@ -39,13 +40,13 @@ PyObject* range_next(Iterator* iterator) {
     if (range->step > 0) {
         if (value < range->stop) {
             iterator->location++;
-            return pyObject_create_int(value);
+            return int_newFrom(value);
         }
         return NULL;
     }
     if (value > range->stop) {
         iterator->location++;
-        return pyObject_create_int(value);
+        return int_newFrom(value);
     }
     return NULL;
 }

@@ -34,14 +34,9 @@
 # str
 # (<class 'str'>, <class 'object'>)
 
-
-print("----- str type -----")
-print(str)
-print(type(""))
-
-print("----- str(): empty -----")
-print(str())                         
-
+print(int)
+print(type(1))
+print(int(1))
 
 # print(hash(-1) == hash(-2))
 

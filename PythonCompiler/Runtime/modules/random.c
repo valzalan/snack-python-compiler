@@ -6,12 +6,13 @@
 #include "runtime.h"
 #include "util.h"
 #include "objects/module.h"
+#include "objects/pyInt.h"
 
 Module* random_initModule() {
     Module* random = module_create(str_create("random"), NULL);
 
     //TODO: Is this helper ok? Are these funcs considered "builtin" funcs?
-    Signature* seedSig = signature_create(list_create(2, noneObject, pyObject_create_int(2)), 0, list_fromStrings(2, "a", "version"), 0, 0, 0, 0);
+    Signature* seedSig = signature_create(list_create(2, noneObject, int_newFrom(2)), 0, list_fromStrings(2, "a", "version"), 0, 0, 0, 0);
     registerBuiltinFuncWithParams(random, "seed", random_seed, seedSig);
 
     registerBuiltinFunc(random, "random", random_random);
@@ -45,5 +46,5 @@ PyObject* random_random() {
 PyObject* random_randint(PyObject* a, PyObject* b) {
     int64_t min = pyObject_cast_int(a);
     int64_t max = pyObject_cast_int(b);
-    return pyObject_create_int(min + rand() % (max - min + 1));
+    return int_newFrom(min + rand() % (max - min + 1));
 }

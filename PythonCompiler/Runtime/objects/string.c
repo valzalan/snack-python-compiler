@@ -6,6 +6,7 @@
 #include "function.h"
 #include "iterator.h"
 #include "object.h"
+#include "pyInt.h"
 #include "runtime.h"
 #include "slice.h"
 #include "util.h"
@@ -40,7 +41,7 @@ PyType* str_createType() {
 
     registerMethodWithParams(type, "join", str_join, sig_method_posOnly1);
 
-    Signature* splitSig = signature_create(list_create(2, noneObject, pyObject_create_int(-1)), 1, list_fromStrings(2, "sep", "maxsplit"), 0, 0, 0, 0);
+    Signature* splitSig = signature_create(list_create(2, noneObject, int_newFrom(-1)), 1, list_fromStrings(2, "sep", "maxsplit"), 0, 0, 0, 0);
     registerMethodWithParams(type, "split", str_split, splitSig);
 
     registerMethod(type, "isspace", str_isSpace);
@@ -48,7 +49,7 @@ PyType* str_createType() {
     Signature* stripSig = signature_create(list_create(1, noneObject), 2, 0, 0, 0, 0, 0);
     registerMethodWithParams(type, "strip", str_strip, stripSig);
 
-    Signature* replaceSig = signature_create(list_create(1, pyObject_create_int(-1)), 3, list_fromStrings(1, "count"), 0, 0, 0, 0);
+    Signature* replaceSig = signature_create(list_create(1, int_newFrom(-1)), 3, list_fromStrings(1, "count"), 0, 0, 0, 0);
     registerMethodWithParams(type, "replace", str_replace, replaceSig);
 
     Signature* startsWithSig = signature_create(list_create(2, noneObject, noneObject), 1, list_fromStrings(3, "prefix", "start", "end"), 0, 0, 0, 0);
@@ -288,15 +289,13 @@ PyList* str_splitWhitespace(PyString* str, int maxSplit) {
 PyList* str_split(PyString* self, PyObject* sep, PyObject* maxSplit) {
     debugPrint("str_split(self: %p, sep: %p, maxSplit: %p)\n", self, sep, maxSplit);
     if (sep->typeTag != NONE && sep->typeTag != STRING) {
-        printf("'sep' argument must be a string\n");
-        panic();
+        error("'sep' argument must be a string");
     }
     if (maxSplit->typeTag != INT) {
-        printf("'maxSplit' argument must be an int\n");
-        panic();
+        error("'maxSplit' argument must be an int");
     }
 
-    int max = maxSplit->intValue;
+    int max = ((PyInt*)maxSplit)->value;
     if (sep->typeTag == NONE) return str_splitWhitespace(self, max);
 
     PyString* sepStr = (PyString*) sep;
@@ -393,17 +392,15 @@ PyString* str_strip(PyString* self, PyObject* chars) {
 PyString* str_replace(PyString* self, PyObject* old, PyObject* new, PyObject* count) {
     debugPrint("str_strip(self: %p, old: %p, new: %p, count: %p)\n", self, old, new, count);
     if (old->typeTag != STRING || new->typeTag != STRING) {
-        printf("'old' and 'new' arguments must be strings\n");
-        panic();
+        error("'old' and 'new' arguments must be strings");
     }
     if (count->typeTag != INT && count->typeTag != NONE) {
-        printf("'count' argument must be an int\n");
-        panic();
+        error("'count' argument must be an int");
     }
 
     PyString* oldStr = (PyString*) old;
     PyString* newStr = (PyString*) new;
-    int maxCount = count->typeTag == NONE ? -1 : count->intValue;
+    int maxCount = count->typeTag == NONE ? -1 : ((PyInt*)count)->value;
 
     if (oldStr->byteLength == 0) {
         int points = self->codePointLength + 1;
@@ -493,8 +490,8 @@ PyObject* str_startsWith(PyString* self, PyObject* prefix, PyObject* start, PyOb
     PyTuple* prefixTuple = (PyTuple*) prefix;
     int count = prefix->typeTag == STRING ? 1 : prefixTuple->size;
 
-    int startIndex = start->typeTag == NONE ? 0 : start->intValue;
-    int endIndex = end->typeTag == NONE ? self->codePointLength : end->intValue;
+    int startIndex = start->typeTag == NONE ? 0 : ((PyInt*)start)->value;
+    int endIndex = end->typeTag == NONE ? self->codePointLength : ((PyInt*)end)->value;
 
     int startByte = codePointIndexToByteOffset(self, startIndex);
     int endByte = codePointIndexToByteOffset(self, endIndex);

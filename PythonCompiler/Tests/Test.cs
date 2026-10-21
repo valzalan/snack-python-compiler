@@ -34,14 +34,14 @@ public class Test
     public static void Run()
     {
         Console.WriteLine("Running tests");
-        // RunTest(MainTest, MainTestReference);
+        RunTest(MainTest, MainTestReference);
         // RunTest(BooleanTest, BooleanTestReference);
         // RunTest(AssignmentTest, AssignmentTestReference);
         // RunTest(NumberLiteralTest, NumberLiteralTestReference);
         // RunTest(DictTest, DictTestReference);
         // RunTest(ListTest, ListTestReference);
         // RunTest(SetTest, SetTestReference);
-        RunTest(StringTest, StringTestReference);
+        // RunTest(StringTest, StringTestReference);
     }
 
     private static void RunTest(string filePath, string referencePath)

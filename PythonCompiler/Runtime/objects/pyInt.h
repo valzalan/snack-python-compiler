@@ -1,0 +1,17 @@
+#ifndef PYINT_H
+#define PYINT_H
+#include "list.h"
+#include "object.h"
+
+typedef struct PyInt {
+    PyObject base;
+    int64_t value;
+} PyInt;
+
+PyType* int_createType();
+PyObject* int_new();
+PyInt* int_newFrom(int64_t value);
+void int_init(PyObject* obj, PyList* args, PyDict* kwargs);
+void int_print(PyInt* obj);
+
+#endif //PYINT_H

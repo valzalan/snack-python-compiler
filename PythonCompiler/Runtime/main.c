@@ -4,6 +4,7 @@
 #include "util.h"
 #include "modules/builtins.h"
 #include "objects/iterator.h"
+#include "objects/pyInt.h"
 #include "objects/zip.h"
 
 PyList* createIntList(int size, ...) {
@@ -17,7 +18,7 @@ PyList* createIntList(int size, ...) {
     va_start(args, size);
     for (int i = 0; i < size; i++) {
         int item = va_arg(args, int);
-        list->head[i] = pyObject_create_int(item);
+        list->head[i] = int_newFrom(item);
     }
     va_end(args);
     return list;
@@ -25,9 +26,9 @@ PyList* createIntList(int size, ...) {
 
 PyList* testSlice(PyList* list, int start, int end, int step)
 {
-    PyObject* startObj = pyObject_create_int(start);
-    PyObject* endObj = pyObject_create_int(end);
-    PyObject* stepObj = pyObject_create_int(step);
+    PyObject* startObj = int_newFrom(start);
+    PyObject* endObj = int_newFrom(end);
+    PyObject* stepObj = int_newFrom(step);
     PySlice* slice = slice_create(3, startObj, endObj, stepObj);
     return list_slice(list, slice);
 }
