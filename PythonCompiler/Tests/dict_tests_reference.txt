@@ -1,0 +1,31 @@
+----- dict type -----
+<class 'dict'>
+<class 'dict'>
+----- dict(): empty -----
+{}
+----- dict(): from mapping (dict) -----
+{}
+{1: 1}
+{1: 1, 2: 2}
+{'a': 1}
+{'a': 1, 'b': 2}
+{1: 1, 'a': 2}
+----- dict(): from keyword arguments -----
+{'a': 1}
+{'a': 1, 'b': 2}
+{'a': 'x'}
+{'a': True, 'b': False}
+{'a': [1, 2], 'b': {3: 4}}
+----- dict(): from iterable of pairs -----
+{}
+{1: 1, 2: 2}
+{'a': 1, 'b': 2}
+{1: 2, 3: 4}
+{'a': 1, 'b': 2}
+----- dict(): mapping + kwargs combined -----
+{1: 1, 'a': 2}
+{'a': 1}
+{'a': 2}
+----- dict(): via variables (runtime path) -----
+{1: 1, 2: 2}
+{'x': 1, 'y': 2}

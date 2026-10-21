@@ -75,10 +75,13 @@ void startRuntime() {
     falseObject = pyObject_create_bool(false);
     debugPrint("falseObject: %p\n", falseObject);
 
+
+    dictType = dict_createType();
+
     listType = list_initType();
-    dictType = type_create("dict", 1, objType);
     setType = set_initType();
     strType = str_initType();
+
 
     mainGlobals = dict_create(0);
     dict_setItem(mainGlobals, (PyObject*) str_create("__name__"), (PyObject*) str_create("__main__"));
@@ -458,7 +461,9 @@ PyObject* callPyObject(PyObject* callable, PyList* args, PyDict* kwargs) {
             Method* method = (Method*) callable;
             return callBound(method->func, method->self, args, kwargs);
         case TYPE:
-            return instantiate((PyType*) callable, args, kwargs);
+            PyType* type = (PyType*) callable;
+            return type->tp_call(type, args, kwargs);
+            // return instantiate((PyType*) callable, args, kwargs);
         default:
             error_fmt("Object type %d is not callable!", callable->typeTag);
     }

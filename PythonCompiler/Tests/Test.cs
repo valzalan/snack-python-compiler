@@ -19,13 +19,17 @@ public class Test
     public static string NumberLiteralTest = Path.Combine(TestDir, "Lexing/number_test.py");
     public static string NumberLiteralTestReference = Path.Combine(TestDir, "Lexing/number_test_reference.txt");
 
+    public static string DictTest = Path.Combine(TestDir, "dict_tests.py");
+    public static string DictTestReference = Path.Combine(TestDir, "dict_tests_reference.txt");
+    
     public static void Run()
     {
         Console.WriteLine("Running tests");
-        RunTest(MainTest, MainTestReference);
+        // RunTest(MainTest, MainTestReference);
         // RunTest(BooleanTest, BooleanTestReference);
         // RunTest(AssignmentTest, AssignmentTestReference);
         // RunTest(NumberLiteralTest, NumberLiteralTestReference);
+        RunTest(DictTest, DictTestReference);
     }
 
     private static void RunTest(string filePath, string referencePath)

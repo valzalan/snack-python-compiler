@@ -4,20 +4,29 @@
 #include "string.h"
 #include "tuple.h"
 
+typedef PyObject* (*PyTypeCallFn)(PyType*, PyList*, PyDict*);
+typedef void (*PyTypeInitFn)(PyObject*, PyList*, PyDict*);
+// TODO: ()(PyType* type, PyList* args, PyDict* kwargs)??
+typedef PyObject* (*PyTypeNewFn)();
+
 typedef struct PyType {
     PyObject base;
     char* name;
     PyDict* dict;
     PyTuple* bases;
     PyTuple* mro;
-    //TODO: Why do i need this?
+    //TODO: Why do i need this? Bc of this: type(type) is type!?
     // PyType* type;
+    PyTypeCallFn tp_call;
+    PyTypeNewFn tp_new;
+    PyTypeInitFn tp_init;
 } PyType;
 
 PyType* type_create(char* name, int baseCount, ...);
 void type_setAttribute(PyType* cls, PyObject* attr, PyObject* value);
 PyObject* type_getAttribute(PyType* type, PyObject* attr);
 PyObject* type_getAttributeOrNull(PyType* type, PyObject* attr);
+PyObject* type_call(PyType* type, PyList* args, PyDict* kwargs);
 void type_print(PyType* type);
 PyTuple* type_computeMro(PyType* type);
 

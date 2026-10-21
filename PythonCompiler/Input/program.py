@@ -34,82 +34,89 @@
 # str
 # (<class 'str'>, <class 'object'>)
 
+print(dict(a=1, b=2, c=3))
+
+# print(int.__new__(int, 1))
+# 
+# print(int.__init__)
+
+
 # object
 # <class 'object'>
-t = type(type(object))
-print(t)
-print(t.__name__)
-print(t.__mro__)
-
-print(object)
-# object
-print(object.__name__)
-# (<class 'object'>,)
-print(object.__mro__)
-
-# int
-# <class 'int'>
-print(int)
-# int
-print(int.__name__)
-# (<class 'int'>, <class 'object'>)
-print(int.__mro__)
-
-# float
-# <class 'float'>
-print(float)
-# float
-print(float.__name__)
-# (<class 'float'>, <class 'object'>)
-print(float.__mro__)
-
-# bool
-# <class 'bool'>
-print(bool)
-# bool
-print(bool.__name__)
-# (<class 'bool'>, <class 'int'>, <class 'object'>)
-print(bool.__mro__)
-
-# none
-# <class 'NoneType'>
-print(type(None))
-# NoneType
-print(type(None).__name__)
-# (<class 'NoneType'>, <class 'object'>)
-print(type(None).__mro__)
-
-# list
-# <class 'list'>
-print(list)
-# list
-print(list.__name__)
-# (<class 'list'>, <class 'object'>)
-print(list.__mro__)
-
-# dict
-# <class 'dict'>
-print(dict)
-# dict
-print(dict.__name__)
-# (<class 'dict'>, <class 'object'>)
-print(dict.__mro__)
-
-# set
-# <class 'set'>
-print(set)
-# set
-print(set.__name__)
-# (<class 'set'>, <class 'object'>)
-print(set.__mro__)
-
-# string
-# <class 'str'>
-print(str)
-# str
-print(str.__name__)
-# (<class 'str'>, <class 'object'>)
-print(str.__mro__)
+# t = type(type(object))
+# print(t)
+# print(t.__name__)
+# print(t.__mro__)
+# 
+# print(object)
+# # object
+# print(object.__name__)
+# # (<class 'object'>,)
+# print(object.__mro__)
+# 
+# # int
+# # <class 'int'>
+# print(int)
+# # int
+# print(int.__name__)
+# # (<class 'int'>, <class 'object'>)
+# print(int.__mro__)
+# 
+# # float
+# # <class 'float'>
+# print(float)
+# # float
+# print(float.__name__)
+# # (<class 'float'>, <class 'object'>)
+# print(float.__mro__)
+# 
+# # bool
+# # <class 'bool'>
+# print(bool)
+# # bool
+# print(bool.__name__)
+# # (<class 'bool'>, <class 'int'>, <class 'object'>)
+# print(bool.__mro__)
+# 
+# # none
+# # <class 'NoneType'>
+# print(type(None))
+# # NoneType
+# print(type(None).__name__)
+# # (<class 'NoneType'>, <class 'object'>)
+# print(type(None).__mro__)
+# 
+# # list
+# # <class 'list'>
+# print(list)
+# # list
+# print(list.__name__)
+# # (<class 'list'>, <class 'object'>)
+# print(list.__mro__)
+# 
+# # dict
+# # <class 'dict'>
+# print(dict)
+# # dict
+# print(dict.__name__)
+# # (<class 'dict'>, <class 'object'>)
+# print(dict.__mro__)
+# 
+# # set
+# # <class 'set'>
+# print(set)
+# # set
+# print(set.__name__)
+# # (<class 'set'>, <class 'object'>)
+# print(set.__mro__)
+# 
+# # string
+# # <class 'str'>
+# print(str)
+# # str
+# print(str.__name__)
+# # (<class 'str'>, <class 'object'>)
+# print(str.__mro__)
 
 
 # what is it?

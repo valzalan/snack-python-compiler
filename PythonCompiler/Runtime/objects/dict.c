@@ -9,6 +9,7 @@
 
 //TODO: There is a problem with hash collisions here. check later:
 
+//NOTE: We need to keep this, or something similar.
 PyDict* dict_create(int argc, ...) {
     debugPrint("dict_create(argc: %d)\n", argc);
     PyDict* dict = calloc(1, sizeof(PyDict));
@@ -27,6 +28,60 @@ PyDict* dict_create(int argc, ...) {
 
     debugPrint("result: %p\n", dict);
     return dict;
+}
+
+// PyType* type, PyList* args, PyDict* kwargs ??????
+
+PyObject* dict_new() {
+    debugPrint("dict_new()\n");
+    PyDict* dict = calloc(1, sizeof(PyDict));
+    dict->base.base.typeTag = DICT;
+    dict->base.base.type = dictType;
+    dict->base.next = dict_next;
+    debugPrint("result: %p\n", dict);
+    return dict;
+}
+
+// class dict(**kwargs)
+// class dict(mapping, /, **kwargs)
+// class dict(iterable, /, **kwargs)
+void dict_init(PyObject* dict, PyList* args, PyDict* kwargs) {
+    debugPrint("dict_init(dict: %p, args: %p, kwargs: %p)\n", dict, args, kwargs);
+
+    // dict(mapping) / dict(iterable)
+    if (args->size > 0) {
+        PyObject* arg = args->head[0];
+        if (arg->type == dictType) {
+            // mapping: copy its items
+            PyDict* source = (PyDict*) arg;
+            for (int i = 0; i < source->size; i++) {
+                dict_setItem(dict, source->keys[i], source->values[i]);
+            }
+        } else {
+            // iterable of (key, value) pairs
+            Iterator* iterator = iterator_create((Iterable*) arg);
+            PyObject* item = iterator_next(iterator);
+            while (item != NULL) {
+                Iterator* subIterator = iterator_create((Iterable*) item);
+                PyObject* key = iterator_next(subIterator);
+                PyObject* value = iterator_next(subIterator);
+                dict_setItem(dict, key, value);
+                item = iterator_next(iterator);
+            }
+        }
+    }
+
+    // dict(**kwargs)
+    for (int i = 0; i < kwargs->size; i++) {
+        dict_setItem(dict, kwargs->keys[i], kwargs->values[i]);
+    }
+}
+
+PyType* dict_createType() {
+    PyType* result = type_create("dict", 1, objType);
+    result->tp_new = dict_new;
+    result->tp_init = dict_init;
+    return result;
 }
 
 PyObject* dict_getValue(Iterator* iterator) {
