@@ -34,7 +34,7 @@
 # str
 # (<class 'str'>, <class 'object'>)
 
-print(dict(a=1, b=2, c=3))
+list(1)
 
 # print(int.__new__(int, 1))
 # 

@@ -105,15 +105,15 @@ Module* builtins_initModule() {
 
 PyObject* builtins_abs(PyObject* number) {
     switch (number->typeTag) {
-    case INT:
-        return pyObject_create_int(llabs(number->intValue));
-    case FLOAT:
-        return pyObject_create_float(fabs(number->floatValue));
-    case BOOL:
-        return pyObject_create_int(number->boolValue);
-    default:
-        printf("RUNTIME ERROR: Value must be a number!\n");
-        panic();
+        case INT:
+            return pyObject_create_int(llabs(number->intValue));
+        case FLOAT:
+            return pyObject_create_float(fabs(number->floatValue));
+        case BOOL:
+            return pyObject_create_int(number->boolValue);
+        default:
+            printf("RUNTIME ERROR: Value must be a number!\n");
+            panic();
     }
 }
 

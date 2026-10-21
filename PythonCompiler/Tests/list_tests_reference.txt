@@ -1,0 +1,30 @@
+----- list type -----
+<class 'list'>
+<class 'list'>
+----- list(): empty -----
+[]
+----- list(): from list -----
+[]
+[1]
+[1, 2, 3]
+[1, 'a', True]
+[[1, 2], [3, 4]]
+----- list(): from tuple -----
+[]
+[1, 2, 3]
+['a', 'b']
+----- list(): from string -----
+[]
+['a', 'b', 'c']
+----- list(): from range -----
+[]
+[0, 1, 2]
+[1, 2, 3]
+[0, 2, 4]
+----- list(): from dict (iterates keys) -----
+[]
+[1, 2]
+----- list(): via variables (runtime path) -----
+[1, 2, 3]
+[4, 5]
+['x', 'y']

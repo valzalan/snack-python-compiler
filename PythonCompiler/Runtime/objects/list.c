@@ -52,11 +52,42 @@ PyList* list_fromInts(int size, ...) {
     return list;
 }
 
-PyType* list_initType() {
-    //TODO: Actual bases of list?
-    PyType* cls = type_create("list", 1, objType);
-    registerMethodWithParams(cls, "append", list_append, sig_method_posOnly1);
-    return cls;
+PyType* list_createType() {
+    PyType* result = type_create("list", 1, objType);
+    result->tp_new = list_new;
+    result->tp_init = list_init;
+    registerMethodWithParams(result, "append", list_append, sig_method_posOnly1);
+    return result;
+}
+
+PyObject* list_new() {
+    debugPrint("list_new()\n");
+    PyList* list = calloc(1, sizeof(PyList));
+    list->base.base.typeTag = LIST;
+    list->base.base.type = listType;
+    list->base.next = list_next;
+    debugPrint("result: %p\n", list);
+    return list;
+}
+
+// list(iterable=(), /)
+void list_init(PyObject* obj, PyList* args, PyDict* kwargs) {
+    debugPrint("list_init(list: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
+
+    PyList* list = (PyList*) obj;
+
+    //TODO: Type check arg?
+    if (args->size == 1) {
+        PyObject* iterable = args->head[0];
+        Iterator* iterator = iterator_create((Iterable*) iterable);
+        PyObject* item = iterator_next(iterator);
+        while (item != NULL) {
+            list_append(list, item);
+            item = iterator_next(iterator);
+        }
+    } else if (args->size > 1) {
+        error_fmt("TypeError: list expected at most 1 argument, got %d", args->size);
+    }
 }
 
 void list_append(PyList* list, PyObject* item) {

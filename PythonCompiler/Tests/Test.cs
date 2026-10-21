@@ -22,6 +22,9 @@ public class Test
     public static string DictTest = Path.Combine(TestDir, "dict_tests.py");
     public static string DictTestReference = Path.Combine(TestDir, "dict_tests_reference.txt");
     
+    public static string ListTest = Path.Combine(TestDir, "list_tests.py");
+    public static string ListTestReference = Path.Combine(TestDir, "list_tests_reference.txt");
+    
     public static void Run()
     {
         Console.WriteLine("Running tests");
@@ -29,7 +32,8 @@ public class Test
         // RunTest(BooleanTest, BooleanTestReference);
         // RunTest(AssignmentTest, AssignmentTestReference);
         // RunTest(NumberLiteralTest, NumberLiteralTestReference);
-        RunTest(DictTest, DictTestReference);
+        // RunTest(DictTest, DictTestReference);
+        RunTest(ListTest, ListTestReference);
     }
 
     private static void RunTest(string filePath, string referencePath)

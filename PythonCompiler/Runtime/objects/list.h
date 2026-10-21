@@ -4,8 +4,10 @@
 #include "iterable.h"
 #include "object.h"
 #include "slice.h"
+#include "dict.h"
 
 typedef struct PyType PyType;
+typedef struct PyDict PyDict;
 
 typedef struct PyList {
     Iterable base;
@@ -16,7 +18,9 @@ typedef struct PyList {
 PyList* list_create(int size, ...);
 PyList* list_fromStrings(int size, ...);
 PyList* list_fromInts(int size, ...);
-PyType* list_initType();
+PyType* list_createType();
+PyObject* list_new();
+void list_init(PyObject* list, PyList* args, PyDict* kwargs);
 void list_append(PyList* list, PyObject* obj);
 void list_prepend(PyList* list, PyObject* item);
 PyObject* list_getItem(PyList* list, PyObject* index);

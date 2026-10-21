@@ -1,7 +1,8 @@
 #ifndef DICT_H
 #define DICT_H
 #include "iterable.h"
-#include "list.h"
+
+typedef struct PyList PyList;
 
 typedef struct PyDict {
     Iterable base;
