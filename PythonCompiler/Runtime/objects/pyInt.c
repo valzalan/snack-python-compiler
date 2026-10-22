@@ -1,8 +1,11 @@
 #include "pyInt.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
 #include "runtime.h"
 #include "type.h"
+#include "util.h"
 
 PyType* int_createType() {
     PyType* result = type_create("int", 1, objType);
@@ -34,9 +37,147 @@ PyInt* int_newFrom(int64_t value) {
 // class int(string, /, base=10)
 void int_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     debugPrint("int_init(int: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
-    //TODO:???
     PyInt* result = (PyInt*) obj;
-    if (args->head[0]->type == intType) result->value = ((PyInt*)args->head[0])->value;
+
+    checkArgCount(args, 2);
+    checkKeywordArgs(kwargs, list_fromStrings(1, "base"));
+
+    int base = 10;
+    bool hasBase = dict_containsKeyStr(kwargs, "base");
+    if (hasBase) {
+        PyObject* value = kwargs->values[0];
+        checkArgType(value, intType);
+        base = (int) ((PyInt*) value)->value;
+    }
+
+    // int(string, base) — base may also be supplied positionally.
+    if (args->size == 2) {
+        if (hasBase) {
+            error("TypeError: int() got multiple values for argument 'base'");
+        }
+        PyObject* baseObj = args->head[1];
+        checkArgType(baseObj, intType);
+        base = (int) ((PyInt*) baseObj)->value;
+        hasBase = true;
+    }
+
+    if (base != 0 && (base < 2 || base > 36)) {
+        error("ValueError: int() base must be >= 2 and <= 36, or 0");
+    }
+
+    if (args->size == 0) {
+        if (hasBase) {
+            error("TypeError: int() missing string argument");
+        }
+        result->value = 0;
+        return;
+    }
+
+    PyObject* arg = args->head[0];
+
+    if (arg->typeTag == STRING) {
+        result->value = int_parseString((PyString*) arg, base);
+        return;
+    }
+
+    if (hasBase) {
+        error("TypeError: int() can't convert non-string with explicit base");
+    }
+
+    switch (arg->typeTag) {
+        case INT:
+            result->value = ((PyInt*) arg)->value;
+            break;
+        case BOOL:
+            result->value = arg->boolValue ? 1 : 0;
+            break;
+        case FLOAT:
+            result->value = (int64_t) arg->floatValue;
+            break;
+        default:
+            error("TypeError: int() argument must be a string, a bytes-like object or a number");
+    }
+}
+
+static int int_digitValue(char c, int base) {
+    int digit;
+    if (c >= '0' && c <= '9') digit = c - '0';
+    else if (c >= 'a' && c <= 'z') digit = c - 'a' + 10;
+    else if (c >= 'A' && c <= 'Z') digit = c - 'A' + 10;
+    else return -1;
+    return digit < base ? digit : -1;
+}
+
+int64_t int_parseString(PyString* str, int base) {
+    //TODO: Python strips ASCII whitespace only? str_strip strips non ascii too!
+    str = str_strip(str, noneObject);
+
+    char* data = str->data;
+    int len = str->byteLength;
+    int i = 0;
+
+    if (len == 0) error("ValueError: invalid literal for int");
+
+    bool negative = false;
+    if (data[i] == '+' || data[i] == '-') {
+        negative = data[i] == '-';
+        i++;
+    }
+
+    if (base == 0) {
+        if (i + 1 < len && data[i] == '0') {
+            char c = data[i + 1];
+            if (c == 'x' || c == 'X') {
+                base = 16;
+                i += 2;
+            } else if (c == 'o' || c == 'O') {
+                base = 8;
+                i += 2;
+            } else if (c == 'b' || c == 'B') {
+                base = 2;
+                i += 2;
+            } else {
+                error("ValueError: invalid literal for int() with base 0");
+            }
+        } else {
+            base = 10;
+        }
+    }
+
+    int64_t result = 0;
+    bool anyDigit = false;
+    bool prevDigit = false;
+
+    for (; i < len; i++) {
+        char c = data[i];
+
+        if (c == '_') {
+            // Underscore is only valid between two digits.
+            if (!prevDigit || i + 1 >= len || int_digitValue(data[i + 1], base) < 0) {
+                error_fmt("ValueError: invalid literal for int() with base %d", base);
+            }
+            continue;
+        }
+
+        int digit = int_digitValue(c, base);
+        if (digit < 0) {
+            error_fmt("ValueError: invalid literal for int() with base %d", base);
+        }
+
+        anyDigit = true;
+        prevDigit = true;
+
+        if (result > (INT64_MAX - digit) / base) {
+            error("ValueError: integer literal too large for int64");
+        }
+        result = result * base + digit;
+    }
+
+    if (!anyDigit) {
+        error_fmt("ValueError: invalid literal for int() with base %d", base);
+    }
+
+    return negative ? -result : result;
 }
 
 void int_print(PyInt* obj) {

@@ -25,6 +25,7 @@ PyObject* dict_getItem(PyDict* dict, PyObject* key, bool throwError);
 int dict_getKeyIndex(PyDict* dict, PyObject* key);
 void dict_setItem(PyDict* dict, PyObject* key, PyObject* value);
 bool dict_containsKey(PyDict* dict, PyObject* key);
+bool dict_containsKeyStr(PyDict* dict, char* key);
 PyDict* dict_copy(PyDict* dict);
 void dict_print(PyDict* dict);
 

@@ -2,6 +2,7 @@
 #define PYINT_H
 #include "list.h"
 #include "object.h"
+#include "string.h"
 
 typedef struct PyInt {
     PyObject base;
@@ -12,6 +13,7 @@ PyType* int_createType();
 PyObject* int_new();
 PyInt* int_newFrom(int64_t value);
 void int_init(PyObject* obj, PyList* args, PyDict* kwargs);
+int64_t int_parseString(PyString* str, int base);
 void int_print(PyInt* obj);
 
 #endif //PYINT_H

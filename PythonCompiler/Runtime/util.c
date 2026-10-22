@@ -95,3 +95,24 @@ void registerBuiltinFunc(Module* builtins, char* name, void* funcPtr) {
     Signature* sig = signature_create(0,0,0,0,0,0,0);
     registerBuiltinFuncWithParams(builtins, name, funcPtr, sig);
 }
+
+void checkArgCount(PyList* args, int max) {
+    int argc = args->size;
+    if (argc > max) {
+        error_fmt("TypeError: expected at most %d arguments, got %d", max, argc);
+    }
+}
+
+void checkKeywordArgs(PyDict* kwargs, PyList* names) {
+    for (int i = 0; i < kwargs->size; i++) {
+        if (!list_contains(names, kwargs->keys[i])) {
+            error("got an unexpected keyword argument");
+        }
+    }
+}
+
+void checkArgType(PyObject* arg, PyType* type) {
+    if (!tuple_contains(arg->type->mro, type)) {
+        error_fmt("TypeError: argument must be a(n) %s", type->name);
+    }
+}

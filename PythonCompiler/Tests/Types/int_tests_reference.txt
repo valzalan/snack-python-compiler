@@ -1,0 +1,61 @@
+----- int type -----
+<class 'int'>
+<class 'int'>
+----- int(): no arguments -----
+0
+----- int(): from int -----
+0
+42
+-42
+123456789
+----- int(): from bool -----
+1
+0
+----- int(): from float -----
+0
+0
+3
+3
+3
+12
+-3
+-3
+-12
+----- int(): from string (base 10) -----
+0
+42
+-42
+42
+42
+-42
+10
+123456789
+----- int(): string with explicit base -----
+5
+15
+15
+0
+255
+255
+26
+35
+-255
+10
+8
+----- int(): base as keyword -----
+5
+255
+15
+----- int(): base=0 (auto-detect prefix) -----
+5
+5
+15
+15
+16
+16
+42
+-16
+----- int(): underscores -----
+1000
+1000000
+1000

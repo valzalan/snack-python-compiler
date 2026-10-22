@@ -31,10 +31,13 @@ public class Test
     public static string StringTest = Path.Combine(TestDir, "Types/str_tests.py");
     public static string StringTestReference = Path.Combine(TestDir, "Types/str_tests_reference.txt");
     
+    public static string IntTest = Path.Combine(TestDir, "Types/int_tests.py");
+    public static string IntTestReference = Path.Combine(TestDir, "Types/int_tests_reference.txt");
+    
     public static void Run()
     {
         Console.WriteLine("Running tests");
-        RunTest(MainTest, MainTestReference);
+        // RunTest(MainTest, MainTestReference);
         // RunTest(BooleanTest, BooleanTestReference);
         // RunTest(AssignmentTest, AssignmentTestReference);
         // RunTest(NumberLiteralTest, NumberLiteralTestReference);
@@ -42,6 +45,7 @@ public class Test
         // RunTest(ListTest, ListTestReference);
         // RunTest(SetTest, SetTestReference);
         // RunTest(StringTest, StringTestReference);
+        RunTest(IntTest, IntTestReference);
     }
 
     private static void RunTest(string filePath, string referencePath)

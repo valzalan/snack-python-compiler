@@ -280,6 +280,8 @@ bool pyObject_eq(PyObject* a, PyObject* b) {
             PyString* strA = (PyString*) a;
             PyString* strB = (PyString*) b;
             return strcmp(strA->data, strB->data) == 0;
+        case TYPE:
+            return a == b;
         default:
             printf("RUNTIME ERROR: Equality between types %d and %d is not supported!\n", a->typeTag, b->typeTag);
             panic();

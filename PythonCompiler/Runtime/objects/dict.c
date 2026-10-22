@@ -147,6 +147,11 @@ bool dict_containsKey(PyDict* dict, PyObject* key) {
     return dict_getKeyIndex(dict, key) != -1;
 }
 
+bool dict_containsKeyStr(PyDict* dict, char* key) {
+    debugPrint("dict_containsKey(dict: %p, key: %p)\n", dict, key);
+    return dict_getKeyIndex(dict, str_create(key)) != -1;
+}
+
 PyDict* dict_copy(PyDict* dict) {
     debugPrint("dict_copy(dict: %p)\n", dict);
     PyDict* result = dict_create(0);
