@@ -33,7 +33,7 @@ PyFloat* float_newFrom(double value) {
 
 // class float(number=0.0, /)
 // class float(string, /)
-void float_init(PyObject* obj, PyList* args, PyDict* kwargs) {
+PyObject* float_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     PyFloat* result = (PyFloat*) obj;
 
     checkArgCount(args, 1);
@@ -41,7 +41,7 @@ void float_init(PyObject* obj, PyList* args, PyDict* kwargs) {
 
     if (args->size == 0) {
         result->value = 0.0;
-        return;
+        return result;
     }
 
     PyObject* arg = args->head[0];
@@ -49,7 +49,7 @@ void float_init(PyObject* obj, PyList* args, PyDict* kwargs) {
         case INT:
         case BOOL:
         case FLOAT:
-            result->value = pyObject_cast_float(arg);
+            result->value = pyObject_convertToFloat(arg);
             break;
         case STRING:
             result->value = float_parseString((PyString*) arg);
@@ -57,6 +57,7 @@ void float_init(PyObject* obj, PyList* args, PyDict* kwargs) {
         default:
             error("TypeError: float() argument must be a string or a real number");
     }
+    return result;
 }
 
 double float_parseString(PyString* str) {

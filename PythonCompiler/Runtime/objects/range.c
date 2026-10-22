@@ -16,18 +16,18 @@ Range* range_create(int argc, ...) {
     va_start(args, argc);
     if (argc == 1) {
         range->start = 0;
-        range->stop = pyObject_cast_int(va_arg(args, PyObject*));
+        range->stop = pyObject_convertToInt(va_arg(args, PyObject*));
         range->step = 1;
     }
     if (argc == 2) {
-        range->start = pyObject_cast_int(va_arg(args, PyObject*));
-        range->stop = pyObject_cast_int(va_arg(args, PyObject*));
+        range->start = pyObject_convertToInt(va_arg(args, PyObject*));
+        range->stop = pyObject_convertToInt(va_arg(args, PyObject*));
         range->step = 1;
     }
     if (argc == 3) {
-        range->start = pyObject_cast_int(va_arg(args, PyObject*));
-        range->stop = pyObject_cast_int(va_arg(args, PyObject*));
-        range->step = pyObject_cast_int(va_arg(args, PyObject*));
+        range->start = pyObject_convertToInt(va_arg(args, PyObject*));
+        range->stop = pyObject_convertToInt(va_arg(args, PyObject*));
+        range->step = pyObject_convertToInt(va_arg(args, PyObject*));
     }
     va_end(args);
     debugPrint("result: %p\n", range);

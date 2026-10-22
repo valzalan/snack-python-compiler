@@ -20,7 +20,7 @@ PyList* list_fromStrings(int size, ...);
 PyList* list_fromInts(int size, ...);
 PyType* list_createType();
 PyObject* list_new();
-void list_init(PyObject* list, PyList* args, PyDict* kwargs);
+PyObject* list_init(PyObject* list, PyList* args, PyDict* kwargs);
 void list_append(PyList* list, PyObject* obj);
 void list_prepend(PyList* list, PyObject* item);
 PyObject* list_getItem(PyList* list, PyObject* index);

@@ -66,6 +66,8 @@ add_executable(Runtime main.c
         objects/int.h
         objects/float.c
         objects/float.h
+        objects/bool.c
+        objects/bool.h
 )
 
 target_include_directories(Runtime PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

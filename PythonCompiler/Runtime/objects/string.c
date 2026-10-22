@@ -71,7 +71,7 @@ PyObject* str_new() {
 // class str(object)
 // class str(object, encoding, errors='strict')
 // class str(object, *, errors)
-void str_init(PyObject* obj, PyList* args, PyDict* kwargs) {
+PyObject* str_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     debugPrint("str_init(str: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
     //TODO: Needs __str__ and __repr__ first.
     // Need to rework printPyObject then? i think so

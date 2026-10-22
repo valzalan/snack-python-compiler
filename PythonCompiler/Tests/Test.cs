@@ -37,6 +37,9 @@ public class Test
     public static string FloatTest = Path.Combine(TestDir, "Types/float_tests.py");
     public static string FloatTestReference = Path.Combine(TestDir, "Types/float_tests_reference.txt");
     
+    public static string BoolTest = Path.Combine(TestDir, "Types/bool_tests.py");
+    public static string BoolTestReference = Path.Combine(TestDir, "Types/bool_tests_reference.txt");
+    
     public static void Run()
     {
         Console.WriteLine("Running tests");
@@ -49,7 +52,8 @@ public class Test
         // RunTest(SetTest, SetTestReference);
         // RunTest(StringTest, StringTestReference);
         // RunTest(IntTest, IntTestReference);
-        RunTest(FloatTest, FloatTestReference);
+        // RunTest(FloatTest, FloatTestReference);
+        RunTest(BoolTest, BoolTestReference);
     }
 
     private static void RunTest(string filePath, string referencePath)

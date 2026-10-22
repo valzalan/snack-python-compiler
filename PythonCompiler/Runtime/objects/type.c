@@ -67,7 +67,7 @@ PyObject* type_call(PyType* type, PyList* args, PyDict* kwargs) {
     // PyObject* obj = type->tp_new(type, args, kwargs);
     PyObject* obj = type->tp_new();
     if (obj != NULL && obj->type == type) {
-        type->tp_init(obj, args, kwargs);
+        return type->tp_init(obj, args, kwargs);
     }
     return obj;
 }

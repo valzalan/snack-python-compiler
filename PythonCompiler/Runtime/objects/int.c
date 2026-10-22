@@ -35,7 +35,7 @@ PyInt* int_newFrom(int64_t value) {
 
 // class int(number=0, /)
 // class int(string, /, base=10)
-void int_init(PyObject* obj, PyList* args, PyDict* kwargs) {
+PyObject* int_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     debugPrint("int_init(int: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
     PyInt* result = (PyInt*) obj;
 
@@ -70,14 +70,14 @@ void int_init(PyObject* obj, PyList* args, PyDict* kwargs) {
             error("TypeError: int() missing string argument");
         }
         result->value = 0;
-        return;
+        return result;
     }
 
     PyObject* arg = args->head[0];
 
     if (arg->typeTag == STRING) {
         result->value = int_parseString((PyString*) arg, base);
-        return;
+        return result;
     }
 
     if (hasBase) {
@@ -89,7 +89,7 @@ void int_init(PyObject* obj, PyList* args, PyDict* kwargs) {
             result->value = ((PyInt*) arg)->value;
             break;
         case BOOL:
-            result->value = arg->boolValue ? 1 : 0;
+            result->value = ((PyBool*)arg)->value ? 1 : 0;
             break;
         case FLOAT:
             result->value = (int64_t) ((PyFloat*)arg)->value;
@@ -97,6 +97,7 @@ void int_init(PyObject* obj, PyList* args, PyDict* kwargs) {
         default:
             error("TypeError: int() argument must be a string, a bytes-like object or a number");
     }
+    return result;
 }
 
 static int int_digitValue(char c, int base) {

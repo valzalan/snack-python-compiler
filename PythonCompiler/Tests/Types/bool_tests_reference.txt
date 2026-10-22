@@ -1,4 +1,41 @@
------ Boolean: start -----
+----- Bool tests start -----
+----- bool type -----
+<class 'bool'>
+<class 'bool'>
+----- bool(): no arguments -----
+False
+----- bool(): from None -----
+False
+----- bool(): from bool -----
+True
+False
+----- bool(): from int -----
+False
+True
+True
+True
+----- bool(): from float -----
+False
+False
+True
+True
+----- bool(): from string -----
+False
+True
+True
+True
+----- bool(): from list -----
+False
+True
+----- bool(): from tuple -----
+False
+True
+----- bool(): from dict -----
+False
+True
+----- bool(): from set -----
+False
+True
 ----- Boolean: literals (fold path) -----
 False
 True
@@ -157,4 +194,4 @@ False
 True
 1
 0
------ Boolean: done -----
+----- Bool tests done -----

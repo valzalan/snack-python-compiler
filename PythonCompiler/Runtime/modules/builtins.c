@@ -80,7 +80,7 @@ PyObject* builtins_abs(PyObject* number) {
         case FLOAT:
             return float_newFrom(fabs(((PyFloat*)number)->value));
         case BOOL:
-            return int_newFrom(number->boolValue);
+            return int_newFrom(((PyBool*)number)->value);
         default:
             printf("RUNTIME ERROR: Value must be a number!\n");
             panic();

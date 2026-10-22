@@ -72,9 +72,8 @@ PyObject* list_new() {
 }
 
 // list(iterable=(), /)
-void list_init(PyObject* obj, PyList* args, PyDict* kwargs) {
+PyObject* list_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     debugPrint("list_init(list: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
-
     PyList* list = (PyList*) obj;
 
     //TODO: Type check arg?
@@ -89,6 +88,7 @@ void list_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     } else if (args->size > 1) {
         error_fmt("TypeError: list expected at most 1 argument, got %d", args->size);
     }
+    return list;
 }
 
 void list_append(PyList* list, PyObject* item) {

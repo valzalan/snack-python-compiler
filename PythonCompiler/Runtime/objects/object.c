@@ -30,13 +30,13 @@
 //     return result;
 // }
 
-PyObject* pyObject_create_bool(bool value) {
-    PyObject* result = calloc(1, sizeof(PyObject));
-    result->typeTag = BOOL;
-    result->type = boolType;
-    result->boolValue = value;
-    return result;
-}
+// PyObject* pyObject_create_bool(bool value) {
+//     PyObject* result = calloc(1, sizeof(PyObject));
+//     result->typeTag = BOOL;
+//     result->type = boolType;
+//     result->boolValue = value;
+//     return result;
+// }
 
 PyObject* pyObject_add(PyObject* a, PyObject* b) {
     if (a->typeTag == STRING || b->typeTag == STRING) {
@@ -48,67 +48,67 @@ PyObject* pyObject_add(PyObject* a, PyObject* b) {
 
     bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat) {
-        return float_newFrom(pyObject_cast_float(a) + pyObject_cast_float(b));
+        return float_newFrom(pyObject_convertToFloat(a) + pyObject_convertToFloat(b));
     }
-    return int_newFrom(pyObject_cast_int(a) + pyObject_cast_int(b));
+    return int_newFrom(pyObject_convertToInt(a) + pyObject_convertToInt(b));
 }
 
 PyObject* pyObject_sub(PyObject* a, PyObject* b) {
     bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat) {
-        return float_newFrom(pyObject_cast_float(a) - pyObject_cast_float(b));
+        return float_newFrom(pyObject_convertToFloat(a) - pyObject_convertToFloat(b));
     }
-    return int_newFrom(pyObject_cast_int(a) - pyObject_cast_int(b));
+    return int_newFrom(pyObject_convertToInt(a) - pyObject_convertToInt(b));
 }
 
 PyObject* pyObject_mult(PyObject* a, PyObject* b) {
     if (a->typeTag == STRING) {
-        return (PyObject*) str_multiply((PyString*) a, pyObject_cast_int(b));
+        return (PyObject*) str_multiply((PyString*) a, pyObject_convertToInt(b));
     }
     if (b->typeTag == STRING) {
-        return (PyObject*) str_multiply((PyString*) b, pyObject_cast_int(a));
+        return (PyObject*) str_multiply((PyString*) b, pyObject_convertToInt(a));
     }
     if (a->typeTag == LIST) {
-        return (PyObject*) list_multiply((PyList*) a, pyObject_cast_int(b));
+        return (PyObject*) list_multiply((PyList*) a, pyObject_convertToInt(b));
     }
     if (b->typeTag == LIST) {
-        return (PyObject*) list_multiply((PyList*) b, pyObject_cast_int(a));
+        return (PyObject*) list_multiply((PyList*) b, pyObject_convertToInt(a));
     }
 
     bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat) {
-        return float_newFrom(pyObject_cast_float(a) * pyObject_cast_float(b));
+        return float_newFrom(pyObject_convertToFloat(a) * pyObject_convertToFloat(b));
     }
-    return int_newFrom(pyObject_cast_int(a) * pyObject_cast_int(b));
+    return int_newFrom(pyObject_convertToInt(a) * pyObject_convertToInt(b));
 }
 
 PyObject* pyObject_div(PyObject* a, PyObject* b) {
-    return float_newFrom(pyObject_cast_float(a) / pyObject_cast_float(b));
+    return float_newFrom(pyObject_convertToFloat(a) / pyObject_convertToFloat(b));
 }
 
 PyObject* pyObject_floorDiv(PyObject* a, PyObject* b) {
     bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat) {
-        return float_newFrom(floor(pyObject_cast_float(a) / pyObject_cast_float(b)));
+        return float_newFrom(floor(pyObject_convertToFloat(a) / pyObject_convertToFloat(b)));
     }
-    return int_newFrom(pyObject_cast_int(a) / pyObject_cast_int(b));
+    return int_newFrom(pyObject_convertToInt(a) / pyObject_convertToInt(b));
 }
 
 PyObject* pyObject_mod(PyObject* a, PyObject* b) {
     bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat) {
-        return float_newFrom(fmod(pyObject_cast_float(a), pyObject_cast_float(b)));
+        return float_newFrom(fmod(pyObject_convertToFloat(a), pyObject_convertToFloat(b)));
     }
-    return int_newFrom(pyObject_cast_int(a) % pyObject_cast_int(b));
+    return int_newFrom(pyObject_convertToInt(a) % pyObject_convertToInt(b));
 }
 
 PyObject* pyObject_pow(PyObject* a, PyObject* b) {
     bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat || (b->typeTag == INT && ((PyInt*)b)->value < 0)) {
-        return float_newFrom(pow(pyObject_cast_float(a), pyObject_cast_float(b)));
+        return float_newFrom(pow(pyObject_convertToFloat(a), pyObject_convertToFloat(b)));
     }
     if (a->typeTag == INT && b->typeTag == INT) {
-        return int_newFrom(pow(pyObject_cast_int(a), pyObject_cast_int(b)));
+        return int_newFrom(pow(pyObject_convertToInt(a), pyObject_convertToInt(b)));
     }
 
     printf("RUNTIME ERROR: Power operator not defined for types.");
@@ -171,43 +171,28 @@ PyObject* pyObject_invert(PyObject* obj) {
 }
 
 PyObject* pyObject_not(PyObject* obj) {
-    PyObject* result = malloc(sizeof(PyObject));
-    result->typeTag = BOOL;
-    result->boolValue = !pyObject_convertToBool(obj);
-    return result;
-}
-
-PyObject* pyObject_and(PyObject* a, PyObject* b) {
-    //TODO: Do we have to copy? Because pyObjects are actually variables??
-    // Cpython has a PyVarObject thing. This distinction might become important. Regular PyObjects might actually just be simple values
-    // x = a and b would make x and a point to the same pyObj?
-    // That might not be a problem with primitives?
-    return pyObject_convertToBool(a) ? pyObject_copy(b) : pyObject_copy(a);
-}
-
-PyObject* pyObject_or(PyObject* a, PyObject* b) {
-    return pyObject_convertToBool(a) ? pyObject_copy(a) : pyObject_copy(b);
+    return pyObject_convertToBool(obj) ? falseObject : trueObject;
 }
 
 //TODO: Should there be a different int cast that truncates floats for example?
 //TODO: How to name? is it cast or coerce? or just convert?
 //TODO: This should be convertToInt? Or just pyObject_toInt?
-int64_t pyObject_cast_int(PyObject* obj) {
+int64_t pyObject_convertToInt(PyObject* obj) {
     debugPrint("pyObject_cast_int(obj: %p)\n", obj);
     switch (obj->typeTag) {
         case BOOL:
-            return obj->boolValue ? 1 : 0;
+            return ((PyBool*)obj)->value ? 1 : 0;
         case INT:
-            return ((PyInt*) obj)->value;
+            return ((PyInt*)obj)->value;
         default:
             error_fmt("Type %d can not be interpreted as an integer!", obj->typeTag);
     }
 }
 
-double pyObject_cast_float(PyObject* obj) {
+double pyObject_convertToFloat(PyObject* obj) {
     switch (obj->typeTag) {
         case BOOL:
-            return obj->boolValue ? 1 : 0;
+            return ((PyBool*)obj)->value ? 1 : 0;
         case INT:
             return ((PyInt*)obj)->value;
         case FLOAT:
@@ -227,12 +212,14 @@ uint64_t pyObject_convertToBool(PyObject* obj) {
 
     switch (obj->typeTag) {
         case NONE: return false;
-        case STRING:
-            PyString* str = (PyString*)obj;
-            return str->codePointLength;
+        case BOOL: return ((PyBool*)obj)->value;
+        case INT: return ((PyInt*)obj)->value != 0;
         case FLOAT:
             //NOTE: -0.0 is considered false, but it has the sign bit set, so rawBits != 0 would fail
             return ((PyFloat*)obj)->value != 0.0;
+        case STRING:
+            PyString* str = (PyString*)obj;
+            return str->codePointLength;
         case LIST:
             PyList* list = (PyList*)obj;
             return list->size > 0;
@@ -244,9 +231,10 @@ uint64_t pyObject_convertToBool(PyObject* obj) {
             return dict->size > 0;
         case SET:
             PySet* set = (PySet*)obj;
-            return set->size > 0;
+            return set->count > 0;
         default:
-            return obj->rawBits;
+            //TODO: Maybe return falseObject; instead?
+            error_fmt("Type %d can not be interpreted as a boolean!", obj->typeTag);
     }
 }
 
@@ -260,7 +248,8 @@ bool pyObject_eq(PyObject* a, PyObject* b) {
         case FLOAT:
             return ((PyFloat*)a)->value == ((PyFloat*)b)->value;
         case BOOL:
-            return a->boolValue == b->boolValue;
+            //TODO: This could actually just be a == b, but what if it's accidentally not a singleton? It's safer
+            return ((PyBool*)a)->value == ((PyBool*)b)->value;
         case STRING:
             PyString* strA = (PyString*) a;
             PyString* strB = (PyString*) b;
@@ -280,7 +269,7 @@ bool pyObject_lt(PyObject* a, PyObject* b) {
         case FLOAT:
             return ((PyFloat*)a)->value < ((PyFloat*)b)->value;
         case BOOL:
-            return a->boolValue < b->boolValue;
+            return ((PyBool*)a)->value < ((PyBool*)b)->value;
         default:
             printf("RUNTIME ERROR: '<' comparison between types %d and %d is not supported!\n", a->typeTag, b->typeTag);
             panic();
@@ -294,7 +283,7 @@ bool pyObject_lte(PyObject* a, PyObject* b) {
         case FLOAT:
             return ((PyFloat*)a)->value <= ((PyFloat*)b)->value;
         case BOOL:
-            return a->boolValue <= b->boolValue;
+            return ((PyBool*)a)->value <= ((PyBool*)b)->value;
         default:
             printf("RUNTIME ERROR: '<=' comparison between types %d and %d is not supported!\n", a->typeTag, b->typeTag);
             panic();
@@ -308,7 +297,7 @@ bool pyObject_gt(PyObject* a, PyObject* b) {
         case FLOAT:
             return ((PyFloat*)a)->value > ((PyFloat*)b)->value;
         case BOOL:
-            return a->boolValue > b->boolValue;
+            return ((PyBool*)a)->value > ((PyBool*)b)->value;
         default:
             printf("RUNTIME ERROR: '>' comparison between types %d and %d is not supported!\n", a->typeTag, b->typeTag);
             panic();
@@ -322,7 +311,7 @@ bool pyObject_gte(PyObject* a, PyObject* b) {
         case FLOAT:
             return ((PyFloat*)a)->value >= ((PyFloat*)b)->value;
         case BOOL:
-            return a->boolValue >= b->boolValue;
+            return ((PyBool*)a)->value >= ((PyBool*)b)->value;
         default:
             printf("RUNTIME ERROR: '>=' comparison between types %d and %d is not supported!\n", a->typeTag, b->typeTag);
             panic();
@@ -384,10 +373,12 @@ uint64_t pyObject_cmp(enum Comparison cmp, PyObject* a, PyObject* b) {
     }
 }
 
+//TODO: This is not used actually anywhere now.
 PyObject* pyObject_copy(PyObject* obj) {
     PyObject* copy = malloc(sizeof(PyObject));
     copy->typeTag = obj->typeTag;
-    copy->rawBits = obj->rawBits;
+    //TODO:?? What to do here
+    // copy->rawBits = obj->rawBits;
     return copy;
 }
 
@@ -401,7 +392,7 @@ uint64_t pyObject_hash(PyObject* obj) {
             return hash_string(str->data, str->byteLength);
         }
         case BOOL:
-            return obj->boolValue ? 1 : 0;
+            return ((PyBool*)obj)->value ? 1 : 0;
         case INT: {
             int64_t value = ((PyInt*)obj)->value;
             //NOTE: hash(-1) == hash(-2)

@@ -7,6 +7,7 @@
 #include "strings.h"
 #include "util.h"
 #include "modules/builtins.h"
+#include "objects/bool.h"
 #include "objects/float.h"
 #include "objects/function.h"
 #include "objects/iterator.h"
@@ -34,8 +35,8 @@ PyType* setType;
 PyType* strType;
 
 PyObject* noneObject;
-PyObject* trueObject;
-PyObject* falseObject;
+PyBool* trueObject;
+PyBool* falseObject;
 
 // NOTE: It seems like this attribute is not needed anymore
 // __attribute__((force_align_arg_pointer))
@@ -63,7 +64,7 @@ void startRuntime() {
 
     intType = int_createType();
     floatType = float_createType();
-    boolType = type_create("bool", 1, intType);
+    boolType = bool_createType();
     noneType = type_create("NoneType", 1, objType);
 
     noneObject = calloc(1, sizeof(PyObject));
@@ -71,10 +72,16 @@ void startRuntime() {
     noneObject->type = noneType;
     debugPrint("noneObject: %p\n", noneObject);
 
-    trueObject = pyObject_create_bool(true);
+    trueObject = calloc(1, sizeof(PyBool));
+    trueObject->base.typeTag = BOOL;
+    trueObject->base.type = boolType;
+    trueObject->value = true;
     debugPrint("trueObject: %p\n", trueObject);
 
-    falseObject = pyObject_create_bool(false);
+    falseObject = calloc(1, sizeof(PyBool));
+    falseObject->base.typeTag = BOOL;
+    falseObject->base.type = boolType;
+    falseObject->value = false;
     debugPrint("falseObject: %p\n", falseObject);
 
 
@@ -102,8 +109,14 @@ void stopRuntime() {
 }
 
 //TODO: We could drop these functions with direct offset access later.
+//TODO: This is not actually used currently?
 uint64_t unbox(PyObject* obj) {
-    return obj->rawBits;
+    switch (obj->typeTag) {
+        case INT: return ((PyInt*)obj)->value;
+        case FLOAT: return ((PyFloat*)obj)->value;
+        case BOOL: return ((PyBool*)obj)->value;
+        default: error_fmt("Unboxing type %d is not supported.", obj->typeTag);
+    }
 }
 
 //TODO: Use ids instead of strings?
@@ -484,7 +497,7 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             float_print((PyFloat*) obj);
             break;
         case BOOL:
-            printf("%s", obj->boolValue ? "True" : "False");
+            bool_print((PyBool*) obj);
             break;
         case STRING:
             str_print((PyString*) obj, quoteStrings);

@@ -45,7 +45,7 @@ PyObject* dict_new() {
 // class dict(**kwargs)
 // class dict(mapping, /, **kwargs)
 // class dict(iterable, /, **kwargs)
-void dict_init(PyObject* dict, PyList* args, PyDict* kwargs) {
+PyObject* dict_init(PyObject* dict, PyList* args, PyDict* kwargs) {
     debugPrint("dict_init(dict: %p, args: %p, kwargs: %p)\n", dict, args, kwargs);
 
     // dict(mapping) / dict(iterable)
@@ -75,6 +75,8 @@ void dict_init(PyObject* dict, PyList* args, PyDict* kwargs) {
     for (int i = 0; i < kwargs->size; i++) {
         dict_setItem(dict, kwargs->keys[i], kwargs->values[i]);
     }
+
+    return dict;
 }
 
 PyType* dict_createType() {

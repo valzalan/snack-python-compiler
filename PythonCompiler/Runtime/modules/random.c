@@ -31,7 +31,7 @@ void random_seed(PyObject* a) {
     if (a == NULL || a->typeTag == NONE) {
         srand(arc4random());
     } else {
-        srand(pyObject_cast_int(a));
+        srand(pyObject_convertToInt(a));
     }
 }
 
@@ -44,7 +44,7 @@ PyObject* random_random() {
 // random.randint(a, b)
 // Return a random integer N such that a <= N <= b
 PyObject* random_randint(PyObject* a, PyObject* b) {
-    int64_t min = pyObject_cast_int(a);
-    int64_t max = pyObject_cast_int(b);
+    int64_t min = pyObject_convertToInt(a);
+    int64_t max = pyObject_convertToInt(b);
     return int_newFrom(min + rand() % (max - min + 1));
 }

@@ -1,6 +1,7 @@
 #ifndef RUNTIME_H
 #define RUNTIME_H
 
+#include "objects/bool.h"
 #include "objects/dict.h"
 #include "objects/function.h"
 #include "objects/instance.h"
@@ -25,8 +26,8 @@ extern PyType* setType;
 extern PyType* strType;
 
 extern PyObject* noneObject;
-extern PyObject* trueObject;
-extern PyObject* falseObject;
+extern PyBool* trueObject;
+extern PyBool* falseObject;
 
 typedef Module* (*ModuleInitFunc)(void);
 

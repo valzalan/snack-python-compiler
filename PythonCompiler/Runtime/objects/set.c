@@ -53,9 +53,8 @@ PyObject* set_new() {
 }
 
 // set(iterable=(), /)
-void set_init(PyObject* obj, PyList* args, PyDict* kwargs) {
+PyObject* set_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     debugPrint("set_init(set: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
-
     PySet* set = (PySet*) obj;
 
     //TODO: Type check arg?
@@ -70,6 +69,7 @@ void set_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     } else if (args->size > 1) {
         error_fmt("TypeError: set expected at most 1 argument, got %d", args->size);
     }
+    return set;
 }
 
 //TODO: Optimize?

@@ -1,4 +1,53 @@
-print("----- Boolean: start -----")
+print("----- Bool tests start -----")
+
+print("----- bool type -----")
+print(bool)                                # <class 'bool'>
+print(type(True))                          # <class 'bool'>
+
+print("----- bool(): no arguments -----")
+print(bool())                              # False
+
+print("----- bool(): from None -----")
+print(bool(None))                          # False
+
+print("----- bool(): from bool -----")
+print(bool(True))                          # True
+print(bool(False))                         # False
+
+print("----- bool(): from int -----")
+print(bool(0))                             # False
+print(bool(1))                             # True
+print(bool(-1))                            # True
+print(bool(42))                            # True
+
+print("----- bool(): from float -----")
+print(bool(0.0))                           # False
+print(bool(-0.0))                          # False
+print(bool(0.1))                           # True
+print(bool(-3.14))                         # True
+
+print("----- bool(): from string -----")
+print(bool(""))                            # False
+print(bool("a"))                           # True
+print(bool("False"))                       # True   (non-empty -> truthy)
+print(bool("0"))                           # True
+
+print("----- bool(): from list -----")
+print(bool([]))                            # False
+print(bool([0]))                           # True   ([0] is truthy)
+
+print("----- bool(): from tuple -----")
+print(bool(()))                            # False
+print(bool((0, 1)))                        # True
+
+print("----- bool(): from dict -----")
+print(bool({}))                            # False
+print(bool({0: 0}))                        # True
+
+print("----- bool(): from set -----")
+print(bool(set()))                         # False
+print(bool({0}))                           # True
+
 print("----- Boolean: literals (fold path) -----")
 # These are expected to be constant-folded; kept to cover that path.
 print(not True)                 # False
@@ -258,6 +307,7 @@ print(not not s_hi)             # True
 print(not not l_empty)          # False
 print(not not l_one)            # True
 
+# TODO: These shouldn't be here maybe?
 print("----- Boolean: floats -----")
 f0 = 0.0
 f1 = 1.0
@@ -279,4 +329,4 @@ print(f or f or f or f or t)       # True
 print(one or zero and zero)        # 1  (and binds tighter: 0 and 0 => 0, 1 or 0 => 1)
 print(zero and one or zero)        # 0
 
-print("----- Boolean: done -----")
+print("----- Bool tests done -----")
