@@ -1,4 +1,4 @@
-#include "pyInt.h"
+#include "int.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

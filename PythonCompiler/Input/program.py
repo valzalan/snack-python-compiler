@@ -34,9 +34,14 @@
 # str
 # (<class 'str'>, <class 'object'>)
 
-print(int)
-print(type(1))
-print(int(1))
+# print(int)
+# print(type(1))
+# print(int(1))
+
+print(int("  "))
+
+# print(dir(int))
+
 
 # print(hash(-1) == hash(-2))
 

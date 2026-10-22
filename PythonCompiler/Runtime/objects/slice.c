@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include "slice.h"
 #include "extern.h"
-#include "pyInt.h"
+#include "int.h"
 #include "runtime.h"
 #include "util.h"
 

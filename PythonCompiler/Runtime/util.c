@@ -6,7 +6,7 @@
 #include "extern.h"
 #include "runtime.h"
 #include "objects/function.h"
-#include "objects/pyInt.h"
+#include "objects/int.h"
 
 int64_t max(int64_t a, int64_t b) {
     return a > b ? a : b;

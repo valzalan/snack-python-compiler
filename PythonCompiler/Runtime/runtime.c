@@ -10,7 +10,7 @@
 #include "objects/function.h"
 #include "objects/iterator.h"
 #include "objects/method.h"
-#include "objects/pyInt.h"
+#include "objects/int.h"
 #include "objects/range.h"
 #include "objects/super.h"
 #include "objects/zip.h"

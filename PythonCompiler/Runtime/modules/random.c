@@ -6,7 +6,7 @@
 #include "runtime.h"
 #include "util.h"
 #include "objects/module.h"
-#include "objects/pyInt.h"
+#include "objects/int.h"
 
 Module* random_initModule() {
     Module* random = module_create(str_create("random"), NULL);

@@ -8,7 +8,7 @@
 #include "extern.h"
 #include "runtime.h"
 #include "util.h"
-#include "objects/pyInt.h"
+#include "objects/int.h"
 #include "objects/range.h"
 #include "objects/set.h"
 #include "objects/super.h"

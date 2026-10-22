@@ -4,7 +4,7 @@
 #include "util.h"
 #include "modules/builtins.h"
 #include "objects/iterator.h"
-#include "objects/pyInt.h"
+#include "objects/int.h"
 #include "objects/zip.h"
 
 PyList* createIntList(int size, ...) {

@@ -6,7 +6,7 @@
 #include "function.h"
 #include "iterator.h"
 #include "object.h"
-#include "pyInt.h"
+#include "int.h"
 #include "runtime.h"
 #include "slice.h"
 #include "util.h"

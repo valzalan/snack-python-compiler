@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include "range.h"
 #include "iterator.h"
-#include "pyInt.h"
+#include "int.h"
 #include "runtime.h"
 #include "slice.h"
 

@@ -6,7 +6,7 @@
 #include "runtime.h"
 #include "comparison.h"
 #include "extern.h"
-#include "pyInt.h"
+#include "int.h"
 #include "set.h"
 #include "string.h"
 #include "util.h"
