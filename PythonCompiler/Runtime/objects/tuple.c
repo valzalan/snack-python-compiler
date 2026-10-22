@@ -7,11 +7,14 @@
 #include "slice.h"
 #include "util.h"
 
+PyType* tupleType;
+
 //TODO: Can we just reuse the PyList functions here? PyTuple IS just a regular PyList! Think about it sometime.
 
 PyTuple* tuple_create(int size, ...) {
     PyTuple* tuple = malloc(sizeof(PyTuple));
     tuple->base.base.typeTag = TUPLE;
+    tuple->base.base.type = tupleType;
     tuple->size = size;
     tuple->base.next = tuple_next;
     tuple->head = malloc(sizeof(PyObject*) * size);
@@ -21,6 +24,41 @@ PyTuple* tuple_create(int size, ...) {
         tuple->head[i] = va_arg(args, PyObject*);
     }
     va_end(args);
+    return tuple;
+}
+
+PyType* tuple_createType() {
+    PyType* type = type_create("tuple", 1, objType);
+    type->tp_new = tuple_new;
+    type->tp_init = tuple_init;
+    return type;
+}
+
+PyObject* tuple_new() {
+    debugPrint("tuple_new()\n");
+    PyTuple* tuple = calloc(1, sizeof(PyTuple));
+    tuple->base.base.typeTag = TUPLE;
+    tuple->base.base.type = tupleType;
+    tuple->base.next = tuple_next;
+    debugPrint("result: %p\n", tuple);
+    return tuple;
+}
+
+// class tuple(iterable=(), /)
+PyObject* tuple_init(PyObject* obj, PyList* args, PyDict* kwargs) {
+    debugPrint("tuple_init(obj: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
+    checkArgCount(args, 1);
+    checkKeywordArgs(kwargs, list_fromStrings(0));
+    //TODO: Type check arg if its iterable
+    PyTuple* tuple = (PyTuple*) obj;
+    if (args->size == 0) return tuple;
+    PyObject* iterable = args->head[0];
+    Iterator* iterator = iterator_create((Iterable*) iterable);
+    PyObject* item = iterator_next(iterator);
+    while (item != NULL) {
+        tuple_append(tuple, item);
+        item = iterator_next(iterator);
+    }
     return tuple;
 }
 
@@ -88,9 +126,11 @@ bool tuple_contains(PyTuple* tuple, PyObject* obj) {
 
 void tuple_print(PyTuple* tuple) {
     printf("(");
-    for(int i = 0; i < tuple->size; i++) {
+    for (int i = 0; i < tuple->size; i++) {
         if (i > 0) printf(", ");
         printPyObject(tuple->head[i], true);
     }
+    //NOTE: Tuples with one element are always printed with a trailing comma. eg.: (5,)
+    if (tuple->size == 1) printf(",");
     printf(")");
 }

@@ -61,10 +61,7 @@ Module* builtins_initModule() {
     Signature* superSig = signature_create(list_create(1, noneObject), 2, 0, 0, 0, 0, 0);
     //TODO: Add builtins_super? For arg checking maybe?
     registerBuiltinFuncWithParams(builtins, "super", super_create, superSig);
-
-    Signature* tupleSig = signature_create(list_create(1, set_create(0)), 1, 0, 0, 0, 0, 0);
-    registerBuiltinFuncWithParams(builtins, "tuple", builtins_tuple, tupleSig);
-
+    module_setAttribute(builtins, str_create("tuple"), tupleType);
     registerBuiltinFuncWithParams(builtins, "type", builtins_type, sig_func_posOnly1);
 
     Signature* zipSig = signature_create(0, 0, 0, list_fromStrings(1, "strict"), dict_create(2, str_create("strict"), falseObject), "iterables", 0);

@@ -57,19 +57,17 @@ PyObject* set_new() {
 // set(iterable=(), /)
 PyObject* set_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     debugPrint("set_init(set: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
+    checkArgCount(args, 1);
+    checkKeywordArgs(kwargs, list_fromStrings(0));
+    //TODO: Type check arg
     PySet* set = (PySet*) obj;
-
-    //TODO: Type check arg?
-    if (args->size == 1) {
-        PyObject* iterable = args->head[0];
-        Iterator* iterator = iterator_create((Iterable*) iterable);
-        PyObject* item = iterator_next(iterator);
-        while (item != NULL) {
-            set_add(set, item);
-            item = iterator_next(iterator);
-        }
-    } else if (args->size > 1) {
-        error_fmt("TypeError: set expected at most 1 argument, got %d", args->size);
+    if (args->size == 0) return set;
+    PyObject* iterable = args->head[0];
+    Iterator* iterator = iterator_create((Iterable*) iterable);
+    PyObject* item = iterator_next(iterator);
+    while (item != NULL) {
+        set_add(set, item);
+        item = iterator_next(iterator);
     }
     return set;
 }

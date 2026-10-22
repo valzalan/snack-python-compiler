@@ -76,19 +76,17 @@ PyObject* list_new() {
 // list(iterable=(), /)
 PyObject* list_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     debugPrint("list_init(list: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
-    PyList* list = (PyList*) obj;
-
+    checkArgCount(args, 1);
+    checkKeywordArgs(kwargs, list_fromStrings(0));
     //TODO: Type check arg?
-    if (args->size == 1) {
-        PyObject* iterable = args->head[0];
-        Iterator* iterator = iterator_create((Iterable*) iterable);
-        PyObject* item = iterator_next(iterator);
-        while (item != NULL) {
-            list_append(list, item);
-            item = iterator_next(iterator);
-        }
-    } else if (args->size > 1) {
-        error_fmt("TypeError: list expected at most 1 argument, got %d", args->size);
+    PyList* list = (PyList*) obj;
+    if (args->size == 0) return list;
+    PyObject* iterable = args->head[0];
+    Iterator* iterator = iterator_create((Iterable*) iterable);
+    PyObject* item = iterator_next(iterator);
+    while (item != NULL) {
+        list_append(list, item);
+        item = iterator_next(iterator);
     }
     return list;
 }

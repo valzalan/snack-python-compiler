@@ -6,6 +6,13 @@
 # <slot wrapper '__getattribute__' of 'object' objects>
 # True
 
+print(tuple())
+
+# print(tuple)
+# print(slice)
+# print(range)
+# print(iter)
+
 # <class 'object'>
 # object
 # (<class 'object'>,)
@@ -37,8 +44,6 @@
 # print(int)
 # print(type(1))
 # print(int(1))
-
-print(int("  "))
 
 # print(dir(int))
 

@@ -1,0 +1,29 @@
+----- tuple type -----
+<class 'tuple'>
+<class 'tuple'>
+----- tuple(): no arguments -----
+()
+----- tuple(): from list -----
+()
+(1, 2, 3)
+(1, 'a', True)
+(5,)
+----- tuple(): from tuple -----
+()
+(1, 2)
+(1, 2, 3)
+----- tuple(): from string -----
+()
+('a', 'b', 'c')
+----- tuple(): from range -----
+()
+(0, 1, 2)
+(1, 2, 3)
+----- tuple(): from dict (iterates keys) -----
+()
+(1, 2)
+----- tuple(): from set -----
+(5,)
+----- tuple(): nested -----
+((1, 2), (3, 4))
+([1], [2])

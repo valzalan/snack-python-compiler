@@ -5,9 +5,9 @@
 #include "object.h"
 #include "slice.h"
 
-extern PyType* strType;
-
 typedef struct PyType PyType;
+
+extern PyType* strType;
 
 typedef struct PyString {
     Iterable base;

@@ -25,14 +25,7 @@ Module* builtins;
 
 PyType* typeType;
 PyType* objType;
-PyType* intType;
-PyType* floatType;
-PyType* boolType;
 PyType* noneType;
-PyType* listType;
-PyType* dictType;
-PyType* setType;
-PyType* strType;
 
 PyObject* noneObject;
 PyBool* trueObject;
@@ -89,7 +82,7 @@ void startRuntime() {
     listType = list_createType();
     setType = set_createType();
     strType = str_createType();
-
+    tupleType = tuple_createType();
 
     mainGlobals = dict_create(0);
     dict_setItem(mainGlobals, (PyObject*) str_create("__name__"), (PyObject*) str_create("__main__"));

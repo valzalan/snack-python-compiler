@@ -16,14 +16,7 @@
 
 extern PyType* typeType;
 extern PyType* objType;
-extern PyType* intType;
-extern PyType* floatType;
-extern PyType* boolType;
 extern PyType* noneType;
-extern PyType* listType;
-extern PyType* dictType;
-extern PyType* setType;
-extern PyType* strType;
 
 extern PyObject* noneObject;
 extern PyBool* trueObject;

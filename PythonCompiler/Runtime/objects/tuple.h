@@ -4,6 +4,11 @@
 #include "object.h"
 #include "slice.h"
 
+typedef struct PyList PyList;
+typedef struct PyDict PyDict;
+
+extern PyType* tupleType;
+
 //NOTE: Currently an exact copy of PyList apart from Type
 
 typedef struct PyTuple {
@@ -13,6 +18,9 @@ typedef struct PyTuple {
 } PyTuple;
 
 PyTuple* tuple_create(int size, ...);
+PyType* tuple_createType();
+PyObject* tuple_new();
+PyObject* tuple_init(PyObject* obj, PyList* args, PyDict* kwargs);
 PyTuple* tuple_createFromArray(int size, PyObject** items);
 void tuple_append(PyTuple* tuple, PyObject* item);
 PyObject* tuple_getItem(PyTuple* tuple, PyObject* indexObj);
