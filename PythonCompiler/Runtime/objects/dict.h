@@ -2,6 +2,8 @@
 #define DICT_H
 #include "iterable.h"
 
+extern PyType* dictType;
+
 typedef struct PyList PyList;
 
 typedef struct PyDict {

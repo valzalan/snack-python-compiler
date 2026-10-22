@@ -9,6 +9,8 @@
 #include "string.h"
 #include "util.h"
 
+PyType* setType;
+
 PySet* set_create(int argc, ...) {
     debugPrint("set_create(argc: %d)\n", argc);
     PySet* set = calloc(1, sizeof(PySet));

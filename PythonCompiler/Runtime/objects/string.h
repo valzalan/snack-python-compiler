@@ -5,6 +5,8 @@
 #include "object.h"
 #include "slice.h"
 
+extern PyType* strType;
+
 typedef struct PyType PyType;
 
 typedef struct PyString {

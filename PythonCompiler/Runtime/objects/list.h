@@ -6,6 +6,8 @@
 #include "slice.h"
 #include "dict.h"
 
+extern PyType* listType;
+
 typedef struct PyType PyType;
 typedef struct PyDict PyDict;
 

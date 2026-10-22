@@ -4,6 +4,8 @@
 #include "object.h"
 #include "string.h"
 
+extern PyType* intType;
+
 typedef struct PyInt {
     PyObject base;
     int64_t value;

@@ -12,6 +12,8 @@
 #include "string.h"
 #include "util.h"
 
+PyType* listType;
+
 PyList* list_create(int size, ...) {
     debugPrint("list_create(size: %d)\n", size)
     PyList* list = malloc(sizeof(PyList));

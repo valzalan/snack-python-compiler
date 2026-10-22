@@ -11,6 +11,8 @@
 #include "slice.h"
 #include "util.h"
 
+PyType* strType;
+
 // str type docs:
 // https://docs.python.org/3/library/stdtypes.html#textseq
 

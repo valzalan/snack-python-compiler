@@ -1,7 +1,10 @@
 #include "bool.h"
 #include <stdio.h>
+#include "int.h"
 #include "runtime.h"
 #include "util.h"
+
+PyType* boolType;
 
 PyType* bool_createType() {
     PyType* result = type_create("bool", 1, intType);

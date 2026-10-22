@@ -5,6 +5,8 @@
 #include "type.h"
 #include "util.h"
 
+PyType* floatType;
+
 PyType* float_createType() {
     PyType* result = type_create("float", 1, objType);
     result->tp_new = float_new;

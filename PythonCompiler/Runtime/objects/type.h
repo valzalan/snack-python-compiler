@@ -5,7 +5,7 @@
 #include "tuple.h"
 
 typedef PyObject* (*PyTypeCallFn)(PyType*, PyList*, PyDict*);
-typedef void (*PyTypeInitFn)(PyObject*, PyList*, PyDict*);
+typedef PyObject* (*PyTypeInitFn)(PyObject*, PyList*, PyDict*);
 // TODO: ()(PyType* type, PyList* args, PyDict* kwargs)??
 typedef PyObject* (*PyTypeNewFn)();
 

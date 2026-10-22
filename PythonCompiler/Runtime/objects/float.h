@@ -4,6 +4,8 @@
 #include "object.h"
 #include "string.h"
 
+extern PyType* floatType;
+
 typedef struct PyFloat {
     PyObject base;
     double value;

@@ -3,6 +3,8 @@
 #include "list.h"
 #include "object.h"
 
+extern PyType* boolType;
+
 typedef struct PyBool {
     PyObject base;
     bool value;

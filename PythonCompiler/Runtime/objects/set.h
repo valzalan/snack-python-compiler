@@ -3,6 +3,8 @@
 #include "iterable.h"
 #include "type.h"
 
+extern PyType* setType;
+
 typedef struct Node {
     PyObject* data;
     struct Node* next;

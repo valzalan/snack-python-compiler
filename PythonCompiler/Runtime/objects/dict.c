@@ -7,6 +7,8 @@
 #include "iterator.h"
 #include "runtime.h"
 
+PyType* dictType;
+
 //TODO: There is a problem with hash collisions here. check later:
 
 //NOTE: We need to keep this, or something similar.

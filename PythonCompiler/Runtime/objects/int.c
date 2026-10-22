@@ -7,6 +7,8 @@
 #include "type.h"
 #include "util.h"
 
+PyType* intType;
+
 PyType* int_createType() {
     PyType* result = type_create("int", 1, objType);
     result->tp_new = int_new;
