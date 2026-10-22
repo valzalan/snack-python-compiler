@@ -1,0 +1,19 @@
+#ifndef PYFLOAT_H
+#define PYFLOAT_H
+#include "list.h"
+#include "object.h"
+#include "string.h"
+
+typedef struct PyFloat {
+    PyObject base;
+    double value;
+} PyFloat;
+
+PyType* float_createType();
+PyObject* float_new();
+PyFloat* float_newFrom(double value);
+void float_init(PyObject* obj, PyList* args, PyDict* kwargs);
+double float_parseString(PyString* str);
+void float_print(PyFloat* obj);
+
+#endif //PYFLOAT_H

@@ -7,6 +7,7 @@
 #include "strings.h"
 #include "util.h"
 #include "modules/builtins.h"
+#include "objects/float.h"
 #include "objects/function.h"
 #include "objects/iterator.h"
 #include "objects/method.h"
@@ -61,7 +62,7 @@ void startRuntime() {
     tuple_append(typeType->mro, objType);
 
     intType = int_createType();
-    floatType = type_create("float", 1, objType);
+    floatType = float_createType();
     boolType = type_create("bool", 1, intType);
     noneType = type_create("NoneType", 1, objType);
 
@@ -480,8 +481,7 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             int_print((PyInt*) obj);
             break;
         case FLOAT:
-            //TODO: Could use %g, but it prints with scientific notations...
-            printf("%f", obj->floatValue);
+            float_print((PyFloat*) obj);
             break;
         case BOOL:
             printf("%s", obj->boolValue ? "True" : "False");

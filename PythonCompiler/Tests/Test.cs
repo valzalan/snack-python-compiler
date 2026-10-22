@@ -34,6 +34,9 @@ public class Test
     public static string IntTest = Path.Combine(TestDir, "Types/int_tests.py");
     public static string IntTestReference = Path.Combine(TestDir, "Types/int_tests_reference.txt");
     
+    public static string FloatTest = Path.Combine(TestDir, "Types/float_tests.py");
+    public static string FloatTestReference = Path.Combine(TestDir, "Types/float_tests_reference.txt");
+    
     public static void Run()
     {
         Console.WriteLine("Running tests");
@@ -45,7 +48,8 @@ public class Test
         // RunTest(ListTest, ListTestReference);
         // RunTest(SetTest, SetTestReference);
         // RunTest(StringTest, StringTestReference);
-        RunTest(IntTest, IntTestReference);
+        // RunTest(IntTest, IntTestReference);
+        RunTest(FloatTest, FloatTestReference);
     }
 
     private static void RunTest(string filePath, string referencePath)

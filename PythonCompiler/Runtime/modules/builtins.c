@@ -8,6 +8,7 @@
 #include "extern.h"
 #include "runtime.h"
 #include "util.h"
+#include "objects/float.h"
 #include "objects/int.h"
 #include "objects/range.h"
 #include "objects/set.h"
@@ -21,40 +22,20 @@ Module* builtins_initModule() {
     Signature* argsSig = signature_create(0, 0, 0, 0, 0, "args", 0);
 
     registerBuiltinFuncWithParams(builtins, "abs", builtins_abs, sig_func_posOnly1);
-
-    Signature* zipSig = signature_create(0, 0, 0, list_fromStrings(1, "strict"), dict_create(2, str_create("strict"), falseObject), "iterables", 0);
-    registerBuiltinFuncWithParams(builtins, "zip", zip_create, zipSig);
-
     registerBuiltinFuncWithParams(builtins, "all", builtins_all, sig_func_posOnly1);
     registerBuiltinFuncWithParams(builtins, "any", builtins_any, sig_func_posOnly1);
-
-    // Signature* boolSig = signature_create(list_create(1, falseObject), 1, 0, 0, 0, 0, 0);
-    // registerBuiltinFuncWithParams(builtins, "bool", pyObject_convertToBoolObj, boolSig);
     module_setAttribute(builtins, str_create("bool"), boolType);
-
-    // Signature* dictSig = signature_create(0, 1, 0, 0, 0, 0, "kwargs");
-    // registerBuiltinFuncWithParams(builtins, "dict", builtins_dict, dictSig);
     module_setAttribute(builtins, str_create("dict"), dictType);
-
-    //TODO:
-    // class float(number=0.0, /)
-    // class float(string, /)
-    // Signature* floatSig = signature_create(list_create(1, pyObject_create_int(0)), 1, 0, 0, 0, 0, 0);
-    // registerBuiltinFuncWithParams(builtins, "float", builtins_float, floatSig);
     module_setAttribute(builtins, str_create("float"), floatType);
-
     registerBuiltinFuncWithParams(builtins, "getattr", getAttribute, sig_func_posOnly3);
     registerBuiltinFunc(builtins, "globals", getGlobals);
     registerBuiltinFuncWithParams(builtins, "hasattr", hasAttribute, sig_func_posOnly2);
     registerBuiltinFuncWithParams(builtins, "hash", builtins_hash, sig_func_posOnly1);
     registerBuiltinFuncWithParams(builtins, "id", builtins_id, sig_func_posOnly1);
     registerBuiltinFuncWithParams(builtins, "input", builtins_input, sig_func_posOnly1);
-
     module_setAttribute(builtins, str_create("int"), intType);
-
     registerBuiltinFuncWithParams(builtins, "iter", builtins_iter, sig_func_posOnly2);
     registerBuiltinFuncWithParams(builtins, "len", builtins_len, sig_func_posOnly1);
-    // registerBuiltinFuncWithParams(builtins, "list", builtins_list, sig_func_posOnly1);
     module_setAttribute(builtins, str_create("list"), listType);
     registerBuiltinFuncWithParams(builtins, "next", builtins_next, sig_func_posOnly2);
     module_setAttribute(builtins, str_create("object"), objType);
@@ -69,19 +50,9 @@ Module* builtins_initModule() {
     registerBuiltinFuncWithParams(builtins, "print", builtins_print, printSig);
 
     registerBuiltinFuncWithParams(builtins, "range", builtins_range, argsSig);
-
-    // Signature* setSig = signature_create(list_create(1, set_create(0)), 1, 0, 0, 0, 0, 0);
-    // registerBuiltinFuncWithParams(builtins, "set", builtins_set, setSig);
     module_setAttribute(builtins, str_create("set"), setType);
-
     registerBuiltinFuncWithParams(builtins, "setattr", setAttribute, sig_func_posOnly3);
-    //TODO:
-    // class str(*, encoding='utf-8', errors='strict')
-    // class str(object)
-    // class str(object, encoding, errors='strict')
-    // class str(object, *, errors)
     module_setAttribute(builtins, str_create("str"), strType);
-
     registerBuiltinFuncWithParams(builtins, "slice", builtins_slice, argsSig);
 
     Signature* sumSig = signature_create(list_create(1, int_newFrom(0)), 1, list_fromStrings(1, "start"), 0, 0, 0, 0);
@@ -96,6 +67,9 @@ Module* builtins_initModule() {
 
     registerBuiltinFuncWithParams(builtins, "type", builtins_type, sig_func_posOnly1);
 
+    Signature* zipSig = signature_create(0, 0, 0, list_fromStrings(1, "strict"), dict_create(2, str_create("strict"), falseObject), "iterables", 0);
+    registerBuiltinFuncWithParams(builtins, "zip", zip_create, zipSig);
+
     return builtins;
 }
 
@@ -104,7 +78,7 @@ PyObject* builtins_abs(PyObject* number) {
         case INT:
             return int_newFrom(llabs(((PyInt*)number)->value));
         case FLOAT:
-            return pyObject_create_float(fabs(number->floatValue));
+            return float_newFrom(fabs(((PyFloat*)number)->value));
         case BOOL:
             return int_newFrom(number->boolValue);
         default:
@@ -135,35 +109,6 @@ PyObject* builtins_any(Iterable* iterable) {
         item = iterator_next(iterator);
     }
     return falseObject;
-}
-
-//TODO:
-// class dict(**kwargs)
-// class dict(mapping, /, **kwargs)
-// class dict(iterable, /, **kwargs)
-
-//TODO: add type checking and mapping version
-PyDict* builtins_dict(PyObject* iterable, PyDict* kwargs) {
-    if (iterable == NULL) return kwargs;
-    PyDict* dict = dict_create(0);
-    Iterator* iterator = iterator_create((Iterable*) iterable);
-    PyObject* item = iterator_next(iterator);
-    while(item != NULL) {
-        Iterator* subIterator = iterator_create((Iterable*) item);
-        PyObject* key = iterator_next(subIterator);
-        PyObject* value = iterator_next(subIterator);
-        dict_setItem(dict, key, value);
-        item = iterator_next(iterator);
-    }
-    return dict;
-}
-
-PyObject* builtins_float(PyObject* obj) {
-    if (obj->typeTag == FLOAT) return obj;
-    if (obj->typeTag == STRING) {
-        error("Float parsing not yet supported.");
-    }
-    return pyObject_create_float(pyObject_cast_float(obj));
 }
 
 PyObject* builtins_hash(PyObject* obj) {
@@ -197,19 +142,6 @@ PyString* builtins_input(PyObject* prompt) {
     }
 
     return str_create_len(line, n);
-}
-
-//TODO: This should actually be a class registered at the module level and int() should call the constructor??
-PyObject* builtins_int(PyObject* obj) {
-    if (obj == NULL) return int_newFrom(0);
-    switch (obj->typeTag) {
-        case INT: return obj;
-        case FLOAT: return int_newFrom(obj->floatValue);
-        case BOOL: return int_newFrom(obj->boolValue);
-        default:
-            printf("RUNTIME ERROR: Not yet supported.\n");
-            panic();
-    }
 }
 
 //TODO:
@@ -248,18 +180,6 @@ PyObject* builtins_len(PyObject* obj) {
     }
 }
 
-//TODO: These would have to be added as symbols to the builtins module (class objects)
-PyList* builtins_list(Iterable* iterable) {
-    PyList* list = list_create(0);
-    Iterator* iterator = iterator_create(iterable);
-    PyObject* item = iterator_next(iterator);
-    while(item != NULL) {
-        list_append(list, item);
-        item = iterator_next(iterator);
-    }
-    return list;
-}
-
 //TODO:
 // next(iterator, /)
 // next(iterator, default, /)
@@ -267,8 +187,7 @@ PyObject* builtins_next(Iterator* iter, PyObject* defaultValue) {
     PyObject* item = iterator_next(iter);
     if (item == NULL && defaultValue != NULL) return defaultValue;
     if (item == NULL) {
-        printf("StopIteration\n");
-        panic();
+        error("StopIteration");
     }
     return item;
 }
@@ -329,17 +248,6 @@ Range* builtins_range(PyTuple* args) {
             }
             panic();
     }
-}
-
-PySet* builtins_set(Iterable* iterable) {
-    PySet* set = set_create(0);
-    Iterator* iterator = iterator_create(iterable);
-    PyObject* item = iterator_next(iterator);
-    while(item != NULL) {
-        set_add(set, item);
-        item = iterator_next(iterator);
-    }
-    return set;
 }
 
 PySlice* builtins_slice(PyTuple* args) {

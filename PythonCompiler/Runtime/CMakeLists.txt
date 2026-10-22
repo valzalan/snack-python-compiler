@@ -62,6 +62,10 @@ add_executable(Runtime main.c
         modules/copy.c
         modules/copy.h
         objects/type.c
+        objects/int.c
+        objects/int.h
+        objects/float.c
+        objects/float.h
 )
 
 target_include_directories(Runtime PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

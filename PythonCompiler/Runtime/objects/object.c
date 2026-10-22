@@ -6,6 +6,7 @@
 #include "runtime.h"
 #include "comparison.h"
 #include "extern.h"
+#include "float.h"
 #include "int.h"
 #include "set.h"
 #include "string.h"
@@ -21,13 +22,13 @@
 //     return result;
 // }
 
-PyObject* pyObject_create_float(double value) {
-    PyObject* result = malloc(sizeof(PyObject));
-    result->typeTag = FLOAT;
-    result->type = floatType;
-    result->floatValue = value;
-    return result;
-}
+// PyObject* pyObject_create_float(double value) {
+//     PyObject* result = malloc(sizeof(PyObject));
+//     result->typeTag = FLOAT;
+//     result->type = floatType;
+//     result->floatValue = value;
+//     return result;
+// }
 
 PyObject* pyObject_create_bool(bool value) {
     PyObject* result = calloc(1, sizeof(PyObject));
@@ -45,28 +46,19 @@ PyObject* pyObject_add(PyObject* a, PyObject* b) {
         return list_concat(a, b);
     }
 
-    PyObject* result = malloc(sizeof(PyObject));
     bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat) {
-        result->typeTag = FLOAT;
-        result->floatValue = pyObject_cast_float(a) + pyObject_cast_float(b);
-    } else {
-        return int_newFrom(pyObject_cast_int(a) + pyObject_cast_int(b));
+        return float_newFrom(pyObject_cast_float(a) + pyObject_cast_float(b));
     }
-
-    return result;
+    return int_newFrom(pyObject_cast_int(a) + pyObject_cast_int(b));
 }
 
 PyObject* pyObject_sub(PyObject* a, PyObject* b) {
-    PyObject* result = malloc(sizeof(PyObject));
     bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat) {
-        result->typeTag = FLOAT;
-        result->floatValue = pyObject_cast_float(a) - pyObject_cast_float(b);
-    } else {
-        return int_newFrom(pyObject_cast_int(a) - pyObject_cast_int(b));
+        return float_newFrom(pyObject_cast_float(a) - pyObject_cast_float(b));
     }
-    return result;
+    return int_newFrom(pyObject_cast_int(a) - pyObject_cast_int(b));
 }
 
 PyObject* pyObject_mult(PyObject* a, PyObject* b) {
@@ -83,26 +75,21 @@ PyObject* pyObject_mult(PyObject* a, PyObject* b) {
         return (PyObject*) list_multiply((PyList*) b, pyObject_cast_int(a));
     }
 
-    PyObject* result = malloc(sizeof(PyObject));
     bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat) {
-        result->typeTag = FLOAT;
-        result->floatValue = pyObject_cast_float(a) * pyObject_cast_float(b);
+        return float_newFrom(pyObject_cast_float(a) * pyObject_cast_float(b));
     }
-    else {
-        return int_newFrom(pyObject_cast_int(a) * pyObject_cast_int(b));
-    }
-    return result;
+    return int_newFrom(pyObject_cast_int(a) * pyObject_cast_int(b));
 }
 
 PyObject* pyObject_div(PyObject* a, PyObject* b) {
-    return pyObject_create_float(pyObject_cast_float(a) / pyObject_cast_float(b));
+    return float_newFrom(pyObject_cast_float(a) / pyObject_cast_float(b));
 }
 
 PyObject* pyObject_floorDiv(PyObject* a, PyObject* b) {
     bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat) {
-        return pyObject_create_float(floor(pyObject_cast_float(a) / pyObject_cast_float(b)));
+        return float_newFrom(floor(pyObject_cast_float(a) / pyObject_cast_float(b)));
     }
     return int_newFrom(pyObject_cast_int(a) / pyObject_cast_int(b));
 }
@@ -110,16 +97,16 @@ PyObject* pyObject_floorDiv(PyObject* a, PyObject* b) {
 PyObject* pyObject_mod(PyObject* a, PyObject* b) {
     bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
     if (hasFloat) {
-        return pyObject_create_float(fmod(pyObject_cast_float(a), pyObject_cast_float(b)));
+        return float_newFrom(fmod(pyObject_cast_float(a), pyObject_cast_float(b)));
     }
     return int_newFrom(pyObject_cast_int(a) % pyObject_cast_int(b));
 }
 
 PyObject* pyObject_pow(PyObject* a, PyObject* b) {
     bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
-    // if (hasFloat || (b->typeTag == INT && b->intValue < 0)) {
-    //     return pyObject_create_float(pow(pyObject_cast_float(a), pyObject_cast_float(b)));
-    // }
+    if (hasFloat || (b->typeTag == INT && ((PyInt*)b)->value < 0)) {
+        return float_newFrom(pow(pyObject_cast_float(a), pyObject_cast_float(b)));
+    }
     if (a->typeTag == INT && b->typeTag == INT) {
         return int_newFrom(pow(pyObject_cast_int(a), pyObject_cast_int(b)));
     }
@@ -164,17 +151,15 @@ PyObject* pyObject_rshift(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_neg(PyObject* obj) {
-    PyObject* result = malloc(sizeof(PyObject));
     if (obj->typeTag == INT) {
         PyInt* intObj = (PyInt*) obj;
         return int_newFrom(-intObj->value);
-    } else if(obj->typeTag == FLOAT) {
-        result->typeTag = FLOAT;
-        result->floatValue = -obj->floatValue;
-    } else {
-        error("Value must be a number.");
     }
-    return result;
+    if(obj->typeTag == FLOAT) {
+        PyFloat* floatObj = (PyFloat*) obj;
+        return float_newFrom(-floatObj->value);
+    }
+    error("Value must be a number.");
 }
 
 PyObject* pyObject_invert(PyObject* obj) {
@@ -224,9 +209,9 @@ double pyObject_cast_float(PyObject* obj) {
         case BOOL:
             return obj->boolValue ? 1 : 0;
         case INT:
-            return ((PyInt*) obj)->value;
+            return ((PyInt*)obj)->value;
         case FLOAT:
-            return obj->floatValue;
+            return ((PyFloat*)obj)->value;
         default:
             printf("RUNTIME ERROR: Type %d can not be interpreted as a float!\n", obj->typeTag);
             panic();
@@ -247,7 +232,7 @@ uint64_t pyObject_convertToBool(PyObject* obj) {
             return str->codePointLength;
         case FLOAT:
             //NOTE: -0.0 is considered false, but it has the sign bit set, so rawBits != 0 would fail
-            return obj->floatValue != 0.0;
+            return ((PyFloat*)obj)->value != 0.0;
         case LIST:
             PyList* list = (PyList*)obj;
             return list->size > 0;
@@ -271,9 +256,9 @@ bool pyObject_eq(PyObject* a, PyObject* b) {
     }
     switch (a->typeTag) {
         case INT:
-            // return a->intValue == b->intValue;
+            return ((PyInt*)a)->value == ((PyInt*)b)->value;
         case FLOAT:
-            return a->floatValue == b->floatValue;
+            return ((PyFloat*)a)->value == ((PyFloat*)b)->value;
         case BOOL:
             return a->boolValue == b->boolValue;
         case STRING:
@@ -291,9 +276,9 @@ bool pyObject_eq(PyObject* a, PyObject* b) {
 bool pyObject_lt(PyObject* a, PyObject* b) {
     switch (a->typeTag) {
         case INT:
-            // return a->intValue < b->intValue;
+            return ((PyInt*)a)->value < ((PyInt*)b)->value;
         case FLOAT:
-            return a->floatValue < b->floatValue;
+            return ((PyFloat*)a)->value < ((PyFloat*)b)->value;
         case BOOL:
             return a->boolValue < b->boolValue;
         default:
@@ -305,9 +290,9 @@ bool pyObject_lt(PyObject* a, PyObject* b) {
 bool pyObject_lte(PyObject* a, PyObject* b) {
     switch (a->typeTag) {
         case INT:
-            // return a->intValue <= b->intValue;
+            return ((PyInt*)a)->value <= ((PyInt*)b)->value;
         case FLOAT:
-            return a->floatValue <= b->floatValue;
+            return ((PyFloat*)a)->value <= ((PyFloat*)b)->value;
         case BOOL:
             return a->boolValue <= b->boolValue;
         default:
@@ -319,9 +304,9 @@ bool pyObject_lte(PyObject* a, PyObject* b) {
 bool pyObject_gt(PyObject* a, PyObject* b) {
     switch (a->typeTag) {
         case INT:
-            // return a->intValue > b->intValue;
+            return ((PyInt*)a)->value > ((PyInt*)b)->value;
         case FLOAT:
-            return a->floatValue > b->floatValue;
+            return ((PyFloat*)a)->value > ((PyFloat*)b)->value;
         case BOOL:
             return a->boolValue > b->boolValue;
         default:
@@ -333,9 +318,9 @@ bool pyObject_gt(PyObject* a, PyObject* b) {
 bool pyObject_gte(PyObject* a, PyObject* b) {
     switch (a->typeTag) {
         case INT:
-            // return a->intValue >= b->intValue;
+            return ((PyInt*)a)->value >= ((PyInt*)b)->value;
         case FLOAT:
-            return a->floatValue >= b->floatValue;
+            return ((PyFloat*)a)->value >= ((PyFloat*)b)->value;
         case BOOL:
             return a->boolValue >= b->boolValue;
         default:
@@ -424,7 +409,7 @@ uint64_t pyObject_hash(PyObject* obj) {
             return value;
         }
         case FLOAT: {
-            double value = obj->floatValue;
+            double value = ((PyFloat*)obj)->value;
             // normalize -0.0
             if (value == 0.0) value = 0.0;
             uint64_t bits;

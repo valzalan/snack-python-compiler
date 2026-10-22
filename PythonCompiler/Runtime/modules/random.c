@@ -2,9 +2,9 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <time.h>
-
 #include "runtime.h"
 #include "util.h"
+#include "objects/float.h"
 #include "objects/module.h"
 #include "objects/int.h"
 
@@ -38,7 +38,7 @@ void random_seed(PyObject* a) {
 // random.random()
 // Return the next random floating-point number in the range 0.0 <= X < 1.0
 PyObject* random_random() {
-    return pyObject_create_float(rand() / (RAND_MAX + 1.0));
+    return float_newFrom(rand() / (RAND_MAX + 1.0));
 }
 
 // random.randint(a, b)

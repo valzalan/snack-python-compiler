@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include "float.h"
 #include "runtime.h"
 #include "type.h"
 #include "util.h"
@@ -92,7 +92,7 @@ void int_init(PyObject* obj, PyList* args, PyDict* kwargs) {
             result->value = arg->boolValue ? 1 : 0;
             break;
         case FLOAT:
-            result->value = (int64_t) arg->floatValue;
+            result->value = (int64_t) ((PyFloat*)arg)->value;
             break;
         default:
             error("TypeError: int() argument must be a string, a bytes-like object or a number");

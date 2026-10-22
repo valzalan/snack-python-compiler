@@ -1,0 +1,71 @@
+#include "float.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include "runtime.h"
+#include "type.h"
+#include "util.h"
+
+PyType* float_createType() {
+    PyType* result = type_create("float", 1, objType);
+    result->tp_new = float_new;
+    result->tp_init = float_init;
+    return result;
+}
+
+PyObject* float_new() {
+    debugPrint("float_new()\n");
+    PyFloat* result = calloc(1, sizeof(PyFloat));
+    result->base.typeTag = FLOAT;
+    result->base.type = floatType;
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
+PyFloat* float_newFrom(double value) {
+    debugPrint("float_newFrom(value: %f)\n", value);
+    PyFloat* result = calloc(1, sizeof(PyFloat));
+    result->base.typeTag = FLOAT;
+    result->base.type = floatType;
+    result->value = value;
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
+// class float(number=0.0, /)
+// class float(string, /)
+void float_init(PyObject* obj, PyList* args, PyDict* kwargs) {
+    PyFloat* result = (PyFloat*) obj;
+
+    checkArgCount(args, 1);
+    checkKeywordArgs(kwargs, list_create(0));
+
+    if (args->size == 0) {
+        result->value = 0.0;
+        return;
+    }
+
+    PyObject* arg = args->head[0];
+    switch (arg->typeTag) {
+        case INT:
+        case BOOL:
+        case FLOAT:
+            result->value = pyObject_cast_float(arg);
+            break;
+        case STRING:
+            result->value = float_parseString((PyString*) arg);
+            break;
+        default:
+            error("TypeError: float() argument must be a string or a real number");
+    }
+}
+
+double float_parseString(PyString* str) {
+    str = str_strip(str, noneObject);
+    str = str_replace(str, str_create("_"), str_create(""), noneObject);
+    return strtod(str->data, NULL);
+}
+
+void float_print(PyFloat* obj) {
+    //TODO: Could use %g, but it prints with scientific notations...
+    printf("%f", obj->value);
+}
