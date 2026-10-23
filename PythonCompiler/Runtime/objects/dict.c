@@ -9,8 +9,14 @@
 
 PyType* dictType;
 
-//TODO: There is a problem with hash collisions here. check later:
+PyType* dict_createType() {
+    PyType* type = type_create("dict", 1, objType);
+    type->_new = dict_new;
+    type->_init = dict_init;
+    return type;
+}
 
+//TODO: There is a problem with hash collisions here. check later:
 //NOTE: We need to keep this, or something similar.
 PyDict* dict_create(int argc, ...) {
     debugPrint("dict_create(argc: %d)\n", argc);
@@ -79,13 +85,6 @@ PyObject* dict_init(PyObject* dict, PyList* args, PyDict* kwargs) {
     }
 
     return dict;
-}
-
-PyType* dict_createType() {
-    PyType* result = type_create("dict", 1, objType);
-    result->tp_new = dict_new;
-    result->tp_init = dict_init;
-    return result;
 }
 
 PyObject* dict_getValue(Iterator* iterator) {

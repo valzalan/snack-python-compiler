@@ -9,9 +9,9 @@ PyType* floatType;
 
 PyType* float_createType() {
     PyType* result = type_create("float", 1, objType);
-    result->tp_new = float_new;
-    result->tp_init = float_init;
-    result->nb_add = float_add;
+    result->_new = float_new;
+    result->_init = float_init;
+    result->_add = float_add;
     return result;
 }
 

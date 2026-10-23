@@ -20,11 +20,10 @@ typedef struct PyType {
     PyTuple* mro;
     //TODO: Why do i need this? Bc of this: type(type) is type!?
     // PyType* type;
-    PyTypeCallFn tp_call;
-    PyTypeNewFn tp_new;
-    PyTypeInitFn tp_init;
-
-    PyTypeBinopFn nb_add;
+    PyTypeCallFn _call;
+    PyTypeNewFn _new;
+    PyTypeInitFn _init;
+    PyTypeBinopFn _add;
 } PyType;
 
 PyType* type_create(char* name, int baseCount, ...);

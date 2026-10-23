@@ -39,12 +39,12 @@
 // }
 
 PyObject* pyObject_add(PyObject* a, PyObject* b) {
-    if (a->type->nb_add != NULL) {
-        PyObject* result = a->type->nb_add(a, b);
+    if (a->type->_add != NULL) {
+        PyObject* result = a->type->_add(a, b);
         if (result != NOT_IMPLEMENTED) return result;
     }
-    if (b->type->nb_add != NULL) {
-        PyObject* result = b->type->nb_add(a, b);
+    if (b->type->_add != NULL) {
+        PyObject* result = b->type->_add(a, b);
         if (result != NOT_IMPLEMENTED) return result;
     }
 

@@ -9,6 +9,14 @@
 
 PyType* tupleType;
 
+PyType* tuple_createType() {
+    PyType* type = type_create("tuple", 1, objType);
+    type->_new = tuple_new;
+    type->_init = tuple_init;
+    type->_add = tuple_concat;
+    return type;
+}
+
 //TODO: Can we just reuse the PyList functions here? PyTuple IS just a regular PyList! Think about it sometime.
 
 PyTuple* tuple_create(int size, ...) {
@@ -25,13 +33,6 @@ PyTuple* tuple_create(int size, ...) {
     }
     va_end(args);
     return tuple;
-}
-
-PyType* tuple_createType() {
-    PyType* type = type_create("tuple", 1, objType);
-    type->tp_new = tuple_new;
-    type->tp_init = tuple_init;
-    return type;
 }
 
 PyObject* tuple_new() {
@@ -122,6 +123,17 @@ bool tuple_contains(PyTuple* tuple, PyObject* obj) {
         if (pyObject_cmp(EQ, tuple->head[i], obj)) return true;
     }
     return false;
+}
+
+PyObject* tuple_concat(PyObject* a, PyObject* b) {
+    debugPrint("tuple_concat(a: %p, b: %p)\n", a, b);
+    PyTuple* tupleA = (PyTuple*) a;
+    PyTuple* tupleB = (PyTuple*) b;
+    PyTuple* result = tuple_create(0);
+    //TODO: This could be done more efficiently?
+    for (int i = 0; i < tupleA->size; i++) tuple_append(result, tupleA->head[i]);
+    for (int i = 0; i < tupleB->size; i++) tuple_append(result, tupleB->head[i]);
+    return result;
 }
 
 void tuple_print(PyTuple* tuple) {

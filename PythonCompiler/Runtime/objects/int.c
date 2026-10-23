@@ -10,11 +10,11 @@
 PyType* intType;
 
 PyType* int_createType() {
-    PyType* result = type_create("int", 1, objType);
-    result->tp_new = int_new;
-    result->tp_init = int_init;
-    result->nb_add = int_add;
-    return result;
+    PyType* type = type_create("int", 1, objType);
+    type->_new = int_new;
+    type->_init = int_init;
+    type->_add = int_add;
+    return type;
 }
 
 PyObject* int_new() {

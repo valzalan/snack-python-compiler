@@ -7,11 +7,11 @@
 PyType* boolType;
 
 PyType* bool_createType() {
-    PyType* result = type_create("bool", 1, intType);
-    result->tp_new = bool_new;
-    result->tp_init = bool_init;
-    result->nb_add = int_add;
-    return result;
+    PyType* type = type_create("bool", 1, intType);
+    type->_new = bool_new;
+    type->_init = bool_init;
+    type->_add = int_add;
+    return type;
 }
 
 PyObject* bool_new() {

@@ -11,6 +11,16 @@
 
 PyType* setType;
 
+PyType* set_createType() {
+    PyType* type = type_create("set", 1, objType);
+    type->_new = set_new;
+    type->_init = set_init;
+
+    registerMethodWithParams(type, "add", set_add, sig_method_posOnly1);
+    registerMethodWithParams(type, "remove", set_remove, sig_method_posOnly1);
+    return type;
+}
+
 PySet* set_create(int argc, ...) {
     debugPrint("set_create(argc: %d)\n", argc);
     PySet* set = calloc(1, sizeof(PySet));
@@ -30,16 +40,6 @@ PySet* set_create(int argc, ...) {
 
     debugPrint("result: %p\n", set);
     return set;
-}
-
-PyType* set_createType() {
-    PyType* type = type_create("set", 1, objType);
-    type->tp_new = set_new;
-    type->tp_init = set_init;
-
-    registerMethodWithParams(type, "add", set_add, sig_method_posOnly1);
-    registerMethodWithParams(type, "remove", set_remove, sig_method_posOnly1);
-    return type;
 }
 
 PyObject* set_new() {

@@ -13,6 +13,30 @@
 
 PyType* strType;
 
+PyType* str_createType() {
+    PyType* type = type_create("str", 1, objType);
+    type->_new = str_new;
+    type->_init = str_init;
+    type->_add = str_concat;
+
+    registerMethodWithParams(type, "join", str_join, sig_method_posOnly1);
+
+    Signature* splitSig = signature_create(list_create(2, noneObject, int_newFrom(-1)), 1, list_fromStrings(2, "sep", "maxsplit"), 0, 0, 0, 0);
+    registerMethodWithParams(type, "split", str_split, splitSig);
+
+    registerMethod(type, "isspace", str_isSpace);
+
+    Signature* stripSig = signature_create(list_create(1, noneObject), 2, 0, 0, 0, 0, 0);
+    registerMethodWithParams(type, "strip", str_strip, stripSig);
+
+    Signature* replaceSig = signature_create(list_create(1, int_newFrom(-1)), 3, list_fromStrings(1, "count"), 0, 0, 0, 0);
+    registerMethodWithParams(type, "replace", str_replace, replaceSig);
+
+    Signature* startsWithSig = signature_create(list_create(2, noneObject, noneObject), 1, list_fromStrings(3, "prefix", "start", "end"), 0, 0, 0, 0);
+    registerMethodWithParams(type, "startswith", str_startsWith, startsWithSig);
+    return type;
+}
+
 // str type docs:
 // https://docs.python.org/3/library/stdtypes.html#textseq
 
@@ -36,29 +60,6 @@ PyString* str_create(char* data) {
     return str_create_len(data, strlen(data));
 }
 
-PyType* str_createType() {
-    PyType* type = type_create("str", 1, objType);
-    type->tp_new = str_new;
-    type->tp_init = str_init;
-
-    registerMethodWithParams(type, "join", str_join, sig_method_posOnly1);
-
-    Signature* splitSig = signature_create(list_create(2, noneObject, int_newFrom(-1)), 1, list_fromStrings(2, "sep", "maxsplit"), 0, 0, 0, 0);
-    registerMethodWithParams(type, "split", str_split, splitSig);
-
-    registerMethod(type, "isspace", str_isSpace);
-
-    Signature* stripSig = signature_create(list_create(1, noneObject), 2, 0, 0, 0, 0, 0);
-    registerMethodWithParams(type, "strip", str_strip, stripSig);
-
-    Signature* replaceSig = signature_create(list_create(1, int_newFrom(-1)), 3, list_fromStrings(1, "count"), 0, 0, 0, 0);
-    registerMethodWithParams(type, "replace", str_replace, replaceSig);
-
-    Signature* startsWithSig = signature_create(list_create(2, noneObject, noneObject), 1, list_fromStrings(3, "prefix", "start", "end"), 0, 0, 0, 0);
-    registerMethodWithParams(type, "startswith", str_startsWith, startsWithSig);
-    return type;
-}
-
 PyObject* str_new() {
     debugPrint("str_new()\n");
     PyString* str = calloc(1, sizeof(PyString));
@@ -79,7 +80,7 @@ PyObject* str_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     // Need to rework printPyObject then? i think so
 }
 
-PyString* str_concat(PyObject* a, PyObject* b) {
+PyObject* str_concat(PyObject* a, PyObject* b) {
     debugPrint("str_concat(a: %p, b: %p)\n", a, b);
 
     if (a->typeTag != STRING || b->typeTag != STRING) {

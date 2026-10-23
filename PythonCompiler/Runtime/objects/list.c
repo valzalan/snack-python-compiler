@@ -14,6 +14,15 @@
 
 PyType* listType;
 
+PyType* list_createType() {
+    PyType* type = type_create("list", 1, objType);
+    type->_new = list_new;
+    type->_init = list_init;
+    type->_add = list_concat;
+    registerMethodWithParams(type, "append", list_append, sig_method_posOnly1);
+    return type;
+}
+
 PyList* list_create(int size, ...) {
     debugPrint("list_create(size: %d)\n", size)
     PyList* list = malloc(sizeof(PyList));
@@ -53,14 +62,6 @@ PyList* list_fromInts(int size, ...) {
     }
     va_end(args);
     return list;
-}
-
-PyType* list_createType() {
-    PyType* result = type_create("list", 1, objType);
-    result->tp_new = list_new;
-    result->tp_init = list_init;
-    registerMethodWithParams(result, "append", list_append, sig_method_posOnly1);
-    return result;
 }
 
 PyObject* list_new() {
@@ -165,12 +166,14 @@ int list_getIndex(PyList* list, PyObject* obj) {
     return -1;
 }
 
-PyList* list_concat(PyList* a, PyList* b) {
+PyObject* list_concat(PyObject* a, PyObject* b) {
     debugPrint("list_concat(a: %p, b: %p)\n", a, b);
+    PyList* listA = (PyList*) a;
+    PyList* listB = (PyList*) b;
     PyList* result = list_create(0);
     //TODO: This could be done more efficiently
-    for (int i = 0; i < a->size; i++) list_append(result, a->head[i]);
-    for (int i = 0; i < b->size; i++) list_append(result, b->head[i]);
+    for (int i = 0; i < listA->size; i++) list_append(result, listA->head[i]);
+    for (int i = 0; i < listB->size; i++) list_append(result, listB->head[i]);
     return result;
 }
 

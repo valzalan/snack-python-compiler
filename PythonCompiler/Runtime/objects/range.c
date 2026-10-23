@@ -10,6 +10,13 @@
 
 PyType* rangeType;
 
+PyType* range_createType() {
+    PyType* type = type_create("range", 1, objType);
+    type->_new = range_new;
+    type->_init = range_init;
+    return type;
+}
+
 Range* range_create(int argc, ...) {
     debugPrint("range_create(argc: %d)\n", argc);
     Range* range = malloc(sizeof(Range));
@@ -35,13 +42,6 @@ Range* range_create(int argc, ...) {
     va_end(args);
     debugPrint("result: %p\n", range);
     return range;
-}
-
-PyType* range_createType() {
-    PyType* type = type_create("range", 1, objType);
-    type->tp_new = range_new;
-    type->tp_init = range_init;
-    return type;
 }
 
 PyObject* range_new() {

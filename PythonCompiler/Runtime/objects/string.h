@@ -21,7 +21,7 @@ PyString* str_create(char* data);
 PyType* str_createType();
 PyObject* str_new();
 PyObject* str_init(PyObject* list, PyList* args, PyDict* kwargs);
-PyString* str_concat(PyObject* a, PyObject* b);
+PyObject* str_concat(PyObject* a, PyObject* b);
 PyString* str_multiply(PyString* a, int n);
 PyString* str_charAt(PyString* str, int index);
 PyString* str_charAt_obj(PyString* str, PyObject* indexObj);

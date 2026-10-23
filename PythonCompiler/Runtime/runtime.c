@@ -471,7 +471,7 @@ PyObject* callPyObject(PyObject* callable, PyList* args, PyDict* kwargs) {
             return callBound(method->func, method->self, args, kwargs);
         case TYPE:
             PyType* type = (PyType*) callable;
-            return type->tp_call(type, args, kwargs);
+            return type->_call(type, args, kwargs);
             // return instantiate((PyType*) callable, args, kwargs);
         default:
             error_fmt("Object type %d is not callable!", callable->typeTag);
