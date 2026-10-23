@@ -1,9 +1,6 @@
 ----- int type -----
 <class 'int'>
 <class 'int'>
------ int type -----
-<class 'int'>
-<class 'int'>
 int
 <class 'object'>
 (<class 'object'>,)

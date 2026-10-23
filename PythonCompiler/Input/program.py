@@ -6,8 +6,15 @@
 # <slot wrapper '__getattribute__' of 'object' objects>
 # True
 
-print(object.__base__)
-print(range.__class__)
+print(True + False)
+
+# i = 1
+# f = 1.1
+# 
+# print(i + i)
+# print(i + f)
+# print(f + i)
+# print(f + f)
 
 # print(list(range(5)))
 

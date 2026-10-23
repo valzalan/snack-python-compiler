@@ -13,6 +13,7 @@ PyType* int_createType() {
     PyType* result = type_create("int", 1, objType);
     result->tp_new = int_new;
     result->tp_init = int_init;
+    result->nb_add = int_add;
     return result;
 }
 
@@ -181,6 +182,11 @@ int64_t int_parseString(PyString* str, int base) {
     }
 
     return negative ? -result : result;
+}
+
+PyObject* int_add(PyObject* a, PyObject* b) {
+    if (a->type == floatType || b->type == floatType) return (PyObject*) NOT_IMPLEMENTED;
+    return int_newFrom(pyObject_convertToInt(a) + pyObject_convertToInt(b));
 }
 
 void int_print(PyInt* obj) {

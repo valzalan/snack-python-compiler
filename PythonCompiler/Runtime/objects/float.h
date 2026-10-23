@@ -16,6 +16,7 @@ PyObject* float_new();
 PyFloat* float_newFrom(double value);
 PyObject* float_init(PyObject* obj, PyList* args, PyDict* kwargs);
 double float_parseString(PyString* str);
+PyObject* float_add(PyObject* a, PyObject* b);
 void float_print(PyFloat* obj);
 
 #endif //PYFLOAT_H

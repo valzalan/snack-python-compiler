@@ -4,10 +4,13 @@
 #include "string.h"
 #include "tuple.h"
 
+#define NOT_IMPLEMENTED ((PyObject*) -1)
+
 typedef PyObject* (*PyTypeCallFn)(PyType*, PyList*, PyDict*);
 typedef PyObject* (*PyTypeInitFn)(PyObject*, PyList*, PyDict*);
 // TODO: ()(PyType* type, PyList* args, PyDict* kwargs)??
 typedef PyObject* (*PyTypeNewFn)();
+typedef PyObject* (*PyTypeBinopFn)(PyObject*, PyObject*);
 
 typedef struct PyType {
     PyObject base;
@@ -20,6 +23,8 @@ typedef struct PyType {
     PyTypeCallFn tp_call;
     PyTypeNewFn tp_new;
     PyTypeInitFn tp_init;
+
+    PyTypeBinopFn nb_add;
 } PyType;
 
 PyType* type_create(char* name, int baseCount, ...);

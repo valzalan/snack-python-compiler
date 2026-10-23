@@ -16,6 +16,7 @@ PyObject* int_new();
 PyInt* int_newFrom(int64_t value);
 PyObject* int_init(PyObject* obj, PyList* args, PyDict* kwargs);
 int64_t int_parseString(PyString* str, int base);
+PyObject* int_add(PyObject* a, PyObject* b);
 void int_print(PyInt* obj);
 
 #endif //PYINT_H
