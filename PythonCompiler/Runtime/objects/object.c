@@ -12,32 +12,6 @@
 #include "string.h"
 #include "util.h"
 
-// PyObject* pyObject_create_int(int64_t value) {
-//     debugPrint("pyObject_create_int(value: %lld)\n", value);
-//     PyObject* result = malloc(sizeof(PyObject));
-//     result->typeTag = INT;
-//     result->type = intType;
-//     result->intValue = value;
-//     debugPrint("result: %p\n", result);
-//     return result;
-// }
-
-// PyObject* pyObject_create_float(double value) {
-//     PyObject* result = malloc(sizeof(PyObject));
-//     result->typeTag = FLOAT;
-//     result->type = floatType;
-//     result->floatValue = value;
-//     return result;
-// }
-
-// PyObject* pyObject_create_bool(bool value) {
-//     PyObject* result = calloc(1, sizeof(PyObject));
-//     result->typeTag = BOOL;
-//     result->type = boolType;
-//     result->boolValue = value;
-//     return result;
-// }
-
 PyObject* pyObject_add(PyObject* a, PyObject* b) {
     if (a->type->_add != NULL) {
         PyObject* result = a->type->_add(a, b);
@@ -51,48 +25,36 @@ PyObject* pyObject_add(PyObject* a, PyObject* b) {
     //TODO: Dunder support (__add__, __radd__)
 
     error_fmt("addition is not defined for '%s' and '%s'", a->type->name, b->type->name);
-
-    // if (a->typeTag == STRING || b->typeTag == STRING) {
-    //     return (PyObject*) str_concat(a, b);
-    // }
-    // if (a->typeTag == LIST && b->typeTag == LIST) {
-    //     return list_concat(a, b);
-    // }
-    //
-    // bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
-    // if (hasFloat) {
-    //     return float_newFrom(pyObject_convertToFloat(a) + pyObject_convertToFloat(b));
-    // }
-    // return int_newFrom(pyObject_convertToInt(a) + pyObject_convertToInt(b));
 }
 
 PyObject* pyObject_sub(PyObject* a, PyObject* b) {
-    bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
-    if (hasFloat) {
-        return float_newFrom(pyObject_convertToFloat(a) - pyObject_convertToFloat(b));
+    if (a->type->_sub != NULL) {
+        PyObject* result = a->type->_sub(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
     }
-    return int_newFrom(pyObject_convertToInt(a) - pyObject_convertToInt(b));
+    if (b->type->_sub != NULL) {
+        PyObject* result = b->type->_sub(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
+    }
+
+    //TODO: Dunder support (__sub__, __rsub__)
+
+    error_fmt("subtraction is not defined for '%s' and '%s'", a->type->name, b->type->name);
 }
 
 PyObject* pyObject_mult(PyObject* a, PyObject* b) {
-    if (a->typeTag == STRING) {
-        return (PyObject*) str_multiply((PyString*) a, pyObject_convertToInt(b));
+    if (a->type->_mult != NULL) {
+        PyObject* result = a->type->_mult(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
     }
-    if (b->typeTag == STRING) {
-        return (PyObject*) str_multiply((PyString*) b, pyObject_convertToInt(a));
-    }
-    if (a->typeTag == LIST) {
-        return (PyObject*) list_multiply((PyList*) a, pyObject_convertToInt(b));
-    }
-    if (b->typeTag == LIST) {
-        return (PyObject*) list_multiply((PyList*) b, pyObject_convertToInt(a));
+    if (b->type->_mult != NULL) {
+        PyObject* result = b->type->_mult(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
     }
 
-    bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
-    if (hasFloat) {
-        return float_newFrom(pyObject_convertToFloat(a) * pyObject_convertToFloat(b));
-    }
-    return int_newFrom(pyObject_convertToInt(a) * pyObject_convertToInt(b));
+    //TODO: Dunder support (__mult__, __rmult__)
+
+    error_fmt("multiplication is not defined for '%s' and '%s'", a->type->name, b->type->name);
 }
 
 PyObject* pyObject_div(PyObject* a, PyObject* b) {

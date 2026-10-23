@@ -58,3 +58,84 @@ café😀
 (1, 2, 3, 4)
 ()
 (1, 2)
+----- int - int -----
+0
+1
+-1
+2
+-2
+-2
+2
+0
+-150
+-864197532
+----- int - bool / bool - int / bool - bool -----
+0
+0
+1
+-1
+0
+1
+-1
+0
+0
+0
+----- int - float / float - int -----
+0.500000
+-1.500000
+-0.500000
+0.500000
+1.000000
+1.500000
+-2.500000
+----- float - float -----
+0.000000
+-1.000000
+3.000000
+0.000000
+----- float - bool / bool - float -----
+0.500000
+-0.500000
+1.500000
+-1.500000
+----- mixed numeric (chained) -----
+5
+-4.500000
+5.500000
+-0.500000
+---- multiply left operand: int ----
+4
+3.000000
+2
+abab
+[1, 2, 1, 2]
+(1, 2, 1, 2)
+---- multiply left operand: float ----
+3.000000
+2.250000
+1.500000
+---- multiply left operand: bool ----
+2
+1.500000
+1
+ab
+[1, 2]
+(1, 2)
+---- multiply left operand: str ----
+abab
+ab
+---- multiply left operand: list ----
+[1, 2, 1, 2]
+[1, 2]
+---- multiply left operand: tuple ----
+(1, 2, 1, 2)
+(1, 2)
+---- False multiplier edge cases (bool as 0) ----
+0
+0
+0.000000
+0.000000
+0
+0
+0
+0

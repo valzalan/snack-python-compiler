@@ -22,7 +22,7 @@ PyType* str_createType();
 PyObject* str_new();
 PyObject* str_init(PyObject* list, PyList* args, PyDict* kwargs);
 PyObject* str_concat(PyObject* a, PyObject* b);
-PyString* str_multiply(PyString* a, int n);
+PyObject* str_multiply(PyObject* a, PyObject* b);
 PyString* str_charAt(PyString* str, int index);
 PyString* str_charAt_obj(PyString* str, PyObject* indexObj);
 PyString* str_slice(PyString* str, PySlice* slice);

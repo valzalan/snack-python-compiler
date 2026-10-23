@@ -33,7 +33,7 @@ bool list_contains(PyList* list, PyObject* obj);
 PyObject* list_next(Iterator* iterator);
 int list_getIndex(PyList* list, PyObject* obj);
 PyObject* list_concat(PyObject* a, PyObject* b);
-PyList* list_multiply(PyList* list, int n);
+PyObject* list_multiply(PyObject* a, PyObject* b);
 PyList* list_copy(PyList* list);
 void list_print(PyList* list);
 

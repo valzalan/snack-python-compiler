@@ -6,7 +6,7 @@
 # <slot wrapper '__getattribute__' of 'object' objects>
 # True
 
-print(True + False)
+print(True * "ab")
 
 # i = 1
 # f = 1.1

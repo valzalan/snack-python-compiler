@@ -28,6 +28,7 @@ PyObject* tuple_next(Iterator* iterator);
 PyTuple* tuple_slice(PyTuple* tuple, PySlice* slice);
 bool tuple_contains(PyTuple* tuple, PyObject* obj);
 PyObject* tuple_concat(PyObject* a, PyObject* b);
+PyObject* tuple_multiply(PyObject* a, PyObject* b);
 void tuple_print(PyTuple* tuple);
 
 #endif //TUPLE_H

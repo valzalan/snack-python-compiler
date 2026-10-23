@@ -1,8 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
+#include <string.h>
 #include "runtime.h"
 #include "tuple.h"
+#include "int.h"
 #include "iterator.h"
 #include "slice.h"
 #include "util.h"
@@ -14,6 +16,7 @@ PyType* tuple_createType() {
     type->_new = tuple_new;
     type->_init = tuple_init;
     type->_add = tuple_concat;
+    type->_mult = tuple_multiply;
     return type;
 }
 
@@ -133,6 +136,25 @@ PyObject* tuple_concat(PyObject* a, PyObject* b) {
     //TODO: This could be done more efficiently?
     for (int i = 0; i < tupleA->size; i++) tuple_append(result, tupleA->head[i]);
     for (int i = 0; i < tupleB->size; i++) tuple_append(result, tupleB->head[i]);
+    return result;
+}
+
+PyObject* tuple_multiply(PyObject* a, PyObject* b) {
+    debugPrint("tuple_multiply(a: %p, b: %p)\n", a, b);
+    PyTuple* tuple = a->type == tupleType ? a : b;
+    int64_t n = pyObject_convertToInt(a->type == tupleType ? b : a);
+
+    if (n < 0) n = 0;
+    int64_t size = tuple->size * n;
+
+    PyTuple* result = tuple_create(0);
+    result->head = realloc(result->head, sizeof(PyObject*) * size);
+    result->size = size;
+    for (int i = 0; i < n; i++) {
+        memcpy(result->head + i * tuple->size, tuple->head, sizeof(PyObject*) * tuple->size);
+    }
+
+    debugPrint("result: %p\n", result);
     return result;
 }
 

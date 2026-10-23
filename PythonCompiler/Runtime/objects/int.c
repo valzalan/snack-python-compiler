@@ -1,11 +1,11 @@
 #include "int.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "float.h"
 #include "runtime.h"
 #include "type.h"
 #include "util.h"
+#include "modules/builtins.h"
 
 PyType* intType;
 
@@ -14,6 +14,8 @@ PyType* int_createType() {
     type->_new = int_new;
     type->_init = int_init;
     type->_add = int_add;
+    type->_sub = int_sub;
+    type->_mult = int_mult;
     return type;
 }
 
@@ -185,8 +187,18 @@ int64_t int_parseString(PyString* str, int base) {
 }
 
 PyObject* int_add(PyObject* a, PyObject* b) {
-    if (a->type == floatType || b->type == floatType) return (PyObject*) NOT_IMPLEMENTED;
+    if (a->type == floatType || b->type == floatType) return NOT_IMPLEMENTED;
     return int_newFrom(pyObject_convertToInt(a) + pyObject_convertToInt(b));
+}
+
+PyObject* int_sub(PyObject* a, PyObject* b) {
+    if (a->type == floatType || b->type == floatType) return NOT_IMPLEMENTED;
+    return int_newFrom(pyObject_convertToInt(a) - pyObject_convertToInt(b));
+}
+
+PyObject* int_mult(PyObject* a, PyObject* b) {
+    if (!builtins_isSubclass(a->type, intType) || !builtins_isSubclass(b->type, intType)) return NOT_IMPLEMENTED;
+    return int_newFrom(pyObject_convertToInt(a) * pyObject_convertToInt(b));
 }
 
 void int_print(PyInt* obj) {

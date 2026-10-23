@@ -18,6 +18,7 @@ PyType* str_createType() {
     type->_new = str_new;
     type->_init = str_init;
     type->_add = str_concat;
+    type->_mult = str_multiply;
 
     registerMethodWithParams(type, "join", str_join, sig_method_posOnly1);
 
@@ -100,8 +101,10 @@ PyObject* str_concat(PyObject* a, PyObject* b) {
     return str_create_len(result, byteLength);
 }
 
-PyString* str_multiply(PyString* str, int n) {
-    debugPrint("str_multiply(str: %p, n: %d)\n", str, n);
+PyObject* str_multiply(PyObject* a, PyObject* b) {
+    debugPrint("str_multiply(a: %p, b: %d)\n", a, b);
+    PyString* str = a->type == strType ? a : b;
+    int64_t n = pyObject_convertToInt(a->type == strType ? b : a);
 
     if (n < 0) n = 0;
     int byteLength = str->byteLength * n;

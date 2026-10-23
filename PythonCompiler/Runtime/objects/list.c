@@ -19,6 +19,7 @@ PyType* list_createType() {
     type->_new = list_new;
     type->_init = list_init;
     type->_add = list_concat;
+    type->_mult = list_multiply;
     registerMethodWithParams(type, "append", list_append, sig_method_posOnly1);
     return type;
 }
@@ -177,11 +178,13 @@ PyObject* list_concat(PyObject* a, PyObject* b) {
     return result;
 }
 
-PyList* list_multiply(PyList* list, int n) {
-    debugPrint("list_multiply(list: %p, n: %d)\n", list, n);
+PyObject* list_multiply(PyObject* a, PyObject* b) {
+    debugPrint("list_multiply(a: %p, b: %p)\n", a, b);
+    PyList* list = a->type == listType ? a : b;
+    int64_t n = pyObject_convertToInt(a->type == listType ? b : a);
 
     if (n < 0) n = 0;
-    int size = list->size * n;
+    int64_t size = list->size * n;
 
     PyList* result = list_create(0);
     result->head = realloc(result->head, sizeof(PyObject*) * size);

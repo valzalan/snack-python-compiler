@@ -8,11 +8,13 @@
 PyType* floatType;
 
 PyType* float_createType() {
-    PyType* result = type_create("float", 1, objType);
-    result->_new = float_new;
-    result->_init = float_init;
-    result->_add = float_add;
-    return result;
+    PyType* type = type_create("float", 1, objType);
+    type->_new = float_new;
+    type->_init = float_init;
+    type->_add = float_add;
+    type->_sub = float_sub;
+    type->_mult = float_mult;
+    return type;
 }
 
 PyObject* float_new() {
@@ -71,6 +73,14 @@ double float_parseString(PyString* str) {
 
 PyObject* float_add(PyObject* a, PyObject* b) {
     return float_newFrom(pyObject_convertToFloat(a) + pyObject_convertToFloat(b));
+}
+
+PyObject* float_sub(PyObject* a, PyObject* b) {
+    return float_newFrom(pyObject_convertToFloat(a) - pyObject_convertToFloat(b));
+}
+
+PyObject* float_mult(PyObject* a, PyObject* b) {
+    return float_newFrom(pyObject_convertToFloat(a) * pyObject_convertToFloat(b));
 }
 
 void float_print(PyFloat* obj) {

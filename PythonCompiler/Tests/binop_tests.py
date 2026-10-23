@@ -66,3 +66,113 @@ print("----- tuple + tuple -----")
 print((1, 2) + (3, 4))                  # (1, 2, 3, 4)
 print(() + ())                          # ()
 print(tuple([1]) + tuple([2]))          # (1, 2)
+
+print("----- int - int -----")
+print(0 - 0)                            # 0
+print(1 - 0)                            # 1
+print(0 - 1)                            # -1
+print(5 - 3)                            # 2
+print(3 - 5)                            # -2
+print(-1 - 1)                           # -2
+print(1 - -1)                           # 2
+print(-5 - -5)                          # 0
+print(100 - 250)                        # -150
+print(123456789 - 987654321)            # -864197532
+
+print("----- int - bool / bool - int / bool - bool -----")
+print(1 - True)                         # 0
+print(True - 1)                         # 0
+print(1 - False)                        # 1
+print(False - 1)                        # -1
+print(True - True)                      # 0
+print(True - False)                     # 1
+print(False - True)                     # -1
+print(False - False)                    # 0
+print(0 - False)                        # 0
+print(False - 0)                        # 0
+
+print("----- int - float / float - int -----")
+print(1 - 0.5)                          # 0.500000
+print(0 - 1.5)                          # -1.500000
+print(1 - 1.5)                          # -0.500000
+print(1.5 - 1)                          # 0.500000
+print(2 - 1.0)                          # 1.000000
+print(2.5 - 1)                          # 1.500000
+print(-1 - 1.5)                         # -2.500000
+
+print("----- float - float -----")
+print(1.5 - 1.5)                        # 0.000000
+print(0.5 - 1.5)                        # -1.000000
+print(5.5 - 2.5)                        # 3.000000
+print(2.5 - 2.5)                        # 0.000000
+
+print("----- float - bool / bool - float -----")
+print(1.5 - True)                       # 0.500000
+print(True - 1.5)                       # -0.500000
+print(1.5 - False)                      # 1.500000
+print(False - 1.5)                      # -1.500000
+
+print("----- mixed numeric (chained) -----")
+print(10 - 3 - 2)                       # 5
+print(1 - 2 - 3.5)                      # -4.500000
+print(10.5 - 2 - 3)                     # 5.500000
+print(True - 1 - 0.5)                   # -0.500000
+
+print("---- multiply left operand: int ----")
+print(2 * 2)                            # 4
+print(2 * 1.5)                          # 3.000000
+print(2 * True)                         # 2
+print(2 * "ab")                         # abab
+print(2 * [1, 2])                       # [1, 2, 1, 2]
+print(2 * (1, 2))                       # (1, 2, 1, 2)
+
+print("---- multiply left operand: float ----")
+print(1.5 * 2)                          # 3.000000
+print(1.5 * 1.5)                        # 2.250000
+print(1.5 * True)                       # 1.500000
+# print(1.5 * "ab")                     # TypeError ✗
+# print(1.5 * [1, 2])                   # TypeError ✗
+# print(1.5 * (1, 2))                   # TypeError ✗
+
+print("---- multiply left operand: bool ----")
+print(True * 2)                         # 2
+print(True * 1.5)                       # 1.500000
+print(True * True)                      # 1
+print(True * "ab")                      # ab
+print(True * [1, 2])                    # [1, 2]
+print(True * (1, 2))                    # (1, 2)
+
+print("---- multiply left operand: str ----")
+print("ab" * 2)                         # abab
+# print("ab" * 1.5)                     # TypeError ✗
+print("ab" * True)                      # ab
+# print("ab" * "ab")                    # TypeError ✗
+# print("ab" * [1, 2])                  # TypeError ✗
+# print("ab" * (1, 2))                  # TypeError ✗
+
+print("---- multiply left operand: list ----")
+print([1, 2] * 2)                       # [1, 2, 1, 2]
+# print([1, 2] * 1.5)                   # TypeError ✗
+print([1, 2] * True)                    # [1, 2]
+# print([1, 2] * "ab")                  # TypeError ✗
+# print([1, 2] * [1, 2])                # TypeError ✗
+# print([1, 2] * (1, 2))                # TypeError ✗
+
+print("---- multiply left operand: tuple ----")
+print((1, 2) * 2)                       # (1, 2, 1, 2)
+# print((1, 2) * 1.5)                   # TypeError ✗
+print((1, 2) * True)                    # (1, 2)
+# print((1, 2) * "ab")                  # TypeError ✗
+# print((1, 2) * [1, 2])                # TypeError ✗
+# print((1, 2) * (1, 2))                # TypeError ✗
+
+# TODO: Do these even make any sense here? Might delete
+print("---- False multiplier edge cases (bool as 0) ----")
+print(2 * False)                        # 0
+print(False * 2)                        # 0
+print(1.5 * False)                      # 0.000000
+print(False * 1.5)                      # 0.000000
+print(len("ab" * False))                # 0
+print(len(False * "ab"))                # 0
+print(len([1, 2] * False))              # 0
+print(len(False * [1, 2]))              # 0
