@@ -1,5 +1,6 @@
 #ifndef BUILTINS_H
 #define BUILTINS_H
+#include "objects/bool.h"
 #include "objects/module.h"
 #include "objects/range.h"
 #include "objects/set.h"
@@ -12,6 +13,8 @@ PyObject* builtins_any(Iterable* iterable);
 PyObject* builtins_hash(PyObject* obj);
 PyObject* builtins_id(PyObject* obj);
 PyString* builtins_input(PyObject* prompt);
+bool builtins_isSubclass(PyType* type, PyType* other);
+PyBool* builtins_isSubclass_obj(PyType* type, PyType* other);
 Iterator* builtins_iter(PyObject* obj, PyObject* sentinel);
 PyObject* builtins_len(PyObject* obj);
 PyObject* builtins_next(Iterator* iter, PyObject* defaultValue);

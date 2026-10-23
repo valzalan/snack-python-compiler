@@ -30,6 +30,7 @@ Module* builtins_initModule() {
     registerBuiltinFuncWithParams(builtins, "id", builtins_id, sig_func_posOnly1);
     registerBuiltinFuncWithParams(builtins, "input", builtins_input, sig_func_posOnly1);
     module_setAttribute(builtins, str_create("int"), intType);
+    registerBuiltinFuncWithParams(builtins, "issubclass", builtins_isSubclass_obj, sig_func_posOnly2);
     registerBuiltinFuncWithParams(builtins, "iter", builtins_iter, sig_func_posOnly2);
     registerBuiltinFuncWithParams(builtins, "len", builtins_len, sig_func_posOnly1);
     module_setAttribute(builtins, str_create("list"), listType);
@@ -135,6 +136,16 @@ PyString* builtins_input(PyObject* prompt) {
     }
 
     return str_create_len(line, n);
+}
+
+// issubclass(cls, classinfo, /)
+PyBool* builtins_isSubclass_obj(PyType* type, PyType* other) {
+    return bool_newFrom(builtins_isSubclass(type, other));
+}
+
+bool builtins_isSubclass(PyType* type, PyType* other) {
+    //TODO: THIS MIGHT NOT BE CORRECT? CHECK
+    return tuple_contains(type->mro, other);
 }
 
 //TODO:
