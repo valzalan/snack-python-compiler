@@ -41,7 +41,7 @@ PyObject* int_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     debugPrint("int_init(int: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
     PyInt* result = (PyInt*) obj;
 
-    checkArgCount(args, 2);
+    checkArgCount(args, 0, 2);
     checkKeywordArgs(kwargs, list_fromStrings(1, "base"));
 
     int base = 10;

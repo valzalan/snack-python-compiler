@@ -1,10 +1,8 @@
 #include "builtins.h"
-
 #include <math.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
-
 #include "extern.h"
 #include "runtime.h"
 #include "util.h"
@@ -53,7 +51,7 @@ Module* builtins_initModule() {
     module_setAttribute(builtins, str_create("set"), setType);
     registerBuiltinFuncWithParams(builtins, "setattr", setAttribute, sig_func_posOnly3);
     module_setAttribute(builtins, str_create("str"), strType);
-    registerBuiltinFuncWithParams(builtins, "slice", builtins_slice, argsSig);
+    module_setAttribute(builtins, str_create("slice"), sliceType);
 
     Signature* sumSig = signature_create(list_create(1, int_newFrom(0)), 1, list_fromStrings(1, "start"), 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "sum", builtins_sum, sumSig);
@@ -247,21 +245,6 @@ Range* builtins_range(PyTuple* args) {
     }
 }
 
-PySlice* builtins_slice(PyTuple* args) {
-    switch (args->size) {
-        case 1: return slice_create(1, args->head[0]);
-        case 2: return slice_create(2, args->head[0], args->head[1]);
-        case 3: return slice_create(3, args->head[0], args->head[1], args->head[2]);
-        default:
-            if (args->size == 0) {
-                printf("TypeError: slice() expected at least 1 argument, got 0\n");
-            } else {
-                printf("TypeError: slice() expected at most 3 arguments, got %d\n", args->size);
-            }
-            panic();
-    }
-}
-
 PyObject* builtins_sum(Iterable* iterable, PyObject* start) {
     if (start->typeTag == STRING) {
         printf("RUNTIME ERROR: start argument can not be a string\n");
@@ -275,17 +258,6 @@ PyObject* builtins_sum(Iterable* iterable, PyObject* start) {
         item = iterator_next(iterator);
     }
     return pyObject_add(result, start);
-}
-
-PyTuple* builtins_tuple(Iterable* iterable) {
-    PyTuple* tuple = tuple_create(0);
-    Iterator* iterator = iterator_create(iterable);
-    PyObject* item = iterator_next(iterator);
-    while(item != NULL) {
-        tuple_append(tuple, item);
-        item = iterator_next(iterator);
-    }
-    return tuple;
 }
 
 PyType* builtins_type(PyObject* obj) {

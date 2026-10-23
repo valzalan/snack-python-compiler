@@ -17,7 +17,7 @@ void registerMethod(PyType* cls, char* name, void* func);
 void registerMethodWithParams(PyType* cls, char* name, void* func, Signature* sig);
 void registerBuiltinFunc(Module* builtins, char* name, void* funcPtr);
 void registerBuiltinFuncWithParams(Module* module, char* name, void* funcPtr, Signature* sig);
-void checkArgCount(PyList* args, int max);
+void checkArgCount(PyList* args, int min, int max);
 void checkKeywordArgs(PyDict* kwargs, PyList* names);
 void checkArgType(PyObject* arg, PyType* type);
 

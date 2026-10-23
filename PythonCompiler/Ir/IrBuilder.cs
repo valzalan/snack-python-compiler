@@ -437,6 +437,7 @@ public class IrBuilder
         var continueBlock = new BasicBlock(Context.GetNewLocalLabel());
         var errorBlock = new BasicBlock(Context.GetNewLocalLabel());
         
+        //TODO??
         var hasStarred = targetList.Any(t => t is Starred);
         
         var iter = LoadCall(RuntimeFunctions.IteratorCreate, [container]);

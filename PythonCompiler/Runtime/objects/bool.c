@@ -24,7 +24,7 @@ PyBool* bool_newFrom(bool value) {
 // class bool(object=False, /)
 PyObject* bool_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     debugPrint("bool_init(obj: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
-    checkArgCount(args, 1);
+    checkArgCount(args, 0, 1);
     checkKeywordArgs(kwargs, list_fromStrings(0));
     if (args->size == 0) return falseObject;
     return pyObject_convertToBoolObj(args->head[0]);

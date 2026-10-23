@@ -76,7 +76,7 @@ PyObject* list_new() {
 // list(iterable=(), /)
 PyObject* list_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     debugPrint("list_init(list: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
-    checkArgCount(args, 1);
+    checkArgCount(args, 0, 1);
     checkKeywordArgs(kwargs, list_fromStrings(0));
     //TODO: Type check arg?
     PyList* list = (PyList*) obj;

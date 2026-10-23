@@ -96,11 +96,10 @@ void registerBuiltinFunc(Module* builtins, char* name, void* funcPtr) {
     registerBuiltinFuncWithParams(builtins, name, funcPtr, sig);
 }
 
-void checkArgCount(PyList* args, int max) {
+void checkArgCount(PyList* args, int min, int max) {
     int argc = args->size;
-    if (argc > max) {
-        error_fmt("TypeError: expected at most %d arguments, got %d", max, argc);
-    }
+    if (argc < min) error_fmt("TypeError: expected at least %d argument, got %d\n", min, argc);
+    if (argc > max) error_fmt("TypeError: expected at most %d arguments, got %d", max, argc);
 }
 
 void checkKeywordArgs(PyDict* kwargs, PyList* names) {

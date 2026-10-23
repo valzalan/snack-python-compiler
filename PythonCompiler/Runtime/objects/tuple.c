@@ -47,7 +47,7 @@ PyObject* tuple_new() {
 // class tuple(iterable=(), /)
 PyObject* tuple_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     debugPrint("tuple_init(obj: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
-    checkArgCount(args, 1);
+    checkArgCount(args, 0, 1);
     checkKeywordArgs(kwargs, list_fromStrings(0));
     //TODO: Type check arg if its iterable
     PyTuple* tuple = (PyTuple*) obj;

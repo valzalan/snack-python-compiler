@@ -10,6 +10,7 @@ extern PyType* listType;
 
 typedef struct PyType PyType;
 typedef struct PyDict PyDict;
+typedef struct PySlice PySlice;
 
 typedef struct PyList {
     Iterable base;

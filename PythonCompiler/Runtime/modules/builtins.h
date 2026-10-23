@@ -19,9 +19,7 @@ PyObject* builtins_ord(PyObject* character);
 PyObject* builtins_pow(PyObject* base, PyObject* exp, PyObject* mod);
 void builtins_print(PyTuple* objects);
 Range* builtins_range(PyTuple* args);
-PySlice* builtins_slice(PyTuple* args);
 PyObject* builtins_sum(Iterable* iterable, PyObject* start);
-PyTuple* builtins_tuple(Iterable* iterable);
 PyType* builtins_type(PyObject* obj);
 
 #endif //BUILTINS_H

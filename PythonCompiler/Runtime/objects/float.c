@@ -38,7 +38,7 @@ PyFloat* float_newFrom(double value) {
 PyObject* float_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     PyFloat* result = (PyFloat*) obj;
 
-    checkArgCount(args, 1);
+    checkArgCount(args, 0, 1);
     checkKeywordArgs(kwargs, list_create(0));
 
     if (args->size == 0) {

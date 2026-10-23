@@ -1,6 +1,12 @@
 #ifndef SLICE_H
 #define SLICE_H
+#include "list.h"
 #include "object.h"
+
+typedef struct PyList PyList;
+typedef struct PyDict PyDict;
+
+extern PyType* sliceType;
 
 //NOTE: This version is guaranteed to have actual values
 typedef struct Slice {
@@ -18,6 +24,9 @@ typedef struct PySlice {
 } PySlice;
 
 PySlice* slice_create(int argc, ...);
+PyType* slice_createType();
+PyObject* slice_new();
+PyObject* slice_init(PyObject* obj, PyList* args, PyDict* kwargs);
 void slice_normalize(Slice* result, int size, PySlice* slice);
 int slice_size_i(int start, int end, int step);
 int slice_size(Slice* slice);

@@ -7,9 +7,12 @@
 #include "runtime.h"
 #include "util.h"
 
+PyType* sliceType;
+
 PySlice* slice_create(int argc, ...) {
     PySlice* result = malloc(sizeof(PySlice));
     result->base.typeTag = SLICE;
+    result->base.type = sliceType;
     va_list args;
     va_start(args, argc);
     if (argc == 1) {
@@ -28,6 +31,46 @@ PySlice* slice_create(int argc, ...) {
         result->step = va_arg(args, PyObject*);
     }
     return result;
+}
+
+PyType* slice_createType() {
+    PyType* type = type_create("slice", 1, objType);
+    type->tp_new = slice_new;
+    type->tp_init = slice_init;
+    return type;
+}
+
+PyObject* slice_new() {
+    debugPrint("slice_new()\n");
+    PySlice* slice = calloc(1, sizeof(PySlice));
+    slice->base.typeTag = SLICE;
+    slice->base.type = sliceType;
+    debugPrint("result: %p\n", slice);
+    return slice;
+}
+
+// class slice(stop, /)
+// class slice(start, stop, step=None, /)
+PyObject* slice_init(PyObject* obj, PyList* args, PyDict* kwargs) {
+    debugPrint("slice_init(obj: %p, args: %p, kwargs: %p)", obj, args, kwargs);
+    checkArgCount(args, 1, 3);
+    PySlice* slice = (PySlice*) obj;
+    if (args->size == 1) {
+        slice->start = noneObject;
+        slice->stop = args->head[0];
+        slice->step = noneObject;
+    }
+    if (args->size == 2) {
+        slice->start = args->head[0];
+        slice->stop = args->head[1];
+        slice->step = noneObject;
+    }
+    if (args->size == 3) {
+        slice->start = args->head[0];
+        slice->stop = args->head[1];
+        slice->step = args->head[2];
+    }
+    return slice;
 }
 
 void slice_normalize(Slice* result, int size, PySlice* slice) {

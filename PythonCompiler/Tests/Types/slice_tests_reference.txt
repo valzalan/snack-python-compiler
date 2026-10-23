@@ -1,0 +1,56 @@
+----- slice type -----
+<class 'slice'>
+<class 'slice'>
+----- slice(stop) -----
+slice(None, 0, None)
+slice(None, 1, None)
+slice(None, 5, None)
+slice(None, -1, None)
+slice(None, None, None)
+----- slice(start, stop) -----
+slice(0, 0, None)
+slice(0, 5, None)
+slice(2, 8, None)
+slice(-3, 3, None)
+slice(5, 0, None)
+slice(None, 5, None)
+slice(2, None, None)
+slice(None, None, None)
+----- slice(start, stop, step) -----
+slice(0, 5, 1)
+slice(0, 10, 2)
+slice(0, 10, 3)
+slice(0, 10, -1)
+slice(10, 0, -2)
+slice(None, None, None)
+slice(None, 5, 2)
+slice(1, None, -1)
+----- slice attributes -----
+None
+5
+None
+1
+10
+2
+None
+None
+-1
+----- slice.indices() -----
+(0, 5, 1)
+(1, 10, 2)
+(4, -1, -1)
+(2, 10, 3)
+(7, 10, 1)
+(0, 8, 1)
+(0, 10, 2)
+(0, 10, 1)
+----- slice equality -----
+True
+False
+True
+False
+True
+----- slice() as a subscript -----
+[1, 2]
+el
+(3, 2, 1, 0)

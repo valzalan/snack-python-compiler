@@ -57,7 +57,7 @@ PyObject* set_new() {
 // set(iterable=(), /)
 PyObject* set_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     debugPrint("set_init(set: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
-    checkArgCount(args, 1);
+    checkArgCount(args, 0, 1);
     checkKeywordArgs(kwargs, list_fromStrings(0));
     //TODO: Type check arg
     PySet* set = (PySet*) obj;
