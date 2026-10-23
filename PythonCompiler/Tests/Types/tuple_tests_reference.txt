@@ -1,6 +1,10 @@
 ----- tuple type -----
 <class 'tuple'>
 <class 'tuple'>
+tuple
+<class 'object'>
+(<class 'object'>,)
+(<class 'tuple'>, <class 'object'>)
 ----- tuple(): no arguments -----
 ()
 ----- tuple(): from list -----

@@ -28,7 +28,8 @@ PyType* type_create(char* name, int baseCount, ...) {
 
     type_setAttribute(result, str_create("__name__"), str_create(name));
     type_setAttribute(result, (PyObject*) str_create("__bases__"), (PyObject*) result->bases);
-
+    PyObject* firstBase = result->bases->size > 0 ? result->bases->head[0] : noneObject;
+    type_setAttribute(result, str_create("__base__"), firstBase);
     result->mro = type_computeMro(result);
     type_setAttribute(result, (PyObject*) str_create("__mro__"), (PyObject*) result->mro);
 

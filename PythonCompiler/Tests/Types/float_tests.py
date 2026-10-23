@@ -1,6 +1,10 @@
 print("----- float type -----")
 print(float)
 print(type(0.0))
+print(float.__name__)
+print(float.__base__)
+print(float.__bases__)
+print(float.__mro__)
 
 print("----- float(): no arguments -----")
 print(float())                                # 0.000000

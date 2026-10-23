@@ -1,6 +1,10 @@
 ----- set type -----
 <class 'set'>
 <class 'set'>
+set
+<class 'object'>
+(<class 'object'>,)
+(<class 'set'>, <class 'object'>)
 ----- set(): empty -----
 set()
 ----- set(): from list -----

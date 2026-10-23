@@ -1,6 +1,10 @@
 print("----- tuple type -----")
 print(tuple)                                # <class 'tuple'>
 print(type(()))                             # <class 'tuple'>
+print(tuple.__name__)
+print(tuple.__base__)
+print(tuple.__bases__)
+print(tuple.__mro__)
 
 print("----- tuple(): no arguments -----")
 print(tuple())                              # ()

@@ -1,6 +1,10 @@
 ----- slice type -----
 <class 'slice'>
 <class 'slice'>
+slice
+<class 'object'>
+(<class 'object'>,)
+(<class 'slice'>, <class 'object'>)
 ----- slice(stop) -----
 slice(None, 0, None)
 slice(None, 1, None)

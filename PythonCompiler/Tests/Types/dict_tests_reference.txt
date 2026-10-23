@@ -1,6 +1,10 @@
 ----- dict type -----
 <class 'dict'>
 <class 'dict'>
+dict
+<class 'object'>
+(<class 'object'>,)
+(<class 'dict'>, <class 'object'>)
 ----- dict(): empty -----
 {}
 ----- dict(): from mapping (dict) -----

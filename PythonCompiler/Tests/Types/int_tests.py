@@ -1,6 +1,10 @@
 print("----- int type -----")
 print(int)
 print(type(0))
+print(int.__name__)
+print(int.__base__)
+print(int.__bases__)
+print(int.__mro__)
 
 print("----- int(): no arguments -----")
 print(int())                              # 0

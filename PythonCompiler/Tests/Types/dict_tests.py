@@ -1,6 +1,10 @@
 print("----- dict type -----")
 print(dict)
 print(type({}))
+print(dict.__name__)
+print(dict.__base__)
+print(dict.__bases__)
+print(dict.__mro__)
 
 print("----- dict(): empty -----")
 print(dict())                          # {}

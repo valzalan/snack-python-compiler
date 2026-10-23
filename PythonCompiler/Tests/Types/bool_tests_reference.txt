@@ -1,7 +1,10 @@
------ Bool tests start -----
 ----- bool type -----
 <class 'bool'>
 <class 'bool'>
+bool
+<class 'int'>
+(<class 'int'>,)
+(<class 'bool'>, <class 'int'>, <class 'object'>)
 ----- bool(): no arguments -----
 False
 ----- bool(): from None -----
@@ -194,4 +197,3 @@ False
 True
 1
 0
------ Bool tests done -----

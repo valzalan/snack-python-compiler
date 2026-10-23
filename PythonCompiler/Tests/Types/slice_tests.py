@@ -1,6 +1,10 @@
 print("----- slice type -----")
 print(slice)                                # <class 'slice'>
 print(type(slice(5)))                       # <class 'slice'>
+print(slice.__name__)
+print(slice.__base__)
+print(slice.__bases__)
+print(slice.__mro__)
 
 print("----- slice(stop) -----")
 print(slice(0))                             # slice(None, 0, None)

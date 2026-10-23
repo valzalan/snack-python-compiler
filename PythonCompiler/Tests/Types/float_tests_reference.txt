@@ -1,6 +1,10 @@
 ----- float type -----
 <class 'float'>
 <class 'float'>
+float
+<class 'object'>
+(<class 'object'>,)
+(<class 'float'>, <class 'object'>)
 ----- float(): no arguments -----
 0.000000
 ----- float(): from int -----

@@ -1,6 +1,10 @@
 print("----- set type -----")
 print(set)
 print(type({1}))
+print(set.__name__)
+print(set.__base__)
+print(set.__bases__)
+print(set.__mro__)
 
 print("----- set(): empty -----")
 print(set())                          # set()

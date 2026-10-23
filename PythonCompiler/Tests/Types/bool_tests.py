@@ -1,8 +1,10 @@
-print("----- Bool tests start -----")
-
 print("----- bool type -----")
 print(bool)                                # <class 'bool'>
 print(type(True))                          # <class 'bool'>
+print(bool.__name__)
+print(bool.__base__)
+print(bool.__bases__)
+print(bool.__mro__)
 
 print("----- bool(): no arguments -----")
 print(bool())                              # False
@@ -328,5 +330,3 @@ print(t and t and t and t and f)   # False
 print(f or f or f or f or t)       # True
 print(one or zero and zero)        # 1  (and binds tighter: 0 and 0 => 0, 1 or 0 => 1)
 print(zero and one or zero)        # 0
-
-print("----- Bool tests done -----")

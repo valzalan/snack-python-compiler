@@ -1,6 +1,10 @@
 ----- list type -----
 <class 'list'>
 <class 'list'>
+list
+<class 'object'>
+(<class 'object'>,)
+(<class 'list'>, <class 'object'>)
 ----- list(): empty -----
 []
 ----- list(): from list -----

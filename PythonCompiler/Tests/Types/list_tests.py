@@ -1,6 +1,10 @@
 print("----- list type -----")
 print(list)
 print(type([]))
+print(list.__name__)
+print(list.__base__)
+print(list.__bases__)
+print(list.__mro__)
 
 print("----- list(): empty -----")
 print(list())                          # []

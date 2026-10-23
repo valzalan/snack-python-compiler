@@ -1,6 +1,13 @@
 ----- int type -----
 <class 'int'>
 <class 'int'>
+----- int type -----
+<class 'int'>
+<class 'int'>
+int
+<class 'object'>
+(<class 'object'>,)
+(<class 'int'>, <class 'object'>)
 ----- int(): no arguments -----
 0
 ----- int(): from int -----
