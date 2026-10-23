@@ -15,6 +15,9 @@ public class Test
     
     public static string AssignmentTest = Path.Combine(TestDir, "assignment_tests.py");
     public static string AssignmentTestReference = Path.Combine(TestDir, "assignment_tests_reference.txt");
+    
+    public static string BinopTest = Path.Combine(TestDir, "binop_tests.py");
+    public static string BinopTestReference = Path.Combine(TestDir, "binop_tests_reference.txt");
 
     public static string NumberLiteralTest = Path.Combine(TestDir, "Lexing/number_test.py");
     public static string NumberLiteralTestReference = Path.Combine(TestDir, "Lexing/number_test_reference.txt");
@@ -55,6 +58,7 @@ public class Test
         // RunTest(MainTest, MainTestReference);
         // RunTest(BooleanTest, BooleanTestReference);
         // RunTest(AssignmentTest, AssignmentTestReference);
+        RunTest(BinopTest, BinopTestReference);
         // RunTest(NumberLiteralTest, NumberLiteralTestReference);
         // RunTest(DictTest, DictTestReference);
         // RunTest(ListTest, ListTestReference);
@@ -65,7 +69,7 @@ public class Test
         // RunTest(BoolTest, BoolTestReference);
         // RunTest(TupleTest, TupleTestReference);
         // RunTest(SliceTest, SliceTestReference);
-        RunTest(RangeTest, RangeTestReference);
+        // RunTest(RangeTest, RangeTestReference);
     }
 
     private static void RunTest(string filePath, string referencePath)
