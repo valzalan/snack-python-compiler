@@ -823,79 +823,70 @@ public class IrBuilder
     public IRegister LoadNode(Node node, IRegister? destination = null)
     {
         destination ??= new VirtualRegister();
-
         var loadReg = destination;
-
-        if (node.TryGetIntValue(out var intVal))
+        switch (node)
         {
-            Emit(new Box(loadReg, intVal));
-        }
-        else if (node.TryGetFloatValue(out var floatVal))
-        {
-            Emit(new Box(loadReg, floatVal));
-        }
-        else if (node.TryGetBoolValue(out var boolVal))
-        {
-            Emit(new Box(loadReg, boolVal));
-        }
-        else if(node.TryGetStringValue(out var str))
-        {
-            Emit(new Box(loadReg, str));
-        }
-        else
-        {
-            switch (node)
-            {
-                case Name name:
-                    loadReg = LoadSymbol(name.Id, loadReg);
-                    break;
-                case AugAssign augAssign:
-                    loadReg = LoadBinOp(augAssign.Operator, augAssign.Target, augAssign.Value, loadReg);
-                    break;
-                case BinaryExpr binOp:
-                    loadReg = LoadBinOp(binOp.Operator, binOp.Left, binOp.Right, loadReg);
-                    break;
-                case UnaryExpr unaryOp:
-                    loadReg = LoadUnaryOp(unaryOp, loadReg);
-                    break;
-                case BooleanExpr boolOp:
-                    loadReg = LoadBoolOp(boolOp, loadReg);
-                    break;
-                case Compare compare:
-                    loadReg = BuildCompare(compare, loadReg);
-                    break;
-                case ListLiteral list:
-                    loadReg = LoadList(list, loadReg);
-                    break;
-                case TupleLiteral tuple:
-                    loadReg = LoadTuple(tuple, loadReg);
-                    break;
-                case DictLiteral dict:
-                    loadReg = LoadDict(dict, loadReg);
-                    break;
-                case SetLiteral set:
-                    loadReg = LoadSet(set, loadReg);
-                    break;
-                case Subscript subscript:
-                    loadReg = LoadSubscript(subscript, loadReg);
-                    break;
-                case Parsing.Call call:
-                    loadReg = BuildCall(call, loadReg);
-                    break;
-                case Parsing.Attribute attr:
-                    loadReg = LoadAttribute(attr);
-                    break;
-                case Slice slice:
-                    loadReg = LoadSlice(slice, loadReg);
-                    break;
-                case NoneLiteral:
-                    Emit(new Load(loadReg, AssemblyEmitter.NoneObject, PyType.None));
-                    break;
-                // case Starred starred:
-                    // BuildUnpack();
-                default:
-                    throw new NotImplementedException();
-            }
+            case Name name:
+                loadReg = LoadSymbol(name.Id, loadReg);
+                break;
+            case AugAssign augAssign:
+                loadReg = LoadBinOp(augAssign.Operator, augAssign.Target, augAssign.Value, loadReg);
+                break;
+            case BinaryExpr binOp:
+                loadReg = LoadBinOp(binOp.Operator, binOp.Left, binOp.Right, loadReg);
+                break;
+            case UnaryExpr unaryOp:
+                loadReg = LoadUnaryOp(unaryOp, loadReg);
+                break;
+            case BooleanExpr boolOp:
+                loadReg = LoadBoolOp(boolOp, loadReg);
+                break;
+            case Compare compare:
+                loadReg = BuildCompare(compare, loadReg);
+                break;
+            case IntLiteral intLiteral:
+                Emit(new Box(loadReg, intLiteral.Value));
+                break;
+            case FloatLiteral floatLiteral:
+                Emit(new Box(loadReg, floatLiteral.Value));
+                break;
+            case BoolLiteral boolLiteral:
+                Emit(new Box(loadReg, boolLiteral.Value));
+                break;
+            case StringLiteral stringLiteral:
+                Emit(new Box(loadReg, stringLiteral.Value));
+                break;
+            case ListLiteral list:
+                loadReg = LoadList(list, loadReg);
+                break;
+            case TupleLiteral tuple:
+                loadReg = LoadTuple(tuple, loadReg);
+                break;
+            case DictLiteral dict:
+                loadReg = LoadDict(dict, loadReg);
+                break;
+            case SetLiteral set:
+                loadReg = LoadSet(set, loadReg);
+                break;
+            case Subscript subscript:
+                loadReg = LoadSubscript(subscript, loadReg);
+                break;
+            case Parsing.Call call:
+                loadReg = BuildCall(call, loadReg);
+                break;
+            case Parsing.Attribute attr:
+                loadReg = LoadAttribute(attr);
+                break;
+            case Slice slice:
+                loadReg = LoadSlice(slice, loadReg);
+                break;
+            case NoneLiteral:
+                Emit(new Load(loadReg, AssemblyEmitter.NoneObject, PyType.None));
+                break;
+            // case Starred starred:
+                // BuildUnpack();
+            default:
+                throw new NotImplementedException();
         }
         return loadReg;
     }
