@@ -84,6 +84,7 @@ void startRuntime() {
     strType = str_createType();
     tupleType = tuple_createType();
     sliceType = slice_createType();
+    rangeType = range_createType();
 
     mainGlobals = dict_create(0);
     dict_setItem(mainGlobals, (PyObject*) str_create("__name__"), (PyObject*) str_create("__main__"));

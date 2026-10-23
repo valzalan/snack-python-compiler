@@ -1,0 +1,76 @@
+----- range type -----
+<class 'range'>
+<class 'range'>
+range
+<class 'object'>
+(<class 'object'>,)
+(<class 'range'>, <class 'object'>)
+----- range(stop) -----
+range(0, 0)
+range(0, 1)
+range(0, 5)
+range(0, -1)
+----- range(start, stop) -----
+range(0, 0)
+range(1, 5)
+range(-3, 3)
+range(5, 1)
+----- range(start, stop, step) -----
+range(0, 5)
+range(0, 10, 2)
+range(0, 10, 3)
+range(10, 0, -1)
+range(10, 0, -2)
+range(0, 5, -1)
+----- list(range()) -----
+[]
+[0, 1, 2]
+[1, 2, 3]
+[0, 2, 4]
+[5, 4, 3, 2, 1]
+[10, 7, 4, 1]
+[-3, -2, -1, 0, 1, 2]
+----- len(range()) -----
+0
+10
+9
+5
+4
+10
+0
+----- range attributes -----
+1
+10
+2
+0
+3
+1
+----- range indexing -----
+0
+9
+9
+4
+6
+----- range slicing -----
+range(1, 3)
+range(9, -1, -1)
+range(0, 10, 2)
+range(2, 8, 2)
+----- range equality -----
+True
+False
+True
+True
+True
+False
+----- range.index() / count() -----
+5
+3
+1
+0
+1
+----- 'in' operator -----
+True
+False
+False
+True

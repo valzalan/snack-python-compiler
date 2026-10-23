@@ -17,8 +17,6 @@
 Module* builtins_initModule() {
     Module* builtins = module_create(str_create("builtins"), NULL);
 
-    Signature* argsSig = signature_create(0, 0, 0, 0, 0, "args", 0);
-
     registerBuiltinFuncWithParams(builtins, "abs", builtins_abs, sig_func_posOnly1);
     registerBuiltinFuncWithParams(builtins, "all", builtins_all, sig_func_posOnly1);
     registerBuiltinFuncWithParams(builtins, "any", builtins_any, sig_func_posOnly1);
@@ -47,7 +45,7 @@ Module* builtins_initModule() {
     Signature* printSig = signature_create(0, 0, 0, 0, 0, "objects", 0);
     registerBuiltinFuncWithParams(builtins, "print", builtins_print, printSig);
 
-    registerBuiltinFuncWithParams(builtins, "range", builtins_range, argsSig);
+    module_setAttribute(builtins, str_create("range"), rangeType);
     module_setAttribute(builtins, str_create("set"), setType);
     registerBuiltinFuncWithParams(builtins, "setattr", setAttribute, sig_func_posOnly3);
     module_setAttribute(builtins, str_create("str"), strType);
@@ -226,23 +224,6 @@ void builtins_print(PyTuple* objects) {
         printPyObject(objects->head[i], false);
     }
     printf("\n");
-}
-
-// class range(stop, /)
-// class range(start, stop, step=1, /)
-Range* builtins_range(PyTuple* args) {
-    switch (args->size) {
-        case 1: return range_create(1, args->head[0]);
-        case 2: return range_create(2, args->head[0], args->head[1]);
-        case 3: return range_create(3, args->head[0], args->head[1], args->head[2]);
-        default:
-            if (args->size == 0) {
-                printf("TypeError: range expected at least 1 argument, got 0\n");
-            } else {
-                printf("TypeError: range expected at most 3 arguments, got %d\n", args->size);
-            }
-            panic();
-    }
 }
 
 PyObject* builtins_sum(Iterable* iterable, PyObject* start) {

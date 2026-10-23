@@ -6,12 +6,13 @@
 # <slot wrapper '__getattribute__' of 'object' objects>
 # True
 
-print(tuple())
+print(object.__base__)
+print(range.__class__)
 
-# print(tuple)
-# print(slice)
-# print(range)
-# print(iter)
+# print(list(range(5)))
+
+# print(slice.__mro__)
+# print(range.__mro__)
 
 # <class 'object'>
 # object

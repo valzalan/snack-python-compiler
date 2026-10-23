@@ -5,6 +5,9 @@
 #include "object.h"
 #include "slice.h"
 
+extern PyType* rangeType;
+
+//TODO: Rename to PyRange? Weeeell. It has ints as fields. keep it. This might become similar to PySlice later?
 typedef struct Range {
     Iterable base;
     int start;
@@ -13,6 +16,9 @@ typedef struct Range {
 } Range;
 
 Range* range_create(int argc, ...);
+PyType* range_createType();
+PyObject* range_new();
+PyObject* range_init(PyObject* obj, PyList* args, PyDict* kwargs);
 PyObject* range_next(Iterator* iterator);
 Range* range_slice(Range* range, PySlice* slice);
 void range_print(Range* range);

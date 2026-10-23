@@ -46,6 +46,9 @@ public class Test
     public static string SliceTest = Path.Combine(TestDir, "Types/slice_tests.py");
     public static string SliceTestReference = Path.Combine(TestDir, "Types/slice_tests_reference.txt");
     
+    public static string RangeTest = Path.Combine(TestDir, "Types/range_tests.py");
+    public static string RangeTestReference = Path.Combine(TestDir, "Types/range_tests_reference.txt");
+    
     public static void Run()
     {
         Console.WriteLine("Running tests");
@@ -61,7 +64,8 @@ public class Test
         // RunTest(FloatTest, FloatTestReference);
         // RunTest(BoolTest, BoolTestReference);
         // RunTest(TupleTest, TupleTestReference);
-        RunTest(SliceTest, SliceTestReference);
+        // RunTest(SliceTest, SliceTestReference);
+        RunTest(RangeTest, RangeTestReference);
     }
 
     private static void RunTest(string filePath, string referencePath)

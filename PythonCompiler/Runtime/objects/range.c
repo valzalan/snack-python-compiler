@@ -6,6 +6,9 @@
 #include "int.h"
 #include "runtime.h"
 #include "slice.h"
+#include "util.h"
+
+PyType* rangeType;
 
 Range* range_create(int argc, ...) {
     debugPrint("range_create(argc: %d)\n", argc);
@@ -31,6 +34,47 @@ Range* range_create(int argc, ...) {
     }
     va_end(args);
     debugPrint("result: %p\n", range);
+    return range;
+}
+
+PyType* range_createType() {
+    PyType* type = type_create("range", 1, objType);
+    type->tp_new = range_new;
+    type->tp_init = range_init;
+    return type;
+}
+
+PyObject* range_new() {
+    debugPrint("range_new()\n");
+    Range* range = calloc(1, sizeof(Range));
+    range->base.base.typeTag = RANGE;
+    range->base.base.type = rangeType;
+    range->base.next = range_next;
+    debugPrint("result: %p\n", range);
+    return range;
+}
+
+// class range(stop, /)
+// class range(start, stop, step=1, /)
+PyObject* range_init(PyObject* obj, PyList* args, PyDict* kwargs) {
+    debugPrint("range_init(obj: %p, args: %p, kwargs: %p)", obj, args, kwargs);
+    checkArgCount(args, 1, 3);
+    Range* range = (Range*) obj;
+    if (args->size == 1) {
+        range->start = 0;
+        range->stop = pyObject_convertToInt(args->head[0]);
+        range->step = 1;
+    }
+    if (args->size == 2) {
+        range->start = pyObject_convertToInt(args->head[0]);
+        range->stop = pyObject_convertToInt(args->head[1]);
+        range->step = 1;
+    }
+    if (args->size == 3) {
+        range->start = pyObject_convertToInt(args->head[0]);
+        range->stop = pyObject_convertToInt(args->head[1]);
+        range->step = pyObject_convertToInt(args->head[2]);
+    }
     return range;
 }
 

@@ -37,6 +37,10 @@ int main(void)
 {
     startRuntime();
 
+    // Range* range = callPyObject(rangeType, list_create(1, int_newFrom(5)), 0);
+    // PyList* list = callPyObject(listType, list_create(1, range), 0);
+    
+
     // PyString* funcName = str_create("range");
     // Signature* rangeSig = signature_create(list_create(3, 0, 0, pyObject_create_int(1)), 3, 0, 0, 0, 0, 0);
     // Function* func = function_create(funcName, builtins_range, rangeSig, NULL);
@@ -45,10 +49,10 @@ int main(void)
     // Range* range = callFunction(func, 1, allocate_ptr_array(1, pyObject_create_int(1)), dict_create(0));
 
 
-    PyString* hi = str_create("hi");
-    PyString* hello = str_create("hello");
+    // PyString* hi = str_create("hi");
+    // PyString* hello = str_create("hello");
 
-    PyObject* res = str_startsWith(hi, hello, noneObject, noneObject);
+    // PyObject* res = str_startsWith(hi, hello, noneObject, noneObject);
 
 
     // PyString* str = str_create("hello");
