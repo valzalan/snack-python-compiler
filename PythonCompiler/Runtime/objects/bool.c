@@ -13,6 +13,7 @@ PyType* bool_createType() {
     type->_add = int_add;
     type->_sub = int_sub;
     type->_mult = int_mult;
+    type->_div = int_div;
     return type;
 }
 

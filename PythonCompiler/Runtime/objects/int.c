@@ -16,6 +16,7 @@ PyType* int_createType() {
     type->_add = int_add;
     type->_sub = int_sub;
     type->_mult = int_mult;
+    type->_div = int_div;
     return type;
 }
 
@@ -199,6 +200,10 @@ PyObject* int_sub(PyObject* a, PyObject* b) {
 PyObject* int_mult(PyObject* a, PyObject* b) {
     if (!builtins_isSubclass(a->type, intType) || !builtins_isSubclass(b->type, intType)) return NOT_IMPLEMENTED;
     return int_newFrom(pyObject_convertToInt(a) * pyObject_convertToInt(b));
+}
+
+PyObject* int_div(PyObject* a, PyObject* b) {
+    return float_newFrom(pyObject_convertToFloat(a) / pyObject_convertToFloat(b));
 }
 
 void int_print(PyInt* obj) {

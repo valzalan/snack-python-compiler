@@ -28,6 +28,7 @@ typedef struct PyType {
     PyTypeBinopFn _add;
     PyTypeBinopFn _sub;
     PyTypeBinopFn _mult;
+    PyTypeBinopFn _div;
 } PyType;
 
 PyType* type_create(char* name, int baseCount, ...);

@@ -14,6 +14,7 @@ PyType* float_createType() {
     type->_add = float_add;
     type->_sub = float_sub;
     type->_mult = float_mult;
+    type->_div = float_div;
     return type;
 }
 
@@ -81,6 +82,10 @@ PyObject* float_sub(PyObject* a, PyObject* b) {
 
 PyObject* float_mult(PyObject* a, PyObject* b) {
     return float_newFrom(pyObject_convertToFloat(a) * pyObject_convertToFloat(b));
+}
+
+PyObject* float_div(PyObject* a, PyObject* b) {
+    return float_newFrom(pyObject_convertToFloat(a) / pyObject_convertToFloat(b));
 }
 
 void float_print(PyFloat* obj) {

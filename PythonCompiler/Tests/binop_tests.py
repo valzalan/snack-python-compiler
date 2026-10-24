@@ -176,3 +176,51 @@ print(len("ab" * False))                # 0
 print(len(False * "ab"))                # 0
 print(len([1, 2] * False))              # 0
 print(len(False * [1, 2]))              # 0
+
+print("----- int / int -----")
+print(4 / 2)                            # 2.000000
+print(5 / 2)                            # 2.500000
+print(1 / 2)                            # 0.500000
+print(1 / 1)                            # 1.000000
+print(0 / 5)                            # 0.000000
+print(7 / 2)                            # 3.500000
+print(10 / 3)                           # 3.333333
+print(-6 / 3)                           # -2.000000
+print(6 / -3)                           # -2.000000
+print(-6 / -3)                          # 2.000000
+print(-10 / 3)                          # -3.333333
+
+print("----- int / bool / bool / int / bool / bool -----")
+print(2 / True)                         # 2.000000
+print(True / 2)                         # 0.500000
+print(False / 2)                        # 0.000000
+print(True / True)                      # 1.000000
+print(False / True)                     # 0.000000
+print(1 / True)                         # 1.000000
+print(True / 1)                         # 1.000000
+
+print("----- int / float / float / int -----")
+print(1 / 0.5)                          # 2.000000
+print(0.5 / 1)                          # 0.500000
+print(2 / 1.5)                          # 1.333333
+print(1.5 / 2)                          # 0.750000
+print(2 / 1.0)                          # 2.000000
+print(1.0 / 2)                          # 0.500000
+print(-1 / 2.0)                         # -0.500000
+
+print("----- float / float -----")
+print(1.5 / 1.5)                        # 1.000000
+print(0.5 / 0.5)                        # 1.000000
+print(2.5 / 0.5)                        # 5.000000
+print(0.5 / 1.5)                        # 0.333333
+print(-1.5 / 1.5)                       # -1.000000
+
+print("----- float / bool / bool / float -----")
+print(1.5 / True)                       # 1.500000
+print(True / 1.5)                       # 0.666667
+print(False / 1.5)                      # 0.000000
+
+print("----- mixed numeric (chained) -----")
+print(8 / 2 / 2)                        # 2.000000
+print(1 / 2 / 2)                        # 0.250000
+print(10 / 4 / 2.5)                     # 1.000000

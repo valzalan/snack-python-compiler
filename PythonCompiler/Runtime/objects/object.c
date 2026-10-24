@@ -58,7 +58,18 @@ PyObject* pyObject_mult(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_div(PyObject* a, PyObject* b) {
-    return float_newFrom(pyObject_convertToFloat(a) / pyObject_convertToFloat(b));
+    if (a->type->_div != NULL) {
+        PyObject* result = a->type->_div(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
+    }
+    if (b->type->_div != NULL) {
+        PyObject* result = b->type->_div(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
+    }
+
+    //TODO: Dunder support (__div__, __rdiv__)
+
+    error_fmt("division is not defined for '%s' and '%s'", a->type->name, b->type->name);
 }
 
 PyObject* pyObject_floorDiv(PyObject* a, PyObject* b) {
