@@ -234,16 +234,16 @@ print(1 // 2)                            # 0
 print(0 // 5)                            # 0
 print(6 // 3)                            # 2
 
-print("----- int // int (negative) -----")       # FAILS until C-`/` truncation is fixed
-print(-7 // 3)                           # -3    (currently -2)
-print(7 // -3)                           # -3    (currently -2)
-print(-7 // -3)                          # 2     (already correct)
-print(-8 // 3)                           # -3    (currently -2)
-print(8 // -3)                           # -3    (currently -2)
-print(-1 // 2)                           # -1    (currently 0)
-print(1 // -2)                           # -1    (currently 0)
-print(-10 // 3)                          # -4    (currently -3)
-print(10 // -3)                          # -4    (currently -3)
+print("----- int // int (negative) -----")
+print(-7 // 3)                           # -3
+print(7 // -3)                           # -3
+print(-7 // -3)                          # 2
+print(-8 // 3)                           # -3
+print(8 // -3)                           # -3
+print(-1 // 2)                           # -1
+print(1 // -2)                           # -1
+print(-10 // 3)                          # -4
+print(10 // -3)                          # -4
 
 print("----- int // bool / bool // int / bool // bool -----")
 print(7 // True)                         # 7
@@ -254,7 +254,7 @@ print(False // 2)                        # 0
 print(2 // True)                         # 2
 print(5 // True)                         # 5
 print(-7 // True)                        # -7
-print(True // -2)                        # -1    (currently 0 — negative int fix)
+print(True // -2)                        # -1
 
 print("----- int // float / float // int -----")
 print(7 // 2.0)                          # 3.000000
@@ -282,9 +282,9 @@ print(False // 1.5)                      # 0.000000
 print(1.5 // True)                       # 1.000000
 print(True // 0.5)                       # 2.000000
 
-print("----- float precision traps -----")         # FAILS until fmod+rint fix
-print(1.0 // 0.1)                        # 9.000000   (currently 10.000000)
-print(2.0 // 0.1)                        # 19.000000  (currently 20.000000)
+print("----- float precision traps -----")
+print(1.0 // 0.1)                        # 9.000000
+print(2.0 // 0.1)                        # 19.000000
 
 print("----- float // signed zero -----")
 print(-0.0 // 2.0)                            # -0.000000
@@ -292,7 +292,74 @@ print(0.0 // -2.0)                            # -0.000000
 print(-0.0 // -2.0)                           # 0.000000
 print(0.0 // 2.0)                             # 0.000000
 
-print("----- chained -----")
+print("----- // chained -----")
 print(20 // 3 // 2)                      # 3
 print(20 // 3 // 2.0)                    # 3.000000
 print(100 // 10 // 2)                    # 5
+
+print("----- int % int (non-negative) -----")
+print(7 % 3)                             # 1
+print(7 % 2)                             # 1
+print(8 % 2)                             # 0
+print(5 % 2)                             # 1
+print(1 % 2)                             # 1
+print(0 % 5)                             # 0
+print(6 % 3)                             # 0
+
+print("----- int % int (negative) -----")
+print(-7 % 3)                            # 2
+print(7 % -3)                            # -2
+print(-7 % -3)                           # -1
+print(-8 % 3)                            # 1
+print(8 % -3)                            # -1
+print(-1 % 2)                            # 1
+print(1 % -2)                            # -1
+print(-10 % 3)                           # 2
+print(10 % -3)                           # -2
+
+print("----- int % bool / bool % int / bool % bool -----")
+print(7 % True)                          # 0
+print(True % 2)                          # 1
+print(True % True)                       # 0
+print(False % True)                      # 0
+print(False % 2)                         # 0
+print(2 % True)                          # 0
+print(5 % True)                          # 0
+print(-7 % True)                         # 0
+print(True % -2)                         # -1
+
+print("----- int % float / float % int -----")
+print(7 % 2.0)                           # 1.000000
+print(7.0 % 2)                           # 1.000000
+print(5 % 2.0)                           # 1.000000
+print(1 % 2.0)                           # 1.000000
+print(-7 % 2.0)                          # 1.000000
+print(7 % -2.0)                          # -1.000000
+print(-7.0 % 2)                          # 1.000000
+print(7.5 % 2)                           # 1.500000
+print(7 % 0.5)                           # 0.000000
+
+print("----- float % float -----")
+print(7.5 % 2.0)                         # 1.500000
+print(8.0 % 2.0)                         # 0.000000
+print(1.5 % 0.5)                         # 0.000000
+print(0.5 % 1.5)                         # 0.500000
+print(2.5 % 0.5)                         # 0.000000
+
+print("----- float % bool / bool % float -----")
+print(7.5 % True)                        # 0.500000
+print(True % 2.0)                        # 1.000000
+print(False % 1.5)                       # 0.000000
+print(1.5 % True)                        # 0.500000
+print(True % 0.5)                        # 0.000000
+
+print("----- float % signed zero -----")
+print(0.0 % -2.0)                        # -0.000000
+print(-0.0 % 2.0)                        # 0.000000
+print(-0.0 % -2.0)                       # -0.000000
+print(0.0 % 2.0)                         # 0.000000
+
+print("----- % chained -----")
+print(20 % 3 % 2)                        # 0
+print(10 % 4 % 3)                        # 2
+print(7.5 % 2.0 % 2.0)                   # 1.500000

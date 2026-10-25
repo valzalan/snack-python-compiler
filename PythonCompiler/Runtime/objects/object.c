@@ -12,7 +12,7 @@
 #include "string.h"
 #include "util.h"
 
-//TODO: Maybe rename this file to "dispatch"?
+//TODO: Maybe rename this file to "dispatch"? Create a NEW "dispath.c" file, there should be an object file too.
 //And also the functions, eg.: dispatch_add, dispatch_eq?
 
 PyObject* pyObject_add(PyObject* a, PyObject* b) {
@@ -91,11 +91,18 @@ PyObject* pyObject_floorDiv(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_mod(PyObject* a, PyObject* b) {
-    bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
-    if (hasFloat) {
-        return float_newFrom(fmod(pyObject_convertToFloat(a), pyObject_convertToFloat(b)));
+    if (a->type->mod != NULL) {
+        PyObject* result = a->type->mod(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
     }
-    return int_newFrom(pyObject_convertToInt(a) % pyObject_convertToInt(b));
+    if (b->type->mod != NULL) {
+        PyObject* result = b->type->mod(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
+    }
+
+    //TODO: Dunder support
+
+    error_fmt("modulo is not defined for '%s' and '%s'", a->type->name, b->type->name);
 }
 
 PyObject* pyObject_pow(PyObject* a, PyObject* b) {

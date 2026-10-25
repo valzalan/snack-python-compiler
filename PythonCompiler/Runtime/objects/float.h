@@ -21,6 +21,7 @@ PyObject* float_sub(PyObject* a, PyObject* b);
 PyObject* float_mult(PyObject* a, PyObject* b);
 PyObject* float_div(PyObject* a, PyObject* b);
 PyObject* float_floorDiv(PyObject* a, PyObject* b);
+PyObject* float_mod(PyObject* a, PyObject* b);
 void float_print(PyFloat* obj);
 
 #endif //PYFLOAT_H

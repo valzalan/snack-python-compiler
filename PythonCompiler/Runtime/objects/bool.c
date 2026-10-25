@@ -15,6 +15,7 @@ PyType* bool_createType() {
     type->mult = int_mult;
     type->div = int_div;
     type->floorDiv = int_floorDiv;
+    type->mod = int_mod;
     return type;
 }
 

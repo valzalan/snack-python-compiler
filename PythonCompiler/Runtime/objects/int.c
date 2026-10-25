@@ -18,6 +18,7 @@ PyType* int_createType() {
     type->mult = int_mult;
     type->div = int_div;
     type->floorDiv = int_floorDiv;
+    type->mod = int_mod;
     return type;
 }
 
@@ -218,6 +219,20 @@ PyObject* int_floorDiv(PyObject* a, PyObject* b) {
         q -= 1;
     }
     return int_newFrom(q);
+}
+
+//NOTE: ?? We have to keep the divisor's sign instead of the dividend's. (C keeps the dividend?)
+PyObject* int_mod(PyObject* a, PyObject* b) {
+    if (a->type == floatType || b->type == floatType) return NOT_IMPLEMENTED;
+
+    int64_t intA = pyObject_convertToInt(a);
+    int64_t intB = pyObject_convertToInt(b);
+
+    int64_t mod = intA % intB;
+    if (mod != 0 && (intA < 0) != (intB < 0)) {
+        mod += intB;
+    }
+    return int_newFrom(mod);
 }
 
 void int_print(PyInt* obj) {

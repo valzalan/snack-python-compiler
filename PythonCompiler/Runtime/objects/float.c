@@ -18,6 +18,7 @@ PyType* float_createType() {
     type->mult = float_mult;
     type->div = float_div;
     type->floorDiv = float_floorDiv;
+    type->mod = float_mod;
     return type;
 }
 
@@ -102,6 +103,19 @@ PyObject* float_floorDiv(PyObject* a, PyObject* b) {
     }
     div = copysign(div, floatA / floatB);
     return float_newFrom(rint(div));
+}
+
+//NOTE: ?? We have to keep the divisor's sign instead of the dividend's. (C keeps the dividend?)
+PyObject* float_mod(PyObject* a, PyObject* b) {
+    double floatA = pyObject_convertToFloat(a);
+    double floatB = pyObject_convertToFloat(b);
+
+    double mod = fmod(floatA, floatB);
+    if (mod != 0.0 && (floatB < 0.0) != (mod < 0.0)) {
+        mod += floatB;
+    }
+    mod = copysign(mod, floatB);
+    return float_newFrom(mod);
 }
 
 void float_print(PyFloat* obj) {
