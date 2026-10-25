@@ -6,11 +6,11 @@
 
 #define NOT_IMPLEMENTED ((PyObject*) -1)
 
-typedef PyObject* (*PyTypeCallFn)(PyType*, PyList*, PyDict*);
-typedef PyObject* (*PyTypeInitFn)(PyObject*, PyList*, PyDict*);
+typedef PyObject* (*CallFn)(PyType*, PyList*, PyDict*);
+typedef PyObject* (*InitFn)(PyObject*, PyList*, PyDict*);
 // TODO: ()(PyType* type, PyList* args, PyDict* kwargs)??
-typedef PyObject* (*PyTypeNewFn)();
-typedef PyObject* (*PyTypeBinopFn)(PyObject*, PyObject*);
+typedef PyObject* (*NewFn)();
+typedef PyObject* (*BinopFn)(PyObject*, PyObject*);
 
 typedef struct PyType {
     PyObject base;
@@ -21,14 +21,15 @@ typedef struct PyType {
     //TODO: Why do i need this? Bc of this: type(type) is type!?
     // PyType* type;
 
-    PyTypeCallFn _call;
-    PyTypeNewFn _new;
-    PyTypeInitFn _init;
+    CallFn _call;
+    NewFn _new;
+    InitFn _init;
 
-    PyTypeBinopFn _add;
-    PyTypeBinopFn _sub;
-    PyTypeBinopFn _mult;
-    PyTypeBinopFn _div;
+    BinopFn _add;
+    BinopFn _sub;
+    BinopFn _mult;
+    BinopFn _div;
+    BinopFn _floorDiv;
 } PyType;
 
 PyType* type_create(char* name, int baseCount, ...);

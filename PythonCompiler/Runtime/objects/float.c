@@ -1,4 +1,6 @@
 #include "float.h"
+
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "runtime.h"
@@ -15,6 +17,7 @@ PyType* float_createType() {
     type->_sub = float_sub;
     type->_mult = float_mult;
     type->_div = float_div;
+    type->_floorDiv = float_floorDiv;
     return type;
 }
 
@@ -86,6 +89,19 @@ PyObject* float_mult(PyObject* a, PyObject* b) {
 
 PyObject* float_div(PyObject* a, PyObject* b) {
     return float_newFrom(pyObject_convertToFloat(a) / pyObject_convertToFloat(b));
+}
+
+PyObject* float_floorDiv(PyObject* a, PyObject* b) {
+    double floatA = pyObject_convertToFloat(a);
+    double floatB = pyObject_convertToFloat(b);
+
+    double mod = fmod(floatA, floatB);
+    double div = (floatA - mod) / floatB;
+    if (mod != 0.0 && floatB < 0.0 != mod < 0.0) {
+        div -= 1.0;
+    }
+    div = copysign(div, floatA / floatB);
+    return float_newFrom(rint(div));
 }
 
 void float_print(PyFloat* obj) {

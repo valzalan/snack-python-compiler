@@ -12,6 +12,9 @@
 #include "string.h"
 #include "util.h"
 
+//TODO: Maybe rename this file to "dispatch"?
+//And also the functions, eg.: dispatch_add, dispatch_eq?
+
 PyObject* pyObject_add(PyObject* a, PyObject* b) {
     if (a->type->_add != NULL) {
         PyObject* result = a->type->_add(a, b);
@@ -73,11 +76,18 @@ PyObject* pyObject_div(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_floorDiv(PyObject* a, PyObject* b) {
-    bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
-    if (hasFloat) {
-        return float_newFrom(floor(pyObject_convertToFloat(a) / pyObject_convertToFloat(b)));
+    if (a->type->_floorDiv != NULL) {
+        PyObject* result = a->type->_floorDiv(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
     }
-    return int_newFrom(pyObject_convertToInt(a) / pyObject_convertToInt(b));
+    if (b->type->_floorDiv != NULL) {
+        PyObject* result = b->type->_floorDiv(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
+    }
+
+    //TODO: Dunder support
+
+    error_fmt("floor division is not defined for '%s' and '%s'", a->type->name, b->type->name);
 }
 
 PyObject* pyObject_mod(PyObject* a, PyObject* b) {

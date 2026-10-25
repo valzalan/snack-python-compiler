@@ -224,3 +224,75 @@ print("----- mixed numeric (chained) -----")
 print(8 / 2 / 2)                        # 2.000000
 print(1 / 2 / 2)                        # 0.250000
 print(10 / 4 / 2.5)                     # 1.000000
+
+print("----- int // int (non-negative) -----")
+print(7 // 3)                            # 2
+print(7 // 2)                            # 3
+print(8 // 2)                            # 4
+print(5 // 2)                            # 2
+print(1 // 2)                            # 0
+print(0 // 5)                            # 0
+print(6 // 3)                            # 2
+
+print("----- int // int (negative) -----")       # FAILS until C-`/` truncation is fixed
+print(-7 // 3)                           # -3    (currently -2)
+print(7 // -3)                           # -3    (currently -2)
+print(-7 // -3)                          # 2     (already correct)
+print(-8 // 3)                           # -3    (currently -2)
+print(8 // -3)                           # -3    (currently -2)
+print(-1 // 2)                           # -1    (currently 0)
+print(1 // -2)                           # -1    (currently 0)
+print(-10 // 3)                          # -4    (currently -3)
+print(10 // -3)                          # -4    (currently -3)
+
+print("----- int // bool / bool // int / bool // bool -----")
+print(7 // True)                         # 7
+print(True // 2)                         # 0
+print(True // True)                      # 1
+print(False // True)                     # 0
+print(False // 2)                        # 0
+print(2 // True)                         # 2
+print(5 // True)                         # 5
+print(-7 // True)                        # -7
+print(True // -2)                        # -1    (currently 0 — negative int fix)
+
+print("----- int // float / float // int -----")
+print(7 // 2.0)                          # 3.000000
+print(7.0 // 2)                          # 3.000000
+print(5 // 2.0)                          # 2.000000
+print(1 // 2.0)                          # 0.000000
+print(-7 // 2.0)                         # -4.000000
+print(7 // -2.0)                         # -4.000000
+print(-7.0 // 2)                         # -4.000000
+print(7.5 // 2)                          # 3.000000
+print(7 // 0.5)                          # 14.000000
+
+print("----- float // float -----")
+print(7.5 // 2.0)                        # 3.000000
+print(8.0 // 2.0)                        # 4.000000
+print(1.5 // 0.5)                        # 3.000000
+print(0.5 // 1.5)                        # 0.000000
+print(-1.5 // 1.5)                       # -1.000000
+print(2.5 // 0.5)                        # 5.000000
+
+print("----- float // bool / bool // float -----")
+print(7.5 // True)                       # 7.000000
+print(True // 2.0)                       # 0.000000
+print(False // 1.5)                      # 0.000000
+print(1.5 // True)                       # 1.000000
+print(True // 0.5)                       # 2.000000
+
+print("----- float precision traps -----")         # FAILS until fmod+rint fix
+print(1.0 // 0.1)                        # 9.000000   (currently 10.000000)
+print(2.0 // 0.1)                        # 19.000000  (currently 20.000000)
+
+print("----- float // signed zero -----")
+print(-0.0 // 2.0)                            # -0.000000
+print(0.0 // -2.0)                            # -0.000000
+print(-0.0 // -2.0)                           # 0.000000
+print(0.0 // 2.0)                             # 0.000000
+
+print("----- chained -----")
+print(20 // 3 // 2)                      # 3
+print(20 // 3 // 2.0)                    # 3.000000
+print(100 // 10 // 2)                    # 5

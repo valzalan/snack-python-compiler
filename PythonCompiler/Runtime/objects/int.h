@@ -20,6 +20,7 @@ PyObject* int_add(PyObject* a, PyObject* b);
 PyObject* int_sub(PyObject* a, PyObject* b);
 PyObject* int_mult(PyObject* a, PyObject* b);
 PyObject* int_div(PyObject* a, PyObject* b);
+PyObject* int_floorDiv(PyObject* a, PyObject* b);
 void int_print(PyInt* obj);
 
 #endif //PYINT_H

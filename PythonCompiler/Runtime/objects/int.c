@@ -17,6 +17,7 @@ PyType* int_createType() {
     type->_sub = int_sub;
     type->_mult = int_mult;
     type->_div = int_div;
+    type->_floorDiv = int_floorDiv;
     return type;
 }
 
@@ -204,6 +205,19 @@ PyObject* int_mult(PyObject* a, PyObject* b) {
 
 PyObject* int_div(PyObject* a, PyObject* b) {
     return float_newFrom(pyObject_convertToFloat(a) / pyObject_convertToFloat(b));
+}
+
+//NOTE: Python rounds towards -infinity, NOT 0. C "/" rounds towards 0, negative results would differ.
+PyObject* int_floorDiv(PyObject* a, PyObject* b) {
+    if (a->type == floatType || b->type == floatType) return NOT_IMPLEMENTED;
+    int64_t intA = pyObject_convertToInt(a);
+    int64_t intB = pyObject_convertToInt(b);
+    int64_t q = intA / intB;
+    int64_t r = intA % intB;
+    if (r != 0 && intA < 0 != intB < 0) {
+        q -= 1;
+    }
+    return int_newFrom(q);
 }
 
 void int_print(PyInt* obj) {
