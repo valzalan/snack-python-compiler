@@ -16,9 +16,9 @@ PyType* strType;
 PyType* str_createType() {
     PyType* type = type_create("str", 1, objType);
     type->_new = str_new;
-    type->_init = str_init;
-    type->_add = str_concat;
-    type->_mult = str_multiply;
+    type->init = str_init;
+    type->add = str_concat;
+    type->mult = str_multiply;
 
     registerMethodWithParams(type, "join", str_join, sig_method_posOnly1);
 

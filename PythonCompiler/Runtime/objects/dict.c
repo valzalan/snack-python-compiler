@@ -12,7 +12,7 @@ PyType* dictType;
 PyType* dict_createType() {
     PyType* type = type_create("dict", 1, objType);
     type->_new = dict_new;
-    type->_init = dict_init;
+    type->init = dict_init;
     return type;
 }
 

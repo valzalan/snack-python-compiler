@@ -12,12 +12,12 @@ PyType* intType;
 PyType* int_createType() {
     PyType* type = type_create("int", 1, objType);
     type->_new = int_new;
-    type->_init = int_init;
-    type->_add = int_add;
-    type->_sub = int_sub;
-    type->_mult = int_mult;
-    type->_div = int_div;
-    type->_floorDiv = int_floorDiv;
+    type->init = int_init;
+    type->add = int_add;
+    type->sub = int_sub;
+    type->mult = int_mult;
+    type->div = int_div;
+    type->floorDiv = int_floorDiv;
     return type;
 }
 

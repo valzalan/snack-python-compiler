@@ -14,9 +14,9 @@ PyType* tupleType;
 PyType* tuple_createType() {
     PyType* type = type_create("tuple", 1, objType);
     type->_new = tuple_new;
-    type->_init = tuple_init;
-    type->_add = tuple_concat;
-    type->_mult = tuple_multiply;
+    type->init = tuple_init;
+    type->add = tuple_concat;
+    type->mult = tuple_multiply;
     return type;
 }
 

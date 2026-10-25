@@ -12,12 +12,12 @@ PyType* floatType;
 PyType* float_createType() {
     PyType* type = type_create("float", 1, objType);
     type->_new = float_new;
-    type->_init = float_init;
-    type->_add = float_add;
-    type->_sub = float_sub;
-    type->_mult = float_mult;
-    type->_div = float_div;
-    type->_floorDiv = float_floorDiv;
+    type->init = float_init;
+    type->add = float_add;
+    type->sub = float_sub;
+    type->mult = float_mult;
+    type->div = float_div;
+    type->floorDiv = float_floorDiv;
     return type;
 }
 

@@ -9,12 +9,12 @@ PyType* boolType;
 PyType* bool_createType() {
     PyType* type = type_create("bool", 1, intType);
     type->_new = bool_new;
-    type->_init = bool_init;
-    type->_add = int_add;
-    type->_sub = int_sub;
-    type->_mult = int_mult;
-    type->_div = int_div;
-    type->_floorDiv = int_floorDiv;
+    type->init = bool_init;
+    type->add = int_add;
+    type->sub = int_sub;
+    type->mult = int_mult;
+    type->div = int_div;
+    type->floorDiv = int_floorDiv;
     return type;
 }
 

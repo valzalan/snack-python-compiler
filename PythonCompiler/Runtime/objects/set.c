@@ -14,7 +14,7 @@ PyType* setType;
 PyType* set_createType() {
     PyType* type = type_create("set", 1, objType);
     type->_new = set_new;
-    type->_init = set_init;
+    type->init = set_init;
 
     registerMethodWithParams(type, "add", set_add, sig_method_posOnly1);
     registerMethodWithParams(type, "remove", set_remove, sig_method_posOnly1);

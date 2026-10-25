@@ -13,7 +13,7 @@ PyType* rangeType;
 PyType* range_createType() {
     PyType* type = type_create("range", 1, objType);
     type->_new = range_new;
-    type->_init = range_init;
+    type->init = range_init;
     return type;
 }
 

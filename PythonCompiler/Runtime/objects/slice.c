@@ -12,7 +12,7 @@ PyType* sliceType;
 PyType* slice_createType() {
     PyType* type = type_create("slice", 1, objType);
     type->_new = slice_new;
-    type->_init = slice_init;
+    type->init = slice_init;
     return type;
 }
 

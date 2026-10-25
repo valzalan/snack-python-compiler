@@ -16,12 +16,12 @@
 //And also the functions, eg.: dispatch_add, dispatch_eq?
 
 PyObject* pyObject_add(PyObject* a, PyObject* b) {
-    if (a->type->_add != NULL) {
-        PyObject* result = a->type->_add(a, b);
+    if (a->type->add != NULL) {
+        PyObject* result = a->type->add(a, b);
         if (result != NOT_IMPLEMENTED) return result;
     }
-    if (b->type->_add != NULL) {
-        PyObject* result = b->type->_add(a, b);
+    if (b->type->add != NULL) {
+        PyObject* result = b->type->add(a, b);
         if (result != NOT_IMPLEMENTED) return result;
     }
 
@@ -31,12 +31,12 @@ PyObject* pyObject_add(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_sub(PyObject* a, PyObject* b) {
-    if (a->type->_sub != NULL) {
-        PyObject* result = a->type->_sub(a, b);
+    if (a->type->sub != NULL) {
+        PyObject* result = a->type->sub(a, b);
         if (result != NOT_IMPLEMENTED) return result;
     }
-    if (b->type->_sub != NULL) {
-        PyObject* result = b->type->_sub(a, b);
+    if (b->type->sub != NULL) {
+        PyObject* result = b->type->sub(a, b);
         if (result != NOT_IMPLEMENTED) return result;
     }
 
@@ -46,12 +46,12 @@ PyObject* pyObject_sub(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_mult(PyObject* a, PyObject* b) {
-    if (a->type->_mult != NULL) {
-        PyObject* result = a->type->_mult(a, b);
+    if (a->type->mult != NULL) {
+        PyObject* result = a->type->mult(a, b);
         if (result != NOT_IMPLEMENTED) return result;
     }
-    if (b->type->_mult != NULL) {
-        PyObject* result = b->type->_mult(a, b);
+    if (b->type->mult != NULL) {
+        PyObject* result = b->type->mult(a, b);
         if (result != NOT_IMPLEMENTED) return result;
     }
 
@@ -61,12 +61,12 @@ PyObject* pyObject_mult(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_div(PyObject* a, PyObject* b) {
-    if (a->type->_div != NULL) {
-        PyObject* result = a->type->_div(a, b);
+    if (a->type->div != NULL) {
+        PyObject* result = a->type->div(a, b);
         if (result != NOT_IMPLEMENTED) return result;
     }
-    if (b->type->_div != NULL) {
-        PyObject* result = b->type->_div(a, b);
+    if (b->type->div != NULL) {
+        PyObject* result = b->type->div(a, b);
         if (result != NOT_IMPLEMENTED) return result;
     }
 
@@ -76,12 +76,12 @@ PyObject* pyObject_div(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_floorDiv(PyObject* a, PyObject* b) {
-    if (a->type->_floorDiv != NULL) {
-        PyObject* result = a->type->_floorDiv(a, b);
+    if (a->type->floorDiv != NULL) {
+        PyObject* result = a->type->floorDiv(a, b);
         if (result != NOT_IMPLEMENTED) return result;
     }
-    if (b->type->_floorDiv != NULL) {
-        PyObject* result = b->type->_floorDiv(a, b);
+    if (b->type->floorDiv != NULL) {
+        PyObject* result = b->type->floorDiv(a, b);
         if (result != NOT_IMPLEMENTED) return result;
     }
 

@@ -17,9 +17,9 @@ PyType* listType;
 PyType* list_createType() {
     PyType* type = type_create("list", 1, objType);
     type->_new = list_new;
-    type->_init = list_init;
-    type->_add = list_concat;
-    type->_mult = list_multiply;
+    type->init = list_init;
+    type->add = list_concat;
+    type->mult = list_multiply;
     registerMethodWithParams(type, "append", list_append, sig_method_posOnly1);
     return type;
 }

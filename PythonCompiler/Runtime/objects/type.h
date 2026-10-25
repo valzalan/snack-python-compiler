@@ -21,15 +21,16 @@ typedef struct PyType {
     //TODO: Why do i need this? Bc of this: type(type) is type!?
     // PyType* type;
 
-    CallFn _call;
+    CallFn call;
     NewFn _new;
-    InitFn _init;
+    InitFn init;
 
-    BinopFn _add;
-    BinopFn _sub;
-    BinopFn _mult;
-    BinopFn _div;
-    BinopFn _floorDiv;
+    BinopFn add;
+    BinopFn sub;
+    BinopFn mult;
+    BinopFn div;
+    BinopFn floorDiv;
+    BinopFn mod;
 } PyType;
 
 PyType* type_create(char* name, int baseCount, ...);

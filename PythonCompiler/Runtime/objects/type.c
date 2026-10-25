@@ -17,7 +17,7 @@ PyType* type_create(char* name, int baseCount, ...) {
     result->name = strdup(name);
     result->dict = dict_create(0);
     result->bases = tuple_create(0);
-    result->_call = type_call;
+    result->call = type_call;
 
     va_list baseArgs;
     va_start(baseArgs, baseCount);
@@ -68,7 +68,7 @@ PyObject* type_call(PyType* type, PyList* args, PyDict* kwargs) {
     // PyObject* obj = type->tp_new(type, args, kwargs);
     PyObject* obj = type->_new();
     if (obj != NULL && obj->type == type) {
-        return type->_init(obj, args, kwargs);
+        return type->init(obj, args, kwargs);
     }
     return obj;
 }
