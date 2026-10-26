@@ -16,6 +16,20 @@ int64_t min(int64_t a, int64_t b) {
     return a < b ? a : b;
 }
 
+int64_t ipow(int64_t base, int64_t exp) {
+    int64_t result = 1;
+    while (exp > 0) {
+        if (exp & 1 && __builtin_mul_overflow(result, base, &result)) {
+            error("OverflowError: int pow result too large");
+        }
+        exp >>= 1;
+        if (exp > 0 && __builtin_mul_overflow(base, base, &base)) {
+            error("OverflowError: int pow result too large");
+        }
+    }
+    return result;
+}
+
 int convertToIndex(PyObject* obj, int size, bool clamp) {
     debugPrint("convertToIndex(obj: %p, size: %d, clamp: %d)\n", obj, size, clamp);
     if (obj->typeTag != INT) {

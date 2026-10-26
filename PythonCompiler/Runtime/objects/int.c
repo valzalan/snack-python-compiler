@@ -1,4 +1,6 @@
 #include "int.h"
+
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "float.h"
@@ -19,6 +21,7 @@ PyType* int_createType() {
     type->div = int_div;
     type->floorDiv = int_floorDiv;
     type->mod = int_mod;
+    type->pow = int_pow;
     return type;
 }
 
@@ -233,6 +236,16 @@ PyObject* int_mod(PyObject* a, PyObject* b) {
         mod += intB;
     }
     return int_newFrom(mod);
+}
+
+PyObject* int_pow(PyObject* a, PyObject* b) {
+    if (a->type == floatType || b->type == floatType) return NOT_IMPLEMENTED;
+    int64_t intA = pyObject_convertToInt(a);
+    int64_t intB = pyObject_convertToInt(b);
+    if (intB < 0) {
+        return float_newFrom(pow(intA, intB));
+    }
+    return int_newFrom(ipow(intA, intB));
 }
 
 void int_print(PyInt* obj) {

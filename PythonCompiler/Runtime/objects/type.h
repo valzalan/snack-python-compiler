@@ -31,6 +31,7 @@ typedef struct PyType {
     BinopFn div;
     BinopFn floorDiv;
     BinopFn mod;
+    BinopFn pow;
 } PyType;
 
 PyType* type_create(char* name, int baseCount, ...);

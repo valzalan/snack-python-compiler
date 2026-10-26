@@ -9,6 +9,7 @@
 
 int64_t max(int64_t a, int64_t b);
 int64_t min(int64_t a, int64_t b);
+int64_t ipow(int64_t base, int64_t exp);
 int convertToIndex(PyObject* obj, int size, bool clamp);
 unsigned long hash_string(char* str, int length);
 uint64_t hash_numeric(double canonicalValue);

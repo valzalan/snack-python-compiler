@@ -106,16 +106,18 @@ PyObject* pyObject_mod(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_pow(PyObject* a, PyObject* b) {
-    bool hasFloat = a->typeTag == FLOAT || b->typeTag == FLOAT;
-    if (hasFloat || (b->typeTag == INT && ((PyInt*)b)->value < 0)) {
-        return float_newFrom(pow(pyObject_convertToFloat(a), pyObject_convertToFloat(b)));
+    if (a->type->pow != NULL) {
+        PyObject* result = a->type->pow(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
     }
-    if (a->typeTag == INT && b->typeTag == INT) {
-        return int_newFrom(pow(pyObject_convertToInt(a), pyObject_convertToInt(b)));
+    if (b->type->pow != NULL) {
+        PyObject* result = b->type->pow(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
     }
 
-    printf("RUNTIME ERROR: Power operator not defined for types.");
-    panic();
+    //TODO: Dunder support
+
+    error_fmt("power is not defined for '%s' and '%s'", a->type->name, b->type->name);
 }
 
 PyObject* pyObject_bitAnd(PyObject* a, PyObject* b) {

@@ -363,3 +363,85 @@ print("----- % chained -----")
 print(20 % 3 % 2)                        # 0
 print(10 % 4 % 3)                        # 2
 print(7.5 % 2.0 % 2.0)                   # 1.500000
+
+print("----- int ** int (non-negative exponent) -----")
+print(2 ** 3)                            # 8
+print(2 ** 10)                           # 1024
+print(3 ** 4)                            # 81
+print(10 ** 2)                           # 100
+print(5 ** 3)                            # 125
+print(7 ** 0)                            # 1
+print(1 ** 100)                          # 1
+print(2 ** 62)                           # 4611686018427387904
+
+print("----- int ** int (negative exponent -> float) -----")
+print(2 ** -1)                           # 0.500000
+print(2 ** -2)                           # 0.250000
+print(10 ** -1)                          # 0.100000
+print(8 ** -1)                           # 0.125000
+print(5 ** -2)                           # 0.040000
+
+print("----- int ** bool / bool ** int / bool ** bool -----")
+print(2 ** True)                       # 2
+print(2 ** False)                      # 1
+print(True ** 2)                       # 1
+print(True ** True)                    # 1
+print(True ** False)                   # 1
+print(False ** 2)                      # 0
+print(False ** True)                   # 0
+print(False ** False)                  # 1
+print(0 ** False)                      # 1
+print(3 ** True)                       # 3
+
+print("----- int ** float / float ** int -----")
+print(2 ** 1.5)                          # 2.828427
+print(2 ** 3.0)                          # 8.000000
+print(9 ** 0.5)                          # 3.000000
+print(2.0 ** 3)                          # 8.000000
+print(2.5 ** 2)                          # 6.250000
+print(4 ** 0.5)                          # 2.000000
+print(16 ** 0.5)                         # 4.000000
+
+print("----- float ** float -----")
+print(2.5 ** 2.0)                        # 6.250000
+print(1.5 ** 2.0)                        # 2.250000
+print(4.0 ** 0.5)                        # 2.000000
+print(0.5 ** 2.0)                        # 0.250000
+print(2.0 ** -1.0)                       # 0.500000
+
+print("----- float ** bool / bool ** float -----")
+print(2.5 ** True)                     # 2.500000
+print(2.5 ** False)                    # 1.000000
+print(True ** 2.5)                     # 1.000000
+print(False ** 1.5)                    # 0.000000
+print(True ** 0.5)                     # 1.000000
+
+print("----- ** zero / one edge cases -----")
+print(0 ** 0)                            # 1
+print(0 ** 1)                            # 0
+print(0 ** 3)                            # 0
+print(1 ** 0)                            # 1
+print(1 ** 1)                            # 1
+print(1 ** 1000)                         # 1
+print(5 ** 0)                            # 1
+print(0.0 ** 0.0)                        # 1.000000
+print(0.0 ** 1)                          # 0.000000
+print(1.0 ** 0.0)                        # 1.000000
+
+print("----- ** sign / precedence (** binds tighter than unary -) -----")
+print((-2) ** 2)                         # 4
+print((-2) ** 3)                         # -8
+print((-2) ** 0)                         # 1
+print(-2 ** 2)                           # -4    (parsed as -(2 ** 2), NOT (-2) ** 2)
+print(-2 ** 3)                           # -8
+print(-3 ** 2)                           # -9
+
+print("----- ** right-associativity -----")
+print(2 ** 3 ** 2)                       # 512   (2 ** (3 ** 2), NOT (2 ** 3) ** 2)
+print(2 ** 2 ** 3)                       # 256
+print((2 ** 3) ** 2)                     # 64
+
+print("----- int ** int (large / precision) -----")
+print(3 ** 19)                           # 1162261467
+print(3 ** 20)                           # 3486784401
+print(3 ** 39)                           # 4052555153018976267
