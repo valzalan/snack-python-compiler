@@ -95,6 +95,11 @@ public class Box : IrInstruction
     {
         Type = PyType.Int;
     }
+    
+    public Box(IRegister result, long imm) : base(IrOp.Box, new ValueOperand<long>(imm), result)
+    {
+        Type = PyType.Int;
+    }
 
     public Box(IRegister result, double imm) : base(IrOp.Box, new ValueOperand<double>(imm), result)
     {

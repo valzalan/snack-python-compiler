@@ -332,7 +332,7 @@ public class Parser
             : value[1..^1];
     }
     
-    //TODO: 64bit literals (actually arbitrarily large is needed later)
+    //TODO: arbitrarily large literals
     private Node ParseNumberLiteral(Token token)
     {
         var body = token.Value.Replace("_", "");
@@ -370,12 +370,12 @@ public class Parser
             ? BigInteger.Parse(body, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture)
             : ParseInBase(body, radix);
 
-        if (value > int.MaxValue)
+        if (value > long.MaxValue)
         {
             throw new SyntaxError($"integer literal too large for a 32-bit int (line {token.Line}, col {token.Column})");
         }
 
-        return new IntLiteral((int)value);
+        return new IntLiteral((long)value);
     }
 
     private BigInteger ParseInBase(string digits, int radix)

@@ -662,10 +662,9 @@ print(-3 >> 1)                           # -2
 print(-7 >> 2)                           # -2
 
 print("----- int >> int (large) -----")
-# TODO: Need to handle 64bit literals in parser first
-# print(4611686018427387904 >> 62)         # 1
-# print(2147483648 >> 31)                  # 1
-# print(1152921504606846976 >> 60)         # 1
+print(4611686018427387904 >> 62)         # 1
+print(2147483648 >> 31)                  # 1
+print(1152921504606846976 >> 60)         # 1
 
 print("----- int >> bool / bool >> int / bool >> bool (returns int) -----")
 print(1 >> True)                         # 0

@@ -44,12 +44,12 @@ public class FloatLiteral : Literal
 
 public class IntLiteral : Literal
 {
-    public IntLiteral(int value)
+    public IntLiteral(long value)
     {
         Value = value;
     }
 
-    public int Value { get; }
+    public long Value { get; }
 }
 
 public class ListLiteral : Literal

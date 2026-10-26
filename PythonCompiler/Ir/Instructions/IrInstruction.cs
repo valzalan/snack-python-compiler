@@ -107,8 +107,10 @@ public class IrInstruction
                 return new ValueOperand<int>(0);
             case int intVal:
                 return new ValueOperand<int>(intVal);
+            case long longVal:
+                return new ValueOperand<long>(longVal);
             case IntLiteral intLiteral:
-                return new ValueOperand<int>(intLiteral.Value);
+                return new ValueOperand<long>(intLiteral.Value);
             case float floatVal:
                 // There shouldn't be any floats used, but convert it to double just in case
                 return new ValueOperand<double>(floatVal);

@@ -50,7 +50,7 @@ public static class AstExtensions
         return node is IntLiteral or FloatLiteral or BoolLiteral or StringLiteral;
     }
     
-    public static bool TryGetIntValue(this Node node, out int value, bool coerce = false)
+    public static bool TryGetIntValue(this Node node, out long value, bool coerce = false)
     {
         switch (node)
         {
@@ -224,7 +224,7 @@ public static class AstExtensions
         }
     }
 
-    private static int ComputeIntBinOp(BinaryOperator op, int a, int b)
+    private static long ComputeIntBinOp(BinaryOperator op, long a, long b)
     {
         switch (op)
         {
@@ -249,9 +249,9 @@ public static class AstExtensions
             case BinaryOperator.BitXor:
                 return a ^ b;
             case BinaryOperator.LShift:
-                return a << b;
+                return (int) a << (int) b;
             case BinaryOperator.RShift:
-                return a >> b;
+                return (int) a >> (int) b;
             default:
                 throw new Exception($"Binary operator {op} not defined for ints.");
         }
@@ -282,7 +282,7 @@ public static class AstExtensions
         }
     }
 
-    private static int ComputeIntUnaryOp(UnaryOperator op, int a)
+    private static long ComputeIntUnaryOp(UnaryOperator op, long a)
     {
         switch (op)
         {
@@ -310,19 +310,6 @@ public static class AstExtensions
             default:
                 throw new Exception($"Unary operator {op} not defined for floats.");
         }
-    }
-
-    //TODO: Remove, or expand rather?
-    public static bool TryGetNameValue(this Node node, out string name)
-    {
-        if (node is Name nameNode)
-        {
-            name = nameNode.Id;
-            return true;
-        }
-
-        name = null;
-        return false;
     }
 
     public static string GetName(this Node node)
@@ -429,22 +416,8 @@ public static class AstExtensions
                 return;
         }
     }
-
-    public static bool TryGetNameAndIndex(this Node node, out string name, out int index)
-    {
-        if (node is Subscript subscript && subscript.Value.TryGetNameValue(out name))
-        {
-            return subscript.Slice.TryGetIntValue(out index);
-        }
-        else
-        {
-            name = null;
-            index = 0;
-            return false;
-        }
-    }
     
-    public static string MultiplyStringConstant(string str, int count)
+    public static string MultiplyStringConstant(string str, long count)
     {
         var res = "";
         for (var i = 0; i < count; i++)

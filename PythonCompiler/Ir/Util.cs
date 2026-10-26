@@ -9,7 +9,7 @@ public static class Util
     {
         return value switch
         {
-            IntLiteral or int or null => PyType.Int,
+            IntLiteral or int or long or null => PyType.Int,
             FloatLiteral or double => PyType.Float,
             BoolLiteral or bool => PyType.Boolean,
             StringLiteral or string => PyType.String,
