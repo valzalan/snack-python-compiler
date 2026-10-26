@@ -587,3 +587,100 @@ print(12 ^ 10 ^ 8)                       # 14
 print(7 ^ 3 ^ 1)                         # 5
 print(1 ^ 2 ^ 4)                         # 7
 print(5 ^ 3 ^ 3)                         # 5    (x ^ y ^ y == x)
+
+print("----- int << int (basic) -----")
+print(1 << 0)                            # 1
+print(1 << 1)                            # 2
+print(1 << 2)                            # 4
+print(1 << 3)                            # 8
+print(1 << 10)                           # 1024
+print(2 << 3)                            # 16
+print(5 << 2)                            # 20
+print(3 << 4)                            # 48
+print(7 << 1)                            # 14
+print(0 << 5)                            # 0
+print(5 << 0)                            # 5    (shift by 0 == identity)
+print(8 << 0)                            # 8
+
+print("----- int << int (negative value) -----")
+print(-1 << 2)                           # -4
+print(-5 << 1)                           # -10
+print(-2 << 3)                           # -16
+print(-3 << 2)                           # -12
+print(-1 << 0)                           # -1
+
+print("----- int << int (large) -----")
+print(1 << 31)                           # 2147483648
+print(1 << 32)                           # 4294967296
+print(1 << 60)                           # 1152921504606846976
+print(1 << 62)                           # 4611686018427387904
+
+print("----- int << bool / bool << int / bool << bool (returns int) -----")
+print(1 << True)                         # 2
+print(True << 1)                         # 2
+print(3 << True)                         # 6
+print(True << 3)                         # 8
+print(5 << True)                         # 10
+print(True << 5)                         # 32
+print(1 << False)                        # 1
+print(False << 3)                        # 0
+print(False << False)                    # 0
+print(True << False)                     # 1
+print(False << True)                     # 0
+
+print("----- << chained (left-associative) -----")
+print(1 << 2 << 3)                       # 32
+print(2 << 1 << 2)                       # 16
+print(1 << 1 << 1)                       # 4
+
+print("----- int >> int (basic) -----")
+print(1 >> 0)                            # 1
+print(2 >> 1)                            # 1
+print(4 >> 1)                            # 2
+print(4 >> 2)                            # 1
+print(8 >> 1)                            # 4
+print(8 >> 3)                            # 1
+print(1024 >> 10)                        # 1
+print(16 >> 2)                           # 4
+print(20 >> 2)                           # 5
+print(48 >> 4)                           # 3
+print(14 >> 1)                           # 7
+print(0 >> 5)                            # 0
+print(5 >> 0)                            # 5    (shift by 0 == identity)
+print(8 >> 0)                            # 8
+
+print("----- int >> int (negative value -- arithmetic shift, floors) -----")
+print(-1 >> 1)                           # -1   (all ones -> stays -1)
+print(-1 >> 2)                           # -1
+print(-2 >> 1)                           # -1
+print(-4 >> 1)                           # -2
+print(-5 >> 1)                           # -3   (floor(-2.5), NOT -2)
+print(-5 >> 2)                           # -2   (floor(-1.25), NOT -1)
+print(-8 >> 1)                           # -4
+print(-16 >> 2)                          # -4
+print(-3 >> 1)                           # -2
+print(-7 >> 2)                           # -2
+
+print("----- int >> int (large) -----")
+# TODO: Need to handle 64bit literals in parser first
+# print(4611686018427387904 >> 62)         # 1
+# print(2147483648 >> 31)                  # 1
+# print(1152921504606846976 >> 60)         # 1
+
+print("----- int >> bool / bool >> int / bool >> bool (returns int) -----")
+print(1 >> True)                         # 0
+print(True >> 1)                         # 0
+print(3 >> True)                         # 1
+print(True >> 3)                         # 0
+print(8 >> True)                         # 4
+print(5 >> True)                         # 2
+print(1 >> False)                        # 1
+print(False >> 3)                        # 0
+print(False >> False)                    # 0
+print(True >> False)                     # 1
+print(False >> True)                     # 0
+
+print("----- >> chained (left-associative) -----")
+print(32 >> 2 >> 1)                      # 4
+print(16 >> 1 >> 2)                      # 2
+print(64 >> 3 >> 1)                      # 4

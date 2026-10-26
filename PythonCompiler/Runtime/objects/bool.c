@@ -20,6 +20,8 @@ PyType* bool_createType() {
     type->bitAnd = int_bitAnd;
     type->bitOr = int_bitOr;
     type->bitXor = int_bitXor;
+    type->lshift = int_lshift;
+    type->rshift = int_rshift;
     return type;
 }
 

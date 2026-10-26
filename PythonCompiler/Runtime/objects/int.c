@@ -25,6 +25,8 @@ PyType* int_createType() {
     type->bitAnd = int_bitAnd;
     type->bitOr = int_bitOr;
     type->bitXor = int_bitXor;
+    type->lshift = int_lshift;
+    type->rshift = int_rshift;
     return type;
 }
 
@@ -273,6 +275,14 @@ PyObject* int_bitXor(PyObject* a, PyObject* b) {
         return (PyObject*) bool_newFrom(result != 0);
     }
     return int_newFrom(result);
+}
+
+PyObject* int_lshift(PyObject* a, PyObject* b) {
+    return int_newFrom(pyObject_convertToInt(a) << pyObject_convertToInt(b));
+}
+
+PyObject* int_rshift(PyObject* a, PyObject* b) {
+    return int_newFrom(pyObject_convertToInt(a) >> pyObject_convertToInt(b));
 }
 
 void int_print(PyInt* obj) {

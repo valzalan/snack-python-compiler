@@ -166,17 +166,33 @@ PyObject* pyObject_bitXor(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_lshift(PyObject* a, PyObject* b) {
-    if (a->typeTag != INT || b->typeTag != INT) {
-        error("Both arguments must be integers.");
+    if (a->type->lshift != NULL) {
+        PyObject* result = a->type->lshift(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
     }
-    return int_newFrom(((PyInt*) a)->value << ((PyInt*) b)->value);
+    if (b->type->lshift != NULL) {
+        PyObject* result = b->type->lshift(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
+    }
+
+    //TODO: Dunder support
+
+    error_fmt("bitwise left shift is not defined for '%s' and '%s'", a->type->name, b->type->name);
 }
 
 PyObject* pyObject_rshift(PyObject* a, PyObject* b) {
-    if (a->typeTag != INT || b->typeTag != INT) {
-        error("Both arguments must be integers.");
+    if (a->type->rshift != NULL) {
+        PyObject* result = a->type->rshift(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
     }
-    return int_newFrom(((PyInt*) a)->value >> ((PyInt*) b)->value);
+    if (b->type->rshift != NULL) {
+        PyObject* result = b->type->rshift(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
+    }
+
+    //TODO: Dunder support
+
+    error_fmt("bitwise right shift is not defined for '%s' and '%s'", a->type->name, b->type->name);
 }
 
 PyObject* pyObject_neg(PyObject* obj) {
