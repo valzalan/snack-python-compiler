@@ -121,24 +121,48 @@ PyObject* pyObject_pow(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_bitAnd(PyObject* a, PyObject* b) {
-    if (a->typeTag != INT || b->typeTag != INT) {
-        error("Both arguments must be integers.");
+    if (a->type->bitAnd != NULL) {
+        PyObject* result = a->type->bitAnd(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
     }
-    return int_newFrom(((PyInt*) a)->value & ((PyInt*) b)->value);
+    if (b->type->bitAnd != NULL) {
+        PyObject* result = b->type->bitAnd(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
+    }
+
+    //TODO: Dunder support
+
+    error_fmt("bitwise and is not defined for '%s' and '%s'", a->type->name, b->type->name);
 }
 
 PyObject* pyObject_bitOr(PyObject* a, PyObject* b) {
-    if (a->typeTag != INT || b->typeTag != INT) {
-        error("Both arguments must be integers.");
+    if (a->type->bitOr != NULL) {
+        PyObject* result = a->type->bitOr(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
     }
-    return int_newFrom(((PyInt*) a)->value | ((PyInt*) b)->value);
+    if (b->type->bitOr != NULL) {
+        PyObject* result = b->type->bitOr(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
+    }
+
+    //TODO: Dunder support
+
+    error_fmt("bitwise or is not defined for '%s' and '%s'", a->type->name, b->type->name);
 }
 
 PyObject* pyObject_bitXor(PyObject* a, PyObject* b) {
-    if (a->typeTag != INT || b->typeTag != INT) {
-        error("Both arguments must be integers.");
+    if (a->type->bitXor != NULL) {
+        PyObject* result = a->type->bitXor(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
     }
-    return int_newFrom(((PyInt*) a)->value ^ ((PyInt*) b)->value);
+    if (b->type->bitXor != NULL) {
+        PyObject* result = b->type->bitXor(a, b);
+        if (result != NOT_IMPLEMENTED) return result;
+    }
+
+    //TODO: Dunder support
+
+    error_fmt("bitwise xor is not defined for '%s' and '%s'", a->type->name, b->type->name);
 }
 
 PyObject* pyObject_lshift(PyObject* a, PyObject* b) {

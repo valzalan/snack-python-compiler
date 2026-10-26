@@ -17,6 +17,9 @@ PyType* bool_createType() {
     type->floorDiv = int_floorDiv;
     type->mod = int_mod;
     type->pow = int_pow;
+    type->bitAnd = int_bitAnd;
+    type->bitOr = int_bitOr;
+    type->bitXor = int_bitXor;
     return type;
 }
 

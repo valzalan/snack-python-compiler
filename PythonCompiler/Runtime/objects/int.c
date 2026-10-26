@@ -22,6 +22,9 @@ PyType* int_createType() {
     type->floorDiv = int_floorDiv;
     type->mod = int_mod;
     type->pow = int_pow;
+    type->bitAnd = int_bitAnd;
+    type->bitOr = int_bitOr;
+    type->bitXor = int_bitXor;
     return type;
 }
 
@@ -246,6 +249,30 @@ PyObject* int_pow(PyObject* a, PyObject* b) {
         return float_newFrom(pow(intA, intB));
     }
     return int_newFrom(ipow(intA, intB));
+}
+
+PyObject* int_bitAnd(PyObject* a, PyObject* b) {
+    int64_t result = pyObject_convertToInt(a) & pyObject_convertToInt(b);
+    if (a->typeTag == BOOL && b->typeTag == BOOL) {
+        return (PyObject*) bool_newFrom(result != 0);
+    }
+    return int_newFrom(result);
+}
+
+PyObject* int_bitOr(PyObject* a, PyObject* b) {
+    int64_t result = pyObject_convertToInt(a) | pyObject_convertToInt(b);
+    if (a->typeTag == BOOL && b->typeTag == BOOL) {
+        return (PyObject*) bool_newFrom(result != 0);
+    }
+    return int_newFrom(result);
+}
+
+PyObject* int_bitXor(PyObject* a, PyObject* b) {
+    int64_t result = pyObject_convertToInt(a) ^ pyObject_convertToInt(b);
+    if (a->typeTag == BOOL && b->typeTag == BOOL) {
+        return (PyObject*) bool_newFrom(result != 0);
+    }
+    return int_newFrom(result);
 }
 
 void int_print(PyInt* obj) {

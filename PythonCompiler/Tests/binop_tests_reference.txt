@@ -375,3 +375,130 @@ ab
 1162261467
 3486784401
 4052555153018976267
+----- int & int (basic) -----
+0
+0
+0
+1
+1
+7
+0
+8
+15
+2
+8
+----- int & int (negative) -----
+3
+-1
+3
+-7
+8
+0
+5
+0
+----- int & bool / bool & int (returns int) -----
+1
+1
+0
+0
+1
+1
+1
+1
+----- bool & bool (returns bool) -----
+True
+False
+False
+False
+----- & chained -----
+8
+1
+0
+----- int | int (basic) -----
+0
+1
+1
+1
+7
+7
+15
+15
+255
+7
+14
+5
+5
+----- int | int (negative) -----
+-1
+-1
+-5
+-1
+-4
+-1
+-1
+-1
+-1
+----- int | bool / bool | int (returns int) -----
+1
+1
+1
+1
+3
+3
+5
+5
+0
+0
+----- bool | bool (returns bool) -----
+True
+True
+True
+False
+----- | chained -----
+14
+7
+7
+----- int ^ int (basic) -----
+0
+1
+1
+0
+6
+0
+15
+7
+240
+5
+6
+5
+-6
+----- int ^ int (negative) -----
+-4
+0
+-8
+6
+-12
+-1
+-1
+-9
+----- int ^ bool / bool ^ int (returns int) -----
+0
+0
+1
+1
+2
+2
+4
+4
+0
+0
+----- bool ^ bool (returns bool) -----
+False
+True
+True
+False
+----- ^ chained -----
+14
+5
+7
+5

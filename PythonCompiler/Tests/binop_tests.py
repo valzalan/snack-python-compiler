@@ -445,3 +445,145 @@ print("----- int ** int (large / precision) -----")
 print(3 ** 19)                           # 1162261467
 print(3 ** 20)                           # 3486784401
 print(3 ** 39)                           # 4052555153018976267
+
+print("----- int & int (basic) -----")
+print(0 & 0)                             # 0
+print(0 & 1)                             # 0
+print(1 & 0)                             # 0
+print(1 & 1)                             # 1
+print(5 & 3)                             # 1
+print(7 & 7)                             # 7
+print(8 & 7)                             # 0
+print(15 & 8)                            # 8
+print(255 & 15)                          # 15
+print(6 & 3)                             # 2
+print(12 & 10)                           # 8
+
+print("----- int & int (negative) -----")
+print(-1 & 3)                            # 3
+print(-1 & -1)                           # -1
+print(-5 & 3)                            # 3
+print(-5 & -3)                           # -7
+print(12 & -8)                           # 8
+print(-8 & 7)                            # 0
+print(5 & -1)                            # 5
+print(-16 & 15)                          # 0
+
+print("----- int & bool / bool & int (returns int) -----")
+print(1 & True)                          # 1
+print(True & 1)                          # 1
+print(0 & True)                          # 0
+print(True & 0)                          # 0
+print(3 & True)                          # 1
+print(True & 3)                          # 1
+print(5 & True)                          # 1
+print(True & 5)                          # 1
+
+print("----- bool & bool (returns bool) -----")
+print(True & True)                       # True
+print(True & False)                      # False
+print(False & True)                      # False
+print(False & False)                     # False
+
+print("----- & chained -----")
+print(12 & 10 & 8)                       # 8
+print(7 & 3 & 1)                         # 1
+print(1 & 2 & 3)                         # 0
+
+print("----- int | int (basic) -----")
+print(0 | 0)                             # 0
+print(0 | 1)                             # 1
+print(1 | 0)                             # 1
+print(1 | 1)                             # 1
+print(5 | 3)                             # 7
+print(7 | 7)                             # 7
+print(8 | 7)                             # 15
+print(15 | 8)                            # 15
+print(255 | 15)                          # 255
+print(6 | 3)                             # 7
+print(12 | 10)                           # 14
+print(5 | 5)                             # 5    (idempotent: x | x == x)
+print(5 | 0)                             # 5    (identity:  x | 0 == x)
+
+print("----- int | int (negative) -----")
+print(-1 | 3)                            # -1
+print(-1 | -1)                           # -1
+print(-5 | 3)                            # -5
+print(-5 | -3)                           # -1
+print(12 | -8)                           # -4
+print(-8 | 7)                            # -1
+print(5 | -1)                            # -1   (-1 is all ones -> absorbs everything)
+print(8 | -1)                            # -1
+print(-16 | 15)                          # -1
+
+print("----- int | bool / bool | int (returns int) -----")
+print(1 | True)                          # 1
+print(True | 1)                          # 1
+print(0 | True)                          # 1
+print(True | 0)                          # 1
+print(3 | True)                          # 3
+print(True | 3)                          # 3
+print(5 | True)                          # 5
+print(True | 5)                          # 5
+print(0 | False)                         # 0
+print(False | 0)                         # 0
+
+print("----- bool | bool (returns bool) -----")
+print(True | True)                       # True
+print(True | False)                      # True
+print(False | True)                      # True
+print(False | False)                     # False
+
+print("----- | chained -----")
+print(12 | 10 | 8)                       # 14
+print(7 | 3 | 1)                         # 7
+print(1 | 2 | 4)                         # 7
+
+print("----- int ^ int (basic) -----")
+print(0 ^ 0)                             # 0
+print(0 ^ 1)                             # 1
+print(1 ^ 0)                             # 1
+print(1 ^ 1)                             # 0
+print(5 ^ 3)                             # 6
+print(7 ^ 7)                             # 0    (x ^ x == 0)
+print(8 ^ 7)                             # 15
+print(15 ^ 8)                            # 7
+print(255 ^ 15)                          # 240
+print(6 ^ 3)                             # 5
+print(12 ^ 10)                           # 6
+print(5 ^ 0)                             # 5    (identity: x ^ 0 == x)
+print(5 ^ -1)                            # -6   (x ^ -1 == ~x)
+
+print("----- int ^ int (negative) -----")
+print(-1 ^ 3)                            # -4
+print(-1 ^ -1)                           # 0
+print(-5 ^ 3)                            # -8
+print(-5 ^ -3)                           # 6
+print(12 ^ -8)                           # -12
+print(-8 ^ 7)                            # -1
+print(-16 ^ 15)                          # -1
+print(8 ^ -1)                            # -9   (x ^ -1 == ~x)
+
+print("----- int ^ bool / bool ^ int (returns int) -----")
+print(1 ^ True)                          # 0
+print(True ^ 1)                          # 0
+print(0 ^ True)                          # 1
+print(True ^ 0)                          # 1
+print(3 ^ True)                          # 2
+print(True ^ 3)                          # 2
+print(5 ^ True)                          # 4
+print(True ^ 5)                          # 4
+print(0 ^ False)                         # 0
+print(False ^ 0)                         # 0
+
+print("----- bool ^ bool (returns bool) -----")
+print(True ^ True)                       # False
+print(True ^ False)                      # True
+print(False ^ True)                      # True
+print(False ^ False)                     # False
+
+print("----- ^ chained -----")
+print(12 ^ 10 ^ 8)                       # 14
+print(7 ^ 3 ^ 1)                         # 5
+print(1 ^ 2 ^ 4)                         # 7
+print(5 ^ 3 ^ 3)                         # 5    (x ^ y ^ y == x)
