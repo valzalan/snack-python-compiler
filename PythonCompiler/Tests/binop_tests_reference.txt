@@ -8,7 +8,7 @@
 350
 1111111110
 24
------ int + bool / bool + int (bool inherits int's nb_add) -----
+----- int + bool / bool + int -----
 2
 1
 2
@@ -19,7 +19,7 @@
 0
 0
 0
------ int + float / float + int (reflected fallback) -----
+----- int + float / float + int -----
 1.500000
 1.500000
 0.500000
@@ -588,3 +588,42 @@ False
 4
 2
 4
+----- int negation -----
+0
+-1
+-5
+-42
+-123456789
+5
+42
+-5
+----- float negation -----
+-0.000000
+-1.500000
+1.500000
+-3.140000
+0.000000
+-1.500000
+----- bool negation (returns int) -----
+-1
+0
+----- int inversion (~) -----
+-1
+-2
+-6
+-11
+-43
+----- int inversion (negative) -----
+0
+4
+5
+41
+----- int inversion (boundary) -----
+-9223372036854775808
+----- bool inversion (returns int) -----
+-2
+-1
+----- double / triple inversion -----
+5
+-5
+-6

@@ -28,6 +28,8 @@ PyObject* int_bitOr(PyObject* a, PyObject* b);
 PyObject* int_bitXor(PyObject* a, PyObject* b);
 PyObject* int_lshift(PyObject* a, PyObject* b);
 PyObject* int_rshift(PyObject* a, PyObject* b);
+PyObject* int_neg(PyObject* obj);
+PyObject* int_invert(PyObject* obj);
 void int_print(PyInt* obj);
 
 #endif //PYINT_H

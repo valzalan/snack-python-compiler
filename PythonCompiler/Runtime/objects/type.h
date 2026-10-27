@@ -10,7 +10,8 @@ typedef PyObject* (*CallFn)(PyType*, PyList*, PyDict*);
 typedef PyObject* (*InitFn)(PyObject*, PyList*, PyDict*);
 // TODO: ()(PyType* type, PyList* args, PyDict* kwargs)??
 typedef PyObject* (*NewFn)();
-typedef PyObject* (*BinopFn)(PyObject*, PyObject*);
+typedef PyObject* (*BinOpFn)(PyObject*, PyObject*);
+typedef PyObject* (*UnaryOpFn)(PyObject*);
 
 typedef struct PyType {
     PyObject base;
@@ -25,18 +26,23 @@ typedef struct PyType {
     NewFn _new;
     InitFn init;
 
-    BinopFn add;
-    BinopFn sub;
-    BinopFn mult;
-    BinopFn div;
-    BinopFn floorDiv;
-    BinopFn mod;
-    BinopFn pow;
-    BinopFn bitAnd;
-    BinopFn bitOr;
-    BinopFn bitXor;
-    BinopFn lshift;
-    BinopFn rshift;
+    BinOpFn add;
+    BinOpFn sub;
+    BinOpFn mult;
+    BinOpFn div;
+    BinOpFn floorDiv;
+    BinOpFn mod;
+    BinOpFn pow;
+    BinOpFn bitAnd;
+    BinOpFn bitOr;
+    BinOpFn bitXor;
+    BinOpFn lshift;
+    BinOpFn rshift;
+
+    UnaryOpFn neg;
+    UnaryOpFn invert;
+    //TODO:?
+    // UnaryOpFn not;
 } PyType;
 
 PyType* type_create(char* name, int baseCount, ...);

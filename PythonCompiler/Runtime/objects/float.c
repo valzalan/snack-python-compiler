@@ -20,6 +20,7 @@ PyType* float_createType() {
     type->floorDiv = float_floorDiv;
     type->mod = float_mod;
     type->pow = float_pow;
+    type->neg = float_neg;
     return type;
 }
 
@@ -121,6 +122,10 @@ PyObject* float_mod(PyObject* a, PyObject* b) {
 
 PyObject* float_pow(PyObject* a, PyObject* b) {
     return float_newFrom(pow(pyObject_convertToFloat(a), pyObject_convertToFloat(b)));
+}
+
+PyObject* float_neg(PyObject* obj) {
+    return float_newFrom(-pyObject_convertToFloat(obj));
 }
 
 void float_print(PyFloat* obj) {

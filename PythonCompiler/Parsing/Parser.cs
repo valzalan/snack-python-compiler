@@ -372,7 +372,7 @@ public class Parser
 
         if (value > long.MaxValue)
         {
-            throw new SyntaxError($"integer literal too large for a 32-bit int (line {token.Line}, col {token.Column})");
+            throw new SyntaxError($"integer literal too large (line {token.Line}, col {token.Column})");
         }
 
         return new IntLiteral((long)value);

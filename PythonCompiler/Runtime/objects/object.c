@@ -196,23 +196,25 @@ PyObject* pyObject_rshift(PyObject* a, PyObject* b) {
 }
 
 PyObject* pyObject_neg(PyObject* obj) {
-    if (obj->typeTag == INT) {
-        PyInt* intObj = (PyInt*) obj;
-        return int_newFrom(-intObj->value);
+    if (obj->type->neg != NULL) {
+        PyObject* result = obj->type->neg(obj);
+        if (result != NOT_IMPLEMENTED) return result;
     }
-    if(obj->typeTag == FLOAT) {
-        PyFloat* floatObj = (PyFloat*) obj;
-        return float_newFrom(-floatObj->value);
-    }
-    error("Value must be a number.");
+
+    //TODO: Dunder support
+
+    error_fmt("negation is not defined for '%s'", obj->type->name);
 }
 
 PyObject* pyObject_invert(PyObject* obj) {
-    if (obj->typeTag != INT) {
-        error("Value must be an integer.");
+    if (obj->type->invert != NULL) {
+        PyObject* result = obj->type->invert(obj);
+        if (result != NOT_IMPLEMENTED) return result;
     }
-    PyInt* intObj = (PyInt*) obj;
-    return int_newFrom(~intObj->value);
+
+    //TODO: Dunder support
+
+    error_fmt("inversion is not defined for '%s'", obj->type->name);
 }
 
 PyObject* pyObject_not(PyObject* obj) {
@@ -222,6 +224,7 @@ PyObject* pyObject_not(PyObject* obj) {
 //TODO: Should there be a different int cast that truncates floats for example?
 //TODO: How to name? is it cast or coerce? or just convert?
 //TODO: This should be convertToInt? Or just pyObject_toInt?
+//TODO: Move to int.c
 int64_t pyObject_convertToInt(PyObject* obj) {
     debugPrint("pyObject_cast_int(obj: %p)\n", obj);
     switch (obj->typeTag) {
@@ -234,6 +237,7 @@ int64_t pyObject_convertToInt(PyObject* obj) {
     }
 }
 
+//TODO: Move to float.c
 double pyObject_convertToFloat(PyObject* obj) {
     switch (obj->typeTag) {
         case BOOL:
@@ -248,10 +252,12 @@ double pyObject_convertToFloat(PyObject* obj) {
     }
 }
 
+// TODO: Move to bool.c
 PyObject* pyObject_convertToBoolObj(PyObject* obj) {
     return pyObject_convertToBool(obj) ? trueObject : falseObject;
 }
 
+//TODO: Move to bool.c
 uint64_t pyObject_convertToBool(PyObject* obj) {
     if (obj == NULL) return false;
 

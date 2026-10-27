@@ -22,6 +22,8 @@ PyType* bool_createType() {
     type->bitXor = int_bitXor;
     type->lshift = int_lshift;
     type->rshift = int_rshift;
+    type->neg = int_neg;
+    type->invert = int_invert;
     return type;
 }
 

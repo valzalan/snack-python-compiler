@@ -27,6 +27,8 @@ PyType* int_createType() {
     type->bitXor = int_bitXor;
     type->lshift = int_lshift;
     type->rshift = int_rshift;
+    type->neg = int_neg;
+    type->invert = int_invert;
     return type;
 }
 
@@ -283,6 +285,14 @@ PyObject* int_lshift(PyObject* a, PyObject* b) {
 
 PyObject* int_rshift(PyObject* a, PyObject* b) {
     return int_newFrom(pyObject_convertToInt(a) >> pyObject_convertToInt(b));
+}
+
+PyObject* int_neg(PyObject* obj) {
+    return int_newFrom(-pyObject_convertToInt(obj));
+}
+
+PyObject* int_invert(PyObject* obj) {
+    return int_newFrom(~pyObject_convertToInt(obj));
 }
 
 void int_print(PyInt* obj) {

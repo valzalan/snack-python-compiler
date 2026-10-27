@@ -9,7 +9,7 @@ print(100 + 250)                        # 350
 print(123456789 + 987654321)            # 1111111110
 print(7 + 8 + 9)                        # 24
 
-print("----- int + bool / bool + int (bool inherits int's nb_add) -----")
+print("----- int + bool / bool + int -----")
 print(1 + True)                         # 2
 print(1 + False)                        # 1
 print(True + 1)                         # 2
@@ -21,7 +21,7 @@ print(False + False)                    # 0
 print(0 + False)                        # 0
 print(False + 0)                        # 0
 
-print("----- int + float / float + int (reflected fallback) -----")
+print("----- int + float / float + int -----")
 print(1 + 0.5)                          # 1.500000
 print(0 + 1.5)                          # 1.500000
 print(-1 + 1.5)                         # 0.500000
@@ -683,3 +683,51 @@ print("----- >> chained (left-associative) -----")
 print(32 >> 2 >> 1)                      # 4
 print(16 >> 1 >> 2)                      # 2
 print(64 >> 3 >> 1)                      # 4
+
+print("----- int negation -----")
+print(-0)                                # 0
+print(-1)                                # -1
+print(-5)                                # -5
+print(-42)                               # -42
+print(-123456789)                        # -123456789
+print(-(-5))                             # 5
+print(-(-42))                            # 42
+print(-(-(-5)))                          # -5
+
+print("----- float negation -----")
+print(-0.0)                              # -0.000000  (negative zero)
+print(-1.5)                              # -1.500000
+print(-(-1.5))                           # 1.500000
+print(-3.14)                             # -3.140000
+print(-(-0.0))                           # 0.000000   (double negation of -0.0 == +0.0)
+print(-(-(-1.5)))                        # -1.500000
+
+print("----- bool negation (returns int) -----")
+print(-True)                             # -1
+print(-False)                            # 0
+
+print("----- int inversion (~) -----")
+print(~0)                                # -1
+print(~1)                                # -2
+print(~5)                                # -6
+print(~10)                               # -11
+print(~42)                               # -43
+
+print("----- int inversion (negative) -----")
+print(~-1)                               # 0
+print(~-5)                               # 4
+print(~-6)                               # 5
+print(~-42)                              # 41
+
+print("----- int inversion (boundary) -----")
+print(~9223372036854775807)              # -9223372036854775808   (~INT64_MAX == INT64_MIN)
+
+print("----- bool inversion (returns int) -----")
+# NOTE: Bitwise inversion '~' on bool is deprecated and will be removed in Python 3.16.
+print(~True)                             # -2
+print(~False)                            # -1
+
+print("----- double / triple inversion -----")
+print(~~5)                               # 5    (~~x == x)
+print(~~-5)                              # -5
+print(~~~5)                              # -6   (~~~x == ~x)
