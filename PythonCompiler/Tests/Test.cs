@@ -22,6 +22,9 @@ public class Test
     public static string BuiltinsTest = Path.Combine(TestDir, "Modules/builtins_tests.py");
     public static string BuiltinsTestReference = Path.Combine(TestDir, "Modules/builtins_tests_reference.txt");
 
+    public static string ObjectTest = Path.Combine(TestDir, "Types/object_tests.py");
+    public static string ObjectTestReference = Path.Combine(TestDir, "Types/object_tests_reference.txt");
+    
     public static string DictTest = Path.Combine(TestDir, "Types/dict_tests.py");
     public static string DictTestReference = Path.Combine(TestDir, "Types/dict_tests_reference.txt");
     
@@ -59,7 +62,8 @@ public class Test
         // RunTest(AssignmentTest, AssignmentTestReference);
         // RunTest(BinopTest, BinopTestReference);
         // RunTest(NumberLiteralTest, NumberLiteralTestReference);
-        RunTest(BuiltinsTest, BuiltinsTestReference);
+        // RunTest(BuiltinsTest, BuiltinsTestReference);
+        RunTest(ObjectTest, ObjectTestReference);
         // RunTest(DictTest, DictTestReference);
         // RunTest(ListTest, ListTestReference);
         // RunTest(SetTest, SetTestReference);

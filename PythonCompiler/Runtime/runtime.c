@@ -46,6 +46,20 @@ void startRuntime() {
     sig_method_posOnly2 = signature_create(0, 3, 0, 0, 0, 0, 0);
     sig_method_posOnly3 = signature_create(0, 4, 0, 0, 0, 0, 0);
 
+    noneObject = calloc(1, sizeof(PyObject));
+    noneObject->typeTag = NONE;
+    debugPrint("noneObject: %p\n", noneObject);
+
+    trueObject = calloc(1, sizeof(PyBool));
+    trueObject->base.typeTag = BOOL;
+    trueObject->value = true;
+    debugPrint("trueObject: %p\n", trueObject);
+
+    falseObject = calloc(1, sizeof(PyBool));
+    falseObject->base.typeTag = BOOL;
+    falseObject->value = false;
+    debugPrint("falseObject: %p\n", falseObject);
+
     typeType = type_create("type", 0);
 
     objType = obj_createType();
@@ -55,25 +69,13 @@ void startRuntime() {
     intType = int_createType();
     floatType = float_createType();
     boolType = bool_createType();
-    noneType = type_create("NoneType", 1, objType);
-
-    noneObject = calloc(1, sizeof(PyObject));
-    noneObject->typeTag = NONE;
-    noneObject->type = noneType;
-    debugPrint("noneObject: %p\n", noneObject);
-
-    trueObject = calloc(1, sizeof(PyBool));
-    trueObject->base.typeTag = BOOL;
+    //TODO: We could actually just allocate every type obj at the beginning, and rename _createTypes to _initTypes, use those to fill in the type objects at a later point.
+    // This approach might be safer a bit, at least every type has a usable address, we don't have to juggle the order here that much like here.
     trueObject->base.type = boolType;
-    trueObject->value = true;
-    debugPrint("trueObject: %p\n", trueObject);
-
-    falseObject = calloc(1, sizeof(PyBool));
-    falseObject->base.typeTag = BOOL;
     falseObject->base.type = boolType;
-    falseObject->value = false;
-    debugPrint("falseObject: %p\n", falseObject);
 
+    noneType = type_create("NoneType", 1, objType);
+    noneObject->type = noneType;
 
     dictType = dict_createType();
     listType = list_createType();

@@ -1,0 +1,10 @@
+----- object type -----
+<class 'object'>
+<class 'type'>
+object
+None
+()
+(<class 'object'>,)
+----- object(): -----
+<class 'object'>
+True
