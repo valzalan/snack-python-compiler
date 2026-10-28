@@ -10,9 +10,6 @@ public class Test
     public static string MainTest = Path.Combine(TestDir, "test.py");
     public static string MainTestReference = Path.Combine(TestDir, "test_reference_output.txt");
     
-    public static string BooleanTest = Path.Combine(TestDir, "boolean_tests.py");
-    public static string BooleanTestReference = Path.Combine(TestDir, "boolean_tests_reference.txt");
-    
     public static string AssignmentTest = Path.Combine(TestDir, "assignment_tests.py");
     public static string AssignmentTestReference = Path.Combine(TestDir, "assignment_tests_reference.txt");
     
@@ -21,6 +18,9 @@ public class Test
 
     public static string NumberLiteralTest = Path.Combine(TestDir, "Lexing/number_test.py");
     public static string NumberLiteralTestReference = Path.Combine(TestDir, "Lexing/number_test_reference.txt");
+    
+    public static string BuiltinsTest = Path.Combine(TestDir, "Modules/builtins_tests.py");
+    public static string BuiltinsTestReference = Path.Combine(TestDir, "Modules/builtins_tests_reference.txt");
 
     public static string DictTest = Path.Combine(TestDir, "Types/dict_tests.py");
     public static string DictTestReference = Path.Combine(TestDir, "Types/dict_tests_reference.txt");
@@ -56,10 +56,10 @@ public class Test
     {
         Console.WriteLine("Running tests");
         // RunTest(MainTest, MainTestReference);
-        // RunTest(BooleanTest, BooleanTestReference);
         // RunTest(AssignmentTest, AssignmentTestReference);
-        RunTest(BinopTest, BinopTestReference);
+        // RunTest(BinopTest, BinopTestReference);
         // RunTest(NumberLiteralTest, NumberLiteralTestReference);
+        RunTest(BuiltinsTest, BuiltinsTestReference);
         // RunTest(DictTest, DictTestReference);
         // RunTest(ListTest, ListTestReference);
         // RunTest(SetTest, SetTestReference);

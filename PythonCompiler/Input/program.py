@@ -6,13 +6,38 @@
 # <slot wrapper '__getattribute__' of 'object' objects>
 # True
 
-print(-0.0 // 2.0)
+
+class Base:
+    base = 1
+
+b = Base()
+
+
+class Base:
+    base = 1
+# class Derived(Base):
+#     derived = 2
+# class Leaf(Derived):
+#     leaf = 3
+
+b = Base()
+
+# d = Derived()
+# l = Leaf()
+
+# print(isinstance(b, Base))           # True
+
+
+# print(isinstance(d, Base))           # True
+# print(isinstance(l, Base))           # True
+# print(isinstance(b, Derived))        # False
+# print(isinstance(d, Leaf))           # False
 
 # i = 1
 # f = 1.1
 # 
 # print(i + i)
-# print(i + f)
+# print(i + f) 
 # print(f + i)
 # print(f + f)
 

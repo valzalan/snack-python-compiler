@@ -30,6 +30,7 @@ Module* builtins_initModule() {
     registerBuiltinFuncWithParams(builtins, "id", builtins_id, sig_func_posOnly1);
     registerBuiltinFuncWithParams(builtins, "input", builtins_input, sig_func_posOnly1);
     module_setAttribute(builtins, str_create("int"), intType);
+    registerBuiltinFuncWithParams(builtins, "isinstance", builtins_isInstance, sig_func_posOnly2);
     registerBuiltinFuncWithParams(builtins, "issubclass", builtins_isSubclass_obj, sig_func_posOnly2);
     registerBuiltinFuncWithParams(builtins, "iter", builtins_iter, sig_func_posOnly2);
     registerBuiltinFuncWithParams(builtins, "len", builtins_len, sig_func_posOnly1);
@@ -138,13 +139,26 @@ PyString* builtins_input(PyObject* prompt) {
     return str_create_len(line, n);
 }
 
+// isinstance(object, classinfo, /)
+PyBool* builtins_isInstance(PyObject* obj, PyObject* classInfo) {
+    if (classInfo->type == tupleType) {
+        PyTuple* tuple = (PyTuple*) classInfo;
+        for (int i = 0; i < tuple->size; i++) {
+            checkArgType(tuple->head[i], typeType);
+            if (builtins_isSubclass(obj->type, tuple->head[i])) return trueObject;
+        }
+        return falseObject;
+    }
+    checkArgType(classInfo, typeType);
+    return builtins_isSubclass_obj(obj->type, classInfo);
+}
+
 // issubclass(cls, classinfo, /)
 PyBool* builtins_isSubclass_obj(PyType* type, PyType* other) {
     return bool_newFrom(builtins_isSubclass(type, other));
 }
 
 bool builtins_isSubclass(PyType* type, PyType* other) {
-    //TODO: THIS MIGHT NOT BE CORRECT? CHECK
     return tuple_contains(type->mro, other);
 }
 

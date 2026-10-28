@@ -1,0 +1,49 @@
+----- isinstance: exact builtin types -----
+True
+True
+True
+True
+True
+True
+True
+True
+True
+True
+----- isinstance: type mismatches -----
+False
+False
+False
+False
+----- isinstance: subclass relationships -----
+True
+False
+True
+----- isinstance: single inheritance -----
+True
+True
+True
+False
+False
+----- isinstance: multiple inheritance -----
+True
+True
+True
+True
+False
+----- isinstance: tuple of types -----
+True
+True
+False
+True
+True
+False
+False
+True
+----- isinstance: class objects / metaclass -----
+True
+True
+False
+True
+True
+False
+True

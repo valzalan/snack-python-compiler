@@ -462,7 +462,6 @@ PyObject* instantiate(PyType* cls, PyList* args, PyDict* kwargs) {
 PyObject* callPyObject(PyObject* callable, PyList* args, PyDict* kwargs) {
     debugPrint("callPyObject(callable: %p, args: %p, kwargs: %p)\n", callable, args, kwargs);
 
-    //TODO: This is where we need to do something.
     switch (callable->typeTag) {
         case FUNCTION:
             return callFunction((Function*) callable, args, kwargs);

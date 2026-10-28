@@ -41,8 +41,9 @@ typedef struct PyType {
 
     UnaryOpFn neg;
     UnaryOpFn invert;
-    //TODO:?
+    //TODO: This doesn't need to be slot?
     // UnaryOpFn not;
+
 } PyType;
 
 PyType* type_create(char* name, int baseCount, ...);

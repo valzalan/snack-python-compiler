@@ -13,6 +13,7 @@ PyObject* builtins_any(Iterable* iterable);
 PyObject* builtins_hash(PyObject* obj);
 PyObject* builtins_id(PyObject* obj);
 PyString* builtins_input(PyObject* prompt);
+PyBool* builtins_isInstance(PyObject* obj, PyObject* classInfo);
 bool builtins_isSubclass(PyType* type, PyType* other);
 PyBool* builtins_isSubclass_obj(PyType* type, PyType* other);
 Iterator* builtins_iter(PyObject* obj, PyObject* sentinel);

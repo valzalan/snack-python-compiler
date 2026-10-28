@@ -258,6 +258,7 @@ PyObject* pyObject_convertToBoolObj(PyObject* obj) {
 }
 
 //TODO: Move to bool.c
+//TODO: Should this be a slot instead? actually yea this is __bool__ no? or something like that
 uint64_t pyObject_convertToBool(PyObject* obj) {
     if (obj == NULL) return false;
 

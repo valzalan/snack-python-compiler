@@ -1,0 +1,76 @@
+print("----- isinstance: exact builtin types -----")
+print(isinstance(42, int))           # True
+print(isinstance(3.14, float))       # True
+print(isinstance("hi", str))         # True
+print(isinstance(True, bool))        # True
+print(isinstance([1, 2], list))      # True
+print(isinstance((1,), tuple))       # True
+print(isinstance({1: 2}, dict))      # True
+print(isinstance({1}, set))          # True
+print(isinstance(range(3), range))   # True
+print(isinstance(None, type(None)))  # True
+
+print("----- isinstance: type mismatches -----")
+print(isinstance(0, float))          # False
+print(isinstance("0", int))          # False
+print(isinstance(5, bool))           # False
+print(isinstance([], tuple))         # False
+
+print("----- isinstance: subclass relationships -----")
+print(isinstance(True, int))         # True
+print(isinstance(True, float))       # False
+print(isinstance(1, object))         # True
+
+print("----- isinstance: single inheritance -----")
+class Base:
+    base = 1
+class Derived(Base):
+    derived = 2
+class Leaf(Derived):
+    leaf = 3
+
+b = Base()
+d = Derived()
+l = Leaf()
+print(isinstance(b, Base))           # True
+print(isinstance(d, Base))           # True
+print(isinstance(l, Base))           # True
+print(isinstance(b, Derived))        # False
+print(isinstance(d, Leaf))           # False
+
+print("----- isinstance: multiple inheritance -----")
+class Animal:
+    kingdom = "Animalia"
+class Swimmer(Animal):
+    swims = True
+class Flyer(Animal):
+    flies = True
+class Duck(Swimmer, Flyer):
+    quacks = True
+
+duck = Duck()
+swimmer = Swimmer()
+print(isinstance(duck, Duck))        # True
+print(isinstance(duck, Swimmer))     # True
+print(isinstance(duck, Flyer))       # True
+print(isinstance(duck, Animal))      # True
+print(isinstance(swimmer, Duck))     # False
+
+print("----- isinstance: tuple of types -----")
+print(isinstance(5, (int,)))                 # True
+print(isinstance(5, (str, int)))             # True
+print(isinstance(5, (str, float)))           # False
+print(isinstance(True, (str, int)))          # True
+print(isinstance(duck, (Swimmer, Flyer)))    # True
+print(isinstance(duck, (int, float)))        # False
+print(isinstance(5, ()))                     # False
+print(isinstance(duck, (Duck, Duck)))        # True
+
+print("----- isinstance: class objects / metaclass -----")
+print(isinstance(int, type))         # True
+print(isinstance(int, object))       # True
+print(isinstance(int, int))          # False
+print(isinstance(type, type))        # True
+print(isinstance(object, object))    # True
+print(isinstance(duck, type))        # False
+print(isinstance(None, (int, type(None))))   # True
