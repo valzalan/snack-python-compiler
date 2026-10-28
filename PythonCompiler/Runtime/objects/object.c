@@ -12,6 +12,23 @@
 #include "string.h"
 #include "util.h"
 
+PyType* objType;
+
+PyType* obj_createType() {
+    PyType* type = type_create("object", 0);
+    type->_new = obj_new;
+    return type;
+}
+
+PyObject* obj_new() {
+    debugPrint("obj_new()\n");
+    PyObject* result = calloc(1, sizeof(PyObject));
+    result->typeTag = OBJECT;
+    result->type = objType;
+    debugPrint("result: %p\n", result);
+    return result;
+}
+
 //TODO: Maybe rename this file to "dispatch"? Create a NEW "dispath.c" file, there should be an object file too.
 //And also the functions, eg.: dispatch_add, dispatch_eq?
 
@@ -467,4 +484,8 @@ uint64_t pyObject_hash(PyObject* obj) {
         default:
             error_fmt("Hashing type %d is not supported!", obj->typeTag);
     }
+}
+
+void obj_print(PyObject* obj) {
+    printf("<%s object at %p>", obj->type->name, obj);
 }

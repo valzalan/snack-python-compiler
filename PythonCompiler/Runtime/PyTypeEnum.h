@@ -25,7 +25,8 @@ enum PyTypeEnum {
     ZIP,
 
     METHOD,
-    FUNCTION
+    FUNCTION,
+    OBJECT,
 };
 
 #endif // PYTYPE_H

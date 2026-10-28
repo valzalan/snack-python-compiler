@@ -6,21 +6,23 @@
 # <slot wrapper '__getattribute__' of 'object' objects>
 # True
 
+print(object)
+print(object())
 
-class Base:
-    base = 1
+# class Base:
+#     base = 1
+# 
+# b = Base()
 
-b = Base()
 
-
-class Base:
-    base = 1
+# class Base:
+#     base = 1
 # class Derived(Base):
 #     derived = 2
 # class Leaf(Derived):
 #     leaf = 3
-
-b = Base()
+# 
+# b = Base()
 
 # d = Derived()
 # l = Leaf()

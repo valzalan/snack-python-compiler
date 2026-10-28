@@ -6,6 +6,8 @@
 
 #define NOT_IMPLEMENTED ((PyObject*) -1)
 
+extern PyType* typeType;
+
 typedef PyObject* (*CallFn)(PyType*, PyList*, PyDict*);
 typedef PyObject* (*InitFn)(PyObject*, PyList*, PyDict*);
 // TODO: ()(PyType* type, PyList* args, PyDict* kwargs)??

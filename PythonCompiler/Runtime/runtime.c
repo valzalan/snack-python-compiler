@@ -23,8 +23,6 @@ PyDict* currentGlobals;
 PyDict* modules;
 Module* builtins;
 
-PyType* typeType;
-PyType* objType;
 PyType* noneType;
 
 PyObject* noneObject;
@@ -49,9 +47,8 @@ void startRuntime() {
     sig_method_posOnly3 = signature_create(0, 4, 0, 0, 0, 0, 0);
 
     typeType = type_create("type", 0);
-    typeType->base.type = typeType;
 
-    objType = type_create("object", 0);
+    objType = obj_createType();
     tuple_append(typeType->bases, objType);
     tuple_append(typeType->mro, objType);
 
@@ -517,8 +514,12 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
         case TYPE:
             type_print((PyType*) obj);
             break;
+        //TODO: "Instance and PyObject might be conceptually the same thing?
         case INSTANCE:
             instance_print((Instance*) obj);
+            break;
+        case OBJECT:
+            obj_print(obj);
             break;
         case MODULE:
             module_print((Module*) obj);

@@ -9,6 +9,8 @@
 #include "string.h"
 #include "tuple.h"
 
+PyType* typeType;
+
 PyType* type_create(char* name, int baseCount, ...) {
     debugPrint("type_create(name: %p, baseCount: %d)\n", name, baseCount);
     PyType* result = calloc(1, sizeof(PyType));
@@ -67,7 +69,7 @@ PyObject* type_call(PyType* type, PyList* args, PyDict* kwargs) {
     debugPrint("type_call(type: %p, args: %p, kwargs: %p)\n", type, args, kwargs);
     // PyObject* obj = type->tp_new(type, args, kwargs);
     PyObject* obj = type->_new();
-    if (obj != NULL && obj->type == type) {
+    if (obj != NULL && type->init != NULL && obj->type == type) {
         return type->init(obj, args, kwargs);
     }
     return obj;

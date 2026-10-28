@@ -7,6 +7,8 @@
 
 typedef struct PyType PyType;
 
+extern PyType* objType;
+
 //TODO: We could add a PyValue struct for boxed values exclusively? PyObjects should be actual objects? Idk it works now quite nicely.
 // Yeah PyObject should be the "Instance" struct we have currently? eeh nah
 typedef struct PyObject {
@@ -24,6 +26,8 @@ typedef struct PyObject {
 // PyObject* pyObject_create_int(int64_t value);
 // PyObject* pyObject_create_float(double value);
 // PyObject* pyObject_create_bool(bool value);
+PyType* obj_createType();
+PyObject* obj_new();
 
 PyObject* pyObject_add(PyObject* a, PyObject* b);
 PyObject* pyObject_sub(PyObject* a, PyObject* b);
@@ -53,5 +57,7 @@ PyObject* pyObject_convertToBoolObj(PyObject* obj);
 
 PyObject* pyObject_copy(PyObject* obj);
 uint64_t pyObject_hash(PyObject* obj);
+
+void obj_print(PyObject* obj);
 
 #endif //OBJECT_H
