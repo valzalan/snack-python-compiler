@@ -17,6 +17,7 @@ typedef PyObject* (*UnaryOpFn)(PyObject*);
 
 typedef struct PyType {
     PyObject base;
+    //TODO: This should be extended with module name as well for user defined types. Maybe we should add a separate moduleName field?
     char* name;
     PyDict* dict;
     PyTuple* bases;

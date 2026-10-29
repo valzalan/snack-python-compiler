@@ -209,8 +209,8 @@ void setAttribute(PyObject* target, PyObject* attr, PyObject* value) {
         case TYPE:
             type_setAttribute((PyType*) target, attr, value);
             break;
-        case INSTANCE:
-            instance_setAttribute((Instance*) target, attr, value);
+        case OBJECT:
+            obj_setAttribute(target, attr, value);
             break;
         case MODULE:
             module_setAttribute((Module*) target, attr, value);
@@ -240,8 +240,8 @@ PyObject* getAttribute(PyObject* target, PyObject* attr, PyObject* defaultValue)
         case TYPE:
             value = type_getAttributeOrNull((PyType*) target, attr);
             break;
-        case INSTANCE:
-            value = instance_getAttributeOrNull((Instance*) target, attr);
+        case OBJECT:
+            value = obj_getAttributeOrNull(target, attr);
             break;
         case SUPER:
             value = super_getAttributeOrNull((Super*) target, attr);
@@ -287,8 +287,8 @@ PyObject* hasAttribute(PyObject* target, PyObject* attr) {
         case TYPE:
             value = type_getAttributeOrNull((PyType*) target, attr);
             break;
-        case INSTANCE:
-            value = instance_getAttributeOrNull((Instance*) target, attr);
+        case OBJECT:
+            value = obj_getAttributeOrNull(target, attr);
             break;
         case SUPER:
             value = super_getAttributeOrNull((Super*) target, attr);
@@ -448,15 +448,13 @@ PyObject* callBound(Function* func, PyObject* self, PyList* args, PyDict* kwargs
     return callFunction(func, args, kwargs);
 }
 
-PyObject* instantiate(PyType* cls, PyList* args, PyDict* kwargs) {
-    debugPrint("instantiate(cls: %p, args: %p, kwargs: %p)\n", cls, args, kwargs);
-    Instance* inst = instance_create(cls);
-    //TODO: Use string key only dict for attributes?
-    // Yes, but ALSO, just store the init func ptr on class struct and check that?
-    PyObject* init = type_getAttributeOrNull(cls, (PyObject*) str_create("__init__"));
-    if (init) callBound((Function*) init, (PyObject*) inst, args, kwargs);
-    return (PyObject*) inst;
-}
+// PyObject* instantiate(PyType* cls, PyList* args, PyDict* kwargs) {
+//     debugPrint("instantiate(cls: %p, args: %p, kwargs: %p)\n", cls, args, kwargs);
+//     Instance* inst = instance_create(cls);
+//     PyObject* init = type_getAttributeOrNull(cls, (PyObject*) str_create("__init__"));
+//     if (init) callBound((Function*) init, (PyObject*) inst, args, kwargs);
+//     return (PyObject*) inst;
+// }
 
 PyObject* callPyObject(PyObject* callable, PyList* args, PyDict* kwargs) {
     debugPrint("callPyObject(callable: %p, args: %p, kwargs: %p)\n", callable, args, kwargs);
@@ -515,10 +513,6 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             break;
         case TYPE:
             type_print((PyType*) obj);
-            break;
-        //TODO: "Instance and PyObject might be conceptually the same thing?
-        case INSTANCE:
-            instance_print((Instance*) obj);
             break;
         case OBJECT:
             obj_print(obj);

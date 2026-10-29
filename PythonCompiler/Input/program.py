@@ -1,4 +1,3 @@
-
 # <class 'int'>
 # <class 'type'>
 # <class 'type'>
@@ -6,14 +5,57 @@
 # <slot wrapper '__getattribute__' of 'object' objects>
 # True
 
-print(object)
-print(object())
 
-# class Base:
-#     base = 1
+# x = 1
+# print(x.__getattribute__("__init__"))
+
+
+# TODO: Continue with this when we do the dunders actually
+# def myadd(a, b):
+#     return "LOOL"
 # 
-# b = Base()
+# int.__add__ = myadd
+# 
+# attr = "__add__"
+# 
+# setattr(int, attr, myadd)
+# 
+# a = 1
+# b = 2
+# print(1 + 2)
 
+
+
+
+
+
+# def binit(b):
+#     b.y = "yay"
+
+class Base:
+    x = 0
+
+    def __init__(self):
+        self.y = 1
+
+b1 = Base()
+print(b1.x)
+
+# Base.__init__ = binit
+# setattr(Base, "__init__", binit)
+# 
+# b2 = Base()
+# print(b2.y)
+
+
+
+
+
+
+
+
+# b = Base()
+# print(b)
 
 # class Base:
 #     base = 1

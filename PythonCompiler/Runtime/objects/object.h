@@ -6,6 +6,7 @@
 #include "PyTypeEnum.h"
 
 typedef struct PyType PyType;
+typedef struct PyDict PyDict;
 
 extern PyType* objType;
 
@@ -15,6 +16,8 @@ typedef struct PyObject {
     //TODO: Why not have both? I think we can keep a typeTag too for easy switching?
     enum PyTypeEnum typeTag;
     PyType* type;
+    //TODO: Maybe this makes sense?
+    PyDict* attrs;
     // union {
         // int64_t intValue;
         // double floatValue;
@@ -28,6 +31,9 @@ typedef struct PyObject {
 // PyObject* pyObject_create_bool(bool value);
 PyType* obj_createType();
 PyObject* obj_new();
+void obj_setAttribute(PyObject* self, PyObject* attr, PyObject* value);
+PyObject* obj_getAttribute(PyObject* self, PyObject* attr);
+PyObject* obj_getAttributeOrNull(PyObject* self, PyObject* attr);
 
 PyObject* pyObject_add(PyObject* a, PyObject* b);
 PyObject* pyObject_sub(PyObject* a, PyObject* b);
@@ -54,10 +60,9 @@ int64_t pyObject_convertToInt(PyObject* obj);
 double pyObject_convertToFloat(PyObject* obj);
 uint64_t pyObject_convertToBool(PyObject* obj);
 PyObject* pyObject_convertToBoolObj(PyObject* obj);
-
-PyObject* pyObject_copy(PyObject* obj);
 uint64_t pyObject_hash(PyObject* obj);
 
+PyObject* obj_copy(PyObject* obj);
 void obj_print(PyObject* obj);
 
 #endif //OBJECT_H

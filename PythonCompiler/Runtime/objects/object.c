@@ -8,6 +8,7 @@
 #include "extern.h"
 #include "float.h"
 #include "int.h"
+#include "method.h"
 #include "set.h"
 #include "string.h"
 #include "util.h"
@@ -25,8 +26,30 @@ PyObject* obj_new() {
     PyObject* result = calloc(1, sizeof(PyObject));
     result->typeTag = OBJECT;
     result->type = objType;
+    //TODO: Somehow set the type for user defined types
+    // result->type = type;
+    result->attrs = dict_create(0);
     debugPrint("result: %p\n", result);
     return result;
+}
+
+void obj_setAttribute(PyObject* self, PyObject* attr, PyObject* value) {
+    debugPrint("obj_setAttribute(self: %p, attr: %p, value: %p)\n", self, attr, value);
+    dict_setItem(self->attrs, attr, value);
+}
+
+PyObject* obj_getAttribute(PyObject* self, PyObject* attr) {
+    debugPrint("obj_getAttribute(self: %p, attr: %p)\n", self, attr);
+    PyObject* result = obj_getAttributeOrNull(self, attr);
+    if (result != NULL) return result;
+    error("attribute not found.");
+}
+
+PyObject* obj_getAttributeOrNull(PyObject* self, PyObject* attr) {
+    debugPrint("obj_getAttributeOrNull(self: %p, attr: %p)\n", self, attr);
+    PyObject* obj = dict_getItem(self->attrs, attr, false);
+    if (obj != NULL) return obj;
+    return bindAttribute(type_getAttributeOrNull(self->type, attr), self);
 }
 
 //TODO: Maybe rename this file to "dispatch"? Create a NEW "dispath.c" file, there should be an object file too.
@@ -442,15 +465,6 @@ uint64_t pyObject_cmp(enum Comparison cmp, PyObject* a, PyObject* b) {
     }
 }
 
-//TODO: This is not used actually anywhere now.
-PyObject* pyObject_copy(PyObject* obj) {
-    PyObject* copy = malloc(sizeof(PyObject));
-    copy->typeTag = obj->typeTag;
-    //TODO:?? What to do here
-    // copy->rawBits = obj->rawBits;
-    return copy;
-}
-
 uint64_t pyObject_hash(PyObject* obj) {
     switch (obj->typeTag) {
         case NONE:
@@ -484,6 +498,14 @@ uint64_t pyObject_hash(PyObject* obj) {
         default:
             error_fmt("Hashing type %d is not supported!", obj->typeTag);
     }
+}
+
+PyObject* obj_copy(PyObject* obj) {
+    debugPrint("obj_copy(obj: %p)\n", obj);
+    PyObject* result = obj_new();
+    result->type = obj->type;
+    result->attrs = dict_copy(obj->attrs);
+    return result;
 }
 
 void obj_print(PyObject* obj) {

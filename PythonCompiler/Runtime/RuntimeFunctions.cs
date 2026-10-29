@@ -102,7 +102,6 @@ public static class RuntimeFunctions
 
     // Classes
     public static ExternFunction CreateType = new("_type_create", 1, true);
-    public static ExternFunction CreateInstance = new("_instance_create", 1);
     public static ExternFunction CreateSuper = new("_super_create", 2);
     
     // Functions

@@ -5,8 +5,10 @@
 #include "method.h"
 #include "runtime.h"
 #include "string.h"
+#include "tuple.h"
+#include "type.h"
 
-Super* super_create(PyType* startType, Instance* self) {
+Super* super_create(PyType* startType, PyObject* self) {
     debugPrint("super_create(startType: %p, self: %p)\n", startType, self);
     Super* super = malloc(sizeof(Super));
     super->base.typeTag = SUPER;

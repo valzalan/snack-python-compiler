@@ -6,6 +6,7 @@
 #include "extern.h"
 #include "iterator.h"
 #include "runtime.h"
+#include "type.h"
 
 PyType* dictType;
 

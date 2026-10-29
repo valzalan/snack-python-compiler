@@ -18,8 +18,6 @@ enum PyTypeEnum {
 
     MODULE,
     TYPE,
-    //TODO: What should this be called? Object?
-    INSTANCE,
     SUPER,
     ITERATOR,
     ZIP,

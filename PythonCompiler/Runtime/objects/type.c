@@ -2,9 +2,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
+#include "type.h"
 #include "PyTypeEnum.h"
 #include "extern.h"
-#include "instance.h"
 #include "runtime.h"
 #include "string.h"
 #include "tuple.h"
@@ -20,6 +20,7 @@ PyType* type_create(char* name, int baseCount, ...) {
     result->dict = dict_create(0);
     result->bases = tuple_create(0);
     result->call = type_call;
+    result->_new = obj_new;
 
     va_list baseArgs;
     va_start(baseArgs, baseCount);
@@ -67,13 +68,43 @@ PyObject* type_getAttributeOrNull(PyType* type, PyObject* attr) {
 
 PyObject* type_call(PyType* type, PyList* args, PyDict* kwargs) {
     debugPrint("type_call(type: %p, args: %p, kwargs: %p)\n", type, args, kwargs);
-    // PyObject* obj = type->tp_new(type, args, kwargs);
-    PyObject* obj = type->_new();
-    if (obj != NULL && type->init != NULL && obj->type == type) {
-        return type->init(obj, args, kwargs);
+    PyObject* obj;
+    PyString* newStr = str_create("__new__");
+    if (type->_new != NULL) {
+        obj = type->_new();
+    } else if((PyBool*) hasAttribute(type, newStr) == trueObject) {
+        Function* newFunc = getAttribute(type, newStr, 0);
+        obj = callFunction(newFunc, args, kwargs);
+    } else {
+        error_fmt("type '%s' is not callable because __new__ is not defined", type->name);
     }
+
+    if (obj == NULL || obj->type != type) return obj;
+
+    PyString* initStr = str_create("__init__");
+    if (type->init != NULL) {
+        obj = type->init(obj, args, kwargs);
+    } else if((PyBool*) hasAttribute(type, initStr) == trueObject) {
+        Function* initFunc = getAttribute(type, initStr, 0);
+        obj = callBound(initFunc, obj, args, kwargs);
+    }
+
+    // PyObject* obj = type->_new();
+    // if (obj != NULL && type->init != NULL && obj->type == type) {
+    //     return type->init(obj, args, kwargs);
+    // }
     return obj;
 }
+
+// void type_setSlot(PyType* type, Function* func, int slotType) {
+//     switch (slotType) {
+//         case 0:
+//             type->init = func->ptr;
+//             break;
+//         default:
+//             error_fmt("Slot type %d not supported", slotType);
+//     }
+// }
 
 void type_print(PyType* type) {
     //eg.: <class '__main__.A'>

@@ -19,7 +19,7 @@ PyObject* copy_copy(PyObject* obj) {
         case LIST: return (PyObject*) list_copy((PyList*) obj);
         case DICT: return (PyObject*) dict_copy((PyDict*) obj);
         case SET: return (PyObject*) set_copy((PySet*) obj);
-        case INSTANCE: return (PyObject*) instance_copy((Instance*) obj);
+        case OBJECT: return obj_copy(obj);
 
         // Immutable values, return the obj itself
         case NONE:
