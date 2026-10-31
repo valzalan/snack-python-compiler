@@ -56,7 +56,7 @@ public static class Assembler
         }
 
         var objName = isDebug ? "debug_runtime.o" : "runtime.o";
-        var args = new List<string> { "-r", "-std=c23", "-nostdlib", $"-I{RuntimeDir}", "-arch", "x86_64", debugFlag };
+        var args = new List<string>{"-r", "-std=c23", "-nostdlib", $"-I{RuntimeDir}", "-arch", "x86_64", debugFlag, "-w"};
         args.AddRange(sources);
         args.Add("-o");
         args.Add(Path.Combine(outDir, objName));
