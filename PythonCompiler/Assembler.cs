@@ -85,10 +85,14 @@ public static class Assembler
 
         using var process = Process.Start(startInfo)
             ?? throw new InvalidOperationException($"Failed to start '{command}'.");
+        
+        var stdoutTask = process.StandardOutput.ReadToEndAsync();
+        var stderrTask = process.StandardError.ReadToEndAsync();
 
-        var stdout = process.StandardOutput.ReadToEnd();
-        var stderr = process.StandardError.ReadToEnd();
         process.WaitForExit();
+        
+        var stdout = stdoutTask.GetAwaiter().GetResult();
+        var stderr = stderrTask.GetAwaiter().GetResult();
 
         if (process.ExitCode != 0)
         {
