@@ -49,10 +49,10 @@ PyType* type_createUserType(char* name, int baseCount, ...) {
     result->name = strdup(name);
     result->hasDict = true;
     result->bases = tuple_create(0);
-    tuple_append(result->bases, objType);
     result->call = type_call;
 
     // Inherit these from obj
+    //TODO: Maybe this should actually be an mro walk and call inheritFrom for every base?
     result->_new = obj_new;
     result->getattr = obj_getAttributeOrNull;
     result->setattr = obj_setAttribute;
@@ -63,6 +63,8 @@ PyType* type_createUserType(char* name, int baseCount, ...) {
         tuple_append(result->bases, va_arg(baseArgs, PyObject*));
     }
     va_end(baseArgs);
+
+    if (baseCount == 0) tuple_append(result->bases, objType);
 
     type_setAttribute(result, str_create("__name__"), str_create(name));
     type_setAttribute(result, (PyObject*) str_create("__bases__"), (PyObject*) result->bases);

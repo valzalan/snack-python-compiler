@@ -595,7 +595,7 @@ Captured class:
 C
 Multiple inheritance:
 (<class 'Swimmer'>, <class 'Flyer'>)
-(<class 'Duck'>, <class 'Swimmer'>, <class 'Flyer'>, <class 'Animal'>)
+(<class 'Duck'>, <class 'Swimmer'>, <class 'Flyer'>, <class 'Animal'>, <class 'object'>)
 a duck
 a swimmer
 a flyer

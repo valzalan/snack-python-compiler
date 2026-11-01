@@ -39,8 +39,6 @@ add_executable(Runtime main.c
         objects/set.h
         objects/type.c
         objects/type.h
-        objects/instance.c
-        objects/instance.h
         objects/function.c
         objects/function.h
         objects/super.c

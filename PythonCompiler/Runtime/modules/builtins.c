@@ -56,13 +56,13 @@ Module* builtins_initModule() {
     Signature* sumSig = signature_create(list_create(1, int_newFrom(0)), 1, list_fromStrings(1, "start"), 0, 0, 0, 0);
     registerBuiltinFuncWithParams(builtins, "sum", builtins_sum, sumSig);
 
-    Signature* superSig = signature_create(list_create(1, noneObject), 2, 0, 0, 0, 0, 0);
-    //TODO: Add builtins_super? For arg checking maybe?
-    registerBuiltinFuncWithParams(builtins, "super", super_create, superSig);
+    module_setAttribute(builtins, str_create("super"), superType);
     module_setAttribute(builtins, str_create("tuple"), tupleType);
+    //TODO: Type is a proper type, not a function
     registerBuiltinFuncWithParams(builtins, "type", builtins_type, sig_func_posOnly1);
 
     Signature* zipSig = signature_create(0, 0, 0, list_fromStrings(1, "strict"), dict_create(2, str_create("strict"), falseObject), "iterables", 0);
+    //TODO: Zip is a proper type, not a function
     registerBuiltinFuncWithParams(builtins, "zip", zip_create, zipSig);
 
     return builtins;
