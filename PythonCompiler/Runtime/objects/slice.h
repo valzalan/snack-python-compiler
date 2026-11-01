@@ -25,7 +25,7 @@ typedef struct PySlice {
 
 PySlice* slice_create(int argc, ...);
 PyType* slice_createType();
-PyObject* slice_new();
+PyObject* slice_new(PyType* type);
 PyObject* slice_init(PyObject* obj, PyList* args, PyDict* kwargs);
 void slice_normalize(Slice* result, int size, PySlice* slice);
 int slice_size_i(int start, int end, int step);

@@ -41,7 +41,7 @@ PyDict* dict_create(int argc, ...) {
 
 // PyType* type, PyList* args, PyDict* kwargs ??????
 
-PyObject* dict_new() {
+PyObject* dict_new(PyType* type) {
     debugPrint("dict_new()\n");
     PyDict* dict = calloc(1, sizeof(PyDict));
     dict->base.base.typeTag = DICT;

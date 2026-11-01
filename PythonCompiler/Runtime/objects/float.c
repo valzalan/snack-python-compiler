@@ -24,7 +24,7 @@ PyType* float_createType() {
     return type;
 }
 
-PyObject* float_new() {
+PyObject* float_new(PyType* type) {
     debugPrint("float_new()\n");
     PyFloat* result = calloc(1, sizeof(PyFloat));
     result->base.typeTag = FLOAT;

@@ -12,7 +12,7 @@ typedef struct PyInt {
 } PyInt;
 
 PyType* int_createType();
-PyObject* int_new();
+PyObject* int_new(PyType* type);
 PyInt* int_newFrom(int64_t value);
 PyObject* int_init(PyObject* obj, PyList* args, PyDict* kwargs);
 int64_t int_parseString(PyString* str, int base);

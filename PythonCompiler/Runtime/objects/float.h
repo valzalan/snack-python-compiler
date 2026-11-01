@@ -12,7 +12,7 @@ typedef struct PyFloat {
 } PyFloat;
 
 PyType* float_createType();
-PyObject* float_new();
+PyObject* float_new(PyType* type);
 PyFloat* float_newFrom(double value);
 PyObject* float_init(PyObject* obj, PyList* args, PyDict* kwargs);
 double float_parseString(PyString* str);

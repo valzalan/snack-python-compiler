@@ -11,15 +11,17 @@ extern PyType* typeType;
 typedef PyObject* (*CallFn)(PyType*, PyList*, PyDict*);
 typedef PyObject* (*InitFn)(PyObject*, PyList*, PyDict*);
 // TODO: ()(PyType* type, PyList* args, PyDict* kwargs)??
-typedef PyObject* (*NewFn)();
+typedef PyObject* (*NewFn)(PyType*);
 typedef PyObject* (*BinOpFn)(PyObject*, PyObject*);
 typedef PyObject* (*UnaryOpFn)(PyObject*);
+typedef PyObject* (*GetAttrFn)(PyObject*, PyObject*);
+typedef void (*SetAttrFn)(PyObject*, PyObject*, PyObject*);
 
 typedef struct PyType {
     PyObject base;
     //TODO: This should be extended with module name as well for user defined types. Maybe we should add a separate moduleName field?
     char* name;
-    PyDict* dict;
+    bool hasDict;
     PyTuple* bases;
     PyTuple* mro;
     //TODO: Why do i need this? Bc of this: type(type) is type!?
@@ -28,6 +30,8 @@ typedef struct PyType {
     CallFn call;
     NewFn _new;
     InitFn init;
+    GetAttrFn getattr;
+    SetAttrFn setattr;
 
     BinOpFn add;
     BinOpFn sub;
@@ -50,9 +54,10 @@ typedef struct PyType {
 } PyType;
 
 PyType* type_create(char* name, int baseCount, ...);
-void type_setAttribute(PyType* cls, PyObject* attr, PyObject* value);
-PyObject* type_getAttribute(PyType* type, PyObject* attr);
-PyObject* type_getAttributeOrNull(PyType* type, PyObject* attr);
+PyType* type_createUserType(char* name, int baseCount, ...);
+void type_setAttribute(PyObject* obj, PyObject* attr, PyObject* value);
+PyObject* type_getAttribute(PyObject* obj, PyObject* attr);
+PyObject* type_getAttributeOrNull(PyObject* obj, PyObject* attr);
 PyObject* type_call(PyType* type, PyList* args, PyDict* kwargs);
 void type_print(PyType* type);
 PyTuple* type_computeMro(PyType* type);

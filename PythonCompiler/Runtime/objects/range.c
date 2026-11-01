@@ -44,7 +44,7 @@ Range* range_create(int argc, ...) {
     return range;
 }
 
-PyObject* range_new() {
+PyObject* range_new(PyType* type) {
     debugPrint("range_new()\n");
     Range* range = calloc(1, sizeof(Range));
     range->base.base.typeTag = RANGE;

@@ -65,7 +65,7 @@ PyList* list_fromInts(int size, ...) {
     return list;
 }
 
-PyObject* list_new() {
+PyObject* list_new(PyType* type) {
     debugPrint("list_new()\n");
     PyList* list = calloc(1, sizeof(PyList));
     list->base.base.typeTag = LIST;

@@ -42,7 +42,7 @@ PySet* set_create(int argc, ...) {
     return set;
 }
 
-PyObject* set_new() {
+PyObject* set_new(PyType* type) {
     debugPrint("set_new()\n");
     PySet* set = calloc(1, sizeof(PySet));
     set->base.base.typeTag = SET;

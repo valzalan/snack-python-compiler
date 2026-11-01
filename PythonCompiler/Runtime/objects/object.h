@@ -16,8 +16,8 @@ typedef struct PyObject {
     //TODO: Why not have both? I think we can keep a typeTag too for easy switching?
     enum PyTypeEnum typeTag;
     PyType* type;
-    //TODO: Maybe this makes sense?
-    PyDict* attrs;
+
+    PyDict* dict;
     // union {
         // int64_t intValue;
         // double floatValue;
@@ -30,7 +30,7 @@ typedef struct PyObject {
 // PyObject* pyObject_create_float(double value);
 // PyObject* pyObject_create_bool(bool value);
 PyType* obj_createType();
-PyObject* obj_new();
+PyObject* obj_new(PyType* type);
 void obj_setAttribute(PyObject* self, PyObject* attr, PyObject* value);
 PyObject* obj_getAttribute(PyObject* self, PyObject* attr);
 PyObject* obj_getAttributeOrNull(PyObject* self, PyObject* attr);

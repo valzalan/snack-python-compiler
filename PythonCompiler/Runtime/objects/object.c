@@ -18,24 +18,28 @@ PyType* objType;
 PyType* obj_createType() {
     PyType* type = type_create("object", 0);
     type->_new = obj_new;
+    type->getattr = obj_getAttributeOrNull;
+    type->setattr = obj_setAttribute;
     return type;
 }
 
-PyObject* obj_new() {
+PyObject* obj_new(PyType* type) {
     debugPrint("obj_new()\n");
     PyObject* result = calloc(1, sizeof(PyObject));
     result->typeTag = OBJECT;
-    result->type = objType;
-    //TODO: Somehow set the type for user defined types
-    // result->type = type;
-    result->attrs = dict_create(0);
+    // result->type = objType;
+    result->type = type;
+    if (type->hasDict) result->dict = dict_create(0);
     debugPrint("result: %p\n", result);
     return result;
 }
 
 void obj_setAttribute(PyObject* self, PyObject* attr, PyObject* value) {
     debugPrint("obj_setAttribute(self: %p, attr: %p, value: %p)\n", self, attr, value);
-    dict_setItem(self->attrs, attr, value);
+    if (self->dict == NULL) {
+        error_fmt("'%s' object has no __dict__ for setting attributes", self->type->name);
+    }
+    dict_setItem(self->dict, attr, value);
 }
 
 PyObject* obj_getAttribute(PyObject* self, PyObject* attr) {
@@ -47,8 +51,10 @@ PyObject* obj_getAttribute(PyObject* self, PyObject* attr) {
 
 PyObject* obj_getAttributeOrNull(PyObject* self, PyObject* attr) {
     debugPrint("obj_getAttributeOrNull(self: %p, attr: %p)\n", self, attr);
-    PyObject* obj = dict_getItem(self->attrs, attr, false);
-    if (obj != NULL) return obj;
+    if (self->dict != NULL) {
+        PyObject* value = dict_getItem(self->dict, attr, false);
+        if (value != NULL) return value;
+    }
     return bindAttribute(type_getAttributeOrNull(self->type, attr), self);
 }
 
@@ -502,9 +508,9 @@ uint64_t pyObject_hash(PyObject* obj) {
 
 PyObject* obj_copy(PyObject* obj) {
     debugPrint("obj_copy(obj: %p)\n", obj);
-    PyObject* result = obj_new();
+    PyObject* result = obj_new(obj->type);
     result->type = obj->type;
-    result->attrs = dict_copy(obj->attrs);
+    result->dict = dict_copy(obj->dict);
     return result;
 }
 

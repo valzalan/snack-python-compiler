@@ -61,7 +61,7 @@ PyString* str_create(char* data) {
     return str_create_len(data, strlen(data));
 }
 
-PyObject* str_new() {
+PyObject* str_new(PyType* type) {
     debugPrint("str_new()\n");
     PyString* str = calloc(1, sizeof(PyString));
     str->base.base.typeTag = STRING;

@@ -37,7 +37,7 @@ PyObject* super_getAttributeOrNull(Super* super, PyObject* attr) {
 
     for (i = i + 1; i < mro->size; i++) {
         PyType* cls = (PyType*) mro->head[i];
-        PyObject* result = dict_getItem(cls->dict, attr, false);
+        PyObject* result = dict_getItem(cls->base.dict, attr, false);
         if (result != NULL) {
             return bindAttribute(result, (PyObject*) super->self);
         }

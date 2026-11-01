@@ -19,7 +19,7 @@ typedef struct PyDict {
 
 PyDict* dict_create(int argc, ...);
 PyType* dict_createType();
-PyObject* dict_new();
+PyObject* dict_new(PyType* type);
 PyObject* dict_init(PyObject* dict, PyList* args, PyDict* kwargs);
 PyObject* dict_getValue(Iterator* iterator);
 PyObject* dict_next(Iterator* iterator);

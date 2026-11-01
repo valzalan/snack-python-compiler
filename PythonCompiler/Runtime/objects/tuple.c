@@ -38,7 +38,7 @@ PyTuple* tuple_create(int size, ...) {
     return tuple;
 }
 
-PyObject* tuple_new() {
+PyObject* tuple_new(PyType* type) {
     debugPrint("tuple_new()\n");
     PyTuple* tuple = calloc(1, sizeof(PyTuple));
     tuple->base.base.typeTag = TUPLE;

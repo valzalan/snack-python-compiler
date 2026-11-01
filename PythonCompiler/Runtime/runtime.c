@@ -61,6 +61,9 @@ void startRuntime() {
     debugPrint("falseObject: %p\n", falseObject);
 
     typeType = type_create("type", 0);
+    // typeType->_new = TODO?
+    typeType->getattr = type_getAttributeOrNull;
+    typeType->setattr = type_setAttribute;
 
     objType = obj_createType();
     tuple_append(typeType->bases, objType);
@@ -205,22 +208,10 @@ PyObject* getSlice(PyObject* container, PySlice* slice) {
 
 void setAttribute(PyObject* target, PyObject* attr, PyObject* value) {
     debugPrint("setAttribute(target: %p, attribute: %p, value: %p)\n", target, attr, value);
-    switch (target->typeTag) {
-        case TYPE:
-            type_setAttribute((PyType*) target, attr, value);
-            break;
-        case OBJECT:
-            obj_setAttribute(target, attr, value);
-            break;
-        case MODULE:
-            module_setAttribute((Module*) target, attr, value);
-            break;
-        case FUNCTION:
-            function_setAttribute((Function*) target, attr, value);
-            break;
-        default:
-            printf("RUNTIME ERROR: setAttribute for type %d is not implemented!\n", target->typeTag);
-            panic();
+    if (target->type->setattr != NULL) {
+        target->type->setattr(target, attr, value);
+    } else {
+        error_fmt("'%s' does not support setting attributes.", target->type->name);
     }
 }
 
@@ -229,91 +220,49 @@ void setAttribute(PyObject* target, PyObject* attr, PyObject* value) {
 // getattr(object, name, default, /)
 PyObject* getAttribute(PyObject* target, PyObject* attr, PyObject* defaultValue) {
     debugPrint("getAttribute(target: %p, attribute: %p)\n", target, attr);
-    if (attr->typeTag != STRING) {
-        printf("RUNTIME ERROR: attribute name must be string\n");
-        panic();
-    }
+    if (attr->type != strType) error("attribute name must be a string");
+    if (target->type->getattr == NULL) error_fmt("'%s' does not support getting attributes.", target->type->name);
 
-    PyObject* value = NULL;
-
-    switch (target->typeTag) {
-        case TYPE:
-            value = type_getAttributeOrNull((PyType*) target, attr);
-            break;
-        case OBJECT:
-            value = obj_getAttributeOrNull(target, attr);
-            break;
-        case SUPER:
-            value = super_getAttributeOrNull((Super*) target, attr);
-            break;
-        case LIST:
-            value = bindAttribute(type_getAttributeOrNull(listType, attr), target);
-            break;
-        case SET:
-            value = bindAttribute(type_getAttributeOrNull(setType, attr), target);
-            break;
-        case STRING:
-            value = bindAttribute(type_getAttributeOrNull(strType, attr), target);
-            break;
-        case MODULE:
-            value = module_getAttributeOrNull((Module*) target, attr);
-            break;
-        case FUNCTION:
-            value = function_getAttributeOrNull((Function*) target, attr);
-            break;
-        default:
-            printf("RUNTIME ERROR: getAttribute for type %d is not implemented!\n", target->typeTag);
-            panic();
-    }
-
+    PyObject* value = target->type->getattr(target, attr);
     if (value != NULL) return value;
     if (defaultValue != NULL) return defaultValue;
+    error_fmt("attribute '%s' not found", ((PyString*)attr)->data);
 
-    printf("AttributeError: attribute ");
-    str_print((PyString*) attr, true);
-    printf(" not found!\n");
-    panic();
+    // PyObject* value = target->type->getattr(target, attr);
+    // switch (target->typeTag) {
+    //     case TYPE:
+    //         value = type_getAttributeOrNull((PyType*) target, attr);
+    //         break;
+    //     case OBJECT:
+    //         value = obj_getAttributeOrNull(target, attr);
+    //         break;
+    //     case SUPER:
+    //         value = super_getAttributeOrNull((Super*) target, attr);
+    //         break;
+    //     case LIST:
+    //         value = bindAttribute(type_getAttributeOrNull(listType, attr), target);
+    //         break;
+    //     case SET:
+    //         value = bindAttribute(type_getAttributeOrNull(setType, attr), target);
+    //         break;
+    //     case STRING:
+    //         value = bindAttribute(type_getAttributeOrNull(strType, attr), target);
+    //         break;
+    //     case MODULE:
+    //         value = module_getAttributeOrNull((Module*) target, attr);
+    //         break;
+    //     case FUNCTION:
+    //         value = function_getAttributeOrNull((Function*) target, attr);
+    //         break;
+    //     default:
+    //         printf("RUNTIME ERROR: getAttribute for type %d is not implemented!\n", target->typeTag);
+    //         panic();
+    // }
 }
 
 PyObject* hasAttribute(PyObject* target, PyObject* attr) {
     debugPrint("hasAttribute(target: %p, attr: %p)\n", target, attr);
-    if (attr->typeTag != STRING) {
-        printf("RUNTIME ERROR: attribute name must be string\n");
-        panic();
-    }
-
-    PyObject* value = NULL;
-    switch (target->typeTag) {
-        case TYPE:
-            value = type_getAttributeOrNull((PyType*) target, attr);
-            break;
-        case OBJECT:
-            value = obj_getAttributeOrNull(target, attr);
-            break;
-        case SUPER:
-            value = super_getAttributeOrNull((Super*) target, attr);
-            break;
-        case LIST:
-            value = type_getAttributeOrNull(listType, attr);
-            break;
-        case SET:
-            value = type_getAttributeOrNull(setType, attr);
-            break;
-        case STRING:
-            value = type_getAttributeOrNull(strType, attr);
-            break;
-        case MODULE:
-            value = module_getAttributeOrNull((Module*) target, attr);
-            break;
-        case FUNCTION:
-            value = function_getAttributeOrNull((Function*) target, attr);
-            break;
-        default:
-            printf("RUNTIME ERROR: hasAttribute for type %d is not implemented!\n", target->typeTag);
-            panic();
-    }
-
-    return value == NULL ? falseObject : trueObject;
+    return bool_from(target->type->getattr(target, attr) != NULL);
 }
 
 PyObject* callFunction(Function* func, PyList* args, PyDict* kwargs) {

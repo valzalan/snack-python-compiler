@@ -19,7 +19,7 @@ typedef struct PyTuple {
 
 PyTuple* tuple_create(int size, ...);
 PyType* tuple_createType();
-PyObject* tuple_new();
+PyObject* tuple_new(PyType* type);
 PyObject* tuple_init(PyObject* obj, PyList* args, PyDict* kwargs);
 PyTuple* tuple_createFromArray(int size, PyObject** items);
 void tuple_append(PyTuple* tuple, PyObject* item);

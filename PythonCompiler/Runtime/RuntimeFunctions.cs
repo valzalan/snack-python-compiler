@@ -101,7 +101,7 @@ public static class RuntimeFunctions
     public static ExternFunction SetRemove = new("_set_remove", 2);
 
     // Classes
-    public static ExternFunction CreateType = new("_type_create", 1, true);
+    public static ExternFunction CreateType = new("_type_createUserType", 1, true);
     public static ExternFunction CreateSuper = new("_super_create", 2);
     
     // Functions

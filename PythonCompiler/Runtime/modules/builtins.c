@@ -155,7 +155,7 @@ PyBool* builtins_isInstance(PyObject* obj, PyObject* classInfo) {
 
 // issubclass(cls, classinfo, /)
 PyBool* builtins_isSubclass_obj(PyType* type, PyType* other) {
-    return bool_newFrom(builtins_isSubclass(type, other));
+    return bool_from(builtins_isSubclass(type, other));
 }
 
 bool builtins_isSubclass(PyType* type, PyType* other) {

@@ -32,7 +32,7 @@ PyType* int_createType() {
     return type;
 }
 
-PyObject* int_new() {
+PyObject* int_new(PyType* type) {
     debugPrint("int_new()\n");
     PyInt* result = calloc(1, sizeof(PyInt));
     result->base.typeTag = INT;
@@ -258,7 +258,7 @@ PyObject* int_pow(PyObject* a, PyObject* b) {
 PyObject* int_bitAnd(PyObject* a, PyObject* b) {
     int64_t result = pyObject_convertToInt(a) & pyObject_convertToInt(b);
     if (a->typeTag == BOOL && b->typeTag == BOOL) {
-        return (PyObject*) bool_newFrom(result != 0);
+        return (PyObject*) bool_from(result != 0);
     }
     return int_newFrom(result);
 }
@@ -266,7 +266,7 @@ PyObject* int_bitAnd(PyObject* a, PyObject* b) {
 PyObject* int_bitOr(PyObject* a, PyObject* b) {
     int64_t result = pyObject_convertToInt(a) | pyObject_convertToInt(b);
     if (a->typeTag == BOOL && b->typeTag == BOOL) {
-        return (PyObject*) bool_newFrom(result != 0);
+        return (PyObject*) bool_from(result != 0);
     }
     return int_newFrom(result);
 }
@@ -274,7 +274,7 @@ PyObject* int_bitOr(PyObject* a, PyObject* b) {
 PyObject* int_bitXor(PyObject* a, PyObject* b) {
     int64_t result = pyObject_convertToInt(a) ^ pyObject_convertToInt(b);
     if (a->typeTag == BOOL && b->typeTag == BOOL) {
-        return (PyObject*) bool_newFrom(result != 0);
+        return (PyObject*) bool_from(result != 0);
     }
     return int_newFrom(result);
 }

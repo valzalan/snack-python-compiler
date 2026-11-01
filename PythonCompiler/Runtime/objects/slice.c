@@ -40,7 +40,7 @@ PySlice* slice_create(int argc, ...) {
     return result;
 }
 
-PyObject* slice_new() {
+PyObject* slice_new(PyType* type) {
     debugPrint("slice_new()\n");
     PySlice* slice = calloc(1, sizeof(PySlice));
     slice->base.typeTag = SLICE;

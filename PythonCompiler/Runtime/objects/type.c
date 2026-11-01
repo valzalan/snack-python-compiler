@@ -16,11 +16,11 @@ PyType* type_create(char* name, int baseCount, ...) {
     PyType* result = calloc(1, sizeof(PyType));
     result->base.typeTag = TYPE;
     result->base.type = typeType;
+    result->base.dict = dict_create(0);
     result->name = strdup(name);
-    result->dict = dict_create(0);
+    result->hasDict = false;
     result->bases = tuple_create(0);
     result->call = type_call;
-    result->_new = obj_new;
 
     va_list baseArgs;
     va_start(baseArgs, baseCount);
@@ -40,15 +40,50 @@ PyType* type_create(char* name, int baseCount, ...) {
     return result;
 }
 
-void type_setAttribute(PyType* type, PyObject* attr, PyObject* value) {
-    debugPrint("type_setAttribute(type: %p, attr: %p, value: %p)\n", type, attr, value);
-    dict_setItem(type->dict, attr, value);
+PyType* type_createUserType(char* name, int baseCount, ...) {
+    debugPrint("type_create(name: %p, baseCount: %d)\n", name, baseCount);
+    PyType* result = calloc(1, sizeof(PyType));
+    result->base.typeTag = TYPE;
+    result->base.type = typeType;
+    result->base.dict = dict_create(0);
+    result->name = strdup(name);
+    result->hasDict = true;
+    result->bases = tuple_create(0);
+    tuple_append(result->bases, objType);
+    result->call = type_call;
+
+    // Inherit these from obj
+    result->_new = obj_new;
+    result->getattr = obj_getAttributeOrNull;
+    result->setattr = obj_setAttribute;
+
+    va_list baseArgs;
+    va_start(baseArgs, baseCount);
+    for (int i = 0; i < baseCount; i++) {
+        tuple_append(result->bases, va_arg(baseArgs, PyObject*));
+    }
+    va_end(baseArgs);
+
+    type_setAttribute(result, str_create("__name__"), str_create(name));
+    type_setAttribute(result, (PyObject*) str_create("__bases__"), (PyObject*) result->bases);
+    //TODO: Wouldn't this always be object this way?? Is that correct?
+    type_setAttribute(result, str_create("__base__"), result->bases->head[0]);
+    result->mro = type_computeMro(result);
+    type_setAttribute(result, (PyObject*) str_create("__mro__"), (PyObject*) result->mro);
+
+    debugPrint("class: %p\n", result);
+    return result;
 }
 
-//TODO: Can attr be char* here?
-PyObject* type_getAttribute(PyType* type, PyObject* attr) {
-    debugPrint("type_getAttribute(type: %p, attr: %p)\n", type, attr);
-    PyObject* result = type_getAttributeOrNull(type, attr);
+void type_setAttribute(PyObject* obj, PyObject* attr, PyObject* value) {
+    debugPrint("type_setAttribute(obj: %p, attr: %p, value: %p)\n", obj, attr, value);
+    PyType* type = (PyType*) obj;
+    dict_setItem(type->base.dict, attr, value);
+}
+
+PyObject* type_getAttribute(PyObject* obj, PyObject* attr) {
+    debugPrint("type_getAttribute(obj: %p, attr: %p)\n", obj, attr);
+    PyObject* result = type_getAttributeOrNull(obj, attr);
     if (result != NULL) return result;
     printf("RUNTIME ERROR: Attribute ");
     str_print((PyString*) attr, true);
@@ -56,11 +91,12 @@ PyObject* type_getAttribute(PyType* type, PyObject* attr) {
     panic();
 }
 
-PyObject* type_getAttributeOrNull(PyType* type, PyObject* attr) {
-    debugPrint("type_getAttributeOrNull(type: %p, attr: %p)\n", type, attr);
+PyObject* type_getAttributeOrNull(PyObject* obj, PyObject* attr) {
+    debugPrint("type_getAttributeOrNull(obj: %p, attr: %p)\n", obj, attr);
+    PyType* type = (PyType*) obj;
     for (int i = 0; i < type->mro->size; i++) {
         PyType* base = (PyType*) type->mro->head[i];
-        PyObject* result = dict_getItem(base->dict, attr, false);
+        PyObject* result = dict_getItem(base->base.dict, attr, false);
         if (result != NULL) return result;
     }
     return NULL;
@@ -71,7 +107,7 @@ PyObject* type_call(PyType* type, PyList* args, PyDict* kwargs) {
     PyObject* obj;
     PyString* newStr = str_create("__new__");
     if (type->_new != NULL) {
-        obj = type->_new();
+        obj = type->_new(type);
     } else if((PyBool*) hasAttribute(type, newStr) == trueObject) {
         Function* newFunc = getAttribute(type, newStr, 0);
         obj = callFunction(newFunc, args, kwargs);
@@ -86,7 +122,7 @@ PyObject* type_call(PyType* type, PyList* args, PyDict* kwargs) {
         obj = type->init(obj, args, kwargs);
     } else if((PyBool*) hasAttribute(type, initStr) == trueObject) {
         Function* initFunc = getAttribute(type, initStr, 0);
-        obj = callBound(initFunc, obj, args, kwargs);
+        callBound(initFunc, obj, args, kwargs);
     }
 
     // PyObject* obj = type->_new();

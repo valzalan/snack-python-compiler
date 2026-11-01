@@ -27,11 +27,11 @@ PyType* bool_createType() {
     return type;
 }
 
-PyObject* bool_new() {
+PyObject* bool_new(PyType* type) {
     return falseObject;
 }
 
-PyBool* bool_newFrom(bool value) {
+PyBool* bool_from(bool value) {
     return value ? trueObject : falseObject;
 }
 

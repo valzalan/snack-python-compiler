@@ -19,7 +19,7 @@ typedef struct PySet {
 
 PySet* set_create(int argc, ...);
 PyType* set_createType();
-PyObject* set_new();
+PyObject* set_new(PyType* type);
 PyObject* set_init(PyObject* list, PyList* args, PyDict* kwargs);
 PyObject* set_next(Iterator* iterator);
 void set_add(PySet* set, PyObject* item);
