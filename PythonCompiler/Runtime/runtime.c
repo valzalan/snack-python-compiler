@@ -60,14 +60,12 @@ void startRuntime() {
     falseObject->value = false;
     debugPrint("falseObject: %p\n", falseObject);
 
-    typeType = type_create("type", 0);
-    // typeType->_new = TODO?
-    typeType->getattr = type_getAttributeOrNull;
-    typeType->setattr = type_setAttribute;
+    typeType = type_createType();
 
     objType = obj_createType();
     tuple_append(typeType->bases, objType);
     tuple_append(typeType->mro, objType);
+    type_setAttribute(typeType, str_create("__base__"), objType);
 
     intType = int_createType();
     floatType = float_createType();

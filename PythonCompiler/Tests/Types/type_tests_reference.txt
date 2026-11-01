@@ -1,0 +1,8 @@
+----- type type -----
+<class 'type'>
+<class 'type'>
+True
+type
+<class 'object'>
+(<class 'object'>,)
+(<class 'type'>, <class 'object'>)

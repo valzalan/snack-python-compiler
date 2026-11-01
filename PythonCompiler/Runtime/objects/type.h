@@ -55,6 +55,9 @@ typedef struct PyType {
 
 } PyType;
 
+PyType* type_createType();
+PyObject* type_new(PyType* type);
+PyObject* type_init(PyObject* obj, PyList* args, PyDict* kwargs);
 PyType* type_create(char* name, int baseCount, ...);
 PyType* type_createUserType(char* name, int baseCount, ...);
 void type_setAttribute(PyObject* obj, PyObject* attr, PyObject* value);

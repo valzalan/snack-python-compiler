@@ -8,8 +8,38 @@
 #include "runtime.h"
 #include "string.h"
 #include "tuple.h"
+#include "util.h"
 
 PyType* typeType;
+
+PyType* type_createType() {
+    //NOTE: object gets added as a base later, when object exists.
+    PyType* type = type_create("type", 0);
+    type->base.type = type;
+    type->_new = type_new;
+    type->init = type_init;
+    type->getattr = type_getAttributeOrNull;
+    type->setattr = type_setAttribute;
+    return type;
+}
+
+PyObject* type_new(PyType* type) {
+    debugPrint("type_new(type: %p)\n", type);
+    PyType* result = calloc(1, sizeof(PyType));
+    result->base.typeTag = TYPE;
+    result->base.type = typeType;
+    return result;
+}
+
+// class type(object, /)
+// class type(name, bases, dict, /, **kwargs)
+PyObject* type_init(PyObject* obj, PyList* args, PyDict* kwargs) {
+    debugPrint("super_init(obj: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
+    //TODO: Max should be 3 when implemented
+    checkArgCount(args, 1, 1);
+    //TODO: Implement the other variations: https://docs.python.org/3/builtins/functions.html#type
+    return args->head[0]->type;
+}
 
 PyType* type_create(char* name, int baseCount, ...) {
     debugPrint("type_create(name: %p, baseCount: %d)\n", name, baseCount);
@@ -203,8 +233,7 @@ PyTuple* type_computeMro(PyType* type) {
         PyType* candidate = pickGoodHead(seq, cursors, lens, seqCount, &done);
         if (done) break;
         if (candidate == NULL) {
-            printf("RUNTIME ERROR: inconsistent hierarchy, no valid linearization found\n");
-            panic();
+            error("inconsistent hierarchy, no valid linearization found");
         }
 
         tuple_append(result, (PyObject*) candidate);

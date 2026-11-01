@@ -58,8 +58,7 @@ Module* builtins_initModule() {
 
     module_setAttribute(builtins, str_create("super"), superType);
     module_setAttribute(builtins, str_create("tuple"), tupleType);
-    //TODO: Type is a proper type, not a function
-    registerBuiltinFuncWithParams(builtins, "type", builtins_type, sig_func_posOnly1);
+    module_setAttribute(builtins, str_create("type"), typeType);
 
     Signature* zipSig = signature_create(0, 0, 0, list_fromStrings(1, "strict"), dict_create(2, str_create("strict"), falseObject), "iterables", 0);
     //TODO: Zip is a proper type, not a function
@@ -247,8 +246,4 @@ PyObject* builtins_sum(Iterable* iterable, PyObject* start) {
         item = iterator_next(iterator);
     }
     return pyObject_add(result, start);
-}
-
-PyType* builtins_type(PyObject* obj) {
-    return obj->type;
 }

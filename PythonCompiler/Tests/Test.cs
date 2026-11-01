@@ -61,10 +61,13 @@ public class Test
     public static string SuperTest = Path.Combine(TestDir, "Types/super_tests.py");
     public static string SuperTestReference = Path.Combine(TestDir, "Types/super_tests_reference.txt");
     
+    public static string TypeTest = Path.Combine(TestDir, "Types/type_tests.py");
+    public static string TypeTestReference = Path.Combine(TestDir, "Types/type_tests_reference.txt");
+    
     public static void Run()
     {
         Console.WriteLine("Running tests");
-        RunTest(MainTest, MainTestReference);
+        // RunTest(MainTest, MainTestReference);
         // RunTest(AssignmentTest, AssignmentTestReference);
         // RunTest(BinopTest, BinopTestReference);
         // RunTest(NumberLiteralTest, NumberLiteralTestReference);
@@ -81,6 +84,7 @@ public class Test
         // RunTest(SliceTest, SliceTestReference);
         // RunTest(RangeTest, RangeTestReference);
         // RunTest(SuperTest, SuperTestReference);
+        RunTest(TypeTest, TypeTestReference);
     }
 
     private static void RunTest(string filePath, string referencePath)
