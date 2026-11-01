@@ -8,22 +8,9 @@ PyType* boolType;
 
 PyType* bool_createType() {
     PyType* type = type_create("bool", 1, intType);
+    inheritFrom(type, intType);
     type->_new = bool_new;
     type->init = bool_init;
-    type->add = int_add;
-    type->sub = int_sub;
-    type->mult = int_mult;
-    type->div = int_div;
-    type->floorDiv = int_floorDiv;
-    type->mod = int_mod;
-    type->pow = int_pow;
-    type->bitAnd = int_bitAnd;
-    type->bitOr = int_bitOr;
-    type->bitXor = int_bitXor;
-    type->lshift = int_lshift;
-    type->rshift = int_rshift;
-    type->neg = int_neg;
-    type->invert = int_invert;
     return type;
 }
 

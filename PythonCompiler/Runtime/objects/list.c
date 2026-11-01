@@ -16,6 +16,7 @@ PyType* listType;
 
 PyType* list_createType() {
     PyType* type = type_create("list", 1, objType);
+    inheritFrom(type, objType);
     type->_new = list_new;
     type->init = list_init;
     type->add = list_concat;

@@ -11,6 +11,7 @@ PyType* floatType;
 
 PyType* float_createType() {
     PyType* type = type_create("float", 1, objType);
+    inheritFrom(type, objType);
     type->_new = float_new;
     type->init = float_init;
     type->add = float_add;

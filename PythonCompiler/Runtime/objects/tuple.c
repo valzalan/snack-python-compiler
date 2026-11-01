@@ -13,6 +13,7 @@ PyType* tupleType;
 
 PyType* tuple_createType() {
     PyType* type = type_create("tuple", 1, objType);
+    inheritFrom(type, objType);
     type->_new = tuple_new;
     type->init = tuple_init;
     type->add = tuple_concat;

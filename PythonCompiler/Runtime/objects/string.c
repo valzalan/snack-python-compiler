@@ -15,6 +15,7 @@ PyType* strType;
 
 PyType* str_createType() {
     PyType* type = type_create("str", 1, objType);
+    inheritFrom(type, objType);
     type->_new = str_new;
     type->init = str_init;
     type->add = str_concat;

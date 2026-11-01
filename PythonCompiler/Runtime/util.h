@@ -21,5 +21,6 @@ void registerBuiltinFuncWithParams(Module* module, char* name, void* funcPtr, Si
 void checkArgCount(PyList* args, int min, int max);
 void checkKeywordArgs(PyDict* kwargs, PyList* names);
 void checkArgType(PyObject* arg, PyType* type);
+void inheritFrom(PyType* type, PyType* parent);
 
 #endif //UTIL_H

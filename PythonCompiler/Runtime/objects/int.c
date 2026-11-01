@@ -13,6 +13,7 @@ PyType* intType;
 
 PyType* int_createType() {
     PyType* type = type_create("int", 1, objType);
+    inheritFrom(type, objType);
     type->_new = int_new;
     type->init = int_init;
     type->add = int_add;

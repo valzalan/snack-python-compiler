@@ -13,6 +13,7 @@ PyType* setType;
 
 PyType* set_createType() {
     PyType* type = type_create("set", 1, objType);
+    inheritFrom(type, objType);
     type->_new = set_new;
     type->init = set_init;
 

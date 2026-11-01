@@ -129,3 +129,25 @@ void checkArgType(PyObject* arg, PyType* type) {
         error_fmt("TypeError: argument must be a(n) %s", type->name);
     }
 }
+
+void inheritFrom(PyType* type, PyType* parent) {
+    type->call = parent->call;
+    type->_new = parent->_new;
+    type->init = parent->init;
+    type->getattr = parent->getattr;
+    type->setattr = parent->setattr;
+    type->add = parent->add;
+    type->sub = parent->sub;
+    type->mult = parent->mult;
+    type->div = parent->div;
+    type->floorDiv = parent->floorDiv;
+    type->mod = parent->mod;
+    type->pow = parent->pow;
+    type->bitAnd = parent->bitAnd;
+    type->bitOr = parent->bitOr;
+    type->bitXor = parent->bitXor;
+    type->lshift = parent->lshift;
+    type->rshift = parent->rshift;
+    type->neg = parent->neg;
+    type->invert = parent->invert;
+}

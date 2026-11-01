@@ -7,11 +7,13 @@
 #include "iterator.h"
 #include "runtime.h"
 #include "type.h"
+#include "util.h"
 
 PyType* dictType;
 
 PyType* dict_createType() {
     PyType* type = type_create("dict", 1, objType);
+    inheritFrom(type, objType);
     type->_new = dict_new;
     type->init = dict_init;
     return type;
