@@ -77,8 +77,7 @@ PyObject* builtins_abs(PyObject* number) {
         case BOOL:
             return int_newFrom(((PyBool*)number)->value);
         default:
-            printf("RUNTIME ERROR: Value must be a number!\n");
-            panic();
+            error("value must be a number!");
     }
 }
 
@@ -126,10 +125,7 @@ PyString* builtins_input(PyObject* prompt) {
     size_t cap = 0;
     ssize_t n = getline(&line, &cap, stdin);
 
-    if (n < 0) {
-        printf("RUNTIME ERROR: EOF when reading a line\n");
-        panic();
-    }
+    if (n < 0) error("EOF when reading a line");
 
     if (n > 0 && line[n - 1] == '\n') {
         n--;
@@ -166,17 +162,10 @@ bool builtins_isSubclass(PyType* type, PyType* other) {
 // iter(iterable, /)
 // iter(callable, sentinel, /)
 Iterator* builtins_iter(PyObject* obj, PyObject* sentinel) {
-    if (obj == NULL) {
-        printf("TypeError: iter expected at least 1 argument, got 0\n");
-        panic();
-    }
-    if (sentinel != NULL) {
-        printf("RUNTIME ERROR: sentinel argument not yet supported.\n");
-        panic();
-    }
+    if (obj == NULL) error("iter expected at least 1 argument, got 0");
+    if (sentinel != NULL) error("sentinel argument not yet supported");
 
     //TODO: Type check for iterable or callable;
-
     return iterator_create((Iterable*) obj);
 }
 
@@ -193,8 +182,7 @@ PyObject* builtins_len(PyObject* obj) {
         case STRING:
             return int_newFrom(((PyString*)obj)->codePointLength);
         default:
-            printf("RUNTIME ERROR: len is not defined for type %d\n", obj->typeTag);
-            panic();
+            error_fmt("len is not defined for '%s'", obj->type->name);
     }
 }
 
@@ -204,9 +192,7 @@ PyObject* builtins_len(PyObject* obj) {
 PyObject* builtins_next(Iterator* iter, PyObject* defaultValue) {
     PyObject* item = iterator_next(iter);
     if (item == NULL && defaultValue != NULL) return defaultValue;
-    if (item == NULL) {
-        error("StopIteration");
-    }
+    if (item == NULL) error("StopIteration");
     return item;
 }
 
@@ -252,10 +238,7 @@ void builtins_print(PyTuple* objects) {
 }
 
 PyObject* builtins_sum(Iterable* iterable, PyObject* start) {
-    if (start->typeTag == STRING) {
-        printf("RUNTIME ERROR: start argument can not be a string\n");
-        panic();
-    }
+    if (start->type == strType) error("start argument can not be a string");
     Iterator* iterator = iterator_create(iterable);
     PyObject* item = iterator_next(iterator);
     PyObject* result = int_newFrom(0);
