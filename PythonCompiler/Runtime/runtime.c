@@ -86,6 +86,7 @@ void startRuntime() {
     sliceType = slice_createType();
     rangeType = range_createType();
     superType = super_createType();
+    zipType = zip_createType();
 
     mainGlobals = dict_create(0);
     dict_setItem(mainGlobals, (PyObject*) str_create("__name__"), (PyObject*) str_create("__main__"));

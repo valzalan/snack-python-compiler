@@ -71,7 +71,7 @@ public class Test
         // RunTest(AssignmentTest, AssignmentTestReference);
         // RunTest(BinopTest, BinopTestReference);
         // RunTest(NumberLiteralTest, NumberLiteralTestReference);
-        // RunTest(BuiltinsTest, BuiltinsTestReference);
+        RunTest(BuiltinsTest, BuiltinsTestReference);
         // RunTest(ObjectTest, ObjectTestReference);
         // RunTest(DictTest, DictTestReference);
         // RunTest(ListTest, ListTestReference);
@@ -84,7 +84,7 @@ public class Test
         // RunTest(SliceTest, SliceTestReference);
         // RunTest(RangeTest, RangeTestReference);
         // RunTest(SuperTest, SuperTestReference);
-        RunTest(TypeTest, TypeTestReference);
+        // RunTest(TypeTest, TypeTestReference);
     }
 
     private static void RunTest(string filePath, string referencePath)

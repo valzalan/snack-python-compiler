@@ -74,3 +74,32 @@ print(isinstance(type, type))        # True
 print(isinstance(object, object))    # True
 print(isinstance(duck, type))        # False
 print(isinstance(None, (int, type(None))))   # True
+
+print("----- zip type -----")
+print(zip)
+print(type(zip()))
+print(zip.__name__)
+print(zip.__base__)
+print(zip.__bases__)
+print(zip.__mro__)
+
+print("----- zip -----")
+for pair in zip([1, 2, 3], [4, 5, 6]):
+    print(pair)
+
+for pair in zip([1, 2, 3, 4], [10, 20]):
+    print(pair)
+
+for triple in zip([1, 2, 3], (4, 5, 6), range(7, 10)):
+    print(triple)
+
+print(tuple(zip([], [])))
+print(tuple(zip([1, 2, 3], [])))
+print(tuple(zip([1, 2, 3], [4, 5, 6])))
+print(dict(zip(["a", "b", "c"], [1, 2, 3])))
+print(tuple(zip([1, 2, 3], [4, 5], strict=False)))
+print(tuple(zip([1, 2, 3], [4, 5, 6], strict=True)))
+
+z = zip([1, 2], [3, 4])
+print(tuple(z))
+print(tuple(z))

@@ -5,6 +5,14 @@
 # <slot wrapper '__getattribute__' of 'object' objects>
 # True
 
+# print(type(type))
+
+print(zip)
+print(type(zip()))
+print(zip.__name__)
+print(zip.__base__)
+print(zip.__bases__)
+print(zip.__mro__)
 
 # x = 1
 # print(x.__getattribute__("__init__"))
@@ -24,22 +32,62 @@
 # b = 2
 # print(1 + 2)
 
+# print("----- super type -----")
+# print(super)                        # <class 'object'>
+# print(type(super))                  # <class 'type'>
+# print(super.__name__)               # object
+# print(super.__base__)               # None
+# print(super.__bases__)              # ()
+# print(super.__mro__)                # (<class 'object'>,)
 
+
+# print(super())
+# print(type(super()))
+
+# print("Basic inheritance:")
+# class Base:
+#     def __init__(self):
+#         print("Base.__init__")
+#         self.a = 1
+# 
+#     def print(self):
+#         print("Base.print")
+# 
+# class Derived(Base):
+#     def __init__(self):
+#         print("Derived.__init__")
+#         super(Derived, self).__init__()
+#         self.a = 10
+#         self.b = 2
+# 
+#     def print(self):
+#         print("Derived.print")
+# 
+# x = Base()
+# print(x.a)
+# x.print()
+# 
+# x = Derived()
+# print(x.a)
+# print(x.b)
+# x.print()
 
 
 
 
 # def binit(b):
 #     b.y = "yay"
+# 
+# class Base:
+#     x = 0
+# 
+#     def __init__(self):
+#         self.y = 1
+# 
+# b1 = Base()
+# print(b1.x)
+# print(b1.y)
 
-class Base:
-    x = 0
-
-    def __init__(self):
-        self.y = 1
-
-b1 = Base()
-print(b1.x)
 
 # Base.__init__ = binit
 # setattr(Base, "__init__", binit)

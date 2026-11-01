@@ -59,10 +59,7 @@ Module* builtins_initModule() {
     module_setAttribute(builtins, str_create("super"), superType);
     module_setAttribute(builtins, str_create("tuple"), tupleType);
     module_setAttribute(builtins, str_create("type"), typeType);
-
-    Signature* zipSig = signature_create(0, 0, 0, list_fromStrings(1, "strict"), dict_create(2, str_create("strict"), falseObject), "iterables", 0);
-    //TODO: Zip is a proper type, not a function
-    registerBuiltinFuncWithParams(builtins, "zip", zip_create, zipSig);
+    module_setAttribute(builtins, str_create("zip"), zipType);
 
     return builtins;
 }
