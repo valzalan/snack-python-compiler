@@ -1,0 +1,153 @@
+--- empty class ---
+Empty
+<class 'type'>
+(<class 'object'>,)
+(<class '__main__.Empty'>, <class 'object'>)
+None
+--- empty class instantiation ---
+<class '__main__.Empty'>
+True
+True
+True
+--- class with a class attribute ---
+0
+--- class with methods ---
+hello
+True
+--- class body executes at definition time ---
+before class
+inside class body
+after class
+42
+--- class with a docstring ---
+This is a docstring.
+--- multiple instances are distinct objects ---
+1 2
+3 4
+False
+--- __init__ with default arguments ---
+default
+custom
+----- Class vs instance properties -----
+--- class attribute is shared across instances ---
+canine
+canine
+canine
+True
+--- changing a class attribute affects all instances ---
+canis
+canis
+--- instance attribute shadows a class attribute ---
+doggo
+canis
+canis
+--- mutable class attribute is shared (list) ---
+[1]
+[1]
+[1]
+--- assigning to the attribute replaces instead of mutating ---
+[2]
+[1]
+[1]
+--- instance __dict__ ---
+{'a': 1, 'b': 2}
+{'a': 1, 'b': 2, 'c': 3}
+--- getattr / setattr / hasattr / delattr ---
+True
+False
+1
+99
+4
+--- class attribute is not an instance attribute ---
+False
+True
+----- Single inheritance -----
+--- basic method and attribute inheritance ---
+from base
+base hello
+True
+True
+True
+False
+True
+(<class '__main__.Base'>,)
+(<class '__main__.Derived'>, <class '__main__.Base'>, <class 'object'>)
+--- method override ---
+base hello
+derived hello
+--- calling a base method via zero-arg super() ---
+2
+derived:2
+--- calling a base method via explicit super(cls, self) ---
+base4 hello + derived4
+--- inherited __init__ runs when not overridden ---
+1
+--- overridden __init__ without a super() call ---
+3
+False
+--- deep inheritance chain ---
+3
+--- attribute lookup walks the MRO ---
+grand
+--- subclass overrides an inherited class attribute ---
+parent
+child
+--- calling a base method explicitly by class name ---
+hi from base
+hi from derived
+----- Multiple inheritance -----
+--- simple multiple inheritance (no shared base) ---
+left
+right
+(<class '__main__.Left'>, <class '__main__.Right'>)
+(<class '__main__.Both'>, <class '__main__.Left'>, <class '__main__.Right'>, <class 'object'>)
+True
+True
+--- method resolution picks the first match (left to right) ---
+A
+B
+--- diamond inheritance: cooperative super() ---
+(<class '__main__.Bottom'>, <class '__main__.DLeft'>, <class '__main__.DRight'>, <class '__main__.Root'>, <class 'object'>)
+Left
+['Root', 'Right', 'Left', 'Bottom']
+--- cooperative super() method dispatch in a diamond ---
+(<class '__main__.Duck'>, <class '__main__.Swimmer'>, <class '__main__.Flyer'>, <class '__main__.Animal'>, <class 'object'>)
+duck -> swimmer -> flyer -> animal
+--- cooperative __init__ building attributes across the MRO ---
+1
+2
+3
+4
+--- issubclass with multiple bases ---
+True
+True
+True
+False
+--- isinstance with a tuple of types ---
+True
+False
+----- Edge cases -----
+--- methods as attributes: bound vs unbound ---
+5
+9
+--- a method returning self enables chaining ---
+['a', 'b', 'c']
+--- instance attribute created outside __init__ ---
+added later
+--- nested class ---
+inner
+inner
+--- class defined inside a function (closure) ---
+first
+second
+--- monkey-patching a method after definition ---
+patched
+--- a method using an attribute defined only in a subclass ---
+12
+--- __class__ attribute ---
+True
+ClsAttr
+--- classes themselves are objects ---
+True
+True
+True

@@ -75,6 +75,35 @@ print(isinstance(object, object))    # True
 print(isinstance(duck, type))        # False
 print(isinstance(None, (int, type(None))))   # True
 
+print("----- object type -----")
+print(object)                        # <class 'object'>
+print(type(object))                  # <class 'type'>
+print(object.__name__)               # object
+print(object.__base__)               # None
+print(object.__bases__)              # ()
+print(object.__mro__)                # (<class 'object'>,)
+
+print("----- object(): -----")
+print(type(object()))                # <class 'object'>
+print(isinstance(object(), object))  # True
+
+print("----- super type -----")
+print(super)                        # <class 'super'>
+print(type(super))                  # <class 'type'>
+print(super.__name__)               # super
+print(super.__base__)               # <class 'object'>
+print(super.__bases__)              # (<class 'object'>,)
+print(super.__mro__)                # (<class 'super'>, <class 'object'>)
+
+print("----- type type -----")
+print(type)                        # <class 'type'>
+print(type(type))                  # <class 'type'>
+print(type(type) is type)          # True
+print(type.__name__)               # type
+print(type.__base__)               # <class 'object'>
+print(type.__bases__)              # (<class 'object'>,)
+print(type.__mro__)                # (<class 'type'>, <class 'object'>)
+
 print("----- zip type -----")
 print(zip)
 print(type(zip()))

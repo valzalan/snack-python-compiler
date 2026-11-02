@@ -16,8 +16,8 @@ public class Test
     public static string BinopTest = Path.Combine(TestDir, "binop_tests.py");
     public static string BinopTestReference = Path.Combine(TestDir, "binop_tests_reference.txt");
 
-    public static string ClassTest = Path.Combine(TestDir, "binop_tests.py");
-    public static string ClassTestReference = Path.Combine(TestDir, "binop_tests_reference.txt");
+    public static string ClassTest = Path.Combine(TestDir, "class_tests.py");
+    public static string ClassTestReference = Path.Combine(TestDir, "class_tests_reference.txt");
     
     public static string NumberLiteralTest = Path.Combine(TestDir, "Lexing/number_test.py");
     public static string NumberLiteralTestReference = Path.Combine(TestDir, "Lexing/number_test_reference.txt");
@@ -25,9 +25,6 @@ public class Test
     public static string BuiltinsTest = Path.Combine(TestDir, "Modules/builtins_tests.py");
     public static string BuiltinsTestReference = Path.Combine(TestDir, "Modules/builtins_tests_reference.txt");
 
-    public static string ObjectTest = Path.Combine(TestDir, "Types/object_tests.py");
-    public static string ObjectTestReference = Path.Combine(TestDir, "Types/object_tests_reference.txt");
-    
     public static string DictTest = Path.Combine(TestDir, "Types/dict_tests.py");
     public static string DictTestReference = Path.Combine(TestDir, "Types/dict_tests_reference.txt");
     
@@ -58,21 +55,15 @@ public class Test
     public static string RangeTest = Path.Combine(TestDir, "Types/range_tests.py");
     public static string RangeTestReference = Path.Combine(TestDir, "Types/range_tests_reference.txt");
     
-    public static string SuperTest = Path.Combine(TestDir, "Types/super_tests.py");
-    public static string SuperTestReference = Path.Combine(TestDir, "Types/super_tests_reference.txt");
-    
-    public static string TypeTest = Path.Combine(TestDir, "Types/type_tests.py");
-    public static string TypeTestReference = Path.Combine(TestDir, "Types/type_tests_reference.txt");
-    
     public static void Run()
     {
         Console.WriteLine("Running tests");
         // RunTest(MainTest, MainTestReference);
         // RunTest(AssignmentTest, AssignmentTestReference);
         // RunTest(BinopTest, BinopTestReference);
+        RunTest(ClassTest, ClassTestReference);
         // RunTest(NumberLiteralTest, NumberLiteralTestReference);
-        RunTest(BuiltinsTest, BuiltinsTestReference);
-        // RunTest(ObjectTest, ObjectTestReference);
+        // RunTest(BuiltinsTest, BuiltinsTestReference);
         // RunTest(DictTest, DictTestReference);
         // RunTest(ListTest, ListTestReference);
         // RunTest(SetTest, SetTestReference);
@@ -83,8 +74,6 @@ public class Test
         // RunTest(TupleTest, TupleTestReference);
         // RunTest(SliceTest, SliceTestReference);
         // RunTest(RangeTest, RangeTestReference);
-        // RunTest(SuperTest, SuperTestReference);
-        // RunTest(TypeTest, TypeTestReference);
     }
 
     private static void RunTest(string filePath, string referencePath)

@@ -1,7 +1,0 @@
------ super type -----
-<class 'super'>
-<class 'type'>
-super
-<class 'object'>
-(<class 'object'>,)
-(<class 'super'>, <class 'object'>)

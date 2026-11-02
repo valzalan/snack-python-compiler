@@ -39,3 +39,5 @@ print(tuple({5}))                           # (5)
 print("----- tuple(): nested -----")
 print(tuple([(1, 2), (3, 4)]))              # ((1, 2), (3, 4))
 print(tuple([[1], [2]]))                    # ([1], [2])
+
+#TODO: Add iteration tests

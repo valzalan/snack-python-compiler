@@ -47,6 +47,31 @@ True
 True
 False
 True
+----- object type -----
+<class 'object'>
+<class 'type'>
+object
+None
+()
+(<class 'object'>,)
+----- object(): -----
+<class 'object'>
+True
+----- super type -----
+<class 'super'>
+<class 'type'>
+super
+<class 'object'>
+(<class 'object'>,)
+(<class 'super'>, <class 'object'>)
+----- type type -----
+<class 'type'>
+<class 'type'>
+True
+type
+<class 'object'>
+(<class 'object'>,)
+(<class 'type'>, <class 'object'>)
 ----- zip type -----
 <class 'zip'>
 <class 'zip'>
