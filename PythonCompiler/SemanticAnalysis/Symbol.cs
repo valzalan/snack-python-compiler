@@ -12,21 +12,17 @@ public class Symbol : IOperand
 {
     private static int _idCounter;
 
-    public Symbol(Scope owner, string name, PyType type, bool isGlobal = false)
+    public Symbol(Scope owner, string name, bool isGlobal = false)
     {
         Id = _idCounter++;
         Owner = owner;
         Name = name;
-        //NOTE: To force runtime calls. Actual type info would be used for unboxed compilations later?
-        Type = PyType.Unknown;
-        // Type = type;
         IsGlobal = isGlobal;
     }
 
     public int Id;
     public Scope Owner;
     public string Name;
-    public PyType Type;
     public bool IsGlobal;
     public bool IsCaptured;
     

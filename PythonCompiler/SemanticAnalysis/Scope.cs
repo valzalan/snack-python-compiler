@@ -141,26 +141,26 @@ public class Scope
         }
     }
 
-    public Symbol CreateNewLocal(string name, PyType type = PyType.Unknown)
+    public Symbol CreateNewLocal(string name)
     {
-        var symbol = new Symbol(this, name, type, IsTopLevel);
+        var symbol = new Symbol(this, name, IsTopLevel);
         _locals.Add(name, symbol);
         return symbol;
     }
 
-    public Symbol CreateNewGlobal(string name, PyType type = PyType.Unknown)
+    public Symbol CreateNewGlobal(string name)
     {
-        var symbol = new Symbol(this, name, type, true);
+        var symbol = new Symbol(this, name, true);
         Globals.Add(name, symbol);
         return symbol;
     }
 
     //TODO: If we fill up scope before, we shouldn't have GetOrCreate, but rather simple get and create?
-    public Symbol GetOrCreate(string name, PyType type = PyType.Unknown)
+    public Symbol GetOrCreate(string name)
     {
         if (_globalDirectives.Contains(name))
         {
-            return GetOrCreateGlobal(name, type);
+            return GetOrCreateGlobal(name);
         }
 
         if (_nonlocalDirectives.Contains(name))
@@ -168,17 +168,17 @@ public class Scope
             return EnclosingScope.GetOrCreateLocal(name);
         }
 
-        return GetOrCreateLocal(name, type);
+        return GetOrCreateLocal(name);
     }
 
-    public Symbol GetOrCreateLocal(string name, PyType type = PyType.Unknown)
+    public Symbol GetOrCreateLocal(string name)
     {
-        return _locals.ContainsKey(name) ? _locals[name] : CreateNewLocal(name, type);
+        return _locals.ContainsKey(name) ? _locals[name] : CreateNewLocal(name);
     }
 
-    public Symbol GetOrCreateGlobal(string name, PyType type = PyType.Unknown)
+    public Symbol GetOrCreateGlobal(string name)
     {
-        return Globals.ContainsKey(name) ? Globals[name] : CreateNewGlobal(name, type);
+        return Globals.ContainsKey(name) ? Globals[name] : CreateNewGlobal(name);
     }
 
     private HashSet<string> _globalDirectives = [];

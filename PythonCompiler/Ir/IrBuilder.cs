@@ -114,12 +114,12 @@ public class IrBuilder
             var symbol = Scope.GetSymbol(argName);
             var addr = new MemoryAddress(Registers.RBP, 8, 16 + (i - 5) * 8);
             var argReg = new VirtualRegister();
-            Emit(new Load(argReg, addr, symbol.Type));
-            Emit(new Store(symbol.Name, argReg, symbol.Type));
+            Emit(new Load(argReg, addr, PyType.Unknown));
+            Emit(new Store(symbol.Name, argReg));
         }
         
         var envReg = new VirtualRegister();
-        Emit(new Load(envReg, _env, _env.Type));
+        Emit(new Load(envReg, _env, PyType.Unknown));
         for (var i = 0; i < Scope.FreeVars.Count; i++)
         {
             var symbol = Scope.FreeVars[i];
@@ -135,7 +135,7 @@ public class IrBuilder
             {
                 // Captured param
                 var valReg = new VirtualRegister();
-                Emit(new Load(valReg, symbol, symbol.Type));
+                Emit(new Load(valReg, symbol, PyType.Unknown));
                 Emit(new Call(RuntimeFunctions.CreateCell, [valReg], cellReg));
             }
             else
@@ -166,8 +166,8 @@ public class IrBuilder
     {
         if (_hasNonVoidReturn)
         {
-            var reg = Registers.GetRetRegister(_returnVar.Type.ToAsmType());
-            _exitBlock.Emit(new Load(reg, _returnVar, _returnVar.Type));
+            var reg = Registers.GetRetRegister(AsmType.Pointer);
+            _exitBlock.Emit(new Load(reg, _returnVar, PyType.Unknown));
         }
         _exitBlock.Emit(new Ret());
         _exitBlock.Close();
