@@ -73,17 +73,10 @@ public class IrBuilder
                 BuildImport(import);
                 //TODO: Emit call to run top level code of imported module and possibly some kind of init?? idk
                 break;
-            //TODO: Add everything that could appear as a statement. Eg.: Compare, Attribute, etc. They shouldn't just be ignored.
-            //TODO: This might not have to be ignored. They don't "do" anything as statements, but they could have side effects? Also the same for Name maybe
-            // case Attribute:
-            case Global:
-            case Nonlocal:
-            case Pass:
-            case Parsing.Name:
+            default:
+                Console.WriteLine($"{node.GetType()} ignored while building ir.");
                 // Ignored
                 break;
-            default:
-                throw new NotImplementedException();
         }
     }
 
@@ -324,10 +317,8 @@ public class IrBuilder
             bases.Add(LoadSymbol(baseName.Id));
         }
 
-        var clsReg = new VirtualRegister();
-        Emit(new Call(RuntimeFunctions.CreateType, [nameReg], bases, clsReg));
-        
-        EmitStore(classVar, clsReg);
+        var typeReg = new VirtualRegister();
+        Emit(new Call(RuntimeFunctions.CreateType, [nameReg], bases, typeReg));
 
         foreach (var node in classDef.Body)
         {
@@ -337,7 +328,7 @@ public class IrBuilder
                 {
                     var attr = LoadValue(funcDef.Name, true);
                     var func = LoadFunctionDef(funcDef);
-                    Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, func]));
+                    Emit(new Call(RuntimeFunctions.SetAttribute, [typeReg, attr, func]));
                     break;
                 }
                 case Assign assign:
@@ -347,17 +338,20 @@ public class IrBuilder
                     {
                         var name = target as Name;
                         var attr = LoadValue(name.Id, true);
-                        Emit(new Call(RuntimeFunctions.SetAttribute, [clsReg, attr, value]));
+                        Emit(new Call(RuntimeFunctions.SetAttribute, [typeReg, attr, value]));
                     }
                     break;
                 }
-                case Pass:
-                    // Do nothing
-                    break;
-                default:
+                case AugAssign augAssign:
+                    // TODO: AugAssign is valid and works inside a class definition!!!
                     throw new NotImplementedException();
+                default:
+                    Build(node);
+                    break;
             }
         }
+        
+        EmitStore(classVar, typeReg);
     }
 
     public void BuildContinue()
