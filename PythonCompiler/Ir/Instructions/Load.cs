@@ -74,3 +74,18 @@ public class LoadCell : IrInstruction
         return $"{Result} = loadcell ${Name}";
     }
 }
+
+public class LoadClassAttr : IrInstruction
+{
+    public LoadClassAttr(IRegister result, IOperand cls, string name) : base(IrOp.LoadClassAttr, cls, result)
+    {
+        Name = name;
+    }
+
+    public string Name;
+
+    public override string ToString()
+    {
+        return $"{Result} = loadclsattr ${Name}";
+    }
+}

@@ -11,8 +11,7 @@ public class SymbolTableBuilder : AstVisitor
     {
         if (IsInModuleScope) return _module.Scope;
         if (IsInFunctionScope) return _currentFunction.Scope;
-        
-        return _currentFunction != null ? _currentFunction.Scope : _module.Scope;
+        return _module.Scope;
     }
 
     private Module _module;

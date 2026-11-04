@@ -22,4 +22,6 @@ public class IrContext
 
     public BasicBlock LoopEndBlock;
     public BasicBlock NextLoopBlock;
+
+    public IRegister CurrentClass;
 }

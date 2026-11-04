@@ -55,3 +55,18 @@ public class StoreCell : IrInstruction
         return $"${Name} = storecell {Operand1}";
     }
 }
+
+public class StoreClassAttr : IrInstruction
+{
+    public StoreClassAttr(string name, IOperand cls, IOperand value) : base(IrOp.StoreClassAttr, cls, value)
+    {
+        Name = name;
+    }
+
+    public string Name;
+
+    public override string ToString()
+    {
+        return $"${Name} = storeclsattr {Operand1} {Operand2}";
+    }
+}

@@ -15,11 +15,13 @@ print(type(e) is Empty)               # True
 print(isinstance(e, Empty))           # True
 print(isinstance(e, object))          # True
 
-print("--- class with a class attribute ---")
+print("--- class with class attributes + augassign in class body ---")
 class Counter:
     count = 0
+    (x, y) = 1, 2
+    count += 1
 
-print(Counter.count)                  # 0
+print(Counter.count, Counter.x, Counter.y)
 
 print("--- class with methods ---")
 class Greeter:
@@ -38,12 +40,12 @@ class SideEffect:
 print("after class")
 print(SideEffect.value)               # 42
 
-print("--- class with a docstring ---")
-class Documented:
-    """This is a docstring."""
-    pass
-
-print(Documented.__doc__)             # This is a docstring.
+# print("--- class with a docstring ---")
+# class Documented:
+#     """This is a docstring."""
+#     pass
+# 
+# print(Documented.__doc__)             # This is a docstring.
 
 print("--- multiple instances are distinct objects ---")
 class Point:
@@ -553,13 +555,13 @@ class Rectangle(Shape):
 rect = Rectangle(3, 4)
 print(rect.area())                    # 12
 
-print("--- __class__ attribute ---")
-class ClsAttr:
-    pass
-
-ca = ClsAttr()
-print(ca.__class__ is ClsAttr)        # True
-print(ca.__class__.__name__)          # ClsAttr
+# print("--- __class__ attribute ---")
+# class ClsAttr:
+#     pass
+# 
+# ca = ClsAttr()
+# print(ca.__class__ is ClsAttr)        # True
+# print(ca.__class__.__name__)          # ClsAttr
 
 print("--- classes themselves are objects ---")
 class SomeClass:

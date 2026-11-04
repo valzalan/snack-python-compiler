@@ -188,6 +188,9 @@ public class CodeGenerator
             case LoadGlobal loadGlobal:
                 GenLoadGlobal(loadGlobal);
                 break;
+            case LoadClassAttr loadClassAttr:
+                GenLoadClassAttr(loadClassAttr);
+                break;
             case Store store:
                 GenStore(store);
                 break;
@@ -196,6 +199,9 @@ public class CodeGenerator
                 break;
             case StoreGlobal storeGlobal:
                 GenStoreGlobal(storeGlobal);
+                break;
+            case StoreClassAttr storeClassAttr:
+                GenStoreClassAttr(storeClassAttr);
                 break;
             case Box box:
                 GenBox(box);
@@ -657,6 +663,17 @@ public class CodeGenerator
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
+    private void GenLoadClassAttr(LoadClassAttr ir)
+    {
+        var nameStr = _assemblyEmitter.DeclareStringData(ir.Name);
+        Emit(new Lea(Registers.RDI, nameStr));
+        Emit(new Call(RuntimeFunctions.CreateString));
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, Registers.RAX));
+        Emit(new Call(RuntimeFunctions.GetAttribute));
+        Emit(new Mov(ir.Result, Registers.RAX));
+    }
+    
     public void GenStore(Store store)
     {
         var name = store.Name;
@@ -735,5 +752,16 @@ public class CodeGenerator
         Emit(new Lea(Registers.RDI, nameStr));
         Emit(new Mov(Registers.RSI, ir.Operand1));
         Emit(new Call(RuntimeFunctions.SetGlobal));
+    }
+    
+    private void GenStoreClassAttr(StoreClassAttr ir)
+    {
+        var nameStr = _assemblyEmitter.DeclareStringData(ir.Name);
+        Emit(new Lea(Registers.RDI, nameStr));
+        Emit(new Call(RuntimeFunctions.CreateString));
+        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.RSI, Registers.RAX));
+        Emit(new Mov(Registers.RDX, ir.Operand2));
+        Emit(new Call(RuntimeFunctions.SetAttribute));
     }
 }

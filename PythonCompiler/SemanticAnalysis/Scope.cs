@@ -1,5 +1,3 @@
-using PythonCompiler.Ir;
-
 namespace PythonCompiler.SemanticAnalysis;
 
 // NOTE: Name resolution order: LEGB (Local, Enclosing, Global, Builtin)
@@ -7,13 +5,16 @@ public class Scope
 {
     private static int _idCounter;
 
-    public Scope(Scope? enclosing = null)
+    public Scope(Scope? enclosing = null, bool isClassScope = false)
     {
         Id = _idCounter++;
         EnclosingScope = enclosing;
         Depth = enclosing == null ? 0 : enclosing.Depth + 1;
         IsTopLevel = enclosing == null;
+        if (IsTopLevel) _defaultStorage = SymbolStorage.Global;
         GlobalScope = IsTopLevel ? this : enclosing!.GlobalScope;
+        IsClassScope = isClassScope;
+        if (IsClassScope) _defaultStorage = SymbolStorage.Class;
     }
     
     public int Id;
@@ -22,12 +23,15 @@ public class Scope
     public Scope GlobalScope;
     public int Depth { get; }
     public bool IsTopLevel { get; }
+    public bool IsClassScope { get; }
+
+    private SymbolStorage _defaultStorage = SymbolStorage.Local;
 
     // NOTE: At the module level, we treat the globals as the scope's locals
-    private Dictionary<string, Symbol> Globals => GlobalScope._locals;
+    private Dictionary<string, Symbol> Globals => GlobalScope._symbols;
     
     //TODO: We could add a list here, so insertion order is preserved maybe?
-    private Dictionary<string, Symbol> _locals = [];
+    private Dictionary<string, Symbol> _symbols = [];
     private HashSet<string> _uses = [];
     
     public List<Symbol> CellVars = [];
@@ -40,12 +44,12 @@ public class Scope
 
     public List<string> GetLocalNames()
     {
-        return _locals.Keys.ToList();
+        return _symbols.Keys.ToList();
     }
 
     public List<Symbol> GetLocalSymbols()
     {
-        return _locals.Values.ToList();
+        return _symbols.Values.ToList();
     }
 
     public Symbol GetSymbol(string name)
@@ -62,9 +66,9 @@ public class Scope
             return GetNonlocalSymbol(name);
         }
 
-        if (_locals.ContainsKey(name))
+        if (_symbols.ContainsKey(name))
         {
-            return _locals[name];
+            return _symbols[name];
         }
 
         if (EnclosingScope != null)
@@ -97,7 +101,7 @@ public class Scope
     public void Capture(Symbol symbol)
     {
         if (FreeVars.Contains(symbol)) return;
-        symbol.IsCaptured = true;
+        symbol.Storage = SymbolStorage.Cell;
         symbol.Owner.CellVars.Add(symbol);
         FreeVars.Add(symbol);
     }
@@ -114,7 +118,7 @@ public class Scope
     
     public bool LocalExists(string name)
     {
-        return _locals.ContainsKey(name);
+        return _symbols.ContainsKey(name);
     }
 
     public bool GlobalExists(string name)
@@ -140,17 +144,18 @@ public class Scope
             return false;
         }
     }
-
+    
+    //TODO: Maybe not the best name
     public Symbol CreateNewLocal(string name)
     {
-        var symbol = new Symbol(this, name, IsTopLevel);
-        _locals.Add(name, symbol);
+        var symbol = new Symbol(this, name, _defaultStorage);
+        _symbols.Add(name, symbol);
         return symbol;
     }
 
     public Symbol CreateNewGlobal(string name)
     {
-        var symbol = new Symbol(this, name, true);
+        var symbol = new Symbol(this, name, SymbolStorage.Global);
         Globals.Add(name, symbol);
         return symbol;
     }
@@ -173,7 +178,7 @@ public class Scope
 
     public Symbol GetOrCreateLocal(string name)
     {
-        return _locals.ContainsKey(name) ? _locals[name] : CreateNewLocal(name);
+        return _symbols.ContainsKey(name) ? _symbols[name] : CreateNewLocal(name);
     }
 
     public Symbol GetOrCreateGlobal(string name)

@@ -12,13 +12,13 @@ public class Class
         MangledName = mangledName;
         Body = body;
         Bases.AddRange(bases);
-        EnclosingScope = enclosingScope;
+        Scope = new Scope(enclosingScope, true);
     }
     
     public int Id;
     public string DefinedName;
     public string MangledName;
-    public Scope EnclosingScope;
+    public Scope Scope;
     
     public List<Node> Body;
     //TODO: This is unused currently?

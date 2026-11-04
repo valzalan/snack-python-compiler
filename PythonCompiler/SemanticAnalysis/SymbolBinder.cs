@@ -27,6 +27,10 @@ public class SymbolBinder
 
     public void Bind(Class cls)
     {
+        _scope = cls.Scope;
+        
+        VisitNodes(cls.Body);
+        
         foreach (var method in cls.Methods.Values)
         {
             Bind(method);

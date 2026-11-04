@@ -7,13 +7,29 @@
 
 # print(type(type))
 
-print(zip)
-print(type(zip()))
-print(zip.__name__)
-print(zip.__base__)
-print(zip.__bases__)
-print(zip.__mro__)
+# def f():
+#     x = "func"
+#     class C:
+#         got = x      # NameError — skips f's local, only checks global
+#         x = "class"
+#     
+#     print(C().got)
+# 
+# f()
 
+class Outer:
+    x, y = 1, 2
+    class Inner:
+        value = "inner"
+
+    print(Inner)
+
+print(Outer.x)
+print(Outer.y)
+print(Outer.Inner.value)
+     
+    
+    
 # x = 1
 # print(x.__getattribute__("__init__"))
 

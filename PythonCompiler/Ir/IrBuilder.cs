@@ -303,6 +303,18 @@ public class IrBuilder
         EmitStore(symbol, func);
     }
 
+    public enum Dunder
+    {
+        __init__,
+    }
+    
+    private static HashSet<string> DunderNames = ["__init__"];
+
+    private static Dictionary<string, int> DunderDict = new()
+    {
+        {"__init__", 0}
+    };
+
     public void BuildClassDef(ClassDef classDef)
     {
         var classVar = Scope.GetSymbol(classDef.Name);
@@ -319,37 +331,15 @@ public class IrBuilder
 
         var typeReg = new VirtualRegister();
         Emit(new Call(RuntimeFunctions.CreateType, [nameReg], bases, typeReg));
-
-        foreach (var node in classDef.Body)
-        {
-            switch (node)
-            {
-                case FunctionDef funcDef:
-                {
-                    var attr = LoadValue(funcDef.Name, true);
-                    var func = LoadFunctionDef(funcDef);
-                    Emit(new Call(RuntimeFunctions.SetAttribute, [typeReg, attr, func]));
-                    break;
-                }
-                case Assign assign:
-                {
-                    var value = LoadNode(assign.Value);
-                    foreach (var target in assign.Targets)
-                    {
-                        var name = target as Name;
-                        var attr = LoadValue(name.Id, true);
-                        Emit(new Call(RuntimeFunctions.SetAttribute, [typeReg, attr, value]));
-                    }
-                    break;
-                }
-                case AugAssign augAssign:
-                    // TODO: AugAssign is valid and works inside a class definition!!!
-                    throw new NotImplementedException();
-                default:
-                    Build(node);
-                    break;
-            }
-        }
+        
+        //TODO: Refactor?
+        var prevClass = Context.CurrentClass;
+        Context.CurrentClass = typeReg;
+        var prevScope = Scope;
+        Scope = SymbolTable.Classes[classDef.Id].Scope;
+        BuildNodes(classDef.Body);
+        Scope = prevScope;
+        Context.CurrentClass = prevClass;
         
         EmitStore(classVar, typeReg);
     }
@@ -1128,17 +1118,20 @@ public class IrBuilder
     public IRegister LoadSymbol(Symbol symbol, IRegister? result = null)
     {
         result ??= new VirtualRegister();
-        if (symbol.IsGlobal)
+        switch (symbol.Storage)
         {
-            Emit(new LoadGlobal(result, symbol.Name));
-        }
-        else if (symbol.IsCaptured)
-        {
-            Emit(new LoadCell(result, symbol.Name));
-        }
-        else
-        {
-            Emit(new Load(result, symbol, symbol.Type));
+            case SymbolStorage.Local:
+                Emit(new Load(result, symbol, PyType.Unknown));
+                break;
+            case SymbolStorage.Global:
+                Emit(new LoadGlobal(result, symbol.Name));
+                break;
+            case SymbolStorage.Cell:
+                Emit(new LoadCell(result, symbol.Name));
+                break;
+            case SymbolStorage.Class:
+                Emit(new LoadClassAttr(result, Context.CurrentClass, symbol.Name));
+                break;
         }
         return result;
     }
@@ -1164,17 +1157,20 @@ public class IrBuilder
 
     private void EmitStore(Symbol symbol, IRegister reg, PyType type = PyType.Unknown)
     {
-        if (symbol.IsGlobal)
+        switch (symbol.Storage)
         {
-            Emit(new StoreGlobal(symbol.Name, reg));
-        }
-        else if (symbol.IsCaptured)
-        {
-            Emit(new StoreCell(symbol.Name, reg));
-        }
-        else
-        {
-            Emit(new Store(symbol.Name, reg, type));
+            case SymbolStorage.Local:
+                Emit(new Store(symbol.Name, reg, type));
+                break;
+            case SymbolStorage.Global:
+                Emit(new StoreGlobal(symbol.Name, reg));
+                break;
+            case SymbolStorage.Cell:
+                Emit(new StoreCell(symbol.Name, reg));
+                break;
+            case SymbolStorage.Class:
+                Emit(new StoreClassAttr(symbol.Name, Context.CurrentClass, reg));
+                break;
         }
     }
     

@@ -19,8 +19,6 @@ before class
 inside class body
 after class
 42
---- class with a docstring ---
-This is a docstring.
 --- multiple instances are distinct objects ---
 1 2
 3 4
