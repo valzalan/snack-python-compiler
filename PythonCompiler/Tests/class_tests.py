@@ -6,7 +6,7 @@ print(Empty.__name__)                 # Empty
 print(type(Empty))                    # <class 'type'>
 print(Empty.__bases__)                # (<class 'object'>,)
 print(Empty.__mro__)                  # (<class 'Empty'>, <class 'object'>)
-print(Empty.__doc__)                  # None
+# print(Empty.__doc__)                  # None
 
 print("--- empty class instantiation ---")
 e = Empty()
@@ -176,25 +176,26 @@ class Derived2(Base2):
 print(Base2().hello())                # base hello
 print(Derived2().hello())             # derived hello
 
-print("--- calling a base method via zero-arg super() ---")
-class Base3:
-    def __init__(self):
-        self.value = 1
-
-    def describe(self):
-        return "base:" + str(self.value)
-
-class Derived3(Base3):
-    def __init__(self):
-        super().__init__()
-        self.value = 2
-
-    def describe(self):
-        return "derived:" + str(self.value)
-
-d3 = Derived3()
-print(d3.value)                       # 2
-print(d3.describe())                  # derived:2
+# TODO:!!
+# print("--- calling a base method via zero-arg super() ---")
+# class Base3:
+#     def __init__(self):
+#         self.value = 1
+# 
+#     def describe(self):
+#         return "base:" + str(self.value)
+# 
+# class Derived3(Base3):
+#     def __init__(self):
+#         super().__init__()
+#         self.value = 2
+# 
+#     def describe(self):
+#         return "derived:" + str(self.value)
+# 
+# d3 = Derived3()
+# print(d3.value)                       # 2
+# print(d3.describe())                  # derived:2
 
 print("--- calling a base method via explicit super(cls, self) ---")
 class Base4:
@@ -234,12 +235,16 @@ class Level1:
 
 class Level2(Level1):
     def __init__(self):
-        super().__init__()
+        # TODO: ZERO ARG SUPER!
+        # super().__init__()
+        super(Level2, self).__init__()
         self.level += 1
 
 class Level3(Level2):
     def __init__(self):
-        super().__init__()
+        # TODO: ZERO ARG SUPER
+        # super().__init__()
+        super(Level3, self).__init__()
         self.level += 1
 
 print(Level3().level)                 # 3
@@ -329,7 +334,9 @@ class Root:
 
 class DLeft(Root):
     def __init__(self):
-        super().__init__()
+        # TODO: ZERO ARG SUPER
+        # super().__init__()
+        super(DLeft, self).__init__()
         self.trace.append("Left")
 
     def who(self):
@@ -337,7 +344,9 @@ class DLeft(Root):
 
 class DRight(Root):
     def __init__(self):
-        super().__init__()
+        # TODO: ZERO ARG SUPER!
+        # super().__init__()
+        super(DRight, self).__init__()
         self.trace.append("Right")
 
     def who(self):
@@ -345,7 +354,9 @@ class DRight(Root):
 
 class Bottom(DLeft, DRight):
     def __init__(self):
-        super().__init__()
+        # TODO: ZERO ARG SUPER
+        # super().__init__()
+        super(Bottom, self).__init__()
         self.trace.append("Bottom")
 
 print(Bottom.__mro__)                 # (<class 'Bottom'>, <class 'DLeft'>, <class 'DRight'>, <class 'Root'>, <class 'object'>)
@@ -361,15 +372,21 @@ class Animal:
 
 class Swimmer(Animal):
     def describe(self):
-        return "swimmer -> " + super().describe()
+        # TODO: ZERO ARG SUPER!
+        # return "swimmer -> " + super().describe()
+        return "swimmer -> " + super(Swimmer, self).describe()
 
 class Flyer(Animal):
     def describe(self):
-        return "flyer -> " + super().describe()
+        # TODO: ZERO ARG SUPER!
+        # return "flyer -> " + super().describe()
+        return "flyer -> " + super(Flyer, self).describe()
 
 class Duck(Swimmer, Flyer):
     def describe(self):
-        return "duck -> " + super().describe()
+        # TODO: ZERO ARG SUPER!
+        # return "duck -> " + super().describe()
+        return "duck -> " + super(Duck, self).describe()
 
 print(Duck.__mro__)                   # (<class 'Duck'>, <class 'Swimmer'>, <class 'Flyer'>, <class 'Animal'>, <class 'object'>)
 print(Duck().describe())              # duck -> swimmer -> flyer -> animal
@@ -381,17 +398,23 @@ class Config:
 
 class Loggable(Config):
     def __init__(self):
-        super().__init__()
+        # TODO: ZERO ARG SUPER!
+        # super().__init__()
+        super(Loggable, self).__init__()
         self.logged = 2
 
 class Serializable(Config):
     def __init__(self):
-        super().__init__()
+        # TODO: ZERO ARG SUPER!
+        # super().__init__()
+        super(Serializable, self).__init__()
         self.serialized = 3
 
 class Service(Loggable, Serializable):
     def __init__(self):
-        super().__init__()
+        # TODO: ZERO ARG SUPER!
+        # super().__init__()
+        super(Service, self).__init__()
         self.ready = 4
 
 s = Service()

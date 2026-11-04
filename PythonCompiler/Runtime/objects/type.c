@@ -125,6 +125,12 @@ PyObject* type_getAttribute(PyObject* obj, PyObject* attr) {
 
 PyObject* type_getAttributeOrNull(PyObject* obj, PyObject* attr) {
     debugPrint("type_getAttributeOrNull(obj: %p, attr: %p)\n", obj, attr);
+
+    //TODO: Special attribute handling is done through descriptors, not key comparisons
+    if (pyObject_eq(attr, (PyObject*) str_create("__dict__"))) {
+        return (PyObject*) obj->dict;
+    }
+
     PyType* type = (PyType*) obj;
     for (int i = 0; i < type->mro->size; i++) {
         PyType* base = (PyType*) type->mro->head[i];

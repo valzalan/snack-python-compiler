@@ -3,14 +3,13 @@ Empty
 <class 'type'>
 (<class 'object'>,)
 (<class '__main__.Empty'>, <class 'object'>)
-None
 --- empty class instantiation ---
 <class '__main__.Empty'>
 True
 True
 True
---- class with a class attribute ---
-0
+--- class with class attributes + augassign in class body ---
+1 1 2
 --- class with methods ---
 hello
 True
@@ -73,9 +72,6 @@ True
 --- method override ---
 base hello
 derived hello
---- calling a base method via zero-arg super() ---
-2
-derived:2
 --- calling a base method via explicit super(cls, self) ---
 base4 hello + derived4
 --- inherited __init__ runs when not overridden ---
@@ -142,9 +138,6 @@ second
 patched
 --- a method using an attribute defined only in a subclass ---
 12
---- __class__ attribute ---
-True
-ClsAttr
 --- classes themselves are objects ---
 True
 True

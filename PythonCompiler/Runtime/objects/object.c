@@ -52,6 +52,10 @@ PyObject* obj_getAttribute(PyObject* self, PyObject* attr) {
 PyObject* obj_getAttributeOrNull(PyObject* self, PyObject* attr) {
     debugPrint("obj_getAttributeOrNull(self: %p, attr: %p)\n", self, attr);
     if (self->dict != NULL) {
+        //TODO: Special attribute handling is done through descriptors, not key comparisons
+        if (pyObject_eq(attr, (PyObject*) str_create("__dict__"))) {
+            return (PyObject*) self->dict;
+        }
         PyObject* value = dict_getItem(self->dict, attr, false);
         if (value != NULL) return value;
     }
