@@ -72,6 +72,8 @@ True
 --- method override ---
 base hello
 derived hello
+--- calling a base method via zero-arg super() ---
+2
 --- calling a base method via explicit super(cls, self) ---
 base4 hello + derived4
 --- inherited __init__ runs when not overridden ---

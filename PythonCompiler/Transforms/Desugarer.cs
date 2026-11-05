@@ -12,6 +12,9 @@ public class Desugarer
 
     private int _funcCounter;
     private string CreateNewFuncName() => $"?compFunc{_funcCounter++}";
+
+    private string _currentClassName;
+    private string _firstArgName;
     
     public List<Node> RewriteBody(List<Node> body)
     {
@@ -59,9 +62,11 @@ public class Desugarer
                 {
                     if (p.Default != null) p.Default = RewriteExpression(p.Default);
                 }
+                _firstArgName = fn.Parameters.First()?.Name;
                 fn.Body = RewriteBody(fn.Body);
                 return fn;
             case ClassDef c:
+                _currentClassName = c.Name;
                 for (var k = 0; k < c.Bases.Count; k++)
                 {
                     c.Bases[k] = RewriteExpression(c.Bases[k]);
@@ -112,6 +117,13 @@ public class Desugarer
                 for (var i = 0; i < c.Keywords.Count; i++)
                 {
                     c.Keywords[i] = (Keyword) RewriteExpression(c.Keywords[i]);
+                }
+
+                // TODO: We might have to store the actual class in a hidden variable like cpython does with __class__. There ARE scenarios where this approach fails.
+                if (c.Func is Name { Id: "super" } && c.Args.Count == 0)
+                {
+                    c.Args.Add(new Name(_currentClassName));
+                    c.Args.Add(new Name(_firstArgName));
                 }
                 return c;
             // TODO: Evaluating the hoisted list comp before the other args with possible side effects can cause problems!!!!

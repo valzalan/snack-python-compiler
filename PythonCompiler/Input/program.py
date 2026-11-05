@@ -17,16 +17,16 @@
 # 
 # f()
 
-class Outer:
-    x, y = 1, 2
-    class Inner:
-        value = "inner"
+class Base:
+    def __init__(self):
+        print("Base")
 
-    print(Inner)
+class Derived(Base):
+    def __init__(self):
+        super().__init__()
 
-print(Outer.x)
-print(Outer.y)
-print(Outer.Inner.value)
+   
+d = Derived()
      
     
     
