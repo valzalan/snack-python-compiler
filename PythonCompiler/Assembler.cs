@@ -56,7 +56,7 @@ public static class Assembler
         }
 
         var objName = isDebug ? "debug_runtime.o" : "runtime.o";
-        var args = new List<string>{"-r", "-std=c23", "-nostdlib", $"-I{RuntimeDir}", "-arch", "x86_64", debugFlag, "-w"};
+        var args = new List<string>{"-r", "-std=c23", "-nostdlib", $"-I{RuntimeDir}",/* "-arch", "x86_64",*/ debugFlag, "-w"};
         args.AddRange(sources);
         args.Add("-o");
         args.Add(Path.Combine(outDir, objName));
@@ -66,7 +66,7 @@ public static class Assembler
     private static void Nasm(string path)
     {
         var fileName = Path.GetFileNameWithoutExtension(path);
-        Run("nasm", "-f", "macho64", path, "-o", Path.Combine(_outDir, $"{fileName}.o"));
+        Run("nasm", "-f", Settings.OS.NasmFormat, path, "-o", Path.Combine(_outDir, $"{fileName}.o"));
     }
 
     private static void Run(string command, params string[] args)

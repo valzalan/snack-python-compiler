@@ -1,20 +1,19 @@
 namespace PythonCompiler.Codegen.Assembly;
 
-public class Register : IRegister
+// TODO: This should maybe be an IEquitable struct, like System.Runtime.InteropServices.OSPlatform?
+public class Register : IRegister, IEquatable<Register>
 {
-    public Register(string name, int bytes, bool isVolatile = false)
+    public Register(string name, int bytes)
     {
         Name = name;
         Size = bytes;
-        IsVolatile = isVolatile;
     }
 
-    public Register(GprRegisters baseReg, Size size, bool isVolatile = false)
+    public Register(GprRegisters baseReg, Size size)
     {
         BaseReg = baseReg;
         Size = (int) size;
         Name = Util.GetRegisterName(baseReg, size);
-        IsVolatile = isVolatile;
     }
 
     public GprRegisters BaseReg { get; }
@@ -31,6 +30,21 @@ public class Register : IRegister
     }
 
     public override string ToString() => Name;
+
+    public bool IsVolatile => Settings.CallingConvention.VolatileGprRegisters.Contains(this);
     
-    public bool IsVolatile { get; }
+    public override bool Equals(object? obj)
+    {
+        return obj is Register reg && Equals(reg);
+    }
+
+    public override int GetHashCode()
+    {
+        return Name.GetHashCode();
+    }
+
+    public bool Equals(Register? other)
+    {
+        return other != null && Name == other.Name;
+    }
 }

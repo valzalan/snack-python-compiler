@@ -96,10 +96,12 @@ public class IrBuilder
         _env = Scope.CreateNewLocal("?env");
         
         Emit(new Store(_env.Name, Registers.RDI));
+
+        var argRegCount = Settings.CallingConvention.ArgRegisterCount;
         
         // Register args
         // NOTE: First actual arg is env, start with 1
-        for (var i = 1; i < Math.Min(function.Parameters.Count + 1, 6); i++)
+        for (var i = 1; i < Math.Min(function.Parameters.Count + 1, argRegCount); i++)
         {
             var argName = function.Parameters[i - 1].Name;
             var symbol = Scope.GetSymbol(argName);
@@ -108,11 +110,12 @@ public class IrBuilder
         }
 
         // Spilled args
-        for (var i = 5; i < function.Parameters.Count; i++)
+        for (var i = argRegCount - 1; i < function.Parameters.Count; i++)
         {
             var argName = function.Parameters[i].Name;
             var symbol = Scope.GetSymbol(argName);
-            var addr = new MemoryAddress(Registers.RBP, 8, 16 + (i - 5) * 8);
+            var spillIndex = i - argRegCount - 1;
+            var addr = new MemoryAddress(Registers.RBP, 8, 16 + spillIndex * 8);
             var argReg = new VirtualRegister();
             Emit(new Load(argReg, addr, PyType.Unknown));
             Emit(new Store(symbol.Name, argReg));

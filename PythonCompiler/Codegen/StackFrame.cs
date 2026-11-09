@@ -92,7 +92,7 @@ public class StackFrame
     // Only includes space for locals + spills + padding for alignment
     public int GetFrameSize()
     {
-        var reserved = _size + _outgoingArgSlotCount * 8;
+        var reserved = Settings.CallingConvention.ShadowSpace + _size + _outgoingArgSlotCount * 8;
         
         // Return address + rbp pushed
         var alignment = 8 + 8;

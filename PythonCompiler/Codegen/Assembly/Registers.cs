@@ -138,7 +138,7 @@ public static class Registers
     // Return
     // %rax %eax %ax %al
     // public static Register RAX = new("rax", 8, isVolatile: true);
-    public static Register RAX => new Register(GprRegisters.Rax, Size.Qword, true);
+    public static Register RAX => new Register(GprRegisters.Rax, Size.Qword);
 
     // public static Register EAX => new("eax", 4, isVolatile: true);
     // public static Register AX => new("ax", 2, isVolatile: true);
@@ -147,7 +147,7 @@ public static class Registers
     // First int arg
     // %rdi %edi %di %dil
     // public static Register RDI => new("rdi", 8, isVolatile: true);
-    public static Register RDI => new Register(GprRegisters.Rdi, Size.Qword, true);
+    public static Register RDI => new Register(GprRegisters.Rdi, Size.Qword);
 
     // public static Register EDI => new("edi", 4, isVolatile: true);
     // public static Register DI => new("di", 2, isVolatile: true);
@@ -156,7 +156,7 @@ public static class Registers
     // Second int arg
     // %rsi %esi %si %sil
     // public static Register RSI => new("rsi", 8, isVolatile: true);
-    public static Register RSI => new Register(GprRegisters.Rsi, Size.Qword, true);
+    public static Register RSI => new Register(GprRegisters.Rsi, Size.Qword);
 
     // public static Register ESI => new("esi", 4, isVolatile: true);
     // public static Register SI => new("si", 2, isVolatile: true);
@@ -165,7 +165,7 @@ public static class Registers
     // Third int arg
     // %rdx %edx %dx %dl
     // public static Register RDX => new("rdx", 8, isVolatile: true);
-    public static Register RDX => new Register(GprRegisters.Rdx, Size.Qword, true);
+    public static Register RDX => new Register(GprRegisters.Rdx, Size.Qword);
 
     // public static Register EDX => new("edx", 4, isVolatile: true);
     // public static Register DX => new("dx", 2, isVolatile: true);
@@ -174,16 +174,16 @@ public static class Registers
     // Fourth int arg, loop counter
     // %rcx %ecx %cx %cl
     // public static Register RCX => new("rcx", 8, isVolatile: true);
-    public static Register RCX => new Register(GprRegisters.Rcx, Size.Qword, true);
+    public static Register RCX => new Register(GprRegisters.Rcx, Size.Qword);
 
     // public static Register ECX = new("ecx", 4, isVolatile: true);
     // public static Register CX => new("cl", 2, isVolatile: true);
-    public static Register CL => new Register(GprRegisters.Rcx, Size.Byte, true);
+    public static Register CL => new Register(GprRegisters.Rcx, Size.Byte);
 
     // Fifth int arg
     // %r8 %r8d %r8w %r8b
     // public static Register R8 => new("r8", 8, isVolatile: true);
-    public static Register R8 => new Register(GprRegisters.R8, Size.Qword, true);
+    public static Register R8 => new Register(GprRegisters.R8, Size.Qword);
 
     // public static Register R8d => new("r8d", 4, isVolatile: true);
     // public static Register R8w => new("r8w", 2, isVolatile: true);
@@ -192,7 +192,7 @@ public static class Registers
     // Sixth int arg
     // %r9 %r9d %r9w %r9b
     // public static Register R9 => new("r9", 8, isVolatile: true);
-    public static Register R9 => new Register(GprRegisters.R9, Size.Qword, true);
+    public static Register R9 => new Register(GprRegisters.R9, Size.Qword);
 
     // public static Register R9d => new("r9d", 4, isVolatile: true);
     // public static Register R9w => new("r9w", 2, isVolatile: true);
@@ -215,7 +215,7 @@ public static class Registers
 
     // %r10 %r10d %r10w %r10b
     // public static Register R10 => new("r10", 8, isVolatile: true);
-    public static Register R10 => new Register(GprRegisters.R10, Size.Qword, true);
+    public static Register R10 => new Register(GprRegisters.R10, Size.Qword);
 
     // public static Register R10d => new("r10d", 4, isVolatile: true);
     // public static Register R10w => new("r10w", 2, isVolatile: true);
@@ -223,7 +223,7 @@ public static class Registers
 
     // %r11 %r11d %r11w %r11b
     // public static Register R11 => new("r11", 8, isVolatile: true);
-    public static Register R11 => new Register(GprRegisters.R11, Size.Qword, true);
+    public static Register R11 => new Register(GprRegisters.R11, Size.Qword);
 
     // public static Register R11d => new("r11d", 4, isVolatile: true);
     // public static Register R11w => new("r11w", 2, isVolatile: true);
@@ -386,26 +386,10 @@ public static class Registers
     {
         if (registerClass == RegisterClass.Xmm)
         {
-            if (pos == 0) return Xmm0;
-            if (pos == 1) return Xmm1;
-            if (pos == 2) return Xmm2;
-            if (pos == 3) return Xmm3;
-            if (pos == 4) return Xmm4;
-            if (pos == 5) return Xmm5;
-            if (pos == 6) return Xmm6;
-            if (pos == 7) return Xmm7;
+            return Settings.CallingConvention.XmmArgRegisters[pos];
         }
-        else
-        {
-            if (pos == 0) return RDI;
-            if (pos == 1) return RSI;
-            if (pos == 2) return RDX;
-            if (pos == 3) return RCX;
-            if (pos == 4) return R8;
-            if (pos == 5) return R9;
-        }
-
-        throw new ArgumentException();
+        
+        return Settings.CallingConvention.GprArgRegisters[pos];
     }
 
     public static IRegister GetRetRegister(AsmType type)

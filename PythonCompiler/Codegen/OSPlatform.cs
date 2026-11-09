@@ -1,0 +1,66 @@
+using PythonCompiler.Codegen.Assembly;
+
+namespace PythonCompiler.Codegen;
+
+// public enum OSPlatform
+// {
+//     OSX,
+//     Windows,
+//     Linux
+// }
+
+public struct OSPlatform : IEquatable<OSPlatform>
+{
+    public static OSPlatform OSX { get; } = new("OSX")
+    {
+        NasmFormat = "macho64",
+        CallingConvention = CallingConvention.SysV
+    };
+
+    public static OSPlatform Windows { get; } = new("Windows")
+    {
+        NasmFormat = "win64",
+        CallingConvention = CallingConvention.Windows
+    };
+    
+    public static OSPlatform Linux { get; } = new("Linux")
+    {
+        NasmFormat = "elf64",
+        CallingConvention = CallingConvention.SysV
+    };
+
+    private OSPlatform(string name)
+    { 
+        Name = name;
+    }
+    
+    public string Name { get; }
+    public string NasmFormat { get; private set; }
+    public CallingConvention CallingConvention { get; private set; }
+    
+    
+    public bool Equals(OSPlatform other)
+    {
+        return string.Equals(Name, other.Name, StringComparison.OrdinalIgnoreCase);
+    }
+    
+    public override bool Equals(object? obj)
+    {
+        return obj is OSPlatform callConv && Equals(callConv);
+    }
+
+    public override int GetHashCode()
+    {
+        return Name == null ? 0 : StringComparer.OrdinalIgnoreCase.GetHashCode(Name);
+    }
+
+    public static bool operator ==(OSPlatform left, OSPlatform right)
+    {
+        return left.Equals(right);
+    }
+
+    public static bool operator !=(OSPlatform left, OSPlatform right)
+    {
+        return !(left == right);
+    }
+}
