@@ -1,4 +1,5 @@
-﻿using PythonCompiler.Codegen;
+﻿using System.Runtime.InteropServices;
+using PythonCompiler.Codegen;
 using PythonCompiler.Codegen.Assembly;
 using PythonCompiler.Ir;
 using PythonCompiler.Lexing;
@@ -6,6 +7,7 @@ using PythonCompiler.Parsing;
 using PythonCompiler.Runtime;
 using PythonCompiler.SemanticAnalysis;
 using PythonCompiler.Transforms;
+using OSPlatform = PythonCompiler.Codegen.OSPlatform;
 
 namespace PythonCompiler;
 
@@ -13,6 +15,8 @@ public static class Program
 {
     public static void Main(string[] args)
     {
+        Settings.OS = DetectHostOS();
+        
         CleanBuildFolder();
         
         var scriptPath = args[0];
@@ -69,6 +73,15 @@ public static class Program
         }
     }
 
+    private static OSPlatform DetectHostOS()
+    {
+        if (OperatingSystem.IsWindows()) return OSPlatform.Windows;
+        if (OperatingSystem.IsLinux()) return OSPlatform.Linux;
+        if (OperatingSystem.IsMacOS()) return OSPlatform.OSX;
+        
+        throw new Exception($"Unsupported host OS: {RuntimeInformation.OSDescription}");
+    }
+    
     private static Module CompileModule(string path)
     {
         var code = File.ReadAllText(path);

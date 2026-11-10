@@ -45,7 +45,7 @@ public class MemoryAddress : IMemoryOperand
 
     public override string ToString()
     {
-        if (Label != null) return $"[{Label.Name}]";
+        if (Label != null) return $"[{Label}]";
         
         var sign = Offset < 0 ? "-" : "+";
         var offsetStr = $" {sign} {Math.Abs(Offset)}";

@@ -35,7 +35,12 @@ public static class Assembler
         CompileRuntime(isDebug);
         
         var objectFiles = Directory.GetFiles(_outDir, "*.o");
-        var linkArgs = new List<string> { "-ggdb", "-O0", /*"-arch", "x86_64",*/ "-o", Path.Combine(_outDir, "program") };
+        var linkArgs = new List<string> { "-ggdb", "-O0", "-o", Path.Combine(_outDir, "program") };
+        if (OperatingSystem.IsMacOS())
+        {
+            //TODO: -arch arg doesn't exist on windows?
+            linkArgs.AddRange(["-arch", "x86_64"]);
+        }
         linkArgs.AddRange(objectFiles);
         Run("gcc", linkArgs.ToArray());
     }
@@ -60,7 +65,6 @@ public static class Assembler
             "-r",
             "-std=gnu23",
             "-nostdlib",
-            /*"-arch", "x86_64",*/
             $"-iquote{RuntimeDir}",
             $"-iquote{Path.Combine(RuntimeDir, "objects")}",
             $"-iquote{Path.Combine(RuntimeDir, "modules")}",
@@ -68,6 +72,11 @@ public static class Assembler
             "-w",
             "-Wno-error=incompatible-pointer-types"
         };
+        if (OperatingSystem.IsMacOS())
+        {
+            //TODO: -arch arg doesn't exist on windows?
+            args.AddRange(["-arch", "x86_64"]);
+        }
         args.AddRange(sources);
         args.Add("-o");
         args.Add(Path.Combine(outDir, objName));

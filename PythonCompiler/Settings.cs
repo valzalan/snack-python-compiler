@@ -5,7 +5,7 @@ namespace PythonCompiler;
 
 public static class Settings
 {
-    public static CallingConvention CallingConvention;
+    public static CallingConvention CallingConvention => OS.CallingConvention;
     public static OSPlatform OS;
     
 }

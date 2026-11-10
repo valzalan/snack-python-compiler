@@ -145,7 +145,7 @@ public class Instruction
         if (Op is AsmOp.Label)
         {
             var label = Operand1 as Label;
-            return $"{label.Name}:";
+            return $"{label}:";
         }
 
         var result = $"{Op.ToString().ToLower()}";

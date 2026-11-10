@@ -41,7 +41,7 @@ public class Call : IrInstruction
     {
     }
 
-    public Call(Label label, List<IRegister> args, List<IRegister> varargs, IRegister? result = null) : this(label.Name, args, varargs, result)
+    public Call(Label label, List<IRegister> args, List<IRegister> varargs, IRegister? result = null) : this(label.ToString(), args, varargs, result)
     {
     }
 
@@ -50,7 +50,7 @@ public class Call : IrInstruction
         IsExtern = isExtern;
     }
 
-    public Call(Label label) : this(label.Name, [], [])
+    public Call(Label label) : this(label.ToString(), [], [])
     {
     }
 
