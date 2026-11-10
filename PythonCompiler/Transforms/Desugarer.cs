@@ -62,7 +62,7 @@ public class Desugarer
                 {
                     if (p.Default != null) p.Default = RewriteExpression(p.Default);
                 }
-                _firstArgName = fn.Parameters.First()?.Name;
+                _firstArgName = fn.Parameters.FirstOrDefault()?.Name;
                 fn.Body = RewriteBody(fn.Body);
                 return fn;
             case ClassDef c:
