@@ -55,18 +55,25 @@ public class MemoryAddress : IMemoryOperand
 
 public class Label : IOperand
 {
-    public Label(string name, bool isExtern = false)
+    public Label(string name)
+    {
+        Name = name;
+    }
+    
+    public Label(string name, bool isExtern = false, bool isGlobal = false)
     {
         Name = name;
         IsExtern = isExtern;
+        IsGlobal = isGlobal;
     }
 
     public string Name;
     public bool IsExtern;
+    public bool IsGlobal;
 
     public override string ToString()
     {
-        var prefix = IsExtern && Settings.CallingConvention == CallingConvention.SysV ? "_" : "";
+        var prefix = (IsExtern || IsGlobal) && OperatingSystem.IsMacOS() ? "_" : "";
         return $"{prefix}{Name}";
     }
 }

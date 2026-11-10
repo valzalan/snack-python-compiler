@@ -32,7 +32,8 @@ public static class Program
             new Mov(Registers.RAX, 0)
         };
 
-        var mainSubroutine = new Subroutine("main", instr, new StackFrame(), true);
+        var mainLabel = new Label("main", false, true);
+        var mainSubroutine = new Subroutine(mainLabel, instr, new StackFrame(), true);
         mainSubroutine.BuildStackFrame();
         
         var assemblyEmitter = new AssemblyEmitter();
@@ -119,7 +120,8 @@ public static class Program
         var stackFrame = BuildStackFrame(module.Scope);
         
         var mcfg = LowerIr(assemblyEmitter, mainBuilder.FinalizeCfg(), stackFrame);
-        var mainSubroutine = new Subroutine(module.EntryLabel, mcfg.GetLinearInstructionList(), stackFrame);
+        var moduleLabel = new Label(module.EntryLabel, false, true);
+        var mainSubroutine = new Subroutine(moduleLabel, mcfg.GetLinearInstructionList(), stackFrame);
         mainSubroutine.BuildStackFrame();
 
         var subroutines = GenerateSubroutines(symbolTable.Functions.Values.ToList(), symbolTable, assemblyEmitter);

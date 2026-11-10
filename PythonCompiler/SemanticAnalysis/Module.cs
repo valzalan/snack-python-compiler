@@ -15,7 +15,7 @@ public class Module
     public string Name;
     public string FilePath;
     //TODO: Is this the best place for this?
-    public string EntryLabel => $"_module_init_{Name}";
+    public string EntryLabel => $"module_init_{Name}";
     public Scope Scope;
     public List<Node> Body = [];
     

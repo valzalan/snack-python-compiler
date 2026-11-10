@@ -4,13 +4,18 @@ namespace PythonCompiler.Codegen.Assembly;
 public class Subroutine
 {
     public Subroutine(string name, List<Instruction> instructions, StackFrame stackFrame, bool isMain = false)
+        : this(new Label(name), instructions, stackFrame, isMain)
     {
-        Label = new Label(name);
+    }
+
+    public Subroutine(Label label, List<Instruction> instructions, StackFrame stackFrame, bool isMain = false)
+    {
+        Label = label;
         _stackFrame = stackFrame;
         Instructions = instructions;
         IsMain = isMain;
     }
-
+    
     public void BuildStackFrame()
     {
         _stackFrame.CalculateOffsets();

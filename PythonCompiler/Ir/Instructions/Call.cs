@@ -6,7 +6,7 @@ public class Call : IrInstruction
 {
     public Call(string name, List<IRegister> args, List<IRegister> varargs, IRegister? result = null) : base(IrOp.Call, result)
     {
-        FunctionName = name;
+        Label = new Label(name);
         IsVoid = result == null;
         IsVariadic = varargs.Count > 0;
         Arguments.AddRange(args);
@@ -20,10 +20,9 @@ public class Call : IrInstruction
 
     public Call(ExternFunction func, List<IRegister> args, List<IRegister> varargs, IRegister? result = null) : base(IrOp.Call, result)
     {
-        FunctionName = func.Name;
+        Label = new Label(func.Name, true);
         IsVoid = result == null;
         IsVariadic = func.IsVariadic;
-        IsExtern = true;
         Arguments.AddRange(args);
         VariadicArguments.AddRange(varargs);
         ExpectedArgCount = func.ArgCount;
@@ -45,9 +44,8 @@ public class Call : IrInstruction
     {
     }
 
-    public Call(string name, bool isExtern = false) : this(name, [], [])
+    public Call(string name, bool isExtern = false) : this(new Label(name, isExtern), [], [])
     {
-        IsExtern = isExtern;
     }
 
     public Call(Label label) : this(label.ToString(), [], [])
@@ -59,7 +57,6 @@ public class Call : IrInstruction
         FunctionPtr = functionPtr;
         IsFunctionPtr = true;
         IsVoid = result == null;
-        FunctionName = "";
         Arguments.AddRange(args);
         ExpectedArgCount = args.Count;
     }
@@ -67,9 +64,8 @@ public class Call : IrInstruction
     public Call(IRegister functionPtr, IRegister? result = null) : this(functionPtr, [], result)
     {
     }
-
-    public string FunctionName;
-    public bool IsExtern;
+    
+    public Label Label;
     public bool IsVoid;
     public bool IsVariadic;
     public bool IsFunctionPtr;
@@ -82,7 +78,7 @@ public class Call : IrInstruction
     {
         List<IRegister> allArgs = [..Arguments, ..VariadicArguments];
         var argStr = $"({string.Join(", ", allArgs)})";
-        var opStr = IsFunctionPtr ? $"{FunctionPtr}{argStr}" : $"{FunctionName}{argStr}";
+        var opStr = IsFunctionPtr ? $"{FunctionPtr}{argStr}" : $"{Label}{argStr}";
         return IsVoid ? $"call {opStr}" : $"{Result} = call {opStr}";
     }
 }

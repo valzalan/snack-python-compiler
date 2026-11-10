@@ -452,7 +452,7 @@ public class CodeGenerator
         }
         else
         {
-            Emit(new Call(call.FunctionName, call.IsExtern));
+            Emit(new Call(call.Label));
         }
 
         if (!call.IsVoid)
