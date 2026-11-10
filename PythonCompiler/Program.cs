@@ -13,9 +13,7 @@ public static class Program
 {
     public static void Main(string[] args)
     {
-        if (Directory.Exists(Assembler.BuildDir))  {
-            Directory.Delete(Assembler.BuildDir, true);
-        }
+        CleanBuildFolder();
         
         var scriptPath = args[0];
         
@@ -40,6 +38,35 @@ public static class Program
         File.WriteAllText(Path.Combine(Assembler.NasmBuildDir, "main.nasm"), assemblyFileContent);
         
         Assembler.Assemble();
+    }
+
+    // TODO: On windows you can't delete a folder if a process has that as it's working dir!
+    private static void CleanBuildFolder()
+    {
+        var options = new EnumerationOptions
+        {
+            RecurseSubdirectories = true,
+            IgnoreInaccessible = true,
+            AttributesToSkip = 0
+        };
+
+        foreach (var file in Directory.EnumerateFiles(Assembler.BuildDir, "*", options))
+        {
+            File.Delete(file);
+        }
+
+        foreach (var dir in Directory.EnumerateDirectories(Assembler.BuildDir, "*", SearchOption.AllDirectories)
+                     .OrderByDescending(d => d.Length))
+        {
+            try
+            {
+                Directory.Delete(dir);
+            }
+            catch (IOException)
+            {
+                 /* not empty / in use */
+            }
+        }
     }
 
     private static Module CompileModule(string path)
