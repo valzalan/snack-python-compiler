@@ -63,8 +63,12 @@ public class Label : IOperand
 
     public string Name;
     public bool IsExtern;
-    
-    public override string ToString() => Name;
+
+    public override string ToString()
+    {
+        var prefix = IsExtern && Settings.CallingConvention == CallingConvention.SysV ? "_" : "";
+        return $"{prefix}{Name}";
+    }
 }
 
 public abstract class ValueOperand : IOperand;

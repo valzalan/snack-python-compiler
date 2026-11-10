@@ -4,6 +4,14 @@
 #include "function.h"
 #include "extern.h"
 
+Signature* sig_func_posOnly1;
+Signature* sig_func_posOnly2;
+Signature* sig_func_posOnly3;
+
+Signature* sig_method_posOnly1;
+Signature* sig_method_posOnly2;
+Signature* sig_method_posOnly3;
+
 Function* function_create(PyString* name, void* ptr, Signature* signature, Cell** env) {
     debugPrint("function_create(name: %s, ptr: %p, signature: %p, env: %p)\n", name->data, ptr, signature, env);
     Function* func = malloc(sizeof(Function));

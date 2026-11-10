@@ -12,6 +12,7 @@ public struct CallingConvention : IEquatable<CallingConvention>
 {
     public static CallingConvention SysV { get; } = new("SysV")
     {
+        ShortName = "sysv",
         ArgRegisterCount = 6,
         GprArgRegisters = [RDI, RSI, RDX, RCX, R8, R9],
         XmmArgRegisters = [Xmm0, Xmm1, Xmm2, Xmm3, Xmm4, Xmm5, Xmm6, Xmm7],
@@ -21,6 +22,7 @@ public struct CallingConvention : IEquatable<CallingConvention>
 
     public static CallingConvention Windows { get; } = new("Windows")
     {
+        ShortName = "win",
         ArgRegisterCount = 4,
         GprArgRegisters = [RCX, RDX, R8, R9],
         XmmArgRegisters = [Xmm0, Xmm1, Xmm2, Xmm3],
@@ -34,6 +36,7 @@ public struct CallingConvention : IEquatable<CallingConvention>
     }
     
     public string Name { get; }
+    public string ShortName { get; private set; }
     
     public int ArgRegisterCount { get; private set; }
     public List<Register> GprArgRegisters { get; private set; } = [];

@@ -19,8 +19,8 @@ public class SymbolTable
 
     public static Dictionary<string, Label> BuiltinModules = new()
     {
-        {"builtins", new Label("_builtins_initModule", true)},
-        {"random", new Label("_random_initModule", true)},
+        {"builtins", new Label("builtins_initModule", true)},
+        {"random", new Label("random_initModule", true)},
     };
     
     public Dictionary<string, Module> ImportedModules = [];

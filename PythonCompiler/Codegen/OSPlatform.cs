@@ -14,18 +14,21 @@ public struct OSPlatform : IEquatable<OSPlatform>
     public static OSPlatform OSX { get; } = new("OSX")
     {
         NasmFormat = "macho64",
+        ShortName = "osx",
         CallingConvention = CallingConvention.SysV
     };
 
     public static OSPlatform Windows { get; } = new("Windows")
     {
         NasmFormat = "win64",
+        ShortName = "win",
         CallingConvention = CallingConvention.Windows
     };
     
     public static OSPlatform Linux { get; } = new("Linux")
     {
         NasmFormat = "elf64",
+        ShortName = "linux",
         CallingConvention = CallingConvention.SysV
     };
 
@@ -35,6 +38,7 @@ public struct OSPlatform : IEquatable<OSPlatform>
     }
     
     public string Name { get; }
+    public string ShortName { get; private set; }
     public string NasmFormat { get; private set; }
     public CallingConvention CallingConvention { get; private set; }
     

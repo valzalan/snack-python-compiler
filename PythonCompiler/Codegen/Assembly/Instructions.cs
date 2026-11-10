@@ -4,7 +4,6 @@ public class Call : Instruction
 {
     public Call(Label label) : base(AsmOp.Call, label)
     {
-        TargetName = label.Name;
     }
 
     public Call(string label, bool isExtern = false) : this(new Label(label, isExtern))
@@ -25,8 +24,6 @@ public class Call : Instruction
         get => base.Operand1!;
         set => base.Operand1 = value;
     }
-    
-    public string? TargetName;
 }
 
 public class Syscall : Instruction

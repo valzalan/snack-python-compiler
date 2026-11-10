@@ -392,6 +392,11 @@ public static class Registers
         return Settings.CallingConvention.GprArgRegisters[pos];
     }
 
+    public static IRegister GetGprArgReg(int pos)
+    {
+        return Settings.CallingConvention.GprArgRegisters[pos];
+    }
+    
     public static IRegister GetRetRegister(AsmType type)
     {
         if (type == AsmType.Single || type == AsmType.Double)

@@ -30,7 +30,7 @@ public static class Program
             new Mov(Registers.RAX, 0)
         };
 
-        var mainSubroutine = new Subroutine("_main", instr, new StackFrame(), true);
+        var mainSubroutine = new Subroutine("main", instr, new StackFrame(), true);
         mainSubroutine.BuildStackFrame();
         
         var assemblyEmitter = new AssemblyEmitter();

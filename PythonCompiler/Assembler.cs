@@ -4,7 +4,7 @@ namespace PythonCompiler;
 
 public static class Assembler
 {
-    private static string BaseDir = "/Users/valzalan/Projects/python-compiler/PythonCompiler";
+    private static string BaseDir = FindProjectDir();
     private static string IncludeDir = Path.Combine(BaseDir, "Include");
     public static string BuildDir = Path.Combine(BaseDir, "Build");
     public static string NasmBuildDir = Path.Combine(BuildDir, "Nasm");
@@ -24,8 +24,8 @@ public static class Assembler
 
         Directory.CreateDirectory(_outDir);
         
-        Nasm(Path.Combine(IncludeDir, "call_native.nasm"));
-        Nasm(Path.Combine(IncludeDir, "panic.nasm"));
+        Nasm(Path.Combine(IncludeDir, $"call_native_{Settings.CallingConvention.ShortName}.nasm"));
+        Nasm(Path.Combine(IncludeDir, $"panic_{Settings.OS.ShortName}.nasm"));
 
         foreach (var file in  Directory.GetFiles(NasmBuildDir, "*.nasm"))
         {
@@ -35,7 +35,7 @@ public static class Assembler
         CompileRuntime(isDebug);
         
         var objectFiles = Directory.GetFiles(_outDir, "*.o");
-        var linkArgs = new List<string> { "-ggdb", "-O0", "-arch", "x86_64", "-o", Path.Combine(_outDir, "program") };
+        var linkArgs = new List<string> { "-ggdb", "-O0", /*"-arch", "x86_64",*/ "-o", Path.Combine(_outDir, "program") };
         linkArgs.AddRange(objectFiles);
         Run("gcc", linkArgs.ToArray());
     }
@@ -56,7 +56,18 @@ public static class Assembler
         }
 
         var objName = isDebug ? "debug_runtime.o" : "runtime.o";
-        var args = new List<string>{"-r", "-std=c23", "-nostdlib", $"-I{RuntimeDir}",/* "-arch", "x86_64",*/ debugFlag, "-w"};
+        var args = new List<string>{
+            "-r",
+            "-std=gnu23",
+            "-nostdlib",
+            /*"-arch", "x86_64",*/
+            $"-iquote{RuntimeDir}",
+            $"-iquote{Path.Combine(RuntimeDir, "objects")}",
+            $"-iquote{Path.Combine(RuntimeDir, "modules")}",
+            debugFlag,
+            "-w",
+            "-Wno-error=incompatible-pointer-types"
+        };
         args.AddRange(sources);
         args.Add("-o");
         args.Add(Path.Combine(outDir, objName));
@@ -101,5 +112,19 @@ public static class Assembler
 
         if (!string.IsNullOrEmpty(stdout)) Console.Write(stdout);
         if (!string.IsNullOrEmpty(stderr)) Console.Error.Write(stderr);
+    }
+
+    //TODO: Meh remove?
+    private static string FindProjectDir()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "PythonCompiler.csproj")))
+                return dir.FullName;
+            dir = dir.Parent;
+        }
+        throw new InvalidOperationException(
+            $"Could not find PythonCompiler.csproj above {AppContext.BaseDirectory}");
     }
 }

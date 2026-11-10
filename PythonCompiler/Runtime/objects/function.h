@@ -29,13 +29,13 @@ typedef struct Function {
     PyDict* globals;
 } Function;
 
-Signature* sig_func_posOnly1;
-Signature* sig_func_posOnly2;
-Signature* sig_func_posOnly3;
+extern Signature* sig_func_posOnly1;
+extern Signature* sig_func_posOnly2;
+extern Signature* sig_func_posOnly3;
 
-Signature* sig_method_posOnly1;
-Signature* sig_method_posOnly2;
-Signature* sig_method_posOnly3;
+extern Signature* sig_method_posOnly1;
+extern Signature* sig_method_posOnly2;
+extern Signature* sig_method_posOnly3;
 
 Function* function_create(PyString* name, void* ptr, Signature* signature, Cell** env);
 Signature* signature_create(PyList* defaultArgs, int posOnlyCount, PyList* standardParams, PyList* kwOnlyParams, PyDict* kwOnlyDefaults, char* vararg, char* kwarg);

@@ -241,7 +241,7 @@ public class CodeGenerator
     private void GenError(Error error)
     {
         var strData = _assemblyEmitter.DeclareStringData(error.Message);
-        Emit(new Lea(Registers.RDI, strData));
+        Emit(new Lea(Registers.GetGprArgReg(0), strData));
         Emit(new Call(RuntimeFunctions.Error));
     }
 
@@ -255,7 +255,7 @@ public class CodeGenerator
         switch (ir.Type)
         {
             case PyType.Int:
-                Emit(new Mov(Registers.RDI, ir.Operand1));
+                Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
                 Emit(new Call(RuntimeFunctions.BoxInt));
                 Emit(new Mov(ir.Result, Registers.RAX));
                 break;
@@ -288,11 +288,11 @@ public class CodeGenerator
                 if (ir.Operand1 is ValueOperand<string> str)
                 {
                     var strData = _assemblyEmitter.DeclareStringData(str.Value);
-                    Emit(new Lea(Registers.RDI, strData));
+                    Emit(new Lea(Registers.GetGprArgReg(0), strData));
                 }
                 else
                 {
-                    Emit(new Mov(Registers.RDI, ir.Operand1));
+                    Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
                 }
                 Emit(new Call(RuntimeFunctions.CreateString));
                 Emit(new Mov(ir.Result, Registers.RAX));
@@ -304,103 +304,103 @@ public class CodeGenerator
 
     private void GenUnbox(Unbox ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
         Emit(new Call(RuntimeFunctions.Unbox));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     public void GenAdd(Ir.Add ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(1), ir.Operand2));
         Emit(new Call(RuntimeFunctions.Add));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     public void GenSub(Ir.Sub ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(1), ir.Operand2));
         Emit(new Call(RuntimeFunctions.Sub));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     public void GenMult(Mult ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(1), ir.Operand2));
         Emit(new Call(RuntimeFunctions.Mult));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     private void GenDiv(Ir.Div ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(1), ir.Operand2));
         Emit(new Call(RuntimeFunctions.Div));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     public void GenFloorDiv(FloorDiv ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(1), ir.Operand2));
         Emit(new Call(RuntimeFunctions.FloorDiv));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     private void GenMod(Mod ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(1), ir.Operand2));
         Emit(new Call(RuntimeFunctions.Mod));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     private void GenPow(Pow ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(1), ir.Operand2));
         Emit(new Call(RuntimeFunctions.Pow));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     private void GenBitAnd(BitAnd ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(1), ir.Operand2));
         Emit(new Call(RuntimeFunctions.BitAnd));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     private void GenBitOr(BitOr ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(1), ir.Operand2));
         Emit(new Call(RuntimeFunctions.BitOr));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
     
     private void GenBitXor(BitXor ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(1), ir.Operand2));
         Emit(new Call(RuntimeFunctions.BitXor));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     private void GenLshift(Lshift ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(1), ir.Operand2));
         Emit(new Call(RuntimeFunctions.Lshift));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     private void GenRshift(Rshift ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, ir.Operand2));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(1), ir.Operand2));
         Emit(new Call(RuntimeFunctions.Rshift));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
@@ -417,7 +417,7 @@ public class CodeGenerator
 
     private void GenNeg(Ir.Neg ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
         Emit(new Call(RuntimeFunctions.Neg));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
@@ -431,14 +431,14 @@ public class CodeGenerator
 
     private void GenNot(Ir.Not ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
         Emit(new Call(RuntimeFunctions.Not));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
 
     private void GenInvert(Invert ir)
     {
-        Emit(new Mov(Registers.RDI, ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
         Emit(new Call(RuntimeFunctions.Invert));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
@@ -486,15 +486,17 @@ public class CodeGenerator
 
     private void LoadArgument(int pos, IOperand arg)
     {
-        if (pos < 6)
+        var argRegCount = Settings.CallingConvention.ArgRegisterCount;
+        if (pos < argRegCount)
         {
             Emit(new Mov(Registers.GetArgRegister(pos, RegisterClass.Gpr), arg));
         }
         else
         {
-            var slotIndex = pos - 6;
+            var slotIndex = pos - argRegCount;
             StackFrame.ReserveOutgoingArgSlots(slotIndex + 1);
-            var addr = new MemoryAddress(Registers.RSP, 8, slotIndex * 8);
+            var shadowSpace = Settings.CallingConvention.ShadowSpace;
+            var addr = new MemoryAddress(Registers.RSP, 8, shadowSpace + slotIndex * 8);
             Emit(new Mov(addr, arg));
         }
     }
@@ -573,9 +575,9 @@ public class CodeGenerator
 
     private void GenCmp(Ir.Cmp ir)
     {
-        Emit(new Mov(Registers.RDI, (int) ir.Comparison));
-        Emit(new Mov(Registers.RSI, ir.Operand1));
-        Emit(new Mov(Registers.RDX, ir.Operand2));
+        Emit(new Mov(Registers.GetGprArgReg(0), (int) ir.Comparison));
+        Emit(new Mov(Registers.GetGprArgReg(1), ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(2), ir.Operand2));
         Emit(new Call(RuntimeFunctions.Compare));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
@@ -658,7 +660,7 @@ public class CodeGenerator
     public void GenLoadGlobal(LoadGlobal ir)
     {
         var nameStr = _assemblyEmitter.DeclareStringData(ir.Name);
-        Emit(new Lea(Registers.RDI, nameStr));
+        Emit(new Lea(Registers.GetGprArgReg(0), nameStr));
         Emit(new Call(RuntimeFunctions.GetGlobal));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
@@ -666,10 +668,10 @@ public class CodeGenerator
     private void GenLoadClassAttr(LoadClassAttr ir)
     {
         var nameStr = _assemblyEmitter.DeclareStringData(ir.Name);
-        Emit(new Lea(Registers.RDI, nameStr));
+        Emit(new Lea(Registers.GetGprArgReg(0), nameStr));
         Emit(new Call(RuntimeFunctions.CreateString));
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, Registers.RAX));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(1), Registers.RAX));
         Emit(new Call(RuntimeFunctions.GetAttribute));
         Emit(new Mov(ir.Result, Registers.RAX));
     }
@@ -682,7 +684,7 @@ public class CodeGenerator
         switch (store.Type)
         {
             case PyType.Int:
-                Emit(new Mov(Registers.RDI, store.Operand1));
+                Emit(new Mov(Registers.GetGprArgReg(0), store.Operand1));
                 Emit(new Call(RuntimeFunctions.BoxInt));
                 Emit(new Mov(slot, Registers.RAX));
                 break;
@@ -716,11 +718,11 @@ public class CodeGenerator
                 if (store.Operand1 is ValueOperand<string> strImm)
                 {
                     var strData = _assemblyEmitter.DeclareStringData(strImm.Value);
-                    Emit(new Lea(Registers.RDI, strData));
+                    Emit(new Lea(Registers.GetGprArgReg(0), strData));
                 }
                 else
                 {
-                    Emit(new Mov(Registers.RDI, store.Operand1));
+                    Emit(new Mov(Registers.GetGprArgReg(0), store.Operand1));
                 }
                 Emit(new Call(RuntimeFunctions.CreateString));
                 Emit(new Mov(slot, Registers.RAX));
@@ -749,19 +751,19 @@ public class CodeGenerator
     public void GenStoreGlobal(StoreGlobal ir)
     {
         var nameStr = _assemblyEmitter.DeclareStringData(ir.Name);
-        Emit(new Lea(Registers.RDI, nameStr));
-        Emit(new Mov(Registers.RSI, ir.Operand1));
+        Emit(new Lea(Registers.GetGprArgReg(0), nameStr));
+        Emit(new Mov(Registers.GetGprArgReg(1), ir.Operand1));
         Emit(new Call(RuntimeFunctions.SetGlobal));
     }
     
     private void GenStoreClassAttr(StoreClassAttr ir)
     {
         var nameStr = _assemblyEmitter.DeclareStringData(ir.Name);
-        Emit(new Lea(Registers.RDI, nameStr));
+        Emit(new Lea(Registers.GetGprArgReg(0), nameStr));
         Emit(new Call(RuntimeFunctions.CreateString));
-        Emit(new Mov(Registers.RDI, ir.Operand1));
-        Emit(new Mov(Registers.RSI, Registers.RAX));
-        Emit(new Mov(Registers.RDX, ir.Operand2));
+        Emit(new Mov(Registers.GetGprArgReg(0), ir.Operand1));
+        Emit(new Mov(Registers.GetGprArgReg(1), Registers.RAX));
+        Emit(new Mov(Registers.GetGprArgReg(2), ir.Operand2));
         Emit(new Call(RuntimeFunctions.SetAttribute));
     }
 }

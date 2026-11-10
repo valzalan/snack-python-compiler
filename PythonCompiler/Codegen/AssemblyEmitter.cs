@@ -85,9 +85,9 @@ public class AssemblyEmitter
 
     public static readonly int SignBitMask32 = -2147483648;
 
-    public static readonly MemoryAddress NoneObject = new(new Label("_noneObject", true));
-    public static readonly MemoryAddress TrueObject = new(new Label("_trueObject", true));
-    public static readonly MemoryAddress FalseObject = new(new Label("_falseObject", true));
+    public static readonly MemoryAddress NoneObject = new(new Label("noneObject", true));
+    public static readonly MemoryAddress TrueObject = new(new Label("trueObject", true));
+    public static readonly MemoryAddress FalseObject = new(new Label("falseObject", true));
     // public static readonly Label NoneObject = new("_noneObject", true);
     // public static readonly Label TrueObject = new("_trueObject", true);
     // public static readonly Label FalseObject = new("_falseObject", true);

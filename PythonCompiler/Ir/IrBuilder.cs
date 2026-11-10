@@ -95,7 +95,7 @@ public class IrBuilder
         _returnVar = Scope.CreateNewLocal("?ret");
         _env = Scope.CreateNewLocal("?env");
         
-        Emit(new Store(_env.Name, Registers.RDI));
+        Emit(new Store(_env.Name, Registers.GetGprArgReg(0)));
 
         var argRegCount = Settings.CallingConvention.ArgRegisterCount;
         
@@ -114,8 +114,9 @@ public class IrBuilder
         {
             var argName = function.Parameters[i].Name;
             var symbol = Scope.GetSymbol(argName);
-            var spillIndex = i - argRegCount - 1;
-            var addr = new MemoryAddress(Registers.RBP, 8, 16 + spillIndex * 8);
+            var spillIndex = i - (argRegCount - 1);
+            var shadowSpace = Settings.CallingConvention.ShadowSpace;
+            var addr = new MemoryAddress(Registers.RBP, 8, 16 + shadowSpace + spillIndex * 8);
             var argReg = new VirtualRegister();
             Emit(new Load(argReg, addr, PyType.Unknown));
             Emit(new Store(symbol.Name, argReg));
