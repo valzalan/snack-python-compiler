@@ -15,15 +15,23 @@ public static class Program
 {
     public static void Main(string[] args)
     {
+        if (args.Length == 0)
+        {
+            Console.WriteLine("No arguments were given.\nUsage: PythonCompiler <input-file> <output-file>");
+            return;
+        }
+        
         Settings.OS = DetectHostOS();
         
         CleanBuildFolder();
         
-        var scriptPath = args[0];
+        Settings.InputPath = Path.GetFullPath(args[0]);
+        Settings.InputFileName = Path.GetFileNameWithoutExtension(Settings.InputPath);
+        Settings.OutputPath = args.Length > 1 ? Path.GetFullPath(args[1]) : Path.Combine();
         
         // scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/Examples/collatz.py";
         
-        var mainModule = CompileModule(scriptPath);
+        var mainModule = CompileModule(Settings.InputPath);
         
         var instr = new List<Instruction>
         {
@@ -44,8 +52,7 @@ public static class Program
         
         Assembler.Assemble();
     }
-
-    // TODO: On windows you can't delete a folder if a process has that as it's working dir!
+    
     private static void CleanBuildFolder()
     {
         var options = new EnumerationOptions

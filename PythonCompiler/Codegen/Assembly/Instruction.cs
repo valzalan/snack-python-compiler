@@ -8,7 +8,6 @@ namespace PythonCompiler.Codegen.Assembly;
 /// Base class representing an x86 instruction.
 /// </summary>
 
-// TODO: Check tests for sal and sar ops!
 public class Instruction
 {
     protected Instruction(AsmOp op)
@@ -123,6 +122,7 @@ public class Instruction
         }
     }
 
+    //TODO: Remove reflection and add virtual properties instead?
     private bool HasAttribute<T>(string propertyName) where T : Attribute
     {
         return GetType().GetProperty(propertyName)!.IsDefined(typeof(T), true);

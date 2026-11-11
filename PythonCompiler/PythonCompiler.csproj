@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
     <PropertyGroup>
         <OutputType>Exe</OutputType>
         <TargetFramework>net9.0</TargetFramework>
@@ -8,4 +7,11 @@
         <LangVersion>13</LangVersion>
     </PropertyGroup>
 
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+<!--        <PublishAot>true</PublishAot>-->
+<!--        <StripSymbols>true</StripSymbols>-->
+        
+        <!--        If we want even smaller size, but comes with a small startup time penalty?-->
+<!--                <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>-->
+    </PropertyGroup>
 </Project>
