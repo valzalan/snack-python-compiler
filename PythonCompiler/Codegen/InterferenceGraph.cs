@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace PythonCompiler.Codegen;
 
 //TODO: Update to handle real registers as well?
@@ -108,12 +110,12 @@ public class InterferenceGraph
 
     public void PrintEdges()
     {
-        Console.WriteLine("Interference graph:");
+        Debug.WriteLine("Interference graph:");
         foreach (var pair in _edges)
         {
             foreach (var neighbor in pair.Value)
             {
-                Console.WriteLine($"{pair.Key} -- {neighbor}");
+                Debug.WriteLine($"{pair.Key} -- {neighbor}");
             }
         }
     }
@@ -126,17 +128,17 @@ public class InterferenceGraph
         //     2 -- 4;
         // }
 
-        Console.WriteLine("graph G {");
+        Debug.WriteLine("graph G {");
         var uniqueEdges = GetUniqueEdges();
         foreach (var pair in uniqueEdges)
         {
             foreach (var value in pair.Value)
             {
-                Console.WriteLine($"    {pair.Key} -- {value};");
+                Debug.WriteLine($"    {pair.Key} -- {value};");
             }
         }
 
-        Console.WriteLine("}");
+        Debug.WriteLine("}");
     }
 
     private Dictionary<int, List<int>> GetUniqueEdges()

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using PythonCompiler.Codegen.Assembly;
 
 namespace PythonCompiler.Codegen;
@@ -151,7 +152,7 @@ public class MachineBasicBlock : IOperand
     {
         foreach (var instr in Instructions)
         {
-            Console.WriteLine($"    {instr.ToLineString()}");
+            Debug.WriteLine($"    {instr.ToLineString()}");
         }
     }
 
@@ -197,7 +198,7 @@ public class MachineBasicBlock : IOperand
 
     public void PrintShortInfo()
     {
-        Console.WriteLine(GetShortInfo());
+        Debug.WriteLine(GetShortInfo());
     }
 
     public string GetDebugHeader()
@@ -214,15 +215,15 @@ public class MachineBasicBlock : IOperand
 
     public void PrintDebugHeader()
     {
-        Console.WriteLine(GetDebugHeader());
+        Debug.WriteLine(GetDebugHeader());
     }
 
     public void PrintLiveRanges()
     {
-        Console.WriteLine("Live Ranges:");
+        Debug.WriteLine("Live Ranges:");
         foreach (var range in LiveRanges)
         {
-            Console.WriteLine($"{range.Key}: {range.Value.Item1} - {range.Value.Item2}");
+            Debug.WriteLine($"{range.Key}: {range.Value.Item1} - {range.Value.Item2}");
         }
     }
 

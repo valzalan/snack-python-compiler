@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Diagnostics;
 using PythonCompiler.Codegen;
 using PythonCompiler.Codegen.Assembly;
 using PythonCompiler.Parsing;
@@ -74,7 +75,7 @@ public class IrBuilder
                 //TODO: Emit call to run top level code of imported module and possibly some kind of init?? idk
                 break;
             default:
-                Console.WriteLine($"{node.GetType()} ignored while building ir.");
+                Debug.WriteLine($"{node.GetType()} ignored while building ir.");
                 // Ignored
                 break;
         }
@@ -1183,23 +1184,24 @@ public class IrBuilder
         foreach (var block in _cfg.LayoutBlocks())
         {
             block.Print();
-            Console.WriteLine("Predecessors:");
+            Debug.WriteLine("Predecessors:");
             foreach (var pbb in block.Predecessors)
             {
-                Console.WriteLine($"    {pbb}");
+                Debug.WriteLine($"    {pbb}");
             }
-            Console.WriteLine("Successors:");
+            Debug.WriteLine("Successors:");
             foreach (var sbb in block.Successors)
             {
-                Console.WriteLine($"    {sbb}");
+                Debug.WriteLine($"    {sbb}");
             }
-            Console.WriteLine();
+            Debug.Write("\n");
         }
     }
-
+    
+    [Conditional("DEBUG")]
     public void Print()
     {
-        Console.WriteLine($"define {Name} {{");
+        Debug.WriteLine($"define {Name} {{");
         // Cfg.Entry.PrintInstructions();
         foreach (var block in _cfg.LayoutBlocks())
         {
@@ -1210,7 +1212,7 @@ public class IrBuilder
             block.PrintDebugHeader();
             block.PrintInstructions();
         }
-        Console.WriteLine("}");
-        Console.WriteLine();
+        Debug.WriteLine("}");
+        Debug.Write("\n");
     }
 }

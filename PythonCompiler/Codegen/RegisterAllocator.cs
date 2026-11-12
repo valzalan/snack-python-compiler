@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using PythonCompiler.Codegen.Assembly;
 using PythonCompiler.Ir;
 
@@ -38,7 +39,7 @@ public class RegisterAllocator
         // DebugPrintBlocks();
         if (_registerClass == RegisterClass.Gpr)
         {
-            Console.WriteLine("Before allocation:");
+            Debug.WriteLine("Before allocation:");
             // DebugPrintBlocks();
         }
 
@@ -49,9 +50,9 @@ public class RegisterAllocator
             _selectStack.Clear();
 
             ComputeLiveness();
-            Console.WriteLine("Liveness analysis:");
+            Debug.WriteLine("Liveness analysis:");
             // DebugPrintBlocks();
-            Console.WriteLine("-------------------");
+            Debug.WriteLine("-------------------");
 
             var graph = BuildInterferenceGraph();
             // graph.PrintDotGraph();

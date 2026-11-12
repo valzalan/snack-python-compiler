@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Diagnostics;
+using System.Runtime.InteropServices;
 using PythonCompiler.Codegen;
 using PythonCompiler.Codegen.Assembly;
 using PythonCompiler.Ir;
@@ -8,6 +9,7 @@ using PythonCompiler.Runtime;
 using PythonCompiler.SemanticAnalysis;
 using PythonCompiler.Transforms;
 using OSPlatform = PythonCompiler.Codegen.OSPlatform;
+using StackFrame = PythonCompiler.Codegen.StackFrame;
 
 namespace PythonCompiler;
 
@@ -20,6 +22,10 @@ public static class Program
             Console.WriteLine("No arguments were given.\nUsage: PythonCompiler <input-file> <output-file>");
             return;
         }
+        
+#if DEBUG
+        Trace.Listeners.Add(new ConsoleTraceListener());
+#endif
         
         Settings.OS = DetectHostOS();
         
@@ -137,7 +143,7 @@ public static class Program
         assemblyEmitter.AddSubroutines(subroutines);
         
         var assemblyFileContent = assemblyEmitter.GenerateFileContent();
-        Console.Write(assemblyFileContent);
+        Debug.Write(assemblyFileContent);
 
         Directory.CreateDirectory(Assembler.NasmBuildDir);
         File.WriteAllText(Path.Combine(Assembler.NasmBuildDir, $"{fileName}.nasm"), assemblyFileContent);

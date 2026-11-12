@@ -14,7 +14,9 @@ public static class Assembler
     
     public static void Assemble()
     {
+#if DEBUG
         Build(isDebug: true);
+#endif
         Build(isDebug: false);
     }
 
@@ -33,16 +35,7 @@ public static class Assembler
         }
         
         CompileRuntime(isDebug);
-        
-        var objectFiles = Directory.GetFiles(_outDir, "*.o");
-        var linkArgs = new List<string> { "-ggdb", "-O0", "-o", Path.Combine(_outDir, "program") };
-        if (OperatingSystem.IsMacOS())
-        {
-            //TODO: -arch arg doesn't exist on windows?
-            linkArgs.AddRange(["-arch", "x86_64"]);
-        }
-        linkArgs.AddRange(objectFiles);
-        Run("gcc", linkArgs.ToArray());
+        Link();
     }
 
     private static void CompileRuntime(bool isDebug)
@@ -83,10 +76,39 @@ public static class Assembler
         Run("gcc", args.ToArray());
     }
 
+    private static void Link()
+    {
+        var objectFiles = Directory.GetFiles(_outDir, "*.o");
+        var linkArgs = new List<string>
+        {
+            "-ggdb",
+            "-O0",
+            "-o",
+            Path.Combine(_outDir, "program"),
+            "-Wl",
+            "-w"
+        };
+        if (OperatingSystem.IsMacOS())
+        {
+            //TODO: -arch arg doesn't exist on windows?
+            linkArgs.AddRange(["-arch", "x86_64"]);
+        }
+        linkArgs.AddRange(objectFiles);
+        Run("gcc", linkArgs.ToArray());
+    }
+
     private static void Nasm(string path)
     {
         var fileName = Path.GetFileNameWithoutExtension(path);
-        Run("nasm", "-f", Settings.OS.NasmFormat, path, "-o", Path.Combine(_outDir, $"{fileName}.o"));
+        var args = new List<string>
+        {
+            "-f",
+            Settings.OS.NasmFormat,
+            path,
+            "-o",
+            Path.Combine(_outDir, $"{fileName}.o"),
+        };
+        Run("nasm", args.ToArray());
     }
 
     private static void Run(string command, params string[] args)
@@ -119,7 +141,7 @@ public static class Assembler
             throw new Exception($"'{command} {string.Join(' ', args)}' failed with exit code {process.ExitCode}.\n{stderr}");
         }
 
-        if (!string.IsNullOrEmpty(stdout)) Console.Write(stdout);
+        if (!string.IsNullOrEmpty(stdout)) Debug.Write(stdout);
         if (!string.IsNullOrEmpty(stderr)) Console.Error.Write(stderr);
     }
 

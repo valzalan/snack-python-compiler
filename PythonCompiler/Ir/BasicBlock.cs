@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using PythonCompiler.Codegen.Assembly;
 
 namespace PythonCompiler.Ir;
@@ -121,7 +122,7 @@ public class BasicBlock : IOperand
     {
         foreach (var instr in Instructions)
         {
-            Console.WriteLine($"    {instr}");
+            Debug.WriteLine($"    {instr}");
         }
     }
 
@@ -170,7 +171,7 @@ public class BasicBlock : IOperand
 
     public void PrintShortInfo()
     {
-        Console.WriteLine(GetShortInfo());
+        Debug.WriteLine(GetShortInfo());
     }
 
     public string GetDebugHeader()
@@ -185,7 +186,7 @@ public class BasicBlock : IOperand
 
     public void PrintDebugHeader()
     {
-        Console.WriteLine(GetDebugHeader());
+        Debug.WriteLine(GetDebugHeader());
     }
 
     public override int GetHashCode()

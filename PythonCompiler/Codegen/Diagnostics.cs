@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace PythonCompiler.Codegen;
 
 public static class Diagnostics
@@ -5,9 +7,10 @@ public static class Diagnostics
     // Classify each block's DeadDefs (defined, no end) as either
     // benign (used nowhere) or suspicious (used in another block => LiveOut bug).
     //TODO: Rename to UnusedDefs?
+    [Conditional("DEBUG")]
     public static void DiagnoseDeadDefs(MachineControlFlowGraph cfg)
     {
-        Console.WriteLine("Diagnosing dead defs:");
+        Debug.WriteLine("Diagnosing dead defs:");
         
         var usedInBlocks = new Dictionary<int, HashSet<int>>();
         foreach (var block in cfg.Blocks)
@@ -43,7 +46,7 @@ public static class Diagnostics
                 {
                     suspicious++;
                     var others = string.Join(",", users.Where(id => id != block.Id));
-                    Console.WriteLine(
+                    Debug.WriteLine(
                         $"[DeadDef][SUSPICIOUS] vreg {d} defined in block {block.Id} " +
                         $"but used in block(s) {others} and NOT in its LiveOut");
                 }
@@ -51,13 +54,13 @@ public static class Diagnostics
                 {
                     // only user is this same block, but it had no end => use precedes def
                     useBeforeDef++;
-                    Console.WriteLine(
+                    Debug.WriteLine(
                         $"[DeadDef][use-before-def] vreg {d} in block {block.Id}");
                 }
             }
         }
 
-        Console.WriteLine(
+        Debug.WriteLine(
             $"[DeadDef] totals: benign={benign}, suspicious(cross-block)={suspicious}, " +
             $"use-before-def={useBeforeDef}");
     }
