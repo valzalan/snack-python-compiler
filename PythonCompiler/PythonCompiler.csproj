@@ -17,8 +17,8 @@
 
     <ItemGroup Condition="'$(Configuration)' == 'Release'">
         <EmbeddedResource Include="Build/runtime.o" LogicalName="runtime.o" />
-        <EmbeddedResource Include="Build/panic_osx.o" LogicalName="panic.o" />
-        <EmbeddedResource Include="Build/call_native_sysv.o" LogicalName="call_native.o" />
+        <EmbeddedResource Include="Build/panic.o" LogicalName="panic.o" />
+        <EmbeddedResource Include="Build/call_native.o" LogicalName="call_native.o" />
     </ItemGroup>
     
 </Project>
