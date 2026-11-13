@@ -14,4 +14,11 @@
         <!--        If we want even smaller size, but comes with a small startup time penalty?-->
 <!--                <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>-->
     </PropertyGroup>
+
+    <ItemGroup Condition="'$(Configuration)' == 'Release'">
+        <EmbeddedResource Include="Build/runtime.o" LogicalName="runtime.o" />
+        <EmbeddedResource Include="Build/panic_osx.o" LogicalName="panic.o" />
+        <EmbeddedResource Include="Build/call_native_sysv.o" LogicalName="call_native.o" />
+    </ItemGroup>
+    
 </Project>

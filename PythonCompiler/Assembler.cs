@@ -4,7 +4,7 @@ namespace PythonCompiler;
 
 public static class Assembler
 {
-    private static string BaseDir = FindProjectDir();
+    private static string BaseDir = GetBaseDir();
     private static string IncludeDir = Path.Combine(BaseDir, "Include");
     public static string BuildDir = Path.Combine(BaseDir, "Build");
     public static string NasmBuildDir = Path.Combine(BuildDir, "Nasm");
@@ -26,18 +26,31 @@ public static class Assembler
 
         Directory.CreateDirectory(_outDir);
         
+#if DEBUG
         Nasm(Path.Combine(IncludeDir, $"call_native_{Settings.CallingConvention.ShortName}.nasm"));
         Nasm(Path.Combine(IncludeDir, $"panic_{Settings.OS.ShortName}.nasm"));
-
+        CompileRuntime(isDebug);
+#else
+        ExtractObjectFile("call_native.o");
+        ExtractObjectFile("panic.o");
+        ExtractObjectFile("runtime.o");
+#endif
+        
         foreach (var file in  Directory.GetFiles(NasmBuildDir, "*.nasm"))
         {
             Nasm(file);
         }
         
-        CompileRuntime(isDebug);
         Link();
     }
 
+    // NOTE: Only parameterless methods can be added as run configurations
+    public static void CompileRuntimeForRelease()
+    {
+        CompileRuntime(false);
+    }
+
+    [Conditional("DEBUG")]
     private static void CompileRuntime(bool isDebug)
     {
         var outDir = isDebug ? DebugBuildDir : BuildDir;
@@ -76,6 +89,15 @@ public static class Assembler
         Run("gcc", args.ToArray());
     }
 
+    private static void ExtractObjectFile(string resourceName)
+    {
+        Directory.CreateDirectory(BuildDir);
+        using var stream = typeof(Assembler).Assembly.GetManifestResourceStream(resourceName) 
+                           ?? throw new InvalidOperationException($"Embedded resource '{resourceName}' not found.");
+        using var file = File.Create(Path.Combine(BuildDir, resourceName));
+        stream.CopyTo(file);
+    }
+    
     private static void Link()
     {
         var objectFiles = Directory.GetFiles(_outDir, "*.o");
@@ -145,10 +167,18 @@ public static class Assembler
         if (!string.IsNullOrEmpty(stderr)) Console.Error.Write(stderr);
     }
 
+    private static string GetBaseDir()
+    {
+#if !DEBUG
+        return Directory.GetCurrentDirectory();
+#endif
+        return FindProjectDir();
+    }
+    
     //TODO: Meh remove?
     private static string FindProjectDir()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
         while (dir is not null)
         {
             if (File.Exists(Path.Combine(dir.FullName, "PythonCompiler.csproj")))

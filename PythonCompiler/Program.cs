@@ -29,6 +29,8 @@ public static class Program
         
         Settings.OS = DetectHostOS();
         
+        // TODO: Toolchain discovery and/or just print error if no gcc or nasm found?
+        
         CleanBuildFolder();
         
         Settings.InputPath = Path.GetFullPath(args[0]);
@@ -61,6 +63,8 @@ public static class Program
     
     private static void CleanBuildFolder()
     {
+        if (!Directory.Exists(Assembler.BuildDir)) return;
+        
         var options = new EnumerationOptions
         {
             RecurseSubdirectories = true,
