@@ -1,4 +1,5 @@
-using PythonCompiler.Codegen.Assembly;
+using System.Runtime.InteropServices;
+using CallingConvention = PythonCompiler.Codegen.Assembly.CallingConvention;
 
 namespace PythonCompiler.Codegen;
 
@@ -66,5 +67,14 @@ public struct OSPlatform : IEquatable<OSPlatform>
     public static bool operator !=(OSPlatform left, OSPlatform right)
     {
         return !(left == right);
+    }
+    
+    public static OSPlatform DetectHostOS()
+    {
+        if (OperatingSystem.IsWindows()) return Windows;
+        if (OperatingSystem.IsLinux()) return Linux;
+        if (OperatingSystem.IsMacOS()) return OSX;
+        
+        throw new Exception($"Unsupported host OS: {RuntimeInformation.OSDescription}");
     }
 }

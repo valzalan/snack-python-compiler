@@ -27,7 +27,7 @@ public static class Program
         Trace.Listeners.Add(new ConsoleTraceListener());
 #endif
         
-        Settings.OS = DetectHostOS();
+        Settings.OS = OSPlatform.DetectHostOS();
         
         // TODO: Toolchain discovery and/or just print error if no gcc or nasm found?
         
@@ -89,15 +89,6 @@ public static class Program
                  /* not empty / in use */
             }
         }
-    }
-
-    private static OSPlatform DetectHostOS()
-    {
-        if (OperatingSystem.IsWindows()) return OSPlatform.Windows;
-        if (OperatingSystem.IsLinux()) return OSPlatform.Linux;
-        if (OperatingSystem.IsMacOS()) return OSPlatform.OSX;
-        
-        throw new Exception($"Unsupported host OS: {RuntimeInformation.OSDescription}");
     }
     
     private static Module CompileModule(string path)

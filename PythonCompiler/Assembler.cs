@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using PythonCompiler.Codegen;
 
 namespace PythonCompiler;
 
@@ -11,7 +12,7 @@ public static class Assembler
     private static string DebugBuildDir = Path.Combine(BuildDir, "Debug");
     private static string RuntimeDir = Path.Combine(BaseDir, "Runtime");
     private static string _outDir;
-    
+
     public static void Assemble()
     {
 #if DEBUG
@@ -27,8 +28,8 @@ public static class Assembler
         Directory.CreateDirectory(_outDir);
         
 #if DEBUG
-        Nasm(Path.Combine(IncludeDir, $"call_native_{Settings.CallingConvention.ShortName}.nasm"));
-        Nasm(Path.Combine(IncludeDir, $"panic_{Settings.OS.ShortName}.nasm"));
+        Nasm(Path.Combine(IncludeDir, $"call_native_{Settings.CallingConvention.ShortName}.nasm"), "call_native");
+        Nasm(Path.Combine(IncludeDir, $"panic_{Settings.OS.ShortName}.nasm"), "panic");
         CompileRuntime(isDebug);
 #else
         ExtractObjectFile("call_native.o");
@@ -47,6 +48,10 @@ public static class Assembler
     // NOTE: Only parameterless methods can be added as run configurations
     public static void CompileRuntimeForRelease()
     {
+        _outDir = BuildDir;
+        Settings.OS = OSPlatform.DetectHostOS();
+        Nasm(Path.Combine(IncludeDir, $"call_native_{Settings.CallingConvention.ShortName}.nasm"), "call_native");
+        Nasm(Path.Combine(IncludeDir, $"panic_{Settings.OS.ShortName}.nasm"), "panic");
         CompileRuntime(false);
     }
 
@@ -119,7 +124,7 @@ public static class Assembler
         Run("gcc", linkArgs.ToArray());
     }
 
-    private static void Nasm(string path)
+    private static void Nasm(string path, string? outputName = null)
     {
         var fileName = Path.GetFileNameWithoutExtension(path);
         var args = new List<string>
@@ -128,7 +133,7 @@ public static class Assembler
             Settings.OS.NasmFormat,
             path,
             "-o",
-            Path.Combine(_outDir, $"{fileName}.o"),
+            Path.Combine(_outDir, $"{outputName ?? fileName}.o"),
         };
         Run("nasm", args.ToArray());
     }
