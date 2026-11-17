@@ -58,14 +58,14 @@ public class Test
     public static void Run()
     {
         Console.WriteLine("Running tests");
-        RunTest(MainTest, MainTestReference);
+        // RunTest(MainTest, MainTestReference);
         // RunTest(AssignmentTest, AssignmentTestReference);
         // RunTest(BinopTest, BinopTestReference);
-        RunTest(ClassTest, ClassTestReference);
+        // RunTest(ClassTest, ClassTestReference);
         // RunTest(NumberLiteralTest, NumberLiteralTestReference);
         // RunTest(BuiltinsTest, BuiltinsTestReference);
         // RunTest(DictTest, DictTestReference);
-        // RunTest(ListTest, ListTestReference);
+        RunTest(ListTest, ListTestReference);
         // RunTest(SetTest, SetTestReference);
         // RunTest(StringTest, StringTestReference);
         // RunTest(IntTest, IntTestReference);

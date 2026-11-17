@@ -22,6 +22,7 @@ PyType* list_createType() {
     type->add = list_concat;
     type->mult = list_multiply;
     registerMethodWithParams(type, "append", list_append, sig_method_posOnly1);
+    registerMethodWithParams(type, "extend", list_extend, sig_method_posOnly1);
     return type;
 }
 
@@ -184,18 +185,30 @@ PyObject* list_multiply(PyObject* a, PyObject* b) {
     PyList* list = a->type == listType ? a : b;
     int64_t n = pyObject_convertToInt(a->type == listType ? b : a);
 
-    if (n < 0) n = 0;
+    if(n < 0) n = 0;
     int64_t size = list->size * n;
 
     PyList* result = list_create(0);
     result->head = realloc(result->head, sizeof(PyObject*) * size);
     result->size = size;
-    for (int i = 0; i < n; i++) {
+    for(int i = 0; i < n; i++) {
         memcpy(result->head + i * list->size, list->head, sizeof(PyObject*) * list->size);
     }
 
     debugPrint("result: %p\n", result);
     return result;
+}
+
+//TODO: We could optimize it with a simple memory copy maybe? Both lengths are known, and lists are dyn arrays
+//TODO: a.extend(a) problem!
+void list_extend(PyList* list, PyObject* iterable) {
+    debugPrint("list_extend(list: %p, iterable: %p)\n", list, iterable);
+    Iterator* iter = iterator_create((Iterable*) iterable);
+    PyObject* item = iterator_next(iter);
+    while(item != NULL) {
+        list_append(list, item);
+        item = iterator_next(iter);
+    }
 }
 
 PyList* list_copy(PyList* list) {

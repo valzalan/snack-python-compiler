@@ -17,18 +17,34 @@
 # 
 # f()
 
-class Base:
-    def __init__(self):
-        print("Base")
+# x = 10
+# 
+# foo : int = 42
+# print(foo)
 
-class Derived(Base):
-    def __init__(self):
-        super().__init__()
+a = [1,2,3]
+b = [4,5,6]
+a.extend(a)
+print(a)
 
-   
-d = Derived()
-     
-    
+
+# print(int.denominator)
+# print(int.imag)
+# print(int.numerator)
+# print(int.real)
+# 
+# n = 5
+# print(n.denominator)   # 1
+# print(n.numerator)     # 5
+# print(n.real)          # 5
+# print(n.imag)          # 0
+# 
+# 
+# print(dir(int))               # every attribute name, including __dunders__
+# help(int)                # prose docs
+# import inspect
+# print(inspect.getmembers(int))  # (name, value) pairs, filterable
+
     
 # x = 1
 # print(x.__getattribute__("__init__"))
