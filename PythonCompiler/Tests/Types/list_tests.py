@@ -35,17 +35,17 @@ print("----- list(): from dict (iterates keys) -----")
 print(list({}))                        # []
 print(list({1: 1, 2: 2}))              # [1, 2]
 
-print("----- list: len() -----")
+print("----- len() -----")
 print(len([]))                          # 0
 print(len([1, 2, 3]))                   # 3
 
-print("----- list: indexing / assignment -----")
+print("----- indexing / assignment -----")
 a = [10, 20, 30]
 print(a[0], a[-1])                      # 10 30
 a[1] = 99
 print(a)                                # [10, 99, 30]
 
-print("----- list: slicing -----")
+print("----- slicing -----")
 a = [0, 1, 2, 3, 4]
 print(a[1:4])                           # [1, 2, 3]
 print(a[::2])                           # [0, 2, 4]
@@ -55,7 +55,34 @@ b.append(5)
 print(a)                                # [0, 1, 2, 3, 4]  (slice is a copy)
 print(b)                                # [0, 1, 2, 3, 4, 5]
 
-print("----- list: append() -----")
+print("----- concatenation -----")
+a = [1, 2]
+b = [3]
+c = a + b
+print(c)                                # [1, 2, 3]
+print(a, b)                             # [1, 2] [3]  (operands unchanged)
+print(c is a)                           # False
+
+print("----- multiplication -----")
+a = [1, 2]
+print(a * 0, a * -1)                    # [] []
+print(a * 2)                            # [1, 2, 1, 2]
+inner = [3]
+b = [inner] * 2
+b[0].append(4)
+print(b)                                # [[3, 4], [3, 4]]  (shared references)
+
+print("----- membership -----")
+two = 2
+a = [1, two, 3]
+print(two in a)                           # True
+print(4 not in a)                       # True
+
+print("----- iteration -----")
+for x in [1, 2, 3]:
+    print(x)                            # 1, 2, 3
+
+print("----- list.append() -----")
 a = [1]
 a.append(2)
 print(a)                                # [1, 2]
@@ -64,7 +91,7 @@ a.append(inner)
 inner.append(4)
 print(a)                                # [1, 2, [3, 4]]  (stores a reference)
 
-print("----- list: extend() -----")
+print("----- list.extend() -----")
 a = [1, 2]
 b = [3, 4]
 a.extend(b)
@@ -80,29 +107,11 @@ inner.append(8)
 print(a)                                # [1, 2, 3, 4, 5, 6, [7, 8]]
 # TODO: a.extend(a)!!
 
-print("----- list: + -----")
-a = [1, 2]
-b = [3]
-c = a + b
-print(c)                                # [1, 2, 3]
-print(a, b)                             # [1, 2] [3]  (operands unchanged)
-print(c is a)                           # False
-
-print("----- list: * -----")
-a = [1, 2]
-print(a * 0, a * -1)                    # [] []
-print(a * 2)                            # [1, 2, 1, 2]
-inner = [3]
-b = [inner] * 2
-b[0].append(4)
-print(b)                                # [[3, 4], [3, 4]]  (shared references)
-
-print("----- list: membership -----")
-two = 2
-a = [1, two, 3]
-print(two in a)                           # True
-print(4 not in a)                       # True
-
-print("----- list: iteration -----")
-for x in [1, 2, 3]:
-    print(x)                            # 1, 2, 3
+print("----- list.pop() -----")
+a = [1, 2, 3]
+print(a.pop())      # 3
+print(a)            # [1, 2]
+print(a.pop(0))     # 1
+print(a)            # [2]
+print(a.pop(-1))    # 2
+print(a)            # []

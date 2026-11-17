@@ -23,6 +23,8 @@ PyType* list_createType() {
     type->mult = list_multiply;
     registerMethodWithParams(type, "append", list_append, sig_method_posOnly1);
     registerMethodWithParams(type, "extend", list_extend, sig_method_posOnly1);
+    Signature* popSig = signature_create(list_create(1, int_newFrom(-1)), 2, 0, 0, 0, 0, 0);
+    registerMethodWithParams(type, "pop", list_pop, popSig);
     return type;
 }
 
@@ -209,6 +211,21 @@ void list_extend(PyList* list, PyObject* iterable) {
         list_append(list, item);
         item = iterator_next(iter);
     }
+}
+
+// pop(index=-1, /)
+PyObject* list_pop(PyList* list, PyObject* indexObj) {
+    debugPrint("list_pop(list: %p, index: %p)\n", list, index);
+    int index = convertToIndex(indexObj, list->size, false);
+    PyObject* item = list->head[index];
+
+    int remaining = list->size - index - 1;
+    if (remaining > 0) {
+        memmove(list->head + index, list->head + index + 1, (size_t) remaining * sizeof(PyObject*));
+    }
+
+    list->size--;
+    return item;
 }
 
 PyList* list_copy(PyList* list) {

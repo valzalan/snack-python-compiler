@@ -28,39 +28,46 @@ list
 ----- list(): from dict (iterates keys) -----
 []
 [1, 2]
------ list: len() -----
+----- len() -----
 0
 3
------ list: indexing / assignment -----
+----- indexing / assignment -----
 10 30
 [10, 99, 30]
------ list: slicing -----
+----- slicing -----
 [1, 2, 3]
 [0, 2, 4]
 [4, 3, 2, 1, 0]
 [0, 1, 2, 3, 4]
 [0, 1, 2, 3, 4, 5]
------ list: append() -----
+----- concatenation -----
+[1, 2, 3]
+[1, 2] [3]
+False
+----- multiplication -----
+[] []
+[1, 2, 1, 2]
+[[3, 4], [3, 4]]
+----- membership -----
+True
+True
+----- iteration -----
+1
+2
+3
+----- list.append() -----
 [1, 2]
 [1, 2, [3, 4]]
------ list: extend() -----
+----- list.extend() -----
 [1, 2, 3, 4]
 [3, 4]
 [1, 2, 3, 4, 5, 6]
 [1, 2, 3, 4, 5, 6]
 [1, 2, 3, 4, 5, 6, [7, 8]]
------ list: + -----
-[1, 2, 3]
-[1, 2] [3]
-False
------ list: * -----
-[] []
-[1, 2, 1, 2]
-[[3, 4], [3, 4]]
------ list: membership -----
-True
-True
------ list: iteration -----
-1
-2
+----- list.pop() -----
 3
+[1, 2]
+1
+[2]
+2
+[]

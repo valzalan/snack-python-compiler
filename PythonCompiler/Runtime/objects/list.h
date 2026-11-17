@@ -35,6 +35,7 @@ int list_getIndex(PyList* list, PyObject* obj);
 PyObject* list_concat(PyObject* a, PyObject* b);
 PyObject* list_multiply(PyObject* a, PyObject* b);
 void list_extend(PyList* list, PyObject* iterable);
+PyObject* list_pop(PyList* list, PyObject* indexObj);
 PyList* list_copy(PyList* list);
 void list_print(PyList* list);
 
