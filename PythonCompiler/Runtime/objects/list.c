@@ -25,6 +25,8 @@ PyType* list_createType() {
     registerMethodWithParams(type, "extend", list_extend, sig_method_posOnly1);
     Signature* popSig = signature_create(list_create(1, int_newFrom(-1)), 2, 0, 0, 0, 0, 0);
     registerMethodWithParams(type, "pop", list_pop, popSig);
+    registerMethodWithParams(type, "remove", list_remove, sig_method_posOnly1);
+
     return type;
 }
 
@@ -97,11 +99,13 @@ PyObject* list_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     return list;
 }
 
-void list_append(PyList* list, PyObject* item) {
+PyObject* list_append(PyList* list, PyObject* item) {
     debugPrint("list_append(list: %p, item: %p)\n", list, item);
     list->head = realloc(list->head, (list->size + 1) * sizeof(PyObject*));
     list->size++;
     list->head[list->size - 1] = item;
+    //TODO: We could maybe add IsVoid to Signature instead, and return noneObject while in callPyObject or something?
+    return noneObject;
 }
 
 void list_prepend(PyList* list, PyObject* item) {
@@ -203,7 +207,7 @@ PyObject* list_multiply(PyObject* a, PyObject* b) {
 
 //TODO: We could optimize it with a simple memory copy maybe? Both lengths are known, and lists are dyn arrays
 //TODO: a.extend(a) problem!
-void list_extend(PyList* list, PyObject* iterable) {
+PyObject* list_extend(PyList* list, PyObject* iterable) {
     debugPrint("list_extend(list: %p, iterable: %p)\n", list, iterable);
     Iterator* iter = iterator_create((Iterable*) iterable);
     PyObject* item = iterator_next(iter);
@@ -211,11 +215,12 @@ void list_extend(PyList* list, PyObject* iterable) {
         list_append(list, item);
         item = iterator_next(iter);
     }
+    return noneObject;
 }
 
 // pop(index=-1, /)
 PyObject* list_pop(PyList* list, PyObject* indexObj) {
-    debugPrint("list_pop(list: %p, index: %p)\n", list, index);
+    debugPrint("list_pop(list: %p, index: %p)\n", list, indexObj);
     int index = convertToIndex(indexObj, list->size, false);
     PyObject* item = list->head[index];
 
@@ -226,6 +231,16 @@ PyObject* list_pop(PyList* list, PyObject* indexObj) {
 
     list->size--;
     return item;
+}
+
+PyObject* list_remove(PyList* list, PyObject* value) {
+    debugPrint("list_remove(list: %p, value: %p)\n", list, value);
+    int index = list_getIndex(list, value);
+    if (index == -1) {
+        error("list.remove(): argument not in list");
+    }
+    list_pop(list, int_newFrom(index));
+    return noneObject;
 }
 
 PyList* list_copy(PyList* list) {

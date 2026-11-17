@@ -115,3 +115,8 @@ print(a.pop(0))     # 1
 print(a)            # [2]
 print(a.pop(-1))    # 2
 print(a)            # []
+
+print("----- list.remove() -----")
+a = [1, 2, 1, 3]
+a.remove(1)
+print(a)              # [2, 1, 3]
