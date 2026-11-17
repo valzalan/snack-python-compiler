@@ -135,3 +135,13 @@ print(a)                # [0, 1, 9, 2, 3]
 # a = []
 # a.insert(0, 1)
 # print(a)                # [1]
+
+print("----- list.copy() -----")
+a = [1, 2, 3]
+b = a.copy()
+print(b)                    # [1, 2, 3]
+print(a is b)               # False
+inner = [1]
+a = [inner]
+b = a.copy()
+print(b[0] is inner)        # True           (shallow copy)

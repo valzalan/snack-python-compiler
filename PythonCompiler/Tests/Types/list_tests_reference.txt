@@ -76,3 +76,7 @@ True
 ----- list.insert() -----
 [1, 9, 2, 3]
 [0, 1, 9, 2, 3]
+----- list.copy() -----
+[1, 2, 3]
+False
+True

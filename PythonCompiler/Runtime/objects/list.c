@@ -27,6 +27,7 @@ PyType* list_createType() {
     registerMethodWithParams(type, "pop", list_pop, popSig);
     registerMethodWithParams(type, "remove", list_remove, sig_method_posOnly1);
     registerMethodWithParams(type, "insert", list_insert, sig_method_posOnly2);
+    registerMethodWithParams(type, "copy", list_copy, sig_func_posOnly1);
 
     return type;
 }
@@ -258,9 +259,7 @@ PyObject* list_insert(PyList* list, PyObject* indexObj, PyObject* value) {
 
 PyList* list_copy(PyList* list) {
     debugPrint("list_copy(list: %p)\n", list);
-    PyList* result = malloc(sizeof(PyList));
-    result->base.base.typeTag = LIST;
-    result->base.next = list_next;
+    PyList* result = list_new(listType);
     result->size = list->size;
     result->head = malloc(sizeof(PyObject*) * list->size);
     memcpy(result->head, list->head, sizeof(PyObject*) * list->size);
