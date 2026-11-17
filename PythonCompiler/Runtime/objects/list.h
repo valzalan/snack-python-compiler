@@ -37,6 +37,7 @@ PyObject* list_multiply(PyObject* a, PyObject* b);
 PyObject* list_extend(PyList* list, PyObject* iterable);
 PyObject* list_pop(PyList* list, PyObject* indexObj);
 PyObject* list_remove(PyList* list, PyObject* value);
+PyObject* list_insert(PyList* list, PyObject* index, PyObject* value);
 PyList* list_copy(PyList* list);
 void list_print(PyList* list);
 

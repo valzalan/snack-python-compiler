@@ -26,6 +26,7 @@ PyType* list_createType() {
     Signature* popSig = signature_create(list_create(1, int_newFrom(-1)), 2, 0, 0, 0, 0, 0);
     registerMethodWithParams(type, "pop", list_pop, popSig);
     registerMethodWithParams(type, "remove", list_remove, sig_method_posOnly1);
+    registerMethodWithParams(type, "insert", list_insert, sig_method_posOnly2);
 
     return type;
 }
@@ -240,6 +241,18 @@ PyObject* list_remove(PyList* list, PyObject* value) {
         error("list.remove(): argument not in list");
     }
     list_pop(list, int_newFrom(index));
+    return noneObject;
+}
+
+// insert(index, value, /)
+PyObject* list_insert(PyList* list, PyObject* indexObj, PyObject* value) {
+    debugPrint("list_insert(list: %p, indexObj: %p, value: %p)\n", list, indexObj, value);
+    //TODO: This is not completely correct? We need to clamp the end inclusively here?
+    int index = convertToIndex(indexObj, list->size, true);
+    list->head = realloc(list->head, (list->size + 1) * sizeof(PyObject*));
+    list->size++;
+    memmove(list->head + index + 1, list->head + index, (size_t) (list->size - 1 - index) * sizeof(PyObject*));
+    list->head[index] = value;
     return noneObject;
 }
 

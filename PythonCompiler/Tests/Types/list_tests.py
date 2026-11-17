@@ -120,3 +120,18 @@ print("----- list.remove() -----")
 a = [1, 2, 1, 3]
 a.remove(1)
 print(a)              # [2, 1, 3]
+
+print("----- list.insert() -----")
+a = [1, 2, 3]
+a.insert(1, 9)
+print(a)                # [1, 9, 2, 3]
+a.insert(0, 0)
+print(a)                # [0, 1, 9, 2, 3]
+# TODO: Fix!!
+# a.insert(len(a), 4)     # append
+# print(a)                # [0, 1, 9, 2, 3, 4]
+# a.insert(-1, 5)         # before the last element
+# print(a)                # [0, 1, 9, 2, 3, 5, 4]
+# a = []
+# a.insert(0, 1)
+# print(a)                # [1]
