@@ -145,3 +145,8 @@ inner = [1]
 a = [inner]
 b = a.copy()
 print(b[0] is inner)        # True           (shallow copy)
+
+print("----- list.clear() -----")
+a = [1, 2, 3]
+print(a.clear())     # None
+print(a)             # []

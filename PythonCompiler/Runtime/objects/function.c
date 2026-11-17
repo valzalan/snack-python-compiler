@@ -9,6 +9,7 @@ Signature* sig_func_posOnly1;
 Signature* sig_func_posOnly2;
 Signature* sig_func_posOnly3;
 
+Signature* sig_method_posOnly0;
 Signature* sig_method_posOnly1;
 Signature* sig_method_posOnly2;
 Signature* sig_method_posOnly3;
