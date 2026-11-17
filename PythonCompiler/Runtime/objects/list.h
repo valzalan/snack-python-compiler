@@ -40,6 +40,7 @@ PyObject* list_remove(PyList* list, PyObject* value);
 PyObject* list_insert(PyList* list, PyObject* index, PyObject* value);
 PyList* list_copy(PyList* list);
 PyObject* list_clear(PyList* list);
+PyObject* list_count(PyList* list, PyObject* value);
 void list_print(PyList* list);
 
 #endif //LIST_H

@@ -83,3 +83,5 @@ True
 ----- list.clear() -----
 None
 []
+----- list.count() -----
+3

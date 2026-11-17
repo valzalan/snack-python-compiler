@@ -150,3 +150,7 @@ print("----- list.clear() -----")
 a = [1, 2, 3]
 print(a.clear())     # None
 print(a)             # []
+
+print("----- list.count() -----")
+a = [1, 2, 1, 3, 1]
+print(a.count(1))                    # 3

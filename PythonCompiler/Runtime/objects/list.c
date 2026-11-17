@@ -29,6 +29,7 @@ PyType* list_createType() {
     registerMethodWithParams(type, "insert", list_insert, sig_method_posOnly2);
     registerMethodWithParams(type, "copy", list_copy, sig_method_posOnly0);
     registerMethodWithParams(type, "clear", list_clear, sig_method_posOnly0);
+    registerMethodWithParams(type, "count", list_count, sig_method_posOnly1);
 
     return type;
 }
@@ -271,6 +272,17 @@ PyObject* list_clear(PyList* list) {
     debugPrint("list_clear(list: %p)\n", list);
     list->size = 0;
     return noneObject;
+}
+
+// count(value, /)
+PyObject* list_count(PyList* list, PyObject* value) {
+    debugPrint("list_count(list: %p, value: %p)\n", list, value);
+    int count = 0;
+    for(int i = 0; i < list->size; i++) {
+        //TODO: This is not fully correct, because comparisons are lacking certain edge-cases?
+        if(pyObject_cmp(EQ, list->head[i], value)) count++;
+    }
+    return int_newFrom(count);
 }
 
 void list_print(PyList* list) {
