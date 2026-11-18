@@ -19,10 +19,11 @@ PyType* set_createType() {
 
     registerMethodWithParams(type, "add", set_add, sig_method_posOnly1);
     registerMethodWithParams(type, "remove", set_remove, sig_method_posOnly1);
+    registerMethodWithParams(type, "discard", set_discard, sig_method_posOnly1);
     registerMethodWithParams(type, "copy", set_copy, sig_method_posOnly0);
     registerMethodWithParams(type, "clear", set_clear, sig_method_posOnly0);
     registerMethodWithParams(type, "pop", set_pop, sig_method_posOnly0);
-
+    
     return type;
 }
 
@@ -153,6 +154,13 @@ void set_add(PySet* set, PyObject* item) {
 
 void set_remove(PySet* set, PyObject* item) {
     debugPrint("set_remove(set: %p, item: %p)\n", set, item);
+    //TODO: This is not really efficient, should think about it later
+    if (!set_contains(set, item)) error("element is not contained in the set");
+    set_discard(set, item);
+}
+
+void set_discard(PySet* set, PyObject* item) {
+    debugPrint("set_discard(set: %p, item: %p)\n", set, item);
     unsigned int index = pyObject_hash(item) % set->size;
 
     Node *cursor = set->buckets[index];
@@ -171,8 +179,6 @@ void set_remove(PySet* set, PyObject* item) {
         prev = cursor;
         cursor = cursor->next;
     }
-
-    error("element is not contained in the set");
 }
 
 PySet* set_copy(PySet* set) {

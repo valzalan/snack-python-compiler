@@ -25,6 +25,7 @@ PyObject* set_init(PyObject* list, PyList* args, PyDict* kwargs);
 PyObject* set_next(Iterator* iterator);
 void set_add(PySet* set, PyObject* item);
 void set_remove(PySet* set, PyObject* item);
+void set_discard(PySet* set, PyObject* item);
 bool set_contains(PySet* set, PyObject* item);
 PySet* set_copy(PySet* set);
 void set_clear(PySet* set);

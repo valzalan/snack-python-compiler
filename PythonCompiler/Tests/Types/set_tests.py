@@ -58,3 +58,10 @@ print(a.pop())
 print(a)
 print(a.pop())
 print(a)
+
+print("----- set.discard() -----")
+a = {1,2,3,4}
+a.discard(9)
+print(a)
+a.discard(3)
+print(a)
