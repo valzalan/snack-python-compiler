@@ -13,6 +13,7 @@ typedef struct Node {
 typedef struct PySet {
     Iterable base;
     Node** buckets;
+    //TODO: Maybe rename to capacity?
     int size;
     int count;
 } PySet;
@@ -26,6 +27,7 @@ void set_add(PySet* set, PyObject* item);
 void set_remove(PySet* set, PyObject* item);
 bool set_contains(PySet* set, PyObject* item);
 PySet* set_copy(PySet* set);
+void set_clear(PySet* set);
 void set_print(PySet* set);
 
 #endif //SET_H

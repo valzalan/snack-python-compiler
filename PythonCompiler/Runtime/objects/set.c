@@ -20,6 +20,7 @@ PyType* set_createType() {
     registerMethodWithParams(type, "add", set_add, sig_method_posOnly1);
     registerMethodWithParams(type, "remove", set_remove, sig_method_posOnly1);
     registerMethodWithParams(type, "copy", set_copy, sig_method_posOnly0);
+    registerMethodWithParams(type, "clear", set_clear, sig_method_posOnly0);
 
     return type;
 }
@@ -170,8 +171,7 @@ void set_remove(PySet* set, PyObject* item) {
         cursor = cursor->next;
     }
 
-    printf("RUNTIME ERROR: Element is not contained in the set!");
-    panic();
+    error("element is not contained in the set");
 }
 
 PySet* set_copy(PySet* set) {
@@ -189,6 +189,20 @@ PySet* set_copy(PySet* set) {
         }
     }
     return result;
+}
+
+void set_clear(PySet* set) {
+    debugPrint("set_clear(set: %p)\n", set);
+    for (int i = 0; i < set->size; i++) {
+        Node* cursor = set->buckets[i];
+        while (cursor != NULL) {
+            Node* next = cursor->next;
+            free(cursor);
+            cursor = next;
+        }
+        set->buckets[i] = NULL;
+    }
+    set->count = 0;
 }
 
 //NOTE: eg.: {1, 2, 3}

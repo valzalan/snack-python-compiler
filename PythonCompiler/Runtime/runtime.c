@@ -388,6 +388,7 @@ PyObject* callFunction(Function* func, PyList* args, PyDict* kwargs) {
         }
     }
 
+    //TODO: We could maybe return noneObject here if sig is IsVoid?
     return call_native(func->ptr, slotCount + offset, bound);
 }
 

@@ -46,3 +46,8 @@ a = {1, 2, 3}
 b = a.copy()
 print(b)                    # {1, 2, 3}
 print(a is b)               # False
+
+print("----- set.clear() -----")
+a = {1, 2, 3}
+a.clear()
+print(a)
