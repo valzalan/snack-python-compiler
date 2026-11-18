@@ -42,6 +42,7 @@ PyList* list_copy(PyList* list);
 PyObject* list_clear(PyList* list);
 PyObject* list_count(PyList* list, PyObject* value);
 PyObject* list_index(PyList* list, PyObject* value, PyObject* start, PyObject* stop);
+PyObject* list_reverse(PyList* list);
 void list_print(PyList* list);
 
 #endif //LIST_H

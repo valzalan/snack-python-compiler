@@ -32,6 +32,7 @@ PyType* list_createType() {
     registerMethodWithParams(type, "count", list_count, sig_method_posOnly1);
     Signature* indexSig = signature_create(list_create(2, int_newFrom(0), int_newFrom(INT64_MAX)), 4, 0, 0, 0, 0, 0);
     registerMethodWithParams(type, "index", list_index, indexSig);
+    registerMethodWithParams(type, "reverse", list_reverse, sig_method_posOnly0);
     return type;
 }
 
@@ -289,6 +290,7 @@ PyObject* list_count(PyList* list, PyObject* value) {
 // index(value[, start[, stop]])
 // TODO: The clamping is wrong here, fix later
 PyObject* list_index(PyList* list, PyObject* value, PyObject* start, PyObject* stop) {
+    debugPrint("list_index(list: %p, value: %p, start: %p, stop: %p)\n", list, value, start, stop);
     int startIndex = 0;
     if (start != NULL && start != noneObject) startIndex = convertToIndex(start, list->size, true);
     int stopIndex = list->size;
@@ -299,6 +301,16 @@ PyObject* list_index(PyList* list, PyObject* value, PyObject* start, PyObject* s
     }
 
     error("list.index(): value was not found in list");
+}
+
+PyObject* list_reverse(PyList* list) {
+    debugPrint("list_reverse(list: %p)\n", list);
+    for (int i = 0, j = list->size - 1; i < j; i++, j--) {
+        PyObject* tmp = list->head[i];
+        list->head[i] = list->head[j];
+        list->head[j] = tmp;
+    }
+    return noneObject;
 }
 
 void list_print(PyList* list) {

@@ -166,3 +166,8 @@ print(a.index(2, 2, 100))      # 3  (stop > len)
 print(a.index(2, -2))          # 3
 print(a.index(2, 0, -1))       # 1
 print(a.index(2, -100))        # 1  (start clamps to 0)
+
+print("----- list.reverse() -----")
+a = [1,2,3,4,5,6,7,8,9]
+a.reverse()
+print(a)
