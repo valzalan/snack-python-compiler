@@ -23,13 +23,14 @@ PyType* set_createType();
 PyObject* set_new(PyType* type);
 PyObject* set_init(PyObject* list, PyList* args, PyDict* kwargs);
 PyObject* set_next(Iterator* iterator);
-void set_add(PySet* set, PyObject* item);
-void set_remove(PySet* set, PyObject* item);
-void set_discard(PySet* set, PyObject* item);
+PyObject* set_add(PySet* set, PyObject* item);
+PyObject* set_remove(PySet* set, PyObject* item);
+PyObject* set_discard(PySet* set, PyObject* item);
 bool set_contains(PySet* set, PyObject* item);
 PySet* set_copy(PySet* set);
-void set_clear(PySet* set);
+PyObject* set_clear(PySet* set);
 PyObject* set_pop(PySet* set);
+PyObject* set_update(PySet* set, PyTuple* others);
 void set_print(PySet* set);
 
 #endif //SET_H

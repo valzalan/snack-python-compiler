@@ -23,7 +23,9 @@ PyType* set_createType() {
     registerMethodWithParams(type, "copy", set_copy, sig_method_posOnly0);
     registerMethodWithParams(type, "clear", set_clear, sig_method_posOnly0);
     registerMethodWithParams(type, "pop", set_pop, sig_method_posOnly0);
-    
+    Signature* updateSig = signature_create(0, 1, 0, 0, 0, "others", 0);
+    registerMethodWithParams(type, "update", set_update, updateSig);
+
     return type;
 }
 
@@ -134,10 +136,10 @@ void set_resize(PySet* set) {
     set->size = new_size;
 }
 
-void set_add(PySet* set, PyObject* item) {
+PyObject* set_add(PySet* set, PyObject* item) {
     debugPrint("set_add(set: %p, item: %p)\n", set, item);
     if (set_contains(set, item)) {
-        return;
+        return noneObject;
     }
 
     if ((float) set->count / (float) set->size > 0.7) {
@@ -150,16 +152,18 @@ void set_add(PySet* set, PyObject* item) {
     new_node->next = set->buckets[index];
     set->buckets[index] = new_node;
     set->count++;
+    return noneObject;
 }
 
-void set_remove(PySet* set, PyObject* item) {
+PyObject* set_remove(PySet* set, PyObject* item) {
     debugPrint("set_remove(set: %p, item: %p)\n", set, item);
     //TODO: This is not really efficient, should think about it later
     if (!set_contains(set, item)) error("element is not contained in the set");
     set_discard(set, item);
+    return noneObject;
 }
 
-void set_discard(PySet* set, PyObject* item) {
+PyObject* set_discard(PySet* set, PyObject* item) {
     debugPrint("set_discard(set: %p, item: %p)\n", set, item);
     unsigned int index = pyObject_hash(item) % set->size;
 
@@ -174,11 +178,12 @@ void set_discard(PySet* set, PyObject* item) {
                 prev->next = cursor->next;
             }
             set->count--;
-            return;
+            return noneObject;
         }
         prev = cursor;
         cursor = cursor->next;
     }
+    return noneObject;
 }
 
 PySet* set_copy(PySet* set) {
@@ -198,7 +203,7 @@ PySet* set_copy(PySet* set) {
     return result;
 }
 
-void set_clear(PySet* set) {
+PyObject* set_clear(PySet* set) {
     debugPrint("set_clear(set: %p)\n", set);
     for (int i = 0; i < set->size; i++) {
         Node* cursor = set->buckets[i];
@@ -210,6 +215,7 @@ void set_clear(PySet* set) {
         set->buckets[i] = NULL;
     }
     set->count = 0;
+    return noneObject;
 }
 
 PyObject* set_pop(PySet* set) {
@@ -229,6 +235,20 @@ PyObject* set_pop(PySet* set) {
     }
 
     error("set.count was non-zero, but there was no item in it");
+}
+
+PyObject* set_update(PySet* set, PyTuple* others) {
+    debugPrint("set_update(set: %p, others: %p)\n", set, others);
+    for (int i = 0; i < others->size; i++) {
+        Iterator* iter = iterator_create((Iterable*) others->head[i]);
+        PyObject* item = iterator_next(iter);
+        while (item != NULL) {
+            set_add(set, item);
+            item = iterator_next(iter);
+        }
+    }
+
+    return noneObject;
 }
 
 //NOTE: eg.: {1, 2, 3}

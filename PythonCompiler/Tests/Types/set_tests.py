@@ -65,3 +65,9 @@ a.discard(9)
 print(a)
 a.discard(3)
 print(a)
+
+print("----- set.update() -----")
+s = {1}
+s.update([2, 3], {4}, "ab")
+print(s)
+print(s.update())
