@@ -25,3 +25,13 @@ set()
 ----- set(): via variables (runtime path) -----
 {1, 2, 3}
 {4, 5}
+----- len() -----
+0
+4
+----- set.add() -----
+{1, 2, 3, 4}
+----- set.remove() -----
+{2, 3, 4}
+----- set.copy() -----
+{1, 2, 3}
+False

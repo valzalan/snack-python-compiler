@@ -28,8 +28,21 @@ print("----- set(): from dict (iterates keys) -----")
 print(set({}))                        # set()
 print(set({1: 1, 2: 2}))              # {1, 2}
 
-print("----- set(): via variables (runtime path) -----")
-s = [1, 2, 3]
-print(set(s))                         # {1, 2, 3}
-t = (4, 5)
-print(set(t))                         # {4, 5}
+print("----- len() -----")
+print(len(set()))                          # 0
+print(len({1, 2, 3, 4}))                   # 4
+
+print("----- set.add() -----")
+a = {1,2,3}
+a.add(4)
+print(a)
+
+print("----- set.remove() -----")
+a.remove(1)
+print(a)
+
+print("----- set.copy() -----")
+a = {1, 2, 3}
+b = a.copy()
+print(b)                    # {1, 2, 3}
+print(a is b)               # False

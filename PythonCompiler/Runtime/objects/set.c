@@ -19,6 +19,8 @@ PyType* set_createType() {
 
     registerMethodWithParams(type, "add", set_add, sig_method_posOnly1);
     registerMethodWithParams(type, "remove", set_remove, sig_method_posOnly1);
+    registerMethodWithParams(type, "copy", set_copy, sig_method_posOnly0);
+
     return type;
 }
 
@@ -174,9 +176,7 @@ void set_remove(PySet* set, PyObject* item) {
 
 PySet* set_copy(PySet* set) {
     debugPrint("set_copy(set: %p)\n", set);
-    PySet* result = calloc(1, sizeof(PySet));
-    result->base.base.typeTag = SET;
-    result->base.next = set_next;
+    PySet* result = set_new(setType);
     result->size = set->size;
     result->count = set->count;
     result->buckets = calloc(set->size, sizeof(Node*));
