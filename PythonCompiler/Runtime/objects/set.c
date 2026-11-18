@@ -21,6 +21,7 @@ PyType* set_createType() {
     registerMethodWithParams(type, "remove", set_remove, sig_method_posOnly1);
     registerMethodWithParams(type, "copy", set_copy, sig_method_posOnly0);
     registerMethodWithParams(type, "clear", set_clear, sig_method_posOnly0);
+    registerMethodWithParams(type, "pop", set_pop, sig_method_posOnly0);
 
     return type;
 }
@@ -203,6 +204,25 @@ void set_clear(PySet* set) {
         set->buckets[i] = NULL;
     }
     set->count = 0;
+}
+
+PyObject* set_pop(PySet* set) {
+    debugPrint("set_pop(set: %p)\n", set);
+    if (set->count == 0) error("pop from an empty set");
+
+    for (int i = 0; i < set->size; i++) {
+        Node* node = set->buckets[i];
+        if (node == NULL) continue;
+
+        set->buckets[i] = node->next;
+        set->count--;
+
+        PyObject* item = node->data;
+        free(node);
+        return item;
+    }
+
+    error("set.count was non-zero, but there was no item in it");
 }
 
 //NOTE: eg.: {1, 2, 3}

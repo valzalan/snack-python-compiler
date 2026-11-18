@@ -51,3 +51,10 @@ print("----- set.clear() -----")
 a = {1, 2, 3}
 a.clear()
 print(a)
+
+print("----- set.pop() -----")
+a = {1, 2, 3}
+print(a.pop())
+print(a)
+print(a.pop())
+print(a)
