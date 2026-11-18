@@ -154,3 +154,15 @@ print(a)             # []
 print("----- list.count() -----")
 a = [1, 2, 1, 3, 1]
 print(a.count(1))                    # 3
+
+print("----- list.index() -----")
+a = [1, 2, 3, 2]
+print(a.index(2))              # 1
+# TODO: Maybe test the clamping stuff separately?
+print(a.index(2, 2))           # 3
+print(a.index(2, 0, 2))        # 1
+print(a.index(2, 2, 4))        # 3  (stop == len)
+print(a.index(2, 2, 100))      # 3  (stop > len)
+print(a.index(2, -2))          # 3
+print(a.index(2, 0, -1))       # 1
+print(a.index(2, -100))        # 1  (start clamps to 0)

@@ -30,7 +30,8 @@ PyType* list_createType() {
     registerMethodWithParams(type, "copy", list_copy, sig_method_posOnly0);
     registerMethodWithParams(type, "clear", list_clear, sig_method_posOnly0);
     registerMethodWithParams(type, "count", list_count, sig_method_posOnly1);
-
+    Signature* indexSig = signature_create(list_create(2, int_newFrom(0), int_newFrom(INT64_MAX)), 4, 0, 0, 0, 0, 0);
+    registerMethodWithParams(type, "index", list_index, indexSig);
     return type;
 }
 
@@ -283,6 +284,21 @@ PyObject* list_count(PyList* list, PyObject* value) {
         if(pyObject_cmp(EQ, list->head[i], value)) count++;
     }
     return int_newFrom(count);
+}
+
+// index(value[, start[, stop]])
+// TODO: The clamping is wrong here, fix later
+PyObject* list_index(PyList* list, PyObject* value, PyObject* start, PyObject* stop) {
+    int startIndex = 0;
+    if (start != NULL && start != noneObject) startIndex = convertToIndex(start, list->size, true);
+    int stopIndex = list->size;
+    if (stop != NULL && stop != noneObject) stopIndex = convertToIndex(stop, list->size + 1, true);
+
+    for (int i = startIndex; i < stopIndex; i++) {
+        if (pyObject_cmp(EQ, list->head[i], value)) return int_newFrom(i);
+    }
+
+    error("list.index(): value was not found in list");
 }
 
 void list_print(PyList* list) {
