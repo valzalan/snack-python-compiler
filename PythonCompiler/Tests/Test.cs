@@ -64,9 +64,9 @@ public class Test
         // RunTest(ClassTest, ClassTestReference);
         // RunTest(NumberLiteralTest, NumberLiteralTestReference);
         // RunTest(BuiltinsTest, BuiltinsTestReference);
-        // RunTest(DictTest, DictTestReference);
+        RunTest(DictTest, DictTestReference);
         // RunTest(ListTest, ListTestReference);
-        RunTest(SetTest, SetTestReference);
+        // RunTest(SetTest, SetTestReference);
         // RunTest(StringTest, StringTestReference);
         // RunTest(IntTest, IntTestReference);
         // RunTest(FloatTest, FloatTestReference);

@@ -16,6 +16,10 @@ PyType* dict_createType() {
     inheritFrom(type, objType);
     type->_new = dict_new;
     type->init = dict_init;
+
+    registerMethodWithParams(type, "copy", dict_copy, sig_method_posOnly0);
+    registerMethodWithParams(type, "clear", dict_clear, sig_method_posOnly0);
+
     return type;
 }
 
@@ -168,6 +172,12 @@ PyDict* dict_copy(PyDict* dict) {
     memcpy(result->keys, dict->keys, sizeof(PyObject*) * dict->size);
     memcpy(result->values, dict->values, sizeof(PyObject*) * dict->size);
     return result;
+}
+
+PyObject* dict_clear(PyDict* dict) {
+    debugPrint("dict_clear(dict: %p)\n", dict);
+    dict->size = 0;
+    return noneObject;
 }
 
 //TODO: Maybe these would be faster if we built the string into a buffer and then just call printf once. But then we need a dynamic buffer with realloc. Ehh
