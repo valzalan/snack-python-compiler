@@ -21,6 +21,7 @@ PyType* list_createType() {
     type->init = list_init;
     type->add = list_concat;
     type->mult = list_multiply;
+
     registerMethodWithParams(type, "append", list_append, sig_method_posOnly1);
     registerMethodWithParams(type, "extend", list_extend, sig_method_posOnly1);
     Signature* popSig = signature_create(list_create(1, int_newFrom(-1)), 2, 0, 0, 0, 0, 0);
