@@ -18,6 +18,11 @@ PyType* tuple_createType() {
     type->init = tuple_init;
     type->add = tuple_concat;
     type->mult = tuple_multiply;
+
+    registerMethodWithParams(type, "count", tuple_count, sig_method_posOnly1);
+    Signature* indexSig = signature_create(list_create(2, int_newFrom(0), int_newFrom(INT64_MAX)), 4, 0, 0, 0, 0, 0);
+    registerMethodWithParams(type, "index", tuple_index, indexSig);
+
     return type;
 }
 
@@ -157,6 +162,32 @@ PyObject* tuple_multiply(PyObject* a, PyObject* b) {
 
     debugPrint("result: %p\n", result);
     return result;
+}
+
+PyObject* tuple_count(PyTuple* tuple, PyObject* value) {
+    debugPrint("tuple_count(tuple: %p, value: %p)\n", tuple, value);
+    int count = 0;
+    for(int i = 0; i < tuple->size; i++) {
+        //TODO: This is not fully correct, because comparisons are lacking certain edge-cases?
+        if(pyObject_cmp(EQ, tuple->head[i], value)) count++;
+    }
+    return int_newFrom(count);
+}
+
+// index(value[, start[, stop]])
+// TODO: The clamping is wrong here, fix later
+PyObject* tuple_index(PyTuple* tuple, PyObject* value, PyObject* start, PyObject* stop) {
+    debugPrint("tuple_index(list: %p, value: %p, start: %p, stop: %p)\n", tuple, value, start, stop);
+    int startIndex = 0;
+    if (start != NULL && start != noneObject) startIndex = convertToIndex(start, tuple->size, true);
+    int stopIndex = tuple->size;
+    if (stop != NULL && stop != noneObject) stopIndex = convertToIndex(stop, tuple->size + 1, true);
+
+    for (int i = startIndex; i < stopIndex; i++) {
+        if (pyObject_cmp(EQ, tuple->head[i], value)) return int_newFrom(i);
+    }
+
+    error("tuple.index(): value was not found in list");
 }
 
 void tuple_print(PyTuple* tuple) {

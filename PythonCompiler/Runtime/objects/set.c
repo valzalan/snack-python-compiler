@@ -19,6 +19,13 @@ PyType* set_createType() {
 
     registerMethodWithParams(type, "add", set_add, sig_method_posOnly1);
     registerMethodWithParams(type, "remove", set_remove, sig_method_posOnly1);
+    registerMethodWithParams(type, "discard", set_discard, sig_method_posOnly1);
+    registerMethodWithParams(type, "copy", set_copy, sig_method_posOnly0);
+    registerMethodWithParams(type, "clear", set_clear, sig_method_posOnly0);
+    registerMethodWithParams(type, "pop", set_pop, sig_method_posOnly0);
+    Signature* updateSig = signature_create(0, 1, 0, 0, 0, "others", 0);
+    registerMethodWithParams(type, "update", set_update, updateSig);
+
     return type;
 }
 
@@ -129,10 +136,10 @@ void set_resize(PySet* set) {
     set->size = new_size;
 }
 
-void set_add(PySet* set, PyObject* item) {
+PyObject* set_add(PySet* set, PyObject* item) {
     debugPrint("set_add(set: %p, item: %p)\n", set, item);
     if (set_contains(set, item)) {
-        return;
+        return noneObject;
     }
 
     if ((float) set->count / (float) set->size > 0.7) {
@@ -145,10 +152,19 @@ void set_add(PySet* set, PyObject* item) {
     new_node->next = set->buckets[index];
     set->buckets[index] = new_node;
     set->count++;
+    return noneObject;
 }
 
-void set_remove(PySet* set, PyObject* item) {
+PyObject* set_remove(PySet* set, PyObject* item) {
     debugPrint("set_remove(set: %p, item: %p)\n", set, item);
+    //TODO: This is not really efficient, should think about it later
+    if (!set_contains(set, item)) error("element is not contained in the set");
+    set_discard(set, item);
+    return noneObject;
+}
+
+PyObject* set_discard(PySet* set, PyObject* item) {
+    debugPrint("set_discard(set: %p, item: %p)\n", set, item);
     unsigned int index = pyObject_hash(item) % set->size;
 
     Node *cursor = set->buckets[index];
@@ -162,21 +178,17 @@ void set_remove(PySet* set, PyObject* item) {
                 prev->next = cursor->next;
             }
             set->count--;
-            return;
+            return noneObject;
         }
         prev = cursor;
         cursor = cursor->next;
     }
-
-    printf("RUNTIME ERROR: Element is not contained in the set!");
-    panic();
+    return noneObject;
 }
 
 PySet* set_copy(PySet* set) {
     debugPrint("set_copy(set: %p)\n", set);
-    PySet* result = calloc(1, sizeof(PySet));
-    result->base.base.typeTag = SET;
-    result->base.next = set_next;
+    PySet* result = set_new(setType);
     result->size = set->size;
     result->count = set->count;
     result->buckets = calloc(set->size, sizeof(Node*));
@@ -189,6 +201,54 @@ PySet* set_copy(PySet* set) {
         }
     }
     return result;
+}
+
+PyObject* set_clear(PySet* set) {
+    debugPrint("set_clear(set: %p)\n", set);
+    for (int i = 0; i < set->size; i++) {
+        Node* cursor = set->buckets[i];
+        while (cursor != NULL) {
+            Node* next = cursor->next;
+            free(cursor);
+            cursor = next;
+        }
+        set->buckets[i] = NULL;
+    }
+    set->count = 0;
+    return noneObject;
+}
+
+PyObject* set_pop(PySet* set) {
+    debugPrint("set_pop(set: %p)\n", set);
+    if (set->count == 0) error("pop from an empty set");
+
+    for (int i = 0; i < set->size; i++) {
+        Node* node = set->buckets[i];
+        if (node == NULL) continue;
+
+        set->buckets[i] = node->next;
+        set->count--;
+
+        PyObject* item = node->data;
+        free(node);
+        return item;
+    }
+
+    error("set.count was non-zero, but there was no item in it");
+}
+
+PyObject* set_update(PySet* set, PyTuple* others) {
+    debugPrint("set_update(set: %p, others: %p)\n", set, others);
+    for (int i = 0; i < others->size; i++) {
+        Iterator* iter = iterator_create((Iterable*) others->head[i]);
+        PyObject* item = iterator_next(iter);
+        while (item != NULL) {
+            set_add(set, item);
+            item = iterator_next(iter);
+        }
+    }
+
+    return noneObject;
 }
 
 //NOTE: eg.: {1, 2, 3}

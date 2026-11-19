@@ -33,6 +33,7 @@ extern Signature* sig_func_posOnly1;
 extern Signature* sig_func_posOnly2;
 extern Signature* sig_func_posOnly3;
 
+extern Signature* sig_method_posOnly0;
 extern Signature* sig_method_posOnly1;
 extern Signature* sig_method_posOnly2;
 extern Signature* sig_method_posOnly3;

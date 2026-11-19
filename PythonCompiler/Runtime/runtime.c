@@ -42,12 +42,14 @@ void startRuntime() {
     sig_func_posOnly2 = signature_create(0, 2, 0, 0, 0, 0, 0);
     sig_func_posOnly3 = signature_create(0, 3, 0, 0, 0, 0, 0);
 
+    sig_method_posOnly0 = signature_create(0, 1, 0, 0, 0, 0, 0);
     sig_method_posOnly1 = signature_create(0, 2, 0, 0, 0, 0, 0);
     sig_method_posOnly2 = signature_create(0, 3, 0, 0, 0, 0, 0);
     sig_method_posOnly3 = signature_create(0, 4, 0, 0, 0, 0, 0);
 
     noneObject = calloc(1, sizeof(PyObject));
     noneObject->typeTag = NONE;
+    // TODO: noneType?
     debugPrint("noneObject: %p\n", noneObject);
 
     trueObject = calloc(1, sizeof(PyBool));
@@ -387,6 +389,7 @@ PyObject* callFunction(Function* func, PyList* args, PyDict* kwargs) {
         }
     }
 
+    //TODO: We could maybe return noneObject here if sig is IsVoid?
     return call_native(func->ptr, slotCount + offset, bound);
 }
 

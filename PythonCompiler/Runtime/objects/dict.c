@@ -16,6 +16,15 @@ PyType* dict_createType() {
     inheritFrom(type, objType);
     type->_new = dict_new;
     type->init = dict_init;
+
+    registerMethodWithParams(type, "copy", dict_copy, sig_method_posOnly0);
+    registerMethodWithParams(type, "clear", dict_clear, sig_method_posOnly0);
+    Signature* getSig = signature_create(list_create(1, noneObject), 3, 0, 0, 0, 0, 0);
+    registerMethodWithParams(type, "get", dict_get, getSig);
+    // pop(key, /)
+    // pop(key, default, /)
+    registerMethodWithParams(type, "pop", dict_pop, sig_method_posOnly2);
+
     return type;
 }
 
@@ -90,6 +99,7 @@ PyObject* dict_init(PyObject* dict, PyList* args, PyDict* kwargs) {
     return dict;
 }
 
+//TODO: Rename!! Where is this even used??
 PyObject* dict_getValue(Iterator* iterator) {
     debugPrint("dict_getValue(iterator: %p)\n", iterator);
     PyDict* dict = (PyDict*) iterator->iterable;
@@ -168,6 +178,42 @@ PyDict* dict_copy(PyDict* dict) {
     memcpy(result->keys, dict->keys, sizeof(PyObject*) * dict->size);
     memcpy(result->values, dict->values, sizeof(PyObject*) * dict->size);
     return result;
+}
+
+PyObject* dict_clear(PyDict* dict) {
+    debugPrint("dict_clear(dict: %p)\n", dict);
+    dict->size = 0;
+    return noneObject;
+}
+
+PyObject* dict_get(PyDict* dict, PyObject* key, PyObject* defaultValue) {
+    debugPrint("dict_get(dict: %p, key: %p, defaultValue: %p)\n", dict, key, defaultValue);
+    int index = dict_getKeyIndex(dict, key);
+    return index != -1 ? dict->values[index] : defaultValue;
+}
+
+// pop(key, /)
+// pop(key, default, /)
+//TODO: Make the one pos arg variant work as well!! We need to add min and max pos arg count to Signature
+PyObject* dict_pop(PyDict* dict, PyObject* key, PyObject* defaultValue) {
+    debugPrint("dict_pop(dict: %p, key: %p, defaultValue: %p)\n", dict, key, defaultValue);
+    int index = dict_getKeyIndex(dict, key);
+    if (index == -1) {
+        //TODO: This is never true currently
+        if (defaultValue == 0) error("KeyError: key not found");
+        return defaultValue;
+    }
+
+    PyObject* value = dict->values[index];
+    int remaining = dict->size - index - 1;
+
+    if (remaining > 0) {
+        memmove(dict->keys + index, dict->keys + index + 1, (size_t) remaining * sizeof(PyObject*));
+        memmove(dict->values + index, dict->values + index + 1, (size_t) remaining * sizeof(PyObject*));
+    }
+
+    dict->size--;
+    return value;
 }
 
 //TODO: Maybe these would be faster if we built the string into a buffer and then just call printf once. But then we need a dynamic buffer with realloc. Ehh

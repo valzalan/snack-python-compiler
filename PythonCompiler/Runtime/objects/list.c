@@ -21,7 +21,19 @@ PyType* list_createType() {
     type->init = list_init;
     type->add = list_concat;
     type->mult = list_multiply;
+
     registerMethodWithParams(type, "append", list_append, sig_method_posOnly1);
+    registerMethodWithParams(type, "extend", list_extend, sig_method_posOnly1);
+    Signature* popSig = signature_create(list_create(1, int_newFrom(-1)), 2, 0, 0, 0, 0, 0);
+    registerMethodWithParams(type, "pop", list_pop, popSig);
+    registerMethodWithParams(type, "remove", list_remove, sig_method_posOnly1);
+    registerMethodWithParams(type, "insert", list_insert, sig_method_posOnly2);
+    registerMethodWithParams(type, "copy", list_copy, sig_method_posOnly0);
+    registerMethodWithParams(type, "clear", list_clear, sig_method_posOnly0);
+    registerMethodWithParams(type, "count", list_count, sig_method_posOnly1);
+    Signature* indexSig = signature_create(list_create(2, int_newFrom(0), int_newFrom(INT64_MAX)), 4, 0, 0, 0, 0, 0);
+    registerMethodWithParams(type, "index", list_index, indexSig);
+    registerMethodWithParams(type, "reverse", list_reverse, sig_method_posOnly0);
     return type;
 }
 
@@ -94,11 +106,13 @@ PyObject* list_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     return list;
 }
 
-void list_append(PyList* list, PyObject* item) {
+PyObject* list_append(PyList* list, PyObject* item) {
     debugPrint("list_append(list: %p, item: %p)\n", list, item);
     list->head = realloc(list->head, (list->size + 1) * sizeof(PyObject*));
     list->size++;
     list->head[list->size - 1] = item;
+    //TODO: We could maybe add IsVoid to Signature instead, and return noneObject while in callPyObject or something?
+    return noneObject;
 }
 
 void list_prepend(PyList* list, PyObject* item) {
@@ -184,13 +198,13 @@ PyObject* list_multiply(PyObject* a, PyObject* b) {
     PyList* list = a->type == listType ? a : b;
     int64_t n = pyObject_convertToInt(a->type == listType ? b : a);
 
-    if (n < 0) n = 0;
+    if(n < 0) n = 0;
     int64_t size = list->size * n;
 
     PyList* result = list_create(0);
     result->head = realloc(result->head, sizeof(PyObject*) * size);
     result->size = size;
-    for (int i = 0; i < n; i++) {
+    for(int i = 0; i < n; i++) {
         memcpy(result->head + i * list->size, list->head, sizeof(PyObject*) * list->size);
     }
 
@@ -198,15 +212,106 @@ PyObject* list_multiply(PyObject* a, PyObject* b) {
     return result;
 }
 
+//TODO: We could optimize it with a simple memory copy maybe? Both lengths are known, and lists are dyn arrays
+//TODO: a.extend(a) problem!
+PyObject* list_extend(PyList* list, PyObject* iterable) {
+    debugPrint("list_extend(list: %p, iterable: %p)\n", list, iterable);
+    Iterator* iter = iterator_create((Iterable*) iterable);
+    PyObject* item = iterator_next(iter);
+    while(item != NULL) {
+        list_append(list, item);
+        item = iterator_next(iter);
+    }
+    return noneObject;
+}
+
+// pop(index=-1, /)
+PyObject* list_pop(PyList* list, PyObject* indexObj) {
+    debugPrint("list_pop(list: %p, index: %p)\n", list, indexObj);
+    int index = convertToIndex(indexObj, list->size, false);
+    PyObject* item = list->head[index];
+
+    int remaining = list->size - index - 1;
+    if (remaining > 0) {
+        memmove(list->head + index, list->head + index + 1, (size_t) remaining * sizeof(PyObject*));
+    }
+
+    list->size--;
+    return item;
+}
+
+PyObject* list_remove(PyList* list, PyObject* value) {
+    debugPrint("list_remove(list: %p, value: %p)\n", list, value);
+    int index = list_getIndex(list, value);
+    if (index == -1) {
+        error("list.remove(): argument not in list");
+    }
+    list_pop(list, int_newFrom(index));
+    return noneObject;
+}
+
+// insert(index, value, /)
+PyObject* list_insert(PyList* list, PyObject* indexObj, PyObject* value) {
+    debugPrint("list_insert(list: %p, indexObj: %p, value: %p)\n", list, indexObj, value);
+    //TODO: This is not completely correct? We need to clamp the end inclusively here?
+    int index = convertToIndex(indexObj, list->size, true);
+    list->head = realloc(list->head, (list->size + 1) * sizeof(PyObject*));
+    list->size++;
+    memmove(list->head + index + 1, list->head + index, (size_t) (list->size - 1 - index) * sizeof(PyObject*));
+    list->head[index] = value;
+    return noneObject;
+}
+
 PyList* list_copy(PyList* list) {
     debugPrint("list_copy(list: %p)\n", list);
-    PyList* result = malloc(sizeof(PyList));
-    result->base.base.typeTag = LIST;
-    result->base.next = list_next;
+    PyList* result = list_new(listType);
     result->size = list->size;
     result->head = malloc(sizeof(PyObject*) * list->size);
     memcpy(result->head, list->head, sizeof(PyObject*) * list->size);
     return result;
+}
+
+PyObject* list_clear(PyList* list) {
+    debugPrint("list_clear(list: %p)\n", list);
+    list->size = 0;
+    return noneObject;
+}
+
+// count(value, /)
+PyObject* list_count(PyList* list, PyObject* value) {
+    debugPrint("list_count(list: %p, value: %p)\n", list, value);
+    int count = 0;
+    for(int i = 0; i < list->size; i++) {
+        //TODO: This is not fully correct, because comparisons are lacking certain edge-cases?
+        if(pyObject_cmp(EQ, list->head[i], value)) count++;
+    }
+    return int_newFrom(count);
+}
+
+// index(value[, start[, stop]])
+// TODO: The clamping is wrong here, fix later
+PyObject* list_index(PyList* list, PyObject* value, PyObject* start, PyObject* stop) {
+    debugPrint("list_index(list: %p, value: %p, start: %p, stop: %p)\n", list, value, start, stop);
+    int startIndex = 0;
+    if (start != NULL && start != noneObject) startIndex = convertToIndex(start, list->size, true);
+    int stopIndex = list->size;
+    if (stop != NULL && stop != noneObject) stopIndex = convertToIndex(stop, list->size + 1, true);
+
+    for (int i = startIndex; i < stopIndex; i++) {
+        if (pyObject_cmp(EQ, list->head[i], value)) return int_newFrom(i);
+    }
+
+    error("list.index(): value was not found in list");
+}
+
+PyObject* list_reverse(PyList* list) {
+    debugPrint("list_reverse(list: %p)\n", list);
+    for (int i = 0, j = list->size - 1; i < j; i++, j--) {
+        PyObject* tmp = list->head[i];
+        list->head[i] = list->head[j];
+        list->head[j] = tmp;
+    }
+    return noneObject;
 }
 
 void list_print(PyList* list) {

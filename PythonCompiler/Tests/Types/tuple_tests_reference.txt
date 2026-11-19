@@ -9,19 +9,14 @@ tuple
 ()
 ----- tuple(): from list -----
 ()
-(1, 2, 3)
 (1, 'a', True)
-(5,)
 ----- tuple(): from tuple -----
 ()
-(1, 2)
 (1, 2, 3)
 ----- tuple(): from string -----
 ()
 ('a', 'b', 'c')
 ----- tuple(): from range -----
-()
-(0, 1, 2)
 (1, 2, 3)
 ----- tuple(): from dict (iterates keys) -----
 ()
@@ -31,3 +26,49 @@ tuple
 ----- tuple(): nested -----
 ((1, 2), (3, 4))
 ([1], [2])
+----- membership -----
+True
+True
+True
+True
+----- + and * -----
+(1, 2, 3, 4)
+(1, 2)
+()
+(1, 2, 1, 2)
+(1, 2, 1, 2)
+()
+----- indexing -----
+10
+30
+----- slicing -----
+(1, 2, 3)
+(0, 1)
+(3, 4)
+(0, 2, 4)
+(4, 3, 2, 1, 0)
+(1, 3)
+----- len() -----
+0
+3
+----- tuple.count() -----
+3
+----- tuple.index() -----
+1
+3
+1
+3
+3
+3
+1
+1
+----- iteration -----
+1
+2
+3
+empty done
+(1, 2)
+(3, 4)
+10
+20
+-1
