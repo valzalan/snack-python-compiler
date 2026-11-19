@@ -31,6 +31,7 @@ bool dict_containsKeyStr(PyDict* dict, char* key);
 PyDict* dict_copy(PyDict* dict);
 PyObject* dict_clear(PyDict* dict);
 PyObject* dict_get(PyDict* dict, PyObject* key, PyObject* defaultValue);
+PyObject* dict_pop(PyDict* dict, PyObject* key, PyObject* defaultValue);
 void dict_print(PyDict* dict);
 
 #endif //DICT_H

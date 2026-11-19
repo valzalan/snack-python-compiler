@@ -52,3 +52,13 @@ print(d.get("a"))               # 1
 print(d.get("missing"))         # None
 print(d.get("missing", 42))     # 42
 print(d.get("a", 99))           # 1  (present key wins over default)
+
+print("----- dict: pop() -----")
+d = {"a": 1, "b": 2, "c": 3}
+#TODO: Explicit 2. argument is required currently
+print(d.pop("b", None))               # 2
+print(d)                        # {'a': 1, 'c': 3}  (order preserved)
+print(d.pop("a", 99))           # 1  (present key wins over default)
+print(d)                        # {'c': 3}
+print(d.pop("missing", 42))     # 42
+print(d)                        # {'c': 3}  (unchanged)

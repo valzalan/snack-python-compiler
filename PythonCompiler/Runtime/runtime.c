@@ -49,6 +49,7 @@ void startRuntime() {
 
     noneObject = calloc(1, sizeof(PyObject));
     noneObject->typeTag = NONE;
+    // TODO: noneType?
     debugPrint("noneObject: %p\n", noneObject);
 
     trueObject = calloc(1, sizeof(PyBool));
