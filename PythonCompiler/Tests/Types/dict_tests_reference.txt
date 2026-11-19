@@ -25,6 +25,18 @@ dict
 ----- len() -----
 0
 2
+----- dict: list/len/get/set/in/iter -----
+['a', 'b']
+1
+{'a': 10, 'b': 2}
+{'a': 10, 'b': 2, 'c': 3}
+3
+True
+True
+a
+b
+c
+done
 ----- dict.copy() -----
 {1: 1, 2: 2, 3: 3}
 False
@@ -37,7 +49,7 @@ False
 None
 42
 1
------ dict: pop() -----
+----- dict.pop() -----
 2
 {'a': 1, 'c': 3}
 1

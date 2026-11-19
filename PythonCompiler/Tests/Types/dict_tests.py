@@ -32,6 +32,26 @@ print("----- len() -----")
 print(len({}))                          # 0
 print(len({1: 1, 2: 2}))                # 2
 
+print("----- dict: list/len/get/set/in/iter -----")
+d = {"a": 1, "b": 2}
+print(list(d))                  # ['a', 'b']
+print(d["a"])                   # 1
+
+d["a"] = 10
+print(d)                        # {'a': 10, 'b': 2}
+d["c"] = 3
+print(d)                        # {'a': 10, 'b': 2, 'c': 3}
+print(len(d))                   # 3
+
+print("a" in d)                 # True
+print("z" not in d)             # True
+
+it = iter(d)
+print(next(it, "done"))         # a
+print(next(it, "done"))         # b
+print(next(it, "done"))         # c
+print(next(it, "done"))         # done
+
 print("----- dict.copy() -----")
 a = {1:1,2:2,3:3}
 b = a.copy()
@@ -53,7 +73,7 @@ print(d.get("missing"))         # None
 print(d.get("missing", 42))     # 42
 print(d.get("a", 99))           # 1  (present key wins over default)
 
-print("----- dict: pop() -----")
+print("----- dict.pop() -----")
 d = {"a": 1, "b": 2, "c": 3}
 #TODO: Explicit 2. argument is required currently
 print(d.pop("b", None))               # 2
