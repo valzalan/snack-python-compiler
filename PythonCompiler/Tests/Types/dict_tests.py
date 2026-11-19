@@ -45,3 +45,10 @@ print("----- dict.clear() -----")
 a = {1:1,2:2,3:3}
 a.clear()
 print(a)
+
+print("----- dict.get() -----")
+d = {"a": 1, "b": 2}
+print(d.get("a"))               # 1
+print(d.get("missing"))         # None
+print(d.get("missing", 42))     # 42
+print(d.get("a", 99))           # 1  (present key wins over default)
