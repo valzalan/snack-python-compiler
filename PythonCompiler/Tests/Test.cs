@@ -99,22 +99,38 @@ public class Test
         using var process = Process.Start(startInfo)
                             ?? throw new InvalidOperationException("Failed to start test process.");
 
-        if (!process.WaitForExit(30000))
+        var outputTask = process.StandardOutput.ReadToEndAsync();
+        
+        if (!process.WaitForExit(60000))
         {
-            process.Kill(entireProcessTree: true);
+            try
+            {
+                process.Kill();
+            }
+            catch (InvalidOperationException) {}
             process.WaitForExit();
+            try
+            {
+                var partial = outputTask.GetAwaiter().GetResult();
+                if (!string.IsNullOrEmpty(partial))
+                {
+                    Console.WriteLine(partial);
+                }
+            }
+            catch (IOException) { }
             Console.WriteLine("Test process timed out and was killed.");
             return;
         }
 
-        var outputLines = new List<string>();
-        
-        while (!process.StandardOutput.EndOfStream)
-        {
-            var line = process.StandardOutput.ReadLine();
-            if (line != null) outputLines.Add(line);
-        }
+        var output = outputTask.GetAwaiter().GetResult();
+        using var reader = new StringReader(output);
 
+        var outputLines = new List<string>();
+        while (reader.ReadLine() is { } line)
+        {
+            outputLines.Add(line);
+        }
+        
         Console.WriteLine("Test process finished.");
 
         var testCount = referenceList.Length;

@@ -38,8 +38,6 @@ public static class Program
         Settings.OutputPath = args.Length > 1 ? Path.GetFullPath(args[1]) : Path.Combine(Assembler.BuildDir, Settings.InputFileName);
         Settings.OutputFileName = Path.GetFileNameWithoutExtension(Settings.OutputPath);
         
-        // scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/Examples/collatz.py";
-        
         var mainModule = CompileModule(Settings.InputPath);
         
         var instr = new List<Instruction>
