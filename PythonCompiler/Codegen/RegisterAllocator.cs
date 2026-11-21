@@ -416,44 +416,21 @@ public class RegisterAllocator
                             if (reg.IsVolatile) liveVolatileRegs.Add(reg);
                         }
                     }
-                    var needsAlignment = liveVolatileRegs.Count % 2 == 1;
-
-                    // TODO: Maybe we should be saving live volatiles into fixed frame slots instead, like this:
-                    // mov [rbp - saveSlot], r10
-                    // call ...
-                    // mov r10, [rbp - saveSlot]
                     
-                    foreach (var reg in liveVolatileRegs)
+                    _stackFrame.ReserveCallSaveSlots(liveVolatileRegs.Count);
+
+                    for (var j = 0; j < liveVolatileRegs.Count; j++)
                     {
-                        newInstructions.Add(new Push(reg));
+                        var slot = _stackFrame.GetCallSaveSlotAddress(j); 
+                        newInstructions.Add(new Mov(slot, liveVolatileRegs[j]));
                     }
 
-                    if (needsAlignment)
-                    {
-                        newInstructions.Add(new Assembly.Sub(Registers.RSP, 8));
-                    }
-                    var shadowSpace = Settings.CallingConvention.ShadowSpace;
-                    if (shadowSpace > 0)
-                    {
-                        newInstructions.Add(new Assembly.Sub(Registers.RSP, shadowSpace));
-                    }
-                    
                     newInstructions.Add(instr);
-
-                    if (shadowSpace > 0)
-                    {
-                        newInstructions.Add(new Assembly.Add(Registers.RSP, shadowSpace));
-                    }
-
-                    if (needsAlignment)
-                    {
-                        newInstructions.Add(new Assembly.Add(Registers.RSP, 8));
-                    }
 
                     for (var j = liveVolatileRegs.Count - 1; j >= 0; j--)
                     {
-                        var reg = liveVolatileRegs[j];
-                        newInstructions.Add(new Pop(reg));
+                        var slot = _stackFrame.GetCallSaveSlotAddress(j);
+                        newInstructions.Add(new Mov(liveVolatileRegs[j], slot));
                     }
                 }
                 else

@@ -92,7 +92,10 @@ public class StackFrame
     // Only includes space for locals + spills + padding for alignment
     public int GetFrameSize()
     {
-        var reserved = Settings.CallingConvention.ShadowSpace + _size + _outgoingArgSlotCount * 8;
+        var reserved = Settings.CallingConvention.ShadowSpace
+                       + _size
+                       + _outgoingArgSlotCount * 8
+                       + _callSaveSlotCount * 8;
         
         // Return address + rbp pushed
         var alignment = 8 + 8;
@@ -135,9 +138,19 @@ public class StackFrame
 
     public void ReserveOutgoingArgSlots(int count)
     {
-        if (count > _outgoingArgSlotCount)
-        {
-            _outgoingArgSlotCount = count;
-        }
+        _outgoingArgSlotCount = Math.Max(_outgoingArgSlotCount, count);
+    }
+    
+    private int _callSaveSlotCount;
+
+    public void ReserveCallSaveSlots(int count)
+    {
+        _callSaveSlotCount = Math.Max(_callSaveSlotCount, count);
+    }
+    
+    public MemoryAddress GetCallSaveSlotAddress(int index)
+    {
+        var offset = Settings.CallingConvention.ShadowSpace + _outgoingArgSlotCount * 8 + index * 8;
+        return new MemoryAddress(Registers.RSP, 8, offset);
     }
 }
