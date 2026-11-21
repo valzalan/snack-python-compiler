@@ -1,0 +1,48 @@
+----- Chained assignment: basics -----
+1 1
+2 2 2 2 2 2
+3
+None None True
+----- Chained assignment: RHS uses old value of a target -----
+20 20
+1 1
+----- Chained assignment: RHS evaluated exactly once -----
+counted called
+1 1 1 1
+----- Chained assignment: all targets share one object -----
+[1] [1] True
+make_list called
+[0, 5]
+{'k': 'v'}
+----- Chained assignment: targets assigned left to right -----
+1 [0, 1]
+1 [1, 0]
+b {'b': 'b'}
+{'x': 0, 'y': 0, 'z': 0}
+----- Chained assignment: evaluation order of target subexpressions -----
+value
+container1
+index1
+container2
+index2
+[7] [7]
+----- Chained assignment: mixed target kinds -----
+mixed mixed [0, 'mixed', 0] {'key': 'mixed'}
+----- Chained assignment: attribute target uses the old binding -----
+old new new
+True
+----- Chained assignment: instance and class attributes -----
+0 0
+5 5
+----- Chained assignment: scopes -----
+22
+12 12
+(13, 13)
+----- Chained assignment: across basic blocks -----
+side_true called
+True True
+False False
+True True
+if-branch if-branch
+6 6 3
+3 3
