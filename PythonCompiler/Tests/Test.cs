@@ -58,6 +58,7 @@ public class Test
     
     public static void Run()
     {
+        Console.OutputEncoding = Encoding.UTF8;
         Console.WriteLine("Running tests");
         RunTest(MainTest, MainTestReference);
         // RunTest(AssignmentTest, AssignmentTestReference);
