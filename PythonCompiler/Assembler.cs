@@ -5,7 +5,7 @@ namespace PythonCompiler;
 
 public static class Assembler
 {
-    private static string BaseDir = GetBaseDir();
+    public static string BaseDir = GetBaseDir();
     private static string IncludeDir = Path.Combine(BaseDir, "Include");
     public static string BuildDir = Path.Combine(BaseDir, "Build");
     public static string NasmBuildDir = Path.Combine(BuildDir, "Nasm");

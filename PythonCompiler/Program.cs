@@ -35,7 +35,7 @@ public static class Program
         
         Settings.InputPath = Path.GetFullPath(args[0]);
         Settings.InputFileName = Path.GetFileNameWithoutExtension(Settings.InputPath);
-        Settings.OutputPath = args.Length > 1 ? Path.GetFullPath(args[1]) : Path.Combine(/*TODO!!!!*/);
+        Settings.OutputPath = args.Length > 1 ? Path.GetFullPath(args[1]) : Path.Combine(Assembler.BuildDir, Settings.InputFileName);
         Settings.OutputFileName = Path.GetFileNameWithoutExtension(Settings.OutputPath);
         
         // scriptPath = "/Users/valzalan/Projects/python-compiler/PythonCompiler/Tests/Examples/collatz.py";
@@ -72,12 +72,24 @@ public static class Program
             IgnoreInaccessible = true,
             AttributesToSkip = 0
         };
-
+        
         foreach (var file in Directory.EnumerateFiles(Assembler.BuildDir, "*", options))
         {
-            File.Delete(file);
+            try
+            {
+                File.Delete(file);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Could not delete file: " + file);
+                Console.WriteLine(e.Message);
+                if (Path.GetExtension(file) == ".nasm" || Path.GetExtension(file) == ".o")
+                {
+                    throw new Exception("Could not delete older intermediate build file.");
+                }
+            }
         }
-
+        
         foreach (var dir in Directory.EnumerateDirectories(Assembler.BuildDir, "*", SearchOption.AllDirectories)
                      .OrderByDescending(d => d.Length))
         {

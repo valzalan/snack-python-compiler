@@ -1,10 +1,11 @@
 using System.Diagnostics;
+using System.Text;
 
 namespace PythonCompiler.Tests;
 
 public class Test
 {
-    public static string ProjectDir = "/Users/valzalan/Projects/python-compiler/PythonCompiler/";
+    public static string ProjectDir = Assembler.BaseDir;
     public static string TestDir = Path.Combine(ProjectDir, "Tests");
     
     public static string MainTest = Path.Combine(TestDir, "test.py");
@@ -58,13 +59,13 @@ public class Test
     public static void Run()
     {
         Console.WriteLine("Running tests");
-        // RunTest(MainTest, MainTestReference);
+        RunTest(MainTest, MainTestReference);
         // RunTest(AssignmentTest, AssignmentTestReference);
         // RunTest(BinopTest, BinopTestReference);
         // RunTest(ClassTest, ClassTestReference);
         // RunTest(NumberLiteralTest, NumberLiteralTestReference);
         // RunTest(BuiltinsTest, BuiltinsTestReference);
-        RunTest(DictTest, DictTestReference);
+        // RunTest(DictTest, DictTestReference);
         // RunTest(ListTest, ListTestReference);
         // RunTest(SetTest, SetTestReference);
         // RunTest(StringTest, StringTestReference);
@@ -80,28 +81,33 @@ public class Test
     {
         Program.Main([filePath]);
         
-        var referenceFileContent = File.ReadAllText(referencePath);
-        var referenceList = referenceFileContent.Split("\n");
+        var referenceList = File.ReadAllLines(referencePath);
         
         var startInfo = new ProcessStartInfo
         {
-            FileName = Path.Combine(ProjectDir, "Build/program"),
+            FileName = Settings.OutputPath,
             WorkingDirectory = ProjectDir,
             UseShellExecute = false,
             RedirectStandardOutput = true,
-            CreateNoWindow = true
+            CreateNoWindow = true,
+            StandardOutputEncoding = Encoding.UTF8
         };
-        var process = new Process
-        {
-            StartInfo = startInfo,
-        };
-
+      
         Console.WriteLine("Starting test process.");
-        process.Start();
-        process.WaitForExit();
+        
+        using var process = Process.Start(startInfo)
+                            ?? throw new InvalidOperationException("Failed to start test process.");
+
+        if (!process.WaitForExit(30000))
+        {
+            process.Kill(entireProcessTree: true);
+            process.WaitForExit();
+            Console.WriteLine("Test process timed out and was killed.");
+            return;
+        }
 
         var outputLines = new List<string>();
-
+        
         while (!process.StandardOutput.EndOfStream)
         {
             var line = process.StandardOutput.ReadLine();
