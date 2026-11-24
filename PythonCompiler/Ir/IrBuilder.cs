@@ -686,12 +686,14 @@ public class IrBuilder
         SetCurrentBlock(endBlock);
     }
 
-    //TODO: Handle multiple comparisons
+    
     public IRegister BuildCompare(Compare compare, IRegister? result = null)
     {
         result ??= new VirtualRegister();
 
-        //TODO: Multiple compare operators?
+        //TODO: Handle chained comparisons
+        if (compare.Operators.Count > 1) throw new NotImplementedException();
+        
         var leftReg = LoadNode(compare.Left);
         var rightReg = LoadNode(compare.Comparators[0]);
         var cond = compare.Operators[0].ToComparison();

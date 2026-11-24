@@ -26,56 +26,35 @@ public class Test
     public static string BuiltinsTest = Path.Combine(TestDir, "Modules/builtins_tests.py");
     public static string BuiltinsTestReference = Path.Combine(TestDir, "Modules/builtins_tests_reference.txt");
 
-    public static string DictTest = Path.Combine(TestDir, "Types/dict_tests.py");
-    public static string DictTestReference = Path.Combine(TestDir, "Types/dict_tests_reference.txt");
-    
-    public static string ListTest = Path.Combine(TestDir, "Types/list_tests.py");
-    public static string ListTestReference = Path.Combine(TestDir, "Types/list_tests_reference.txt");
-    
-    public static string SetTest = Path.Combine(TestDir, "Types/set_tests.py");
-    public static string SetTestReference = Path.Combine(TestDir, "Types/set_tests_reference.txt");
-    
-    public static string StringTest = Path.Combine(TestDir, "Types/str_tests.py");
-    public static string StringTestReference = Path.Combine(TestDir, "Types/str_tests_reference.txt");
-    
-    public static string IntTest = Path.Combine(TestDir, "Types/int_tests.py");
-    public static string IntTestReference = Path.Combine(TestDir, "Types/int_tests_reference.txt");
-    
-    public static string FloatTest = Path.Combine(TestDir, "Types/float_tests.py");
-    public static string FloatTestReference = Path.Combine(TestDir, "Types/float_tests_reference.txt");
-    
-    public static string BoolTest = Path.Combine(TestDir, "Types/bool_tests.py");
-    public static string BoolTestReference = Path.Combine(TestDir, "Types/bool_tests_reference.txt");
-    
-    public static string TupleTest = Path.Combine(TestDir, "Types/tuple_tests.py");
-    public static string TupleTestReference = Path.Combine(TestDir, "Types/tuple_tests_reference.txt");
-    
-    public static string SliceTest = Path.Combine(TestDir, "Types/slice_tests.py");
-    public static string SliceTestReference = Path.Combine(TestDir, "Types/slice_tests_reference.txt");
-    
-    public static string RangeTest = Path.Combine(TestDir, "Types/range_tests.py");
-    public static string RangeTestReference = Path.Combine(TestDir, "Types/range_tests_reference.txt");
+    public static Dictionary<string, string> TypeTests = new()
+    {
+        {Path.Combine(TestDir, "Types/int_tests.py"), Path.Combine(TestDir, "Types/int_tests_reference.txt")},
+        {Path.Combine(TestDir, "Types/float_tests.py"), Path.Combine(TestDir, "Types/float_tests_reference.txt")},
+        {Path.Combine(TestDir, "Types/bool_tests.py"), Path.Combine(TestDir, "Types/bool_tests_reference.txt")},
+        {Path.Combine(TestDir, "Types/list_tests.py"), Path.Combine(TestDir, "Types/list_tests_reference.txt")},
+        {Path.Combine(TestDir, "Types/dict_tests.py"), Path.Combine(TestDir, "Types/dict_tests_reference.txt")},
+        {Path.Combine(TestDir, "Types/set_tests.py"), Path.Combine(TestDir, "Types/set_tests_reference.txt")},
+        {Path.Combine(TestDir, "Types/str_tests.py"), Path.Combine(TestDir, "Types/str_tests_reference.txt")},
+        {Path.Combine(TestDir, "Types/tuple_tests.py"), Path.Combine(TestDir, "Types/tuple_tests_reference.txt")},
+        {Path.Combine(TestDir, "Types/slice_tests.py"), Path.Combine(TestDir, "Types/slice_tests_reference.txt")},
+        {Path.Combine(TestDir, "Types/range_tests.py"), Path.Combine(TestDir, "Types/range_tests_reference.txt")}
+    };
     
     public static void Run()
     {
         Console.OutputEncoding = Encoding.UTF8;
         Console.WriteLine("Running tests");
-        RunTest(MainTest, MainTestReference);
+        // RunTest(MainTest, MainTestReference);
         // RunTest(AssignmentTest, AssignmentTestReference);
         // RunTest(BinopTest, BinopTestReference);
         // RunTest(ClassTest, ClassTestReference);
-        // RunTest(NumberLiteralTest, NumberLiteralTestReference);
+        RunTest(NumberLiteralTest, NumberLiteralTestReference);
         // RunTest(BuiltinsTest, BuiltinsTestReference);
-        // RunTest(DictTest, DictTestReference);
-        // RunTest(ListTest, ListTestReference);
-        // RunTest(SetTest, SetTestReference);
-        // RunTest(StringTest, StringTestReference);
-        // RunTest(IntTest, IntTestReference);
-        // RunTest(FloatTest, FloatTestReference);
-        // RunTest(BoolTest, BoolTestReference);
-        // RunTest(TupleTest, TupleTestReference);
-        // RunTest(SliceTest, SliceTestReference);
-        // RunTest(RangeTest, RangeTestReference);
+
+        // foreach (var pair in TypeTests)
+        // {
+        //     RunTest(pair.Key, pair.Value);
+        // }
     }
 
     private static void RunTest(string filePath, string referencePath)

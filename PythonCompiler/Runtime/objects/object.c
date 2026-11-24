@@ -470,8 +470,7 @@ uint64_t pyObject_cmp(enum Comparison cmp, PyObject* a, PyObject* b) {
         case IS_NOT:
             return a != b;
         default:
-            printf("RUNTIME ERROR: Invalid comparison type: %d!\n", cmp);
-            panic();
+            error_fmt("invalid comparison type: %d!", cmp);
     }
 }
 
