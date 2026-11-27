@@ -177,6 +177,8 @@ PyObject* builtins_len(PyObject* obj) {
             return int_newFrom(((PySet*)obj)->count);
         case STRING:
             return int_newFrom(((PyString*)obj)->codePointLength);
+        case RANGE:
+            return int_newFrom(range_length((Range*) obj));
         default:
             error_fmt("len is not defined for '%s'", obj->type->name);
     }

@@ -114,6 +114,22 @@ Range* range_slice(Range* range, PySlice* slice) {
     return result;
 }
 
+int64_t range_length(Range* range) {
+    int64_t start = range->start;
+    int64_t stop  = range->stop;
+    int64_t step  = range->step;
+
+    if (step == 0) {
+        error("range can not have 0 step value");
+    }
+    if (step > 0) {
+        if (start >= stop) return 0;
+        return (stop - start - 1) / step + 1;
+    }
+    if (start <= stop) return 0;
+    return (start - stop - 1) / -step + 1;
+}
+
 void range_print(Range* range) {
     printf("range(%d, %d", range->start, range->stop);
     if (range->step != 1) printf(", %d", range->step);
