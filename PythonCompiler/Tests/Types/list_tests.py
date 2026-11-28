@@ -82,6 +82,15 @@ print("----- iteration -----")
 for x in [1, 2, 3]:
     print(x)                            # 1, 2, 3
 
+print("----- equality -----")
+print([1, 2, 3] == [1, 2, 3])                        # True  — all elements match
+print([[1, 2], [3, 4]] == [[1, 2], [3, 5]])          # False — recursive, mismatching inner element
+#TODO:
+print([1, 2] == (1, 2))                              # False — non-list operand
+a = []
+a.append(a)
+print(a == a)
+
 print("----- list.append() -----")
 a = [1]
 a.append(2)

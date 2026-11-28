@@ -55,6 +55,11 @@ True
 1
 2
 3
+----- equality -----
+True
+False
+False
+True
 ----- list.append() -----
 [1, 2]
 [1, 2, [3, 4]]

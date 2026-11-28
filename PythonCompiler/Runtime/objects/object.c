@@ -362,6 +362,8 @@ bool pyObject_eq(PyObject* a, PyObject* b) {
             return a == b;
         case RANGE:
             return range_equals((Range*) a, (Range*) b);
+        case LIST:
+            return list_equals((PyList*) a, (PyList*) b);
         default:
             error_fmt("equality between types %d and %d is not supported!\n", a->typeTag, b->typeTag);
     }
