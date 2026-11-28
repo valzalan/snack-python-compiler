@@ -9,6 +9,7 @@
 #include "float.h"
 #include "int.h"
 #include "method.h"
+#include "range.h"
 #include "set.h"
 #include "string.h"
 #include "util.h"
@@ -340,6 +341,7 @@ uint64_t pyObject_convertToBool(PyObject* obj) {
     }
 }
 
+// TODO: Arg type checking!!? We blindly cast b currently
 bool pyObject_eq(PyObject* a, PyObject* b) {
     if (a->typeTag == NONE || b->typeTag == NONE) {
         return a->typeTag == b->typeTag;
@@ -358,9 +360,10 @@ bool pyObject_eq(PyObject* a, PyObject* b) {
             return strcmp(strA->data, strB->data) == 0;
         case TYPE:
             return a == b;
+        case RANGE:
+            return range_equals((Range*) a, (Range*) b);
         default:
-            printf("RUNTIME ERROR: Equality between types %d and %d is not supported!\n", a->typeTag, b->typeTag);
-            panic();
+            error_fmt("equality between types %d and %d is not supported!\n", a->typeTag, b->typeTag);
     }
 }
 

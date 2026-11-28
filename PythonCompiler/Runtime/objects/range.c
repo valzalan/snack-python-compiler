@@ -135,6 +135,19 @@ PyObject* range_getItem(Range* range, PyObject* indexObj) {
     return int_newFrom(range->start + index * range->step);
 }
 
+bool range_equals(Range* range, Range* other) {
+    debugPrint("range_equals(range: %p, other: %p)\n", range, other);
+    int64_t len1 = range_length(range);
+    int64_t len2 = range_length(other);
+
+    if (len1 != len2) return false;
+    if (len1 == 0) return true;
+    if (range->start != other->start) return false;
+    if (len1 == 1) return true;
+
+    return range->step == other->step;
+}
+
 void range_print(Range* range) {
     printf("range(%d, %d", range->start, range->stop);
     if (range->step != 1) printf(", %d", range->step);

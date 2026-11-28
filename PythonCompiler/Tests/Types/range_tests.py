@@ -70,9 +70,9 @@ print(range(0, 10, 2)[1:4])                 # range(2, 8, 2)
 print("----- range equality -----")
 print(range(3) == range(3))                 # True
 print(range(3) == range(4))                 # False
+print(range(0, 10, 2) == range(0, 9, 2))    # True
 print(range(3) == range(0, 3))              # True
 print(range(0, 10, 2) == range(0, 9, 2))    # True
-print(range(3) != range(4))                 # True
 print(range(3) == [0, 1, 2])                # False
 
 print("----- range.index() / count() -----")

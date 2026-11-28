@@ -23,6 +23,7 @@ PyObject* range_next(Iterator* iterator);
 Range* range_slice(Range* range, PySlice* slice);
 int64_t range_length(Range* range);
 PyObject* range_getItem(Range* range, PyObject* indexObj);
+bool range_equals(Range* range, Range* other);
 void range_print(Range* range);
 
 #endif //RANGE_H
