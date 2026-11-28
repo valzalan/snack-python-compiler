@@ -170,6 +170,8 @@ PyObject* getItem(PyObject* container, PyObject* subscript) {
             return tuple_getItem((PyTuple*) container, subscript);
         case STRING:
             return (PyObject*) str_charAt_obj((PyString*) container, subscript);
+        case RANGE:
+            return range_getItem((Range*) container, subscript);
         default:
             printf("RUNTIME ERROR: %d type does not support subscripting!\n", container->typeTag);
             panic();

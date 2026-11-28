@@ -22,6 +22,7 @@ PyObject* range_init(PyObject* obj, PyList* args, PyDict* kwargs);
 PyObject* range_next(Iterator* iterator);
 Range* range_slice(Range* range, PySlice* slice);
 int64_t range_length(Range* range);
+PyObject* range_getItem(Range* range, PyObject* indexObj);
 void range_print(Range* range);
 
 #endif //RANGE_H

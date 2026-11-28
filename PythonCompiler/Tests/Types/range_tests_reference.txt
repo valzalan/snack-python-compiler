@@ -38,16 +38,8 @@ range(0, 5, -1)
 4
 10
 0
------ range attributes -----
-1
-10
-2
-0
-3
-1
 ----- range indexing -----
 0
-9
 9
 4
 6

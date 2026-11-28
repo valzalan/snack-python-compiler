@@ -129,6 +129,12 @@ int64_t range_length(Range* range) {
     return (start - stop - 1) / -step + 1;
 }
 
+PyObject* range_getItem(Range* range, PyObject* indexObj) {
+    debugPrint("range_getItem(range: %p, indexObj: %p)\n", range, indexObj);
+    int index = convertToIndex(indexObj, range_length(range), false);
+    return int_newFrom(range->start + index * range->step);
+}
+
 void range_print(Range* range) {
     printf("range(%d, %d", range->start, range->stop);
     if (range->step != 1) printf(", %d", range->step);
