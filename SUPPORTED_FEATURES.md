@@ -55,27 +55,27 @@ this section will be used to track the individual implementation of them.
 
 ## 4. Expressions
 
-| Expression                                                      | Status | Notes                                                                                         |
-|-----------------------------------------------------------------| - |-----------------------------------------------------------------------------------------------|
-| Unary `-` `+` `~` `not`                                         | ✅ |                                                                                               |
-| Binary `+` `-` `*` `/` `//` `%` `**` `<<` `>>` `&` `^` `\|` `@` | 🟡 | `@` matrix multiply not supported                                                             |
+| Expression                                                      | Status | Notes                                                                                       |
+|-----------------------------------------------------------------| - |---------------------------------------------------------------------------------------------|
+| Unary `-` `+` `~` `not`                                         | ✅ |                                                                                             |
+| Binary `+` `-` `*` `/` `//` `%` `**` `<<` `>>` `&` `^` `\|` `@` | 🟡 | `@` matrix multiply not supported                                                           |
 | Comparisons `<` `<=` `==` `!=` `>=` `>`                         | ✅ | TODO CHECK + REWORD: compound types are not really supported yet (list, set, dict, tuple etc) |
-| Chained comparisons (`a < b < c`)                               | ⬜ |                                                                                               |
-| Boolean `and` / `or`                                            | ✅ |                                                                                               |
-| Identity `is` / `is not`                                        | ✅ | Small numbers are not interned, so `1 is 1` is `False`                                        |
-| Membership `in` / `not in`                                      | 🟡 | `range` implementation missing                                                                |
-| Assignment expression `:=`                                      | ⬜ |                                                                                               |
-| Conditional expression `x if c else y`                          | ⬜ |                                                                                               |
-| `lambda`                                                        | ⬜ |                                                                                               |
-| Unpacking `a, b = x`                                            | 🟡 | Starred element `a, b*, c = x` not supported                                                  |
-| Call `f(a, b=1, *args, **kwargs)`                               | ✅ |                                                                                               |
-| Attribute access `obj.attr`                                     | ✅ |                                                                                               |
-| Subscription `obj[k]`                                           | ✅ | Tuple subscript `x[a, b]` not supported                                                       |
-| Slicing `obj[a:b:c]`                                            | ✅ |                                                                                               |
-| Comprehensions (list, dict, set)                                | ✅ |                                                                                               |
-| Generator expression                                            | ⬜ |                                                                                               |
-| `await`                                                         | ⬜ |                                                                                               |
-| `yield` / `yield from`                                          | ⬜ |                                                                                               |
+| Chained comparisons (`a < b < c`)                               | ⬜ |                                                                                             |
+| Boolean `and` / `or`                                            | ✅ |                                                                                             |
+| Identity `is` / `is not`                                        | ✅ | Small numbers are not interned, so `1 is 1` is `False`                                      |
+| Membership `in` / `not in`                                      | ✅ |                                                                 |
+| Assignment expression `:=`                                      | ⬜ |                                                                                             |
+| Conditional expression `x if c else y`                          | ⬜ |                                                                                             |
+| `lambda`                                                        | ⬜ |                                                                                             |
+| Unpacking `a, b = x`                                            | 🟡 | Starred element `a, b*, c = x` not supported                                                |
+| Call `f(a, b=1, *args, **kwargs)`                               | ✅ |                                                                                             |
+| Attribute access `obj.attr`                                     | ✅ |                                                                                             |
+| Subscription `obj[k]`                                           | ✅ | Tuple subscript `x[a, b]` not supported                                                     |
+| Slicing `obj[a:b:c]`                                            | ✅ |                                                                                             |
+| Comprehensions (list, dict, set)                                | ✅ |                                                                                             |
+| Generator expression                                            | ⬜ |                                                                                             |
+| `await`                                                         | ⬜ |                                                                                             |
+| `yield` / `yield from`                                          | ⬜ |                                                                                             |
 
 ## 5. Statements
 
