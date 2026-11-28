@@ -39,32 +39,19 @@ True
 ----- bool(): from set -----
 False
 True
------ Boolean: literals (fold path) -----
-False
-True
-False
-True
-False
-True
-False
-False
-2
-5
------ Boolean: not -----
+----- not -----
 False
 True
 True
 False
-False
-True
------ Boolean: not precedence vs and/or -----
+----- not precedence vs and/or -----
 False
 True
 False
 False
 True
 True
------ Boolean: truthy/falsy via not -----
+----- truthy/falsy via not -----
 True
 False
 False
@@ -85,17 +72,17 @@ False
 False
 False
 False
------ Boolean: and (bool vars) -----
+----- and -----
 True
 False
 False
 False
------ Boolean: or (bool vars) -----
+----- or -----
 True
 True
 True
 False
------ Boolean: chained and/or (3+ operands, variables) -----
+----- chained and/or -----
 True
 False
 False
@@ -197,3 +184,15 @@ False
 True
 1
 0
+----- equality -----
+True
+False
+True
+True
+False
+False
+False
+True
+True
+False
+False

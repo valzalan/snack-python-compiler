@@ -276,8 +276,9 @@ PyObject* pyObject_not(PyObject* obj) {
 //TODO: How to name? is it cast or coerce? or just convert?
 //TODO: This should be convertToInt? Or just pyObject_toInt?
 //TODO: Move to int.c
+//TODO: "convert" is VERY misleading here.
 int64_t pyObject_convertToInt(PyObject* obj) {
-    debugPrint("pyObject_cast_int(obj: %p)\n", obj);
+    debugPrint("pyObject_convertToInt(obj: %p)\n", obj);
     switch (obj->typeTag) {
         case BOOL:
             return ((PyBool*)obj)->value ? 1 : 0;
@@ -341,29 +342,34 @@ uint64_t pyObject_convertToBool(PyObject* obj) {
     }
 }
 
-// TODO: Arg type checking!!? We blindly cast b currently
+bool pyObject_eqNumeric(PyObject* a, PyObject* b) {
+    if (b->typeTag != INT && b->typeTag != FLOAT && b->typeTag != BOOL)
+        return false;
+
+    if (a->typeTag == FLOAT || b->typeTag == FLOAT)
+        return pyObject_convertToFloat(a) == pyObject_convertToFloat(b);
+
+    return pyObject_convertToInt(a) == pyObject_convertToInt(b);
+}
+
 bool pyObject_eq(PyObject* a, PyObject* b) {
-    if (a->typeTag == NONE || b->typeTag == NONE) {
-        return a->typeTag == b->typeTag;
-    }
+    if (a == b) return true;
+
     switch (a->typeTag) {
         case INT:
-            return ((PyInt*)a)->value == ((PyInt*)b)->value;
         case FLOAT:
-            return ((PyFloat*)a)->value == ((PyFloat*)b)->value;
         case BOOL:
-            //TODO: This could actually just be a == b, but what if it's accidentally not a singleton? It's safer
-            return ((PyBool*)a)->value == ((PyBool*)b)->value;
+            return pyObject_eqNumeric(a, b);
         case STRING:
-            PyString* strA = (PyString*) a;
-            PyString* strB = (PyString*) b;
-            return strcmp(strA->data, strB->data) == 0;
-        case TYPE:
-            return a == b;
+            return b->typeTag == STRING && strcmp(((PyString*)a)->data, ((PyString*)b)->data) == 0;
         case RANGE:
-            return range_equals((Range*) a, (Range*) b);
+            return b->typeTag == RANGE && range_equals((Range*) a, (Range*) b);
         case LIST:
-            return list_equals((PyList*) a, (PyList*) b);
+            return b->typeTag == LIST && list_equals((PyList*) a, (PyList*) b);
+        // NOTE: These types compare equal by identity only. If the early a == b fails, these can only be false at this point.
+        case NONE:
+        case TYPE:
+            return false;
         default:
             error_fmt("equality between types %d and %d is not supported!\n", a->typeTag, b->typeTag);
     }

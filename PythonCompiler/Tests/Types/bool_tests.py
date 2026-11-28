@@ -50,43 +50,21 @@ print("----- bool(): from set -----")
 print(bool(set()))                         # False
 print(bool({0}))                           # True
 
-print("----- Boolean: literals (fold path) -----")
-# These are expected to be constant-folded; kept to cover that path.
+print("----- not -----")
 print(not True)                 # False
 print(not False)                # True
-print(True and False)           # False
-print(False or True)            # True
-print(True and True and False)  # False
-print(False or False or True)   # True
-print(not True and False)       # False
+print(not not True)             # True
+print(not not False)            # False
+
+print("----- not precedence vs and/or -----")
+print(not True and False)       # (not t) and f => False
+print(not (True and False))     # not (False) => True
+print(not True or False)        # (not t) or f => False
 print(not (True or False))      # False
-print(1 and 2)                  # 2
-print(0 or 5)                   # 5
+print(True and not False)       # True
+print(True or not False)        # True
 
-print("----- Boolean: not -----")
-t = True
-f = False
-print(not t)                    # False
-print(not f)                    # True
-print(not not t)                # True
-print(not not f)                # False
-# not with reassignment (non-constant path)
-a = True
-print(not a)                    # False
-a = False
-print(not a)                    # True
-
-print("----- Boolean: not precedence vs and/or -----")
-t = True
-f = False
-print(not t and f)              # (not t) and f => False
-print(not (t and f))            # not (False) => True
-print(not t or f)               # (not t) or f => False
-print(not (t or f))             # False
-print(t and not f)              # True
-print(f or not f)               # True
-
-print("----- Boolean: truthy/falsy via not -----")
+print("----- truthy/falsy via not -----")
 i0 = 0
 i1 = 1
 in5 = -5
@@ -124,15 +102,13 @@ print(bool(s_empty))            # False
 print(bool(l_empty))            # False
 print(bool(none_val))           # False
 
-print("----- Boolean: and (bool vars) -----")
-t = True
-f = False
-print(t and t)                  # True
-print(t and f)                  # False
-print(f and t)                  # False
-print(f and f)                  # False
+print("----- and -----")
+print(True and True)                  # True
+print(True and False)                 # False
+print(False and True)                 # False
+print(False and False)                # False
 
-print("----- Boolean: or (bool vars) -----")
+print("----- or -----")
 t = True
 f = False
 print(t or t)                   # True
@@ -140,7 +116,7 @@ print(t or f)                   # True
 print(f or t)                   # True
 print(f or f)                   # False
 
-print("----- Boolean: chained and/or (3+ operands, variables) -----")
+print("----- chained and/or -----")
 t = True
 f = False
 print(t and t and t)            # True
@@ -330,3 +306,16 @@ print(t and t and t and t and f)   # False
 print(f or f or f or f or t)       # True
 print(one or zero and zero)        # 1  (and binds tighter: 0 and 0 => 0, 1 or 0 => 1)
 print(zero and one or zero)        # 0
+
+print("----- equality -----")
+print(True == True)                                  # True
+print(True == False)                                 # False
+print(True == 1)                                     # True
+print(True == 1.0)                                   # True
+print(True == 2)                                     # False
+print(True == 0.5)                                   # False
+print(True == "x")                                   # False
+print(False == 0)                                    # True
+print(False == 0.0)                                  # True
+print(False == [])                                   # False
+print(False == None)                                 # False

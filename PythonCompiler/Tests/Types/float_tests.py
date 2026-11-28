@@ -56,3 +56,17 @@ print(float("nan"))                           # nan
 print("----- float(): underscores -----")
 print(float("1_000.5"))                       # 1000.500000
 print(float("1_0"))                           # 10.000000
+
+print("----- equality -----")
+print(1.0 == 1.0)                                    # True
+print(1.0 == 1.5)                                    # False
+print(1.0 == 1)                                      # True
+print(1.0 == True)                                   # True
+print(0.0 == -0.0)                                   # True
+print(float("inf") == float("inf"))                  # True
+print(float("inf") == float("-inf"))                 # False
+print(float("nan") == float("nan"))                  # False
+x = float("nan")
+print(x == x)                                        # False (currently True: identity shortcut)
+print(1.0 == "1.0")                                  # False
+print(1.0 == None)                                   # False

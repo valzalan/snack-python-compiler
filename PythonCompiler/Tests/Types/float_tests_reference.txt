@@ -47,3 +47,15 @@ nan
 ----- float(): underscores -----
 1000.500000
 10.000000
+----- equality -----
+True
+False
+True
+True
+True
+True
+False
+False
+False
+False
+False

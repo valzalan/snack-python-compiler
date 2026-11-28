@@ -73,6 +73,7 @@ PyObject* float_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     return result;
 }
 
+// TODO: This shouldn't parse!! float("infjunk")
 double float_parseString(PyString* str) {
     str = str_strip(str, noneObject);
     str = str_replace(str, str_create("_"), str_create(""), noneObject);

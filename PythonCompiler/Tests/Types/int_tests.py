@@ -72,3 +72,16 @@ print("----- int(): underscores -----")
 print(int("1_000"))                       # 1000
 print(int("1_000_000"))                   # 1000000
 print(int("10_00"))                       # 1000
+
+print("----- equality -----")
+print(1 == 1)                                        # True
+print(1 == 2)                                        # False
+print(1 == True)                                     # True
+print(2 == True)                                     # False
+print(1 == 1.0)                                      # True
+print(1 == 1.5)                                      # False
+print(1 == "1")                                      # False
+print(1 == None)                                     # False
+print(1 == [1])                                      # False
+print(1 == (1,))                                     # False
+print(1 == int)                                      # False

@@ -63,3 +63,15 @@ int
 1000
 1000000
 1000
+----- equality -----
+True
+False
+True
+False
+True
+False
+False
+False
+False
+False
+False
