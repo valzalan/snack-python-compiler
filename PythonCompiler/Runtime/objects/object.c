@@ -437,12 +437,12 @@ bool pyObject_in(PyObject* a, PyObject* b) {
             if (a->typeTag == STRING) {
                 return str_containsSubstr((PyString*) b, (PyString*) a);
             }
-            printf("RUNTIME ERROR: operand must be string, not yet implemented! Conversion?\n");
-            panic();
+            error("operand must be string, not yet implemented! Conversion?");
         }
+        case RANGE:
+            return range_contains((Range*) b, a);
         default:
-            printf("RUNTIME ERROR: 'in' operation with type %d is not supported!\n", b->typeTag);
-            panic();
+            error_fmt("'in' operation with type %d is not supported!\n", b->typeTag);
     }
 }
 

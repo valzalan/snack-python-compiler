@@ -24,6 +24,7 @@ Range* range_slice(Range* range, PySlice* slice);
 int64_t range_length(Range* range);
 PyObject* range_getItem(Range* range, PyObject* indexObj);
 bool range_equals(Range* range, Range* other);
+bool range_contains(Range* range, PyObject* obj);
 void range_print(Range* range);
 
 #endif //RANGE_H

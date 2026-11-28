@@ -148,6 +148,35 @@ bool range_equals(Range* range, Range* other) {
     return range->step == other->step;
 }
 
+bool range_contains(Range* range, PyObject* obj) {
+    debugPrint("range_contains(range: %p, obj: %p)\n", range, obj);
+
+    if (obj->type != intType && obj->type != boolType) {
+        Iterator* iter = iterator_create(range);
+        PyObject* item = iterator_next(iter);
+        while (item != NULL) {
+            if (pyObject_eq(item, obj)) return true;
+            item = iterator_next(iter);
+        }
+    }
+
+    int64_t num   = pyObject_convertToInt(obj);
+    int64_t start = range->start;
+    int64_t stop  = range->stop;
+    int64_t step  = range->step;
+
+    // TODO: Is this even possible?
+    if (step == 0) error("range.step must not be zero");
+
+    if (step > 0) {
+        if (num < start || num >= stop) return false;
+    } else {
+        if (num > start || num <= stop) return false;
+    }
+
+    return (num - start) % step == 0;
+}
+
 void range_print(Range* range) {
     printf("range(%d, %d", range->start, range->stop);
     if (range->step != 1) printf(", %d", range->step);
