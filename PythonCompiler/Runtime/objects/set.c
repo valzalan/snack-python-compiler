@@ -241,14 +241,23 @@ PyObject* set_update(PySet* set, PyTuple* others) {
     debugPrint("set_update(set: %p, others: %p)\n", set, others);
     for (int i = 0; i < others->size; i++) {
         Iterator* iter = iterator_create((Iterable*) others->head[i]);
-        PyObject* item = iterator_next(iter);
-        while (item != NULL) {
+        for (PyObject* item = iterator_next(iter); item != NULL; item = iterator_next(iter)) {
             set_add(set, item);
-            item = iterator_next(iter);
         }
     }
-
     return noneObject;
+}
+
+bool set_equals(PySet* set, PySet* other) {
+    debugPrint("set_equals(set: %p, other: %p)\n", set, other);
+    if (set == other) return true;
+    if (set->count != other->count) return false;
+    for (int i = 0; i < set->size; i++) {
+        for (Node* cursor = set->buckets[i]; cursor != NULL; cursor = cursor->next) {
+            if (!set_contains(other, cursor->data)) return false;
+        }
+    }
+    return true;
 }
 
 //NOTE: eg.: {1, 2, 3}

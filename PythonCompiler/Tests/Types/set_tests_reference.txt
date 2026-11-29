@@ -25,6 +25,16 @@ set()
 ----- len() -----
 0
 4
+----- equality -----
+True
+False
+True
+False
+False
+True
+True
+False
+False
 ----- set.add() -----
 {1, 2, 3, 4}
 ----- set.remove() -----

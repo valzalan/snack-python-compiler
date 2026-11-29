@@ -32,6 +32,38 @@ print("----- len() -----")
 print(len(set()))                          # 0
 print(len({1, 2, 3, 4}))                   # 4
 
+print("----- equality -----")
+# TODO: Maybe hash equality edge cases don't belong here. eg.: {True} == {1}
+# TODO: Is different insertion order the only edge case here? eg.: {1, 9} == {9, 1}
+
+# Empty sets are equal, even as distinct objects.
+print(set() == set())                            # True
+
+# Different length: an empty set is not equal to a non-empty one.
+print(set() == {0})                              # False
+
+# Insertion order is irrelevant, including within a collision chain:
+# 1 and 9 land in the same bucket, but the literals built in opposite order match.
+print({1, 9} == {9, 1})                          # True
+
+# hash(-1) == hash(-2), so the buckets match; the elements still must compare ==.
+print({-1} == {-2})                              # False
+
+# Same size, one genuinely different element.
+print({1, 2, 3} == {1, 2, 4})                    # False
+
+# Numeric equality across types: True and 1 are the same element.
+print({True} == {1})                             # True
+
+# Signed zero: 0.0 and -0.0 are the same element.
+print({0.0} == {-0.0})                           # True
+
+# No coercion between element types.
+print({1} == {"1"})                              # False
+
+# A set never equals a non-set, even an empty dict of the same "shape".
+print(set() == {})                               # False
+
 print("----- set.add() -----")
 a = {1,2,3}
 a.add(4)

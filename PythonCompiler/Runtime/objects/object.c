@@ -369,7 +369,7 @@ bool pyObject_eq(PyObject* a, PyObject* b) {
         case DICT:
             return b->typeTag == DICT && dict_equals((PyDict*) a, (PyDict*) b);
         case SET:
-            return b->typeTag == SET;
+            return b->typeTag == SET && set_equals((PySet*) a, (PySet*) b);
         case TUPLE:
             return b->typeTag == TUPLE;
         // NOTE: These types compare equal by identity only. If the early a == b fails, these can only be false at this point.
