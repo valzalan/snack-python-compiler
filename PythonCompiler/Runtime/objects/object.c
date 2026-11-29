@@ -366,6 +366,12 @@ bool pyObject_eq(PyObject* a, PyObject* b) {
             return b->typeTag == RANGE && range_equals((Range*) a, (Range*) b);
         case LIST:
             return b->typeTag == LIST && list_equals((PyList*) a, (PyList*) b);
+        case DICT:
+            return b->typeTag == DICT && dict_equals((PyDict*) a, (PyDict*) b);
+        case SET:
+            return b->typeTag == SET;
+        case TUPLE:
+            return b->typeTag == TUPLE;
         // NOTE: These types compare equal by identity only. If the early a == b fails, these can only be false at this point.
         case NONE:
         case TYPE:

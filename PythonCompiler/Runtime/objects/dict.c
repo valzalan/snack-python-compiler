@@ -216,6 +216,18 @@ PyObject* dict_pop(PyDict* dict, PyObject* key, PyObject* defaultValue) {
     return value;
 }
 
+bool dict_equals(PyDict* dict, PyDict* other) {
+    debugPrint("dict_pop(dict: %p, other: %p)\n", dict, other);
+    if (dict == other) return true;
+    if (dict->size != other->size) return false;
+    for (int i = 0; i < dict->size; i++) {
+        int otherIndex = dict_getKeyIndex(other, dict->keys[i]);
+        if (otherIndex == -1) return false;
+        if (!pyObject_eq(dict->values[i], other->values[otherIndex])) return false;
+    }
+    return true;
+}
+
 //TODO: Maybe these would be faster if we built the string into a buffer and then just call printf once. But then we need a dynamic buffer with realloc. Ehh
 //NOTE: eg.: {1: 1, 2: 2, 3: 3}
 void dict_print(PyDict* dict) {

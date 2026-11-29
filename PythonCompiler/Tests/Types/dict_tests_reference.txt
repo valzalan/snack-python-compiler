@@ -37,6 +37,20 @@ a
 b
 c
 done
+----- equality -----
+True
+False
+True
+False
+False
+False
+True
+True
+False
+True
+False
+False
+True
 ----- dict.copy() -----
 {1: 1, 2: 2, 3: 3}
 False
