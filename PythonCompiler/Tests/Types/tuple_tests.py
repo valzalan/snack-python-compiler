@@ -70,6 +70,15 @@ print("----- len() -----")
 print(len(()))                 # 0
 print(len((1, 2, 3)))          # 3
 
+print("----- equality -----")
+print(tuple() == ())                                       # True
+print(tuple([1, 2, 3]) == (1, 2, 3))                       # True
+print((1, 2) == (1, 2, 3))                                 # False
+print((1, 2, 3) == (1, 2, 4))                              # False
+print((1, 2) == (2, 1))                                    # False
+print((tuple([1, 2]), tuple([3, 4])) == ((1, 2), (3, 4)))  # True
+print((1, 2) == [1, 2])                                    # False
+
 print("----- tuple.count() -----")
 a = (1, 2, 1, 3, 1)
 print(a.count(1))                    # 3

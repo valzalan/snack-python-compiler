@@ -190,6 +190,16 @@ PyObject* tuple_index(PyTuple* tuple, PyObject* value, PyObject* start, PyObject
     error("tuple.index(): value was not found in list");
 }
 
+bool tuple_equals(PyTuple* tuple, PyTuple* other) {
+    debugPrint("tuple_equals(tuple: %p, other: %p)\n", tuple, other);
+    if (tuple == other) return true;
+    if (tuple->size != other->size) return false;
+    for (int i = 0; i < tuple->size; i++) {
+        if (!pyObject_eq(tuple->head[i], other->head[i])) return false;
+    }
+    return true;
+}
+
 void tuple_print(PyTuple* tuple) {
     printf("(");
     for (int i = 0; i < tuple->size; i++) {

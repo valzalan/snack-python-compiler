@@ -317,6 +317,7 @@ PyObject* list_reverse(PyList* list) {
 // TODO: Handle distinct cyclic lists (a nd b each containing themselves). Currently this recurses forever, have to add a depth guard?
 bool list_equals(PyList* list, PyList* other) {
     debugPrint("list_equals(list: %p, other: %p)\n", list, other);
+    if (list == other) return true;
     if (list->size != other->size) return false;
     for (int i = 0; i < list->size; i++) {
         if(!pyObject_eq(list->head[i], other->head[i])) return false;

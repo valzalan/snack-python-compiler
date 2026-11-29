@@ -51,6 +51,14 @@ True
 ----- len() -----
 0
 3
+----- equality -----
+True
+True
+False
+False
+False
+True
+False
 ----- tuple.count() -----
 3
 ----- tuple.index() -----
