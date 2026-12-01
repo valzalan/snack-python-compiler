@@ -44,7 +44,7 @@ PyObject* super_init(PyObject* obj, PyList* args, PyDict* kwargs) {
 
 Super* super_create(PyType* startType, PyObject* self) {
     debugPrint("super_create(startType: %p, self: %p)\n", startType, self);
-    Super* super = malloc(sizeof(Super));
+    Super* super = calloc(1, sizeof(Super));
     super->base.typeTag = SUPER;
     super->base.type = superType;
     super->startType = startType;

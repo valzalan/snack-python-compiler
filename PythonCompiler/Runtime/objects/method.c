@@ -5,7 +5,7 @@
 
 Method* method_create(Function* func, PyObject* self) {
     debugPrint("method_create(func: %p, self: %p)\n", func, self);
-    Method* method = malloc(sizeof(Method));
+    Method* method = calloc(1, sizeof(Method));
     method->base.typeTag = METHOD;
     method->func = func;
     method->self = self;

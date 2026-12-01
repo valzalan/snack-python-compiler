@@ -16,7 +16,7 @@ Signature* sig_method_posOnly3;
 
 Function* function_create(PyString* name, void* ptr, Signature* signature, Cell** env) {
     debugPrint("function_create(name: %s, ptr: %p, signature: %p, env: %p)\n", name->data, ptr, signature, env);
-    Function* func = malloc(sizeof(Function));
+    Function* func = calloc(1, sizeof(Function));
     func->base.typeTag = FUNCTION;
     func->name = name;
     func->ptr = ptr;

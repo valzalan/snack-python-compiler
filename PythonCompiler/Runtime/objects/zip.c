@@ -40,7 +40,7 @@ PyObject* zip_init(PyObject* obj, PyList* args, PyDict* kwargs) {
 
 //TODO: Type check iterables items!
 Zip* zip_create(PyTuple* iterables, PyObject* strict) {
-    Zip* zip = malloc(sizeof(Zip));
+    Zip* zip = calloc(1, sizeof(Zip));
     zip->base.base.typeTag = ZIP;
     zip->base.base.type = zipType;
     zip->base.next = zip_next;

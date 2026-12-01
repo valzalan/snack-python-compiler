@@ -18,7 +18,7 @@ PyType* slice_createType() {
 }
 
 PySlice* slice_create(int argc, ...) {
-    PySlice* result = malloc(sizeof(PySlice));
+    PySlice* result = calloc(1, sizeof(PySlice));
     result->base.typeTag = SLICE;
     result->base.type = sliceType;
     va_list args;

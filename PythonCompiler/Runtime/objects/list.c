@@ -39,7 +39,7 @@ PyType* list_createType() {
 
 PyList* list_create(int size, ...) {
     debugPrint("list_create(size: %d)\n", size)
-    PyList* list = malloc(sizeof(PyList));
+    PyList* list = calloc(1, sizeof(PyList));
     list->base.base.typeTag = LIST;
     list->base.base.type = listType;
     list->size = size;

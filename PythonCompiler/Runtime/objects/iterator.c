@@ -5,7 +5,7 @@
 
 Iterator* iterator_create(Iterable* iterable) {
     debugPrint("iterator_create(iterable: %p)\n", iterable);
-    Iterator* iterator = malloc(sizeof(Iterator));
+    Iterator* iterator = calloc(1, sizeof(Iterator));
     iterator->base.typeTag = ITERATOR;
     iterator->iterable = iterable;
     iterator->location = 0;

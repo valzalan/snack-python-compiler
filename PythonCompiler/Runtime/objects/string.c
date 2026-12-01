@@ -47,7 +47,7 @@ PyType* str_createType() {
 
 PyString* str_create_len(char* data, int byteLength) {
     debugPrint("str_create_len(data: %p, byteLength: %d)\n", data, byteLength);
-    PyString* str = malloc(sizeof(PyString));
+    PyString* str = calloc(1, sizeof(PyString));
     str->base.base.typeTag = STRING;
     str->base.base.type = strType;
     str->base.next = str_next;

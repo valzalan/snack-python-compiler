@@ -29,7 +29,7 @@ PyType* tuple_createType() {
 //TODO: Can we just reuse the PyList functions here? PyTuple IS just a regular PyList! Think about it sometime.
 
 PyTuple* tuple_create(int size, ...) {
-    PyTuple* tuple = malloc(sizeof(PyTuple));
+    PyTuple* tuple = calloc(1, sizeof(PyTuple));
     tuple->base.base.typeTag = TUPLE;
     tuple->base.base.type = tupleType;
     tuple->size = size;
@@ -73,8 +73,9 @@ PyObject* tuple_init(PyObject* obj, PyList* args, PyDict* kwargs) {
 }
 
 PyTuple* tuple_createFromArray(int size, PyObject** items) {
-    PyTuple* tuple = malloc(sizeof(PyTuple));
+    PyTuple* tuple = calloc(1, sizeof(PyTuple));
     tuple->base.base.typeTag = TUPLE;
+    tuple->base.base.type = tupleType;
     tuple->size = size;
     tuple->base.next = tuple_next;
     tuple->head = malloc(sizeof(PyObject*) * size);

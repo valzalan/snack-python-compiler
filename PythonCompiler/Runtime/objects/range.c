@@ -20,7 +20,7 @@ PyType* range_createType() {
 
 Range* range_create(int argc, ...) {
     debugPrint("range_create(argc: %d)\n", argc);
-    Range* range = malloc(sizeof(Range));
+    Range* range = calloc(1, sizeof(Range));
     range->base.base.typeTag = RANGE;
     range->base.base.type = rangeType;
     range->base.next = range_next;
