@@ -113,22 +113,36 @@ PyObject* builtins_id(PyObject* obj) {
 // input()
 // input(prompt, /)
 PyString* builtins_input(PyObject* prompt) {
-    if (prompt != NULL) {
-        printPyObject(prompt, false);
+    if (prompt != NULL) printPyObject(prompt, false);
+    fflush(stdout);
+
+    size_t cap = 128, len = 0;
+    char* line = malloc(cap);
+    if (line == NULL) error("out of memory");
+
+    int c;
+    while ((c = fgetc(stdin)) != EOF && c != '\n') {
+        if (len + 1 >= cap) {
+            cap *= 2;
+            char* grown = realloc(line, cap);
+            if (grown == NULL) {
+                free(line);
+                error("out of memory");
+            }
+            line = grown;
+        }
+        line[len++] = (char) c;
     }
 
-    char* line = NULL;
-    size_t cap = 0;
-    ssize_t n = getline(&line, &cap, stdin);
-
-    if (n < 0) error("EOF when reading a line");
-
-    if (n > 0 && line[n - 1] == '\n') {
-        n--;
-        if (n > 0 && line[n - 1] == '\r') n--;
+    if (c == EOF && len == 0) {
+        free(line);
+        error("EOF when reading a line");
     }
 
-    return str_create_len(line, n);
+    if (len > 0 && line[len - 1] == '\r') len--;
+
+    line[len] = '\0';
+    return str_create_len(line, len);
 }
 
 // isinstance(object, classinfo, /)
