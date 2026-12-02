@@ -20,16 +20,26 @@ Module* random_initModule() {
     Signature* randintSig = signature_create(0, 0, list_fromStrings(2, "a", "b"), 0, 0, 0, 0);
     registerBuiltinFuncWithParams(random, "randint", random_randint, randintSig);
 
-    srand(arc4random());
+    srand(random_entropy());
 
     return random;
+}
+
+unsigned int random_entropy() {
+#ifdef _WIN32
+    // TODO: Use proper entropy on windows too, this is pretty bad.
+    time_t t = clock() ^ time(NULL);
+    return (uint64_t) t ^ (uintptr_t) &t;
+#else
+    return (unsigned int) arc4random();
+#endif
 }
 
 // random.seed(a=None, version=2)
 //TODO: Return noneObject instead of void?
 void random_seed(PyObject* a) {
     if (a == NULL || a->typeTag == NONE) {
-        srand(arc4random());
+        srand(random_entropy());
     } else {
         srand(pyObject_convertToInt(a));
     }
