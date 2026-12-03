@@ -691,15 +691,25 @@ public class IrBuilder
     public IRegister BuildCompare(Compare compare, IRegister? result = null)
     {
         result ??= new VirtualRegister();
-
-        //TODO: Handle chained comparisons
-        if (compare.Operators.Count > 1) throw new NotImplementedException();
         
-        var leftReg = LoadNode(compare.Left);
-        var rightReg = LoadNode(compare.Comparators[0]);
-        var cond = compare.Operators[0].ToComparison();
+        var endBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var nextBlock = new BasicBlock(Context.GetNewLocalLabel());
+        
+        var left = LoadNode(compare.Left);
+        for (var i = 0; i < compare.Operators.Count; i++)
+        {
+            var right = LoadNode(compare.Comparators[i]);
+            var cond = compare.Operators[i].ToComparison();
+            Emit(new Cmp(cond, result, left, right));
+            var boolRes = LoadCall(RuntimeFunctions.ConvertToBool, [result]);
+            Emit(new Brif(boolRes, nextBlock, endBlock));
+            CloseCurrentBlock();
+            left = right;
+            SetCurrentBlock(nextBlock);
+            nextBlock = new BasicBlock(Context.GetNewLocalLabel());
+        }
 
-        Emit(new Cmp(cond, result, leftReg, rightReg));
+        SetCurrentBlock(endBlock);
         return result;
     }
 
