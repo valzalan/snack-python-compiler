@@ -20,8 +20,25 @@ public class IrContext
         return new Label(GetNewLocalLabelName());
     }
 
-    public BasicBlock LoopEndBlock;
-    public BasicBlock NextLoopBlock;
+    public void EnterLoop(BasicBlock loopEnd, BasicBlock nextLoop)
+    {
+        _prevLoopEndBlock = LoopEndBlock;
+        LoopEndBlock = loopEnd;
+        _prevNextLoopBlock = NextLoopBlock;
+        NextLoopBlock = nextLoop;
+    }
 
+    public void LeaveLoop()
+    {
+        LoopEndBlock = _prevLoopEndBlock;
+        NextLoopBlock = _prevNextLoopBlock;
+    }
+
+    private BasicBlock _prevLoopEndBlock;
+    public BasicBlock LoopEndBlock;
+    
+    private BasicBlock _prevNextLoopBlock;
+    public BasicBlock NextLoopBlock;
+    
     public IRegister CurrentClass;
 }

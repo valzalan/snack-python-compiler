@@ -385,8 +385,7 @@ public class IrBuilder
         var elseBlock = new BasicBlock(Context.GetNewLocalLabel());
         var endBlock = new BasicBlock(Context.GetNewLocalLabel());
 
-        Context.LoopEndBlock = endBlock;
-        Context.NextLoopBlock = testBlock;
+        Context.EnterLoop(endBlock, testBlock);
 
         Emit(new Br(testBlock));
         CloseCurrentBlock();
@@ -415,6 +414,8 @@ public class IrBuilder
         }
 
         SetCurrentBlock(endBlock);
+        
+        Context.LeaveLoop();
     }
 
     //TODO: Error handling is pretty basic here, and also error block is redundantly emitted for every level
@@ -604,9 +605,8 @@ public class IrBuilder
         var bodyBlock = new BasicBlock(Context.GetNewLocalLabel());
         var elseBlock = new BasicBlock(Context.GetNewLocalLabel());
         var endBlock = new BasicBlock(Context.GetNewLocalLabel());
-
-        Context.LoopEndBlock = endBlock;
-        Context.NextLoopBlock = testBlock;
+        
+        Context.EnterLoop(endBlock, testBlock);
         
         var names = forNode.Target.CollectNames();
         var symbols = names.Select(name => Scope.GetSymbol(name.Id)).ToList();
@@ -652,6 +652,8 @@ public class IrBuilder
         }
         
         SetCurrentBlock(endBlock);
+        
+        Context.LeaveLoop();
     }
 
     public void BuildIf(If node)
