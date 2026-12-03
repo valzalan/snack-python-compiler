@@ -556,8 +556,7 @@ public class IrBuilder
                 }
                 case Parsing.Attribute attribute:
                 {
-                    //TODO: THIS WILL NEED TO BE A LOADNODE AS WELL!!?
-                    var attrTarget = LoadSymbol(attribute.Value.GetName());
+                    var attrTarget = LoadNode(attribute.Value);
                     var attrName = LoadValue(attribute.Attr, true);
                     Emit(new Call(RuntimeFunctions.SetAttribute, [attrTarget, attrName, value]));
                     break;
@@ -576,14 +575,14 @@ public class IrBuilder
         {
             case Parsing.Attribute attribute:
             {
-                var target = LoadSymbol(attribute.Value.GetName());
+                var target = LoadNode(attribute.Value);
                 var attrName = LoadValue(attribute.Attr, true);
                 Emit(new Call(RuntimeFunctions.SetAttribute, [target, attrName, reg]));
                 break;
             }
             case Subscript subscript:
             {
-                var container = LoadSymbol(subscript.Value.GetName());
+                var container = LoadNode(subscript.Value);
                 var index = LoadNode(subscript.Slice);
                 Emit(new Call(RuntimeFunctions.SetItem, [container, index, reg]));
                 break;
