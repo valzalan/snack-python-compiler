@@ -103,6 +103,9 @@ public abstract class AstVisitor
             case Compare compare:
                 VisitCompare(compare);
                 break;
+            case IfExpression ifExpr:
+                VisitIfExpression(ifExpr);
+                break;
             case Comprehension comprehension:
                 VisitComprehension(comprehension);
                 break;
@@ -307,6 +310,13 @@ public abstract class AstVisitor
     {
         VisitNode(compare.Left);
         VisitNodes(compare.Comparators);
+    }
+    
+    public virtual void VisitIfExpression(IfExpression ifExpression)
+    {
+        VisitNode(ifExpression.Test);
+        VisitNode(ifExpression.Body);
+        VisitNode(ifExpression.OrElse);
     }
 
     public virtual void VisitComprehension(Comprehension comprehension)

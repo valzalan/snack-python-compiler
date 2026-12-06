@@ -354,6 +354,11 @@ public static class AstExtensions
                 CollectNamesInto(compare.Left, result);
                 foreach (var comparator in compare.Comparators) CollectNamesInto(comparator, result);
                 return;
+            case IfExpression ifExpr:
+                CollectNamesInto(ifExpr.Test, result);
+                CollectNamesInto(ifExpr.Body, result);
+                CollectNamesInto(ifExpr.OrElse, result);
+                return;
             case Call call:
                 //TODO: Have to avoid adding builtins into scope locals
                 CollectNamesInto(call.Func, result);
@@ -371,12 +376,6 @@ public static class AstExtensions
                 CollectNamesInto(slice.Stop, result);
                 CollectNamesInto(slice.Step, result);
                 return;
-            //TODO:
-            // case IfExp ifExp:
-            //     CollectNamesInto(ifExp.Test, result);
-            //     CollectNamesInto(ifExp.Body, result);
-            //     CollectNamesInto(ifExp.OrElse, result);
-            //     return;
             case For forNode:
                 CollectNamesInto(forNode.Target, result);
                 CollectNamesInto(forNode.Iter, result);

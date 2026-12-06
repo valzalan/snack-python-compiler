@@ -65,7 +65,7 @@ this section will be used to track the individual implementation of them.
 | Identity `is` / `is not`                                        | ✅ | Small numbers are not interned, so `1 is 1` is `False` |
 | Membership `in` / `not in`                                      | ✅ |                                                        |
 | Assignment expression `:=`                                      | ⬜ |                                                        |
-| Conditional expression `x if c else y`                          | ⬜ |                                                        |
+| If expression `x if c else y`                                   | ✅ |                                                        |
 | `lambda`                                                        | ⬜ |                                                        |
 | Unpacking `a, b = x`                                            | 🟡 | Starred element `a, b*, c = x` not supported           |
 | Call `f(a, b=1, *args, **kwargs)`                               | ✅ |                                                        |

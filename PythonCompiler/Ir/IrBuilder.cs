@@ -713,6 +713,33 @@ public class IrBuilder
         return result;
     }
 
+    private IRegister BuildIfExpression(IfExpression ifExpr, IRegister? result = null)
+    {
+        result ??= new VirtualRegister();
+        
+        var trueBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var falseBlock = new BasicBlock(Context.GetNewLocalLabel());
+        var endBlock = new BasicBlock(Context.GetNewLocalLabel(), [result]);
+
+        var test = LoadNode(ifExpr.Test);
+        var condition = LoadCall(RuntimeFunctions.ConvertToBool, [test]);
+        Emit(new Brif(condition, trueBlock, falseBlock));
+        CloseCurrentBlock();
+
+        SetCurrentBlock(trueBlock);
+        var trueValue = LoadNode(ifExpr.Body);
+        Emit(new Br(new BasicBlockOperand(endBlock, [trueValue])));
+        CloseCurrentBlock();
+
+        SetCurrentBlock(falseBlock);
+        var falseValue = LoadNode(ifExpr.OrElse);
+        Emit(new Br(new BasicBlockOperand(endBlock, [falseValue])));
+        CloseCurrentBlock();
+
+        SetCurrentBlock(endBlock);
+        return result;
+    }
+
     private List<IRegister> LoadNodes(List<Node> nodes)
     {
         var result = new List<IRegister>();
@@ -845,6 +872,9 @@ public class IrBuilder
                 break;
             case Compare compare:
                 loadReg = BuildCompare(compare, loadReg);
+                break;
+            case IfExpression ifExpr:
+                loadReg = BuildIfExpression(ifExpr, loadReg);
                 break;
             case IntLiteral intLiteral:
                 Emit(new Box(loadReg, intLiteral.Value));

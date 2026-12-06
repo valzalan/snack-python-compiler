@@ -148,6 +148,20 @@ public class Compare : Node
     public List<Node> Comparators;
 }
 
+public class IfExpression : Node
+{
+    public IfExpression(Node test, Node body, Node orElse)
+    {
+        Test = test;
+        Body = body;
+        OrElse = orElse;
+    }
+    
+    public Node Test;
+    public Node Body;
+    public Node OrElse;
+}
+
 public class Comprehension : Node
 {
     public Comprehension(Node target, Node iterable, List<Node> ifs)

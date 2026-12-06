@@ -108,6 +108,11 @@ public class Desugarer
                     c.Comparators[i] = RewriteExpression(c.Comparators[i]);
                 }
                 return c;
+            case IfExpression i:
+                i.Test = RewriteExpression(i.Test);
+                i.Body = RewriteExpression(i.Body);
+                i.OrElse = RewriteExpression(i.OrElse);
+                return i;
             case Call c:
                 c.Func = RewriteExpression(c.Func);
                 for (var i = 0; i < c.Args.Count; i++)

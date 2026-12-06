@@ -432,12 +432,12 @@ public class Parser
             
             Expect(TokenType.In, "expected 'in'");
             
-            var iterable = ParseExpression();
-            
+            var iterable = ParseOr();
+
             var ifs = new List<Node>();
             while (Match(TokenType.If))
             {
-                ifs.Add(ParseExpression());
+                ifs.Add(ParseOr());
             }
             
             result.Add(new Comprehension(target, iterable, ifs));
@@ -665,7 +665,16 @@ public class Parser
         return new TupleLiteral(elements);
     }
     
-    private Node ParseExpression() => ParseOr();
+    private Node ParseExpression()
+    {
+        var body = ParseOr();
+
+        if (!Match(TokenType.If)) return body;
+
+        var test = ParseOr();
+        Expect(TokenType.Else, "expected 'else' in conditional expression");
+        return new IfExpression(test, body, ParseExpression());
+    }
     
     private Node ParseStarExpression()
     {
