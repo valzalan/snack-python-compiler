@@ -60,7 +60,7 @@ this section will be used to track the individual implementation of them.
 | Unary `-` `+` `~` `not`                                         | ✅ |                                                        |
 | Binary `+` `-` `*` `/` `//` `%` `**` `<<` `>>` `&` `^` `\|` `@` | 🟡 | `@` matrix multiply not supported                      |
 | Comparisons `<` `<=` `==` `!=` `>=` `>`                         | ✅ |                                                        |
-| Chained comparisons (`a < b < c`)                               | ⬜ |                                                        |
+| Chained comparisons (`a < b < c`)                               | ✅ |                                                        |
 | Boolean `and` / `or`                                            | ✅ |                                                        |
 | Identity `is` / `is not`                                        | ✅ | Small numbers are not interned, so `1 is 1` is `False` |
 | Membership `in` / `not in`                                      | ✅ |                                                        |
@@ -114,79 +114,79 @@ this section will be used to track the individual implementation of them.
 
 Count: ✅ 25 / 🟡 6 / ⬜ 40
 
-| Function       | Status | Notes                                                             |
-|----------------| -- |-------------------------------------------------------------------|
-| `abs`          | ✅ |                                                                   |
-| `aiter`        | ⬜ |                                                                   |
-| `all`          | ✅ |                                                                   |
-| `anext`        | ⬜ |                                                                   |
-| `any`          | ✅ |                                                                   |
-| `ascii`        | ⬜ |                                                                   |
-| `bin`          | ⬜ |                                                                   |
-| `bool`         | ✅ |                                                                   |
-| `breakpoint`   | ⬜ |                                                                   |
-| `bytearray`    | ⬜ |                                                                   |
-| `bytes`        | ⬜ |                                                                   |
-| `callable`     | ⬜ |                                                                   |
-| `chr`          | ⬜ |                                                                   |
-| `classmethod`  | ⬜ |                                                                   |
-| `compile`      | ⬜ |                                                                   |
-| `complex`      | ⬜ |                                                                   |
-| `delattr`      | ⬜ |                                                                   |
-| `dict`         | ✅ |                                                                   |
-| `dir`          | ⬜ |                                                                   |
-| `divmod`       | ⬜ |                                                                   |
-| `enumerate`    | ⬜ |                                                                   |
-| `eval`         | ⬜ |                                                                   |
-| `exec`         | ⬜ |                                                                   |
-| `filter`       | ⬜ |                                                                   |
-| `float`        | ✅ |                                                                   |
-| `format`       | ⬜ |                                                                   |
-| `frozenset`    | ⬜ |                                                                   |
-| `getattr`      | ✅ |                                                                   |
-| `globals`      | ✅ |                                                                   |
-| `hasattr`      | ✅ |                                                                   |
-| `hash`         | 🟡 | Tuples are not hashable yet, hashes of 1.0 and 1 are not equal    |
-| `help`         | ⬜ |                                                                   |
-| `hex`          | ⬜ |                                                                   |
-| `id`           | ✅ |                                                                   |
-| `input`        | 🟡 | Windows implementation missing                                    |
-| `int`          | ✅ |                                                                   |
-| `isinstance`   | ✅ |                                                                   |
-| `issubclass`   | 🟡 |                                                                   |
-| `iter`         | 🟡 | `sentinel` argument not supported                                 |
-| `len`          | ✅ |                                                                   |
-| `list`         | ✅ |                                                                   |
-| `locals`       | ⬜ |                                                                   |
-| `map`          | ⬜ |                                                                   |
-| `max`          | ⬜ |                                                                   |
-| `memoryview`   | ⬜ |                                                                   |
-| `min`          | ⬜ |                                                                   |
-| `next`         | ✅ |                                                                   |
-| `object`       | ⬜ |                                                                   |
-| `oct`          | ⬜ |                                                                   |
-| `open`         | ⬜ |                                                                   |
-| `ord`          | ✅ |                                                                   |
-| `pow`          | ✅ |                                                                   |
-| `print`        | 🟡 | No `sep`/`end`/`file`/`flush` kwargs                              |
-| `property`     | ⬜ |                                                                   |
-| `range`        | ✅ |                                                                   |
-| `repr`         | ⬜ |                                                                   |
-| `reversed`     | ⬜ |                                                                   |
-| `round`        | ⬜ |                                                                   |
-| `set`          | ✅ |                                                                   |
-| `setattr`      | ✅ |                                                                   |
-| `slice`        | ✅ |                                                                   |
-| `sorted`       | ⬜ |                                                                   |
-| `staticmethod` | ⬜ |                                                                   |
-| `str`          | ⬜ |                                                                   |
-| `sum`          | ✅ |                                                                   |
+| Function       | Status | Notes                                                                 |
+|----------------| -- |-----------------------------------------------------------------------|
+| `abs`          | ✅ |                                                                       |
+| `aiter`        | ⬜ |                                                                       |
+| `all`          | ✅ |                                                                       |
+| `anext`        | ⬜ |                                                                       |
+| `any`          | ✅ |                                                                       |
+| `ascii`        | ⬜ |                                                                       |
+| `bin`          | ⬜ |                                                                       |
+| `bool`         | ✅ |                                                                       |
+| `breakpoint`   | ⬜ |                                                                       |
+| `bytearray`    | ⬜ |                                                                       |
+| `bytes`        | ⬜ |                                                                       |
+| `callable`     | ⬜ |                                                                       |
+| `chr`          | ⬜ |                                                                       |
+| `classmethod`  | ⬜ |                                                                       |
+| `compile`      | ⬜ |                                                                       |
+| `complex`      | ⬜ |                                                                       |
+| `delattr`      | ⬜ |                                                                       |
+| `dict`         | ✅ |                                                                       |
+| `dir`          | ⬜ |                                                                       |
+| `divmod`       | ⬜ |                                                                       |
+| `enumerate`    | ⬜ |                                                                       |
+| `eval`         | ⬜ |                                                                       |
+| `exec`         | ⬜ |                                                                       |
+| `filter`       | ⬜ |                                                                       |
+| `float`        | ✅ |                                                                       |
+| `format`       | ⬜ |                                                                       |
+| `frozenset`    | ⬜ |                                                                       |
+| `getattr`      | ✅ |                                                                       |
+| `globals`      | ✅ |                                                                       |
+| `hasattr`      | ✅ |                                                                       |
+| `hash`         | 🟡 | Tuples are not hashable yet, hashes of 1.0 and 1 are not equal        |
+| `help`         | ⬜ |                                                                       |
+| `hex`          | ⬜ |                                                                       |
+| `id`           | ✅ |                                                                       |
+| `input`        | ✅ |                                                                       |
+| `int`          | ✅ |                                                                       |
+| `isinstance`   | ✅ |                                                                       |
+| `issubclass`   | 🟡 |                                                                       |
+| `iter`         | 🟡 | `sentinel` argument not supported                                     |
+| `len`          | ✅ |                                                                       |
+| `list`         | ✅ |                                                                       |
+| `locals`       | ⬜ |                                                                       |
+| `map`          | ⬜ |                                                                       |
+| `max`          | ⬜ |                                                                       |
+| `memoryview`   | ⬜ |                                                                       |
+| `min`          | ⬜ |                                                                       |
+| `next`         | ✅ |                                                                       |
+| `object`       | ⬜ |                                                                       |
+| `oct`          | ⬜ |                                                                       |
+| `open`         | ⬜ |                                                                       |
+| `ord`          | ✅ |                                                                       |
+| `pow`          | ✅ |                                                                       |
+| `print`        | 🟡 | No `sep`/`end`/`file`/`flush` kwargs                                  |
+| `property`     | ⬜ |                                                                       |
+| `range`        | ✅ |                                                                       |
+| `repr`         | ⬜ |                                                                       |
+| `reversed`     | ⬜ |                                                                       |
+| `round`        | ⬜ |                                                                       |
+| `set`          | ✅ |                                                                       |
+| `setattr`      | ✅ |                                                                       |
+| `slice`        | ✅ |                                                                       |
+| `sorted`       | ⬜ |                                                                       |
+| `staticmethod` | ⬜ |                                                                       |
+| `str`          | ⬜ |                                                                       |
+| `sum`          | ✅ |                                                                       |
 | `super`        | 🟡 | Desugared into two arg form, nested class context is not working yet. |
-| `tuple`        | ✅ |                                                                   |
-| `type`         | ✅ |                                                                   |
-| `vars`         | ⬜ |                                                                   |
-| `zip`          | ✅ |                                                                   |
-| `__import__`   | ⬜ |                                                                   |
+| `tuple`        | ✅ |                                                                       |
+| `type`         | ✅ |                                                                       |
+| `vars`         | ⬜ |                                                                       |
+| `zip`          | ✅ |                                                                       |
+| `__import__`   | ⬜ |                                                                       |
 
 
 ## 7. Builtin type methods

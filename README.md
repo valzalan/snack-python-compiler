@@ -82,4 +82,5 @@ We're not planning on allowing any contributions for the moment.
 You can send a message to valzalan@gmail.com
 
 ## Licence
-TBD
+This project uses a source-available licence: Sustainable Use License Version 1.0
+You can find the exact licence text in LICENCE.txt file in this repository and online here: https://spdx.org/licenses/SUL-1.0.html
