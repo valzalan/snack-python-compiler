@@ -25,9 +25,8 @@ NASM: https://www.nasm.us/pub/nasm/releasebuilds/
 GCC: https://gcc.gnu.org/install/binaries.html
 
 ## Usage
-The cli is very minimal. There's no explicit option flags as of yet, just one input path and a second optional output path: 
-- "PythonCompiler <INPUT_FILE>" will produce a binary with the same name in a directory called "Build" that the compiler creates in the same folder where INPUT_FILE is.
-- "PythonCompiler <INPUT_FILE> <OUTPUT_PATH>" will put the resulting binary in OUTPUT_PATH
+  The cli is very minimal. There's no explicit option flags as of yet, just one input path and a second optional output name: 
+- "PythonCompiler <input-path> [output-name]" will produce a binary inside a directory called "Build" that the compiler creates in the same folder where the input file is. It will have the same name as the input file (eg.: program.py -> program.exe), unless "output-name" is given. If it is given, it will be "<output-name>.exe"
 
 ## Roadmap
 - Finish type tag to type object migration

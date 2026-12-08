@@ -111,7 +111,7 @@ public static class Assembler
             "-ggdb",
             "-O0",
             "-o",
-            Path.Combine(_outDir, Settings.OutputFileName),
+            Path.Combine(_outDir, Settings.OutputName),
         };
         if (OperatingSystem.IsMacOS())
         {

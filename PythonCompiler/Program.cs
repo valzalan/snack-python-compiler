@@ -15,17 +15,30 @@ namespace PythonCompiler;
 
 public static class Program
 {
-    public static void Main(string[] args)
+    public static int Main(string[] args)
     {
-        if (args.Length == 0)
-        {
-            Console.WriteLine("No arguments were given.\nUsage: PythonCompiler <input-file> <output-file>");
-            return;
-        }
-        
 #if DEBUG
         Trace.Listeners.Add(new ConsoleTraceListener());
 #endif
+
+        try
+        {
+            return Run(args);
+        }
+        catch (CompilerException e) when (!Debugger.IsAttached)
+        {
+            Console.WriteLine($"error: {e.Message}");
+            return 1;
+        }
+    }
+    
+    private static int Run(string[] args)
+    {
+        if (args.Length == 0)
+        {
+            Console.WriteLine("usage: PythonCompiler <input-file> [output-name]");
+            return 2;
+        }
         
         Settings.OS = OSPlatform.DetectHostOS();
         
@@ -34,9 +47,17 @@ public static class Program
         CleanBuildFolder();
         
         Settings.InputPath = Path.GetFullPath(args[0]);
+        if (!File.Exists(Settings.InputPath)) throw new CompilerException($"input file not found: '{Settings.InputPath}'");
         Settings.InputFileName = Path.GetFileNameWithoutExtension(Settings.InputPath);
-        Settings.OutputPath = args.Length > 1 ? Path.GetFullPath(args[1]) : Path.Combine(Assembler.BuildDir, Settings.InputFileName);
-        Settings.OutputFileName = Path.GetFileNameWithoutExtension(Settings.OutputPath);
+        Settings.InputDirectory = Path.GetDirectoryName(Settings.InputPath);
+        Settings.OutputName = args.Length == 1 ? Settings.InputFileName : args[1].Trim();
+        //TODO: Allow setting the output path too?
+        if (Settings.OutputName.Contains("\\") || Settings.OutputName.Contains("/"))
+        {
+            Console.WriteLine("output name can not be a path!");
+            return 2;
+        }
+        Settings.OutputPath = Path.Combine(Assembler.BuildDir, Settings.OutputName);
         
         var mainModule = CompileModule(Settings.InputPath);
         
@@ -58,6 +79,8 @@ public static class Program
         File.WriteAllText(Path.Combine(Assembler.NasmBuildDir, "main.nasm"), assemblyFileContent);
         
         Assembler.Assemble();
+
+        return 0;
     }
     
     private static void CleanBuildFolder()
@@ -83,7 +106,7 @@ public static class Program
                 Console.WriteLine(e.Message);
                 if (Path.GetExtension(file) == ".nasm" || Path.GetExtension(file) == ".o")
                 {
-                    throw new Exception("Could not delete older intermediate build file.");
+                    throw new CompilerException($"Could not delete older intermediate build file: '{file}'.");
                 }
             }
         }
@@ -219,5 +242,12 @@ public static class Program
         }
 
         return stackFrame;
+    }
+}
+
+public class CompilerException : Exception
+{
+    public CompilerException(string? message) : base(message)
+    {
     }
 }

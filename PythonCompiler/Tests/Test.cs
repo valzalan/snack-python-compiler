@@ -28,16 +28,16 @@ public class Test
 
     public static Dictionary<string, string> TypeTests = new()
     {
-        {Path.Combine(TestDir, "Types/int_tests.py"), Path.Combine(TestDir, "Types/int_tests_reference.txt")},
-        {Path.Combine(TestDir, "Types/float_tests.py"), Path.Combine(TestDir, "Types/float_tests_reference.txt")},
-        {Path.Combine(TestDir, "Types/bool_tests.py"), Path.Combine(TestDir, "Types/bool_tests_reference.txt")},
-        {Path.Combine(TestDir, "Types/list_tests.py"), Path.Combine(TestDir, "Types/list_tests_reference.txt")},
-        {Path.Combine(TestDir, "Types/dict_tests.py"), Path.Combine(TestDir, "Types/dict_tests_reference.txt")},
-        {Path.Combine(TestDir, "Types/set_tests.py"), Path.Combine(TestDir, "Types/set_tests_reference.txt")},
-        {Path.Combine(TestDir, "Types/str_tests.py"), Path.Combine(TestDir, "Types/str_tests_reference.txt")},
-        {Path.Combine(TestDir, "Types/tuple_tests.py"), Path.Combine(TestDir, "Types/tuple_tests_reference.txt")},
+        // {Path.Combine(TestDir, "Types/int_tests.py"), Path.Combine(TestDir, "Types/int_tests_reference.txt")},
+        // {Path.Combine(TestDir, "Types/float_tests.py"), Path.Combine(TestDir, "Types/float_tests_reference.txt")},
+        // {Path.Combine(TestDir, "Types/bool_tests.py"), Path.Combine(TestDir, "Types/bool_tests_reference.txt")},
+        // {Path.Combine(TestDir, "Types/list_tests.py"), Path.Combine(TestDir, "Types/list_tests_reference.txt")},
+        // {Path.Combine(TestDir, "Types/dict_tests.py"), Path.Combine(TestDir, "Types/dict_tests_reference.txt")},
+        // {Path.Combine(TestDir, "Types/set_tests.py"), Path.Combine(TestDir, "Types/set_tests_reference.txt")},
+        // {Path.Combine(TestDir, "Types/str_tests.py"), Path.Combine(TestDir, "Types/str_tests_reference.txt")},
+        // {Path.Combine(TestDir, "Types/tuple_tests.py"), Path.Combine(TestDir, "Types/tuple_tests_reference.txt")},
         {Path.Combine(TestDir, "Types/slice_tests.py"), Path.Combine(TestDir, "Types/slice_tests_reference.txt")},
-        {Path.Combine(TestDir, "Types/range_tests.py"), Path.Combine(TestDir, "Types/range_tests_reference.txt")}
+        // {Path.Combine(TestDir, "Types/range_tests.py"), Path.Combine(TestDir, "Types/range_tests_reference.txt")}
     };
     
     public static void Run()
@@ -48,13 +48,13 @@ public class Test
         // RunTest(AssignmentTest, AssignmentTestReference);
         // RunTest(BinopTest, BinopTestReference);
         // RunTest(ClassTest, ClassTestReference);
-        RunTest(NumberLiteralTest, NumberLiteralTestReference);
+        // RunTest(NumberLiteralTest, NumberLiteralTestReference);
         // RunTest(BuiltinsTest, BuiltinsTestReference);
 
-        // foreach (var pair in TypeTests)
-        // {
-        //     RunTest(pair.Key, pair.Value);
-        // }
+        foreach (var pair in TypeTests)
+        {
+            RunTest(pair.Key, pair.Value);
+        }
     }
 
     private static void RunTest(string filePath, string referencePath)
