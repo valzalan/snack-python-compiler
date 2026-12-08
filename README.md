@@ -15,7 +15,7 @@ You can find a detailed list of supported and unsupported features here: [SUPPOR
 ## Goals
 The primary goal of this project is aimed at solving the distribution problem of python by generating proper, standalone binaries from python code.
 This means that TBD aims to be a drop-in replacement for cpython.
-The secondary goal is of course performance. Although, currently it is slower than cpython, I think there could be gains to get
+The secondary goal is of course improving performance. Although, currently it is slower than cpython, I think there could be gains to get
 with optimization passes at the ast level later. This won't be a focus until we get to feature parity.
 
 ## Installing & prerequisites:
@@ -27,7 +27,7 @@ GCC: https://gcc.gnu.org/install/binaries.html
 ## Usage
 The cli is very minimal. There's no explicit option flags as of yet, just one input path and a second optional output path: 
 - "PythonCompiler <INPUT_FILE>" will produce a binary with the same name in a directory called "Build" that the compiler creates in the same folder where INPUT_FILE is.
-- "PythonCompiler <INPUT_FILE> <OUTPUT_FILE>" TODO:
+- "PythonCompiler <INPUT_FILE> <OUTPUT_PATH>" will put the resulting binary in OUTPUT_PATH
 
 ## Roadmap
 - Finish type tag to type object migration
@@ -48,7 +48,7 @@ because they chased the performance side too much. Given how dynamic python is, 
 only a subset of python or became a separate language because of it. I think the distribution problem of python is 
 worth the time on it's own. I do think there are plenty of opportunities
 for optimizations, but (sensible) feature parity is the priority for this project.
-As far as I know the only other project that is similar to this and didn't go down the subset or different language route is Nuitka.
+As far as I know the only other project that is similar to this and which didn't go down the subset or different language route is Nuitka.
 The difference to Nuitka is that it lowers directly to machine code,
 without an intermediate c transpilation phase. Which I think actually matters a lot.
 
@@ -70,7 +70,7 @@ There are a couple of challenging parts that remain to be solved though:
 - dynamic imports
   - This will probably work somewhat similar to how dynamic lib loading works in other languages (eg.: dlls). I don't think this is technically challenging, but every loadable module will have to be compiled to some kind of dll like library format beforehand.
 - C extensions
-  - This will be difficult because they are compiled against cpython internals. I don't think anything is impossible but this will need some creative approaches.
+  - This will be difficult because they are compiled against cpython internals.
 
 ## Supported platforms
 It's being developed on macOS, Windows support is new, but working.
