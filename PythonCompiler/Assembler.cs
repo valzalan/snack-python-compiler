@@ -6,11 +6,11 @@ namespace PythonCompiler;
 public static class Assembler
 {
     public static string BaseDir = GetBaseDir();
-    private static string IncludeDir = Path.Combine(BaseDir, "Include");
     public static string BuildDir = Path.Combine(BaseDir, "Build");
     public static string NasmBuildDir = Path.Combine(BuildDir, "Nasm");
     private static string DebugBuildDir = Path.Combine(BuildDir, "Debug");
     private static string RuntimeDir = Path.Combine(BaseDir, "Runtime");
+    private static string AsmDir = Path.Combine(RuntimeDir, "asm");
     private static string _outDir;
 
     public static void Assemble()
@@ -28,8 +28,8 @@ public static class Assembler
         Directory.CreateDirectory(_outDir);
         
 #if DEBUG
-        Nasm(Path.Combine(IncludeDir, $"call_native_{Settings.CallingConvention.ShortName}.nasm"), "call_native");
-        Nasm(Path.Combine(IncludeDir, $"panic_{Settings.OS.ShortName}.nasm"), "panic");
+        Nasm(Path.Combine(AsmDir, $"call_native_{Settings.CallingConvention.ShortName}.nasm"), "call_native");
+        Nasm(Path.Combine(AsmDir, $"panic_{Settings.OS.ShortName}.nasm"), "panic");
         CompileRuntime(isDebug);
 #else
         ExtractObjectFile("call_native.o");
@@ -50,15 +50,14 @@ public static class Assembler
     {
         _outDir = BuildDir;
         Settings.OS = OSPlatform.DetectHostOS();
-        Nasm(Path.Combine(IncludeDir, $"call_native_{Settings.CallingConvention.ShortName}.nasm"), "call_native");
-        Nasm(Path.Combine(IncludeDir, $"panic_{Settings.OS.ShortName}.nasm"), "panic");
+        Nasm(Path.Combine(AsmDir, $"call_native_{Settings.CallingConvention.ShortName}.nasm"), "call_native");
+        Nasm(Path.Combine(AsmDir, $"panic_{Settings.OS.ShortName}.nasm"), "panic");
         CompileRuntime(false);
     }
 
     [Conditional("DEBUG")]
     private static void CompileRuntime(bool isDebug)
     {
-        var outDir = isDebug ? DebugBuildDir : BuildDir;
         var debugFlag = isDebug ? "-DDEBUG=true" : "-DDEBUG=false";
 
         var sources = new List<string>();
@@ -90,7 +89,7 @@ public static class Assembler
         }
         args.AddRange(sources);
         args.Add("-o");
-        args.Add(Path.Combine(outDir, objName));
+        args.Add(Path.Combine(_outDir, objName));
         Run("gcc", args.ToArray());
     }
 

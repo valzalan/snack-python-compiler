@@ -9,8 +9,8 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_ASM_NASM_OBJECT_FORMAT macho64)
 
 add_executable(Runtime main.c
-        ../Include/call_native.nasm
-        ../Include/panic.nasm
+        /asm/call_native.nasm
+        /asm/panic.nasm
         runtime.c
         runtime.h
         map.c
