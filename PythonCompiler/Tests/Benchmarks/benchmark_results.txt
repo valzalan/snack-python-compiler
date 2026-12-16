@@ -1,0 +1,42 @@
+hyperfine -w 1 -r 5 -L b sieve,matmul,fib_recursive,class_dispatch,quicksort,mandelbrot "python3 {b}.py" "./{b}"
+
+
+Benchmark 1: python3 sieve.py (5 runs)
+                mean     ±       σ          min     …     max
+  Wall Time    435.2 ms  ±     8.3 ms     426.9 ms  …   444.7 ms
+  Memory        40.8 MiB ±     0.1 MiB     40.7 MiB …    40.9 MiB
+ 
+Benchmark 2: ./sieve (5 runs)
+                mean     ±       σ          min     …     max
+  Wall Time    941.2 ms  ±     8.5 ms     928.8 ms  …   952.4 ms          +116.3%  (2.2x slower)
+  Memory       944.7 MiB ±     0.0 MiB    944.7 MiB …   944.7 MiB        +2214.6%  (23.1x more)
+ 
+Benchmark 3: python3 matmul.py (5 runs)
+                mean     ±       σ          min     …     max
+  Wall Time    422.5 ms  ±    11.6 ms     411.3 ms  …   436.3 ms            -2.9%  
+  Memory        12.6 MiB ±     0.1 MiB     12.5 MiB …    12.7 MiB          -69.0%  (3.2x less)
+ 
+Benchmark 4: ./matmul (5 runs)
+                mean     ±       σ          min     …     max
+  Wall Time   1007.7 ms  ±    10.7 ms     999.0 ms  …  1026.4 ms          +131.6%  (2.3x slower)
+  Memory      1014.1 MiB ±     0.0 MiB   1014.1 MiB …  1014.1 MiB        +2384.6%  (24.8x more)
+ 
+Benchmark 5: python3 fib_recursive.py (5 runs)
+                mean     ±       σ          min     …     max
+  Wall Time    261.0 ms  ±     2.9 ms     259.3 ms  …   266.2 ms           -40.0%  (1.7x faster)
+  Memory        10.3 MiB ±     0.1 MiB     10.2 MiB …    10.4 MiB          -74.8%  (4.0x less)
+ 
+Benchmark 6: ./fib_recursive (5 runs)
+                mean     ±       σ          min     …     max
+  Wall Time   1725.2 ms  ±    52.6 ms    1674.3 ms  …  1806.8 ms          +296.4%  (4.0x slower)
+  Memory      1941.5 MiB ±     0.0 MiB   1941.5 MiB …  1941.5 MiB        +4656.7%  (47.6x more)
+ 
+Benchmark 7: python3 class_dispatch.py (5 runs)
+                mean     ±       σ          min     …     max
+  Wall Time    488.7 ms  ±     2.7 ms     485.5 ms  …   492.9 ms           +12.3%  
+  Memory        10.4 MiB ±     0.1 MiB     10.3 MiB …    10.4 MiB          -74.6%  (3.9x less)
+ 
+Benchmark 8: ./class_dispatch (5 runs)
+                mean     ±       σ          min     …     max
+  Wall Time   4184.2 ms  ±    24.0 ms    4152.3 ms  …  4208.7 ms          +861.4%  (9.6x slower)
+  Memory      3641.1 MiB ±     0.0 MiB   3641.1 MiB …  3641.1 MiB        +8820.8%  (89.2x more)
