@@ -17,3 +17,4 @@ PythonCompiler/Include/Bin/
 PythonCompiler/Runtime/cmake-build-debug/
 docs/
 scripts
+PythonCompiler/Tests/Benchmarks/Build/

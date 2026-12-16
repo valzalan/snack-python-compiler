@@ -17,21 +17,93 @@
 # 
 # f()
 
+# 1
+# 2
+# big
+# 5
+# 3
+# yes no
+# [0, 2, 4]
+# [0, 1, -2, 3]
+# 1
+
+print("hello world")
+
+# def fibonacci(n):
+#     if n <= 0:
+#         return []
+#     seq = [0, 1]
+#     while len(seq) < n:
+#         seq.append(seq[-1] + seq[-2])
+#     return seq[:n]
+# 
+# 
+# # print(fibonacci(50))  # [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+# 
+# for i in range(1000):
+#     print(fibonacci(30))
+# 
+# 
+# 
+# def compound_interest(principal, rate, time):
+#     x = 1 + rate / 100
+#     y = x ** time
+#     amount = principal * y
+#     ci = amount - principal
+#     print(ci)
+# 
+# 
+# for i in range(1000):
+#     compound_interest(10000, 10, 5)
+# 
+# 
+# def factorial(num):
+#     f = 1
+#     for i in range(1, num + 1):
+#         f *= i
+#     print("The factorial of")
+#     print(num)
+#     print("is")
+#     print(f)
+# 
+# for i in range(1000):
+#     factorial(6)
+
+
+
+# print(1 if True else 2)                 # 1
+# print(1 if False else 2)                # 2
+# 
+# x = 7
+# print("big" if x > 5 else "small")      # big
+# 
+# print((1 if False else 2) + 3)          # 5
+# print(1 if 0 else 2 if 0 else 3)        # 3
+# 
+# def f(v):
+#     return "yes" if v else "no"
+# 
+# print(f(True), f(False))                # yes no
+# 
+# print([i for i in range(6) if i % 2 == 0])        # [0, 2, 4]
+# print([i if i % 2 else -i for i in range(4)])     # [0, 1, -2, 3]
+# 
+# def boom():
+#     print("boom")
+#     return 99
+# 
+# print(1 if True else boom())            # 1, "boom" must NOT print
+
 # x = 10
 # 
-# foo : int = 42
-# print(foo)
+# l[0].x = 5
+# print(a.x)
 
-a = [1, 2, 3, 2]
-print(a.index(2))              # 1
-print(a.index(2, 2))           # 3
-print(a.index(2, 0, 2))        # 1
-print(a.index(2, 2, 4))        # 3  (stop == len)
-print(a.index(2, 2, 100))      # 3  (stop > len)
-print(a.index(2, -2))          # 3
-print(a.index(2, 0, -1))       # 1
-print(a.index(2, -100))        # 1  (start clamps to 0)
 
+    
+# s = {1}
+# s.update([2, 3], {4}, "ab")
+# print(s)
 
 
 # print(int.denominator)
