@@ -15,10 +15,15 @@
 <!--                <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>-->
     </PropertyGroup>
 
+    <PropertyGroup>
+        <RuntimeObjectDir Condition="$([MSBuild]::IsOSPlatform('OSX'))">Prebuilt/osx</RuntimeObjectDir>
+        <RuntimeObjectDir Condition="$([MSBuild]::IsOSPlatform('Windows'))">Prebuilt/win</RuntimeObjectDir>
+    </PropertyGroup>
+
     <ItemGroup Condition="'$(Configuration)' == 'Release'">
-        <EmbeddedResource Include="Build/runtime.o" LogicalName="runtime.o" />
-        <EmbeddedResource Include="Build/panic.o" LogicalName="panic.o" />
-        <EmbeddedResource Include="Build/call_native.o" LogicalName="call_native.o" />
+        <EmbeddedResource Include="$(RuntimeObjectDir)/runtime.o" LogicalName="runtime.o" />
+        <EmbeddedResource Include="$(RuntimeObjectDir)/panic.o" LogicalName="panic.o" />
+        <EmbeddedResource Include="$(RuntimeObjectDir)/call_native.o" LogicalName="call_native.o" />
     </ItemGroup>
     
 </Project>

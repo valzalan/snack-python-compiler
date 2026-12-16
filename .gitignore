@@ -4,6 +4,7 @@ obj/
 riderModule.iml
 /_ReSharper.Caches/
 *.o
+!PythonCompiler/Prebuilt/**/*.o
 *.DotSettings.user
 .idea
 .jython_cache
