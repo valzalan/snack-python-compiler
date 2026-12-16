@@ -24,7 +24,7 @@ You will also need to have `nasm` and `gcc` installed on `PATH` to run the compi
 ## Usage
 The cli is very minimal. There are no explicit option flags as of yet, just one input path and a second optional output name:
 - `./PythonCompiler <input-path> [output-name]` will produce a binary inside a directory called "Build" that the compiler creates in the same folder where the input file is.  
-The input path can be relative or absolute. It will have the same name as the input file (eg.: program.py -> program.exe), unless "output-name" is given. 
+The input path can be relative or absolute. The final binary will have the same name as the input file (eg.: program.py -> program.exe), unless "output-name" is given. 
 
 ## Build from source
 ### Prerequisites
