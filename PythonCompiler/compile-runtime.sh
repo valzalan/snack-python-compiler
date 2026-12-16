@@ -60,9 +60,9 @@ fi
 "$NASM" -f "$nasm_format" "$ASM_DIR/$panic" -o "$OUT_DIR/panic.o"
 
 "$CC" -r -std=gnu23 -nostdlib \
-  -iquote"$RUNTIME_DIR" \
-  -iquote"$RUNTIME_DIR/objects" \
-  -iquote"$RUNTIME_DIR/modules" \
+  -iquote "$RUNTIME_DIR" \
+  -iquote "$RUNTIME_DIR/objects" \
+  -iquote "$RUNTIME_DIR/modules" \
   -DDEBUG=false -w -Wno-error=incompatible-pointer-types \
   "${arch_flags[@]}" \
   "${sources[@]}" \
