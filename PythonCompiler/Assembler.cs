@@ -6,9 +6,10 @@ namespace PythonCompiler;
 public static class Assembler
 {
     public static string BaseDir = GetBaseDir();
-    public static string BuildDir = Path.Combine(BaseDir, "Build");
-    public static string NasmBuildDir = Path.Combine(BuildDir, "Nasm");
-    private static string DebugBuildDir = Path.Combine(BuildDir, "Debug");
+    public static string BuildDir;
+    public static string NasmBuildDir;
+    public static string DebugBuildDir;
+    
     private static string RuntimeDir = Path.Combine(BaseDir, "Runtime");
     private static string AsmDir = Path.Combine(RuntimeDir, "asm");
     private static string _outDir;
@@ -48,8 +49,8 @@ public static class Assembler
     // NOTE: Only parameterless methods can be added as run configurations
     public static void CompileRuntimeForRelease()
     {
-        _outDir = BuildDir;
         Settings.OS = OSPlatform.DetectHostOS();
+        _outDir = Path.Combine(BaseDir, "Prebuilt", Settings.OS.ShortName);
         Nasm(Path.Combine(AsmDir, $"call_native_{Settings.CallingConvention.ShortName}.nasm"), "call_native");
         Nasm(Path.Combine(AsmDir, $"panic_{Settings.OS.ShortName}.nasm"), "panic");
         CompileRuntime(false);

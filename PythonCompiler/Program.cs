@@ -57,6 +57,10 @@ public static class Program
             Console.WriteLine("output name can not be a path!");
             return 2;
         }
+
+        Assembler.BuildDir = Path.Combine(Settings.InputDirectory, "Build");
+        Assembler.NasmBuildDir = Path.Combine(Assembler.BuildDir, "Nasm");
+        Assembler.DebugBuildDir = Path.Combine(Assembler.BuildDir, "Debug");
         Settings.OutputPath = Path.Combine(Assembler.BuildDir, Settings.OutputName);
         
         var mainModule = CompileModule(Settings.InputPath);

@@ -18,3 +18,4 @@ PythonCompiler/Runtime/cmake-build-debug/
 docs/
 scripts
 PythonCompiler/Tests/Benchmarks/Build/
+PythonCompiler/Input/Build/
