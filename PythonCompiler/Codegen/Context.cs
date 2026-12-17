@@ -1,11 +1,6 @@
 using PythonCompiler.Codegen.Assembly;
-using PythonCompiler.Ir;
 
 namespace PythonCompiler.Codegen;
-
-/// <summary>
-/// Context used when generating assembly instructions from IR instructions. Tracks specific register usage and stack allocations.
-/// </summary>
 
 public class Context
 {

@@ -1,15 +1,5 @@
 namespace PythonCompiler.Codegen.Assembly;
 
-//NOTE: NASM, 64bit
-
-/// <summary>
-/// x86 Assembly operations
-/// </summary>
-
-//TODO:?
-// For strings:
-// MOVSB, MOVSW, MOVSD 
-
 public enum AsmOp
 {
     Label,
@@ -60,14 +50,6 @@ public enum AsmOp
     Cmovpo,
     Cmovs,
     Cmovz,
-
-
-    // Push a value onto the FPU register stack
-    Fld,
-    
-    // https://www.felixcloutier.com/x86/fst:fstp
-    // Store single precision floating point value in memory, and pop FPU register stack
-    Fstp,
     
     // Conversions
     Cvtss2sd,
@@ -77,8 +59,6 @@ public enum AsmOp
     Cvtsd2si,
     Cvttss2si,
     
-    // Arithmetic
-    // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
     Add,
     Addss,
     Addsd,
@@ -95,11 +75,6 @@ public enum AsmOp
     Divss,
     Divsd,
     
-    // https://www.felixcloutier.com/x86/fprem
-    // Computes the remainder obtained from dividing the value in the ST(0) register (the dividend) by the value in
-    // the ST(1) register (the divisor or modulus), and stores the result in ST(0).
-    Fprem,
-    
     // Compare
     // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
     Cmp,
@@ -108,8 +83,6 @@ public enum AsmOp
 
     // Jumps
     // Reference: https://www.nasm.us/xdoc/2.13/html/nasmdocb.html
-    // NOTE: There are some very similarly-named instructions like JB (Jump if Below) and JL (Jump if Less),
-    // and the difference is that JB is used for unsigned AND FLOATING POINT? comparisons, and JL is used for signed comparisons.
     Jmp,
     
     Ja,

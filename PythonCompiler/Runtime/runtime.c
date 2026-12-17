@@ -140,8 +140,7 @@ PyObject* getGlobal(char* name) {
 }
 
 PyDict* getGlobals() {
-    //TODO: Is there a way to just somehow *know* the address and bake it in? this function call seems redundant.
-    //TODO:  YESSS SAME WITH NONEOBJECT
+    //TODO: This function is redundant, use the memory address directly instead! (Like with noneObject etc.)
     return currentGlobals;
 }
 

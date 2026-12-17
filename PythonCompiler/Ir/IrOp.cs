@@ -1,11 +1,6 @@
 namespace PythonCompiler.Ir;
 
-/// <summary>
-/// All possible IR operations
-/// </summary>
-
 // https://llvm.org/docs/LangRef.html
-
 public enum IrOp
 {
     Load,

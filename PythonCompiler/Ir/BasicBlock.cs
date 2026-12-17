@@ -3,7 +3,6 @@ using PythonCompiler.Codegen.Assembly;
 
 namespace PythonCompiler.Ir;
 
-
 //TODO: Maybe this is actually redundant. Arguments could be just as easily supplied in Br and Brif.
 public class BasicBlockOperand : IOperand
 {

@@ -3,10 +3,6 @@ using PythonCompiler.Parsing;
 
 namespace PythonCompiler.Ir;
 
-/// <summary>
-/// Class representing an IR instruction.
-/// </summary>
-
 // Is this always in pure SSA?
 public class IrInstruction
 {

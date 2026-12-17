@@ -9,10 +9,6 @@ using Store = PythonCompiler.Ir.Store;
 
 namespace PythonCompiler.Codegen;
 
-/// <summary>
-/// Generates x86-64 instructions from a list of IR instructions.
-/// </summary>
-
 public class CodeGenerator
 {
     public CodeGenerator(AssemblyEmitter assemblyEmitter, StackFrame stackFrame, IrControlFlowGraph cfg)

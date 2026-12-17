@@ -1,7 +1,6 @@
 #ifndef COMPARISON_H
 #define COMPARISON_H
 
-//NOTE: Keep in sync with C# enum!
 enum Comparison
 {
     EQ,

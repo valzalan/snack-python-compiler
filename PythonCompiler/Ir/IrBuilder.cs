@@ -9,10 +9,6 @@ using Module = PythonCompiler.SemanticAnalysis.Module;
 
 namespace PythonCompiler.Ir;
 
-/// <summary>
-/// Generates a list of IR instructions from a list of AST nodes.
-/// </summary>
-
 public class IrBuilder
 {
     public IrBuilder(SymbolTable symbolTable)

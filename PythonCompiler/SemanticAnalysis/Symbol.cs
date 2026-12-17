@@ -2,10 +2,6 @@ using PythonCompiler.Codegen.Assembly;
 
 namespace PythonCompiler.SemanticAnalysis;
 
-/// <summary>
-/// Class representing a symbol.
-/// </summary>
-
 public enum SymbolStorage
 {
     Local,

@@ -88,9 +88,6 @@ public class AssemblyEmitter
     public static readonly MemoryAddress NoneObject = new(new Label("noneObject", true));
     public static readonly MemoryAddress TrueObject = new(new Label("trueObject", true));
     public static readonly MemoryAddress FalseObject = new(new Label("falseObject", true));
-    // public static readonly Label NoneObject = new("_noneObject", true);
-    // public static readonly Label TrueObject = new("_trueObject", true);
-    // public static readonly Label FalseObject = new("_falseObject", true);
 
     private Dictionary<string, DeclaredData<int>> _allDeclaredIntData = new();
     private Dictionary<int, string> _declaredIntValues = new();

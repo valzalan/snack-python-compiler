@@ -2,10 +2,6 @@ using PythonCompiler.Codegen.Assembly;
 
 namespace PythonCompiler.Ir;
 
-/// <summary>
-/// Class representing a Virtual Register. Also used as an operand in IR instructions.
-/// </summary>
-
 // public enum RegisterType
 // {
 //     General,
