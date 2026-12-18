@@ -114,5 +114,5 @@ LinkedIn: [/in/zalanvalko](www.linkedin.com/in/zalanvalko)
 X: [@valzalan](https://x.com/valzalan)
 
 ## Licence
-This project uses a source-available licence: Sustainable Use License Version 1.0
-You can find the exact licence text in LICENCE.txt file in this repository and online here: https://spdx.org/licenses/SUL-1.0.html
+This project uses a source-available licence ([Sustainable Use License Version 1.0](https://spdx.org/licenses/SUL-1.0.html)).
+You are free to use and modify it for personal, non-commercial or internal business purposes.
