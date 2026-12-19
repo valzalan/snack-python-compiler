@@ -59,7 +59,7 @@ dotnet publish PythonCompiler/PythonCompiler.csproj `
   -p:IncludeNativeLibrariesForSelfExtract=true
 ```
 
-This command will build the release version of the compiler inside the os specific folder under
+This command will build the release version of the compiler inside
 `PythonCompiler/bin/Release/net9.0/osx-arm64/publish/` on macOS, and
 `PythonCompiler/bin/Release/net9.0/win-x64/publish/` on Windows.
 
