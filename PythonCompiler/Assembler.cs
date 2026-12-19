@@ -117,6 +117,7 @@ public static class Assembler
         {
             //TODO: -arch arg doesn't exist on windows?
             linkArgs.AddRange(["-arch", "x86_64"]);
+            linkArgs.Add("-Wl,-w");
         }
         linkArgs.AddRange(objectFiles);
         Run("gcc", linkArgs.ToArray());
