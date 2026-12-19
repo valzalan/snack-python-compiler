@@ -39,7 +39,7 @@ If you want to regenerate these, run `./PythonCompiler/compile-runtime.sh` from 
 
 ### Build
 
-Check out the tag matching the release, then:
+After checkout, run this command from the repo root:
 
 **macOS:**
 ```bash
