@@ -1,6 +1,6 @@
 ## Summary
 
-Snack is an AOT compiler for python. It emits x86-64 assembly and implements it's own runtime in C without depending on libpython. It uses it's own IR and a custom backend.
+Snack is an AOT compiler for python. It emits x86-64 assembly and implements its own runtime in C without depending on libpython. It uses its own IR and a custom backend.
 After lowering to assembly it calls nasm for assembling and then it links the program with the runtime with gcc into a standalone native executable. The only external runtime dependency is libc. There are no optimization passes at the moment and everything goes through the most naive path possible.
 There is also no GC yet, and no standard library.
 
