@@ -1,6 +1,6 @@
 ## Summary
 
-TBD is an AOT compiler for python. It emits x86-64 assembly and implements it's own runtime in C without depending on libpython. It uses it's own IR and a custom backend.
+Snack is an AOT compiler for python. It emits x86-64 assembly and implements it's own runtime in C without depending on libpython. It uses it's own IR and a custom backend.
 After lowering to assembly it calls nasm for assembling and then it links the program with the runtime with gcc into a standalone native executable. The only external runtime dependency is libc. There are no optimization passes at the moment and everything goes through the most naive path possible.
 There is also no GC yet, and no standard library.
 
@@ -12,8 +12,8 @@ Error handling is not that great, using unsupported features could likely end wi
 You can find a detailed list of supported and unsupported features here: [SUPPORTED_FEATURES.md](SUPPORTED_FEATURES.md)
 
 ## Goals
-The primary goal of this project is aimed at solving the distribution problem of python by generating standalone binaries from python code
-without depending on cpython in any way. This means that TBD aims to be a drop-in replacement for cpython.
+The primary goal of this project is aimed at solving the distribution problem of python by generating small, self-contained binaries from python code
+without depending on cpython in any way. This means that snack aims to be a drop-in replacement for cpython.
 The secondary goal is of course improving performance. Although, currently it is slower than cpython by around 4x, I think there is a good chance this approach can be faster in the end. This won't be a focus until we get to feature parity.
 
 ## Installing
@@ -23,7 +23,7 @@ You will also need to have `nasm` and `gcc` installed on `PATH` to run the compi
 
 ## Usage
 The cli is very minimal. There are no explicit option flags as of yet, just one input path and a second optional output name:
-- `./PythonCompiler <input-path> [output-name]` will produce a binary inside a directory called "Build" that the compiler creates in the same folder where the input file is.  
+- `./snack <input-path> [output-name]` will produce a binary inside a directory called "Build" that the compiler creates in the same folder where the input file is.  
 The input path can be relative or absolute. The final binary will have the same name as the input file (eg.: program.py -> program.exe), unless "output-name" is given. 
 
 ## Build from source
