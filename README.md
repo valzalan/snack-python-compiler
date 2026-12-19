@@ -39,7 +39,11 @@ If you want to regenerate these, run `./PythonCompiler/compile-runtime.sh` from 
 
 ### Build
 
-After checkout, run this command from the repo root:
+Checkout the release tag:
+```
+git checkout v0.1.0
+```
+then run this command from the repo root:
 
 **macOS:**
 ```bash
