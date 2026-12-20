@@ -6,9 +6,8 @@ section .text
 
 _panic:
     call _stopRuntime
-    ; The exit system call is 1.
-    ; In macOS x86-64, this becomes 0x2000001.
+    ; macOS x86-64 exit code
     mov rax, 0x2000001
-    ; The first argument (status code) goes in rdi.
+    ; status code
     mov rdi, 1
     syscall

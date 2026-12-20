@@ -10,8 +10,6 @@ typedef struct PyDict PyDict;
 
 extern PyType* objType;
 
-//TODO: We could add a PyValue struct for boxed values exclusively? PyObjects should be actual objects? Idk it works now quite nicely.
-// Yeah PyObject should be the "Instance" struct we have currently? eeh nah
 typedef struct PyObject {
     //TODO: Why not have both? I think we can keep a typeTag too for easy switching?
     enum PyTypeEnum typeTag;

@@ -6,9 +6,23 @@ project(Runtime C ASM_NASM)
 
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_ASM_NASM_OBJECT_FORMAT macho64)
+
+if(APPLE)
+    set(CMAKE_ASM_NASM_OBJECT_FORMAT macho64)
+    set(RUNTIME_ASM
+            asm/call_native_sysv.nasm
+            asm/panic_osx.nasm
+    )
+elseif(WIN32)
+    set(CMAKE_ASM_NASM_OBJECT_FORMAT win64)
+    set(RUNTIME_ASM
+            asm/call_native_win.nasm
+            asm/panic_win.nasm
+    )
+endif()
 
 add_executable(Runtime main.c
+        ${RUNTIME_ASM}
         runtime.c
         runtime.h
         map.c
