@@ -68,6 +68,8 @@ void startRuntime() {
     tuple_append(typeType->bases, objType);
     tuple_append(typeType->mro, objType);
     type_setAttribute(typeType, str_create("__base__"), objType);
+    //TODO: This won't work like this because the overrides will get overriden back!
+    // inheritFrom(typeType, objType);
 
     intType = int_createType();
     floatType = float_createType();
@@ -439,7 +441,7 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             int_print((PyInt*) obj);
             break;
         case FLOAT:
-            float_print((PyFloat*) obj);
+            // float_print((PyFloat*) obj);
             break;
         case BOOL:
             bool_print((PyBool*) obj);
@@ -466,16 +468,16 @@ void printPyObject(PyObject* obj, bool quoteStrings) {
             slice_print((PySlice*) obj);
             break;
         case TYPE:
-            type_print((PyType*) obj);
+            // type_print((PyType*) obj);
             break;
         case OBJECT:
-            obj_print(obj);
+            // obj_print(obj);
             break;
         case MODULE:
             module_print((Module*) obj);
             break;
         case FUNCTION:
-            function_print((Function*) obj);
+            // function_print((Function*) obj);
             break;
         case ITERATOR:
             iterator_print((Iterator*) obj);

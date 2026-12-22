@@ -20,6 +20,7 @@ PyType* type_createType() {
     type->init = type_init;
     type->getattr = type_getAttributeOrNull;
     type->setattr = type_setAttribute;
+    type->str = type_str;
     return type;
 }
 
@@ -180,10 +181,11 @@ PyObject* type_call(PyType* type, PyList* args, PyDict* kwargs) {
 //     }
 // }
 
-void type_print(PyType* type) {
+PyString* type_str(PyObject* obj) {
     //eg.: <class '__main__.A'>
     //TODO: Print module name too (except for builtins)
-    printf("<class '%s'>", type->name);
+    PyType* type = (PyType*) obj;
+    return str_create(format_str("<class '%s'>", type->name));
 }
 
 // Helper function to compute MRO

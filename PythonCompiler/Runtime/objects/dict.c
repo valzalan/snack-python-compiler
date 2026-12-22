@@ -16,6 +16,7 @@ PyType* dict_createType() {
     inheritFrom(type, objType);
     type->_new = dict_new;
     type->init = dict_init;
+    type->str = dict_str;
 
     registerMethodWithParams(type, "copy", dict_copy, sig_method_posOnly0);
     registerMethodWithParams(type, "clear", dict_clear, sig_method_posOnly0);
@@ -241,4 +242,23 @@ void dict_print(PyDict* dict) {
         printPyObject(dict->values[i], true);
     }
     printf("}");
+}
+
+PyString* dict_str(PyObject* obj) {
+    PyDict* dict = (PyDict*) obj;
+    PyString* str = str_create("{");
+    for (int i = 0; i < dict->size; i++) {
+        if (i != 0) {
+            str_appendStr(str, ", ");
+        }
+        PyObject* key = dict->keys[i];
+        //TODO: This will need to be a __repr__ instead of __str__?
+        str_concat(str, key->type->str(key));
+        str_appendStr(str, ": ");
+        PyObject* value = dict->values[i];
+        //TODO: This will need to be a __repr__ instead of __str__?
+        str_appendStr(str, value->type->str(value));
+    }
+    str_appendStr(str, "}");
+    return str;
 }

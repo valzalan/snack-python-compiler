@@ -16,6 +16,7 @@ PyType* int_createType() {
     inheritFrom(type, objType);
     type->_new = int_new;
     type->init = int_init;
+    type->str = int_str;
     type->add = int_add;
     type->sub = int_sub;
     type->mult = int_mult;
@@ -298,4 +299,9 @@ PyObject* int_invert(PyObject* obj) {
 
 void int_print(PyInt* obj) {
     printf("%lld", obj->value);
+}
+
+PyString* int_str(PyObject* obj) {
+    PyInt* intObj = (PyInt*) obj;
+    return str_create(format_str("%lld", intObj->value));
 }

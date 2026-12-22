@@ -244,7 +244,14 @@ void builtins_print(PyTuple* objects) {
     int count = objects->size;
     for (int i = 0; i < count; i++) {
         if (i > 0 && i < count) printf(" ");
-        printPyObject(objects->head[i], false);
+        PyObject* obj = objects->head[i];
+        if (obj->type->str != NULL) {
+            printf(obj->type->str(obj)->data);
+        } else {
+            // NOTE: For the case where maybe __str__ was nulled? every object inherits this from object btw
+            printf(obj_str(obj)->data);
+        }
+
     }
     printf("\n");
 }

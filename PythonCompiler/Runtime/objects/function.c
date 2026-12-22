@@ -77,11 +77,15 @@ void function_setAttribute(Function* func, PyObject* attr, PyObject* value) {
 }
 
 void function_print(Function* func) {
+    printf(function_str(func)->data);
+}
+
+PyString* function_str(PyObject* obj) {
     //eg.: <function myfunc at 0x1050dfd30>
     //if its from a different module: <function myfunc at 0x1050dfd30>
+    Function* func = (Function*) obj;
     if (func->isBuiltin) {
-        printf("<built-in function %s>", func->name->data);
-    } else {
-        printf("<function %s at %p>", func->name->data, func->ptr);
+        return str_create(format_str("<built-in function %s>", func->name->data));
     }
+    return str_create(format_str("<function %s at %p>", func->name->data, func->ptr));
 }

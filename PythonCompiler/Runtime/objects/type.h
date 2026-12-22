@@ -16,6 +16,7 @@ typedef PyObject* (*BinOpFn)(PyObject*, PyObject*);
 typedef PyObject* (*UnaryOpFn)(PyObject*);
 typedef PyObject* (*GetAttrFn)(PyObject*, PyObject*);
 typedef void (*SetAttrFn)(PyObject*, PyObject*, PyObject*);
+typedef PyString* (*StrFn)(PyObject*);
 
 typedef struct PyType {
     PyObject base;
@@ -34,6 +35,7 @@ typedef struct PyType {
     InitFn init;
     GetAttrFn getattr;
     SetAttrFn setattr;
+    StrFn str;
 
     BinOpFn add;
     BinOpFn sub;
@@ -65,6 +67,7 @@ PyObject* type_getAttribute(PyObject* obj, PyObject* attr);
 PyObject* type_getAttributeOrNull(PyObject* obj, PyObject* attr);
 PyObject* type_call(PyType* type, PyList* args, PyDict* kwargs);
 void type_print(PyType* type);
+PyString* type_str(PyObject* obj);
 PyTuple* type_computeMro(PyType* type);
 
 #endif //CLASS_H

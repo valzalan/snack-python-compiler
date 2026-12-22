@@ -34,5 +34,6 @@ PyObject* dict_get(PyDict* dict, PyObject* key, PyObject* defaultValue);
 PyObject* dict_pop(PyDict* dict, PyObject* key, PyObject* defaultValue);
 bool dict_equals(PyDict* dict, PyDict* other);
 void dict_print(PyDict* dict);
+PyString* dict_str(PyObject* obj);
 
 #endif //DICT_H

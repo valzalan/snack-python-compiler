@@ -151,3 +151,45 @@ void inheritFrom(PyType* type, PyType* parent) {
     type->neg = parent->neg;
     type->invert = parent->invert;
 }
+
+char* format_str(const char* fmt, ...) {
+    va_list ap, ap2;
+
+    va_start(ap, fmt);
+    va_copy(ap2, ap);
+
+    int len = vsnprintf(NULL, 0, fmt, ap);
+    va_end(ap);
+
+    if (len < 0) {
+        va_end(ap2);
+        return NULL;
+    }
+
+    char *buf = malloc((size_t) len + 1);
+    if (!buf) {
+        va_end(ap2);
+        return NULL;
+    }
+
+    vsnprintf(buf, (size_t) len + 1, fmt, ap2);
+    va_end(ap2);
+    return buf;
+}
+
+typedef struct {
+    char* data;
+    int len;
+    int cap;
+} StrBuf;
+
+void strbuf_append(char** buf, int* len, int* cap, char* s) {
+    int n = strlen(s);
+    if (*len + n + 1 > *cap) {
+        while (*len + n + 1 > *cap) *cap *= 2;
+        *buf = realloc(*buf, *cap);
+    }
+    memcpy(*buf + *len, s, n);
+    *len += n;
+    (*buf)[*len] = '\0';
+}

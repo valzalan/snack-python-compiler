@@ -22,5 +22,7 @@ void checkArgCount(PyList* args, int min, int max);
 void checkKeywordArgs(PyDict* kwargs, PyList* names);
 void checkArgType(PyObject* arg, PyType* type);
 void inheritFrom(PyType* type, PyType* parent);
+__attribute__((format(printf, 1, 2)))
+char* format_str(const char* fmt, ...);
 
 #endif //UTIL_H

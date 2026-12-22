@@ -7,6 +7,7 @@
 
 typedef struct PyType PyType;
 typedef struct PyDict PyDict;
+typedef struct PyString PyString;
 
 extern PyType* objType;
 
@@ -61,6 +62,6 @@ PyObject* pyObject_convertToBoolObj(PyObject* obj);
 uint64_t pyObject_hash(PyObject* obj);
 
 PyObject* obj_copy(PyObject* obj);
-void obj_print(PyObject* obj);
+PyString* obj_str(PyObject* obj);
 
 #endif //OBJECT_H

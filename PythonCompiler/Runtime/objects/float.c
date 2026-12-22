@@ -14,6 +14,7 @@ PyType* float_createType() {
     inheritFrom(type, objType);
     type->_new = float_new;
     type->init = float_init;
+    type->str = float_str;
     type->add = float_add;
     type->sub = float_sub;
     type->mult = float_mult;
@@ -133,4 +134,10 @@ PyObject* float_neg(PyObject* obj) {
 void float_print(PyFloat* obj) {
     //TODO: Could use %g, but it prints with scientific notations...
     printf("%f", obj->value);
+}
+
+PyString* float_str(PyObject* obj) {
+    PyFloat* f = (PyFloat*) obj;
+    //TODO: Could use %g, but it prints with scientific notations...
+    return str_create(format_str("%f", f->value));
 }

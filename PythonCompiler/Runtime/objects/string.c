@@ -18,6 +18,7 @@ PyType* str_createType() {
     inheritFrom(type, objType);
     type->_new = str_new;
     type->init = str_init;
+    type->str = str_str;
     type->add = str_concat;
     type->mult = str_multiply;
 
@@ -53,7 +54,9 @@ PyString* str_create_len(char* data, int byteLength) {
     str->base.next = str_next;
     str->byteLength = byteLength;
     str->codePointLength = utf8_count(data, byteLength);
-    str->data = data;
+    str->data = malloc(byteLength + 1);
+    memcpy(str->data, data, byteLength);
+    str->data[byteLength] = '\0';
     return str;
 }
 
@@ -521,6 +524,21 @@ void str_print(PyString* str, bool quote) {
     if (quote) putchar('\'');
     fwrite(str->data, 1, str->byteLength, stdout);
     if (quote) putchar('\'');
+}
+
+PyString* str_str(PyObject* obj) {
+    return (PyString*) obj;
+}
+
+void str_appendStr(PyString* strObj, char* str) {
+    int len = strlen(str);
+    int newLen = strObj->byteLength + len;
+
+    strObj->data = realloc(strObj->data, newLen + 1);
+    memcpy(strObj->data + strObj->byteLength, str, len);
+    strObj->data[newLen] = '\0';
+    strObj->byteLength = newLen;
+    strObj->codePointLength += utf8_count(strObj->data, strObj->codePointLength);
 }
 
 int utf8_width(unsigned char lead) {

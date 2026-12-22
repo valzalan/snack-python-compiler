@@ -11,6 +11,7 @@ PyType* bool_createType() {
     inheritFrom(type, intType);
     type->_new = bool_new;
     type->init = bool_init;
+    type->str = bool_str;
     return type;
 }
 
@@ -33,4 +34,9 @@ PyObject* bool_init(PyObject* obj, PyList* args, PyDict* kwargs) {
 
 void bool_print(PyBool* obj) {
     printf("%s", obj->value ? "True" : "False");
+}
+
+PyString* bool_str(PyObject* obj) {
+    PyBool* boolObj = (PyBool*) obj;
+    return str_create(boolObj->value ? "True" : "False");
 }
