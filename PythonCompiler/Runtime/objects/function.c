@@ -3,6 +3,7 @@
 #include "runtime.h"
 #include "function.h"
 #include "extern.h"
+#include "util.h"
 
 //TODO: Maybe the func and method distinction here is more confusing then helpful? idk?
 Signature* sig_func_posOnly1;
@@ -14,10 +15,20 @@ Signature* sig_method_posOnly1;
 Signature* sig_method_posOnly2;
 Signature* sig_method_posOnly3;
 
+PyType* funcType;
+
+PyType* function_createType() {
+    PyType* type = type_create("function", 1, objType);
+    inheritFrom(type, objType);
+    type->str = function_str;;
+    return type;
+}
+
 Function* function_create(PyString* name, void* ptr, Signature* signature, Cell** env) {
     debugPrint("function_create(name: %s, ptr: %p, signature: %p, env: %p)\n", name->data, ptr, signature, env);
     Function* func = calloc(1, sizeof(Function));
     func->base.typeTag = FUNCTION;
+    func->base.type = funcType;
     func->name = name;
     func->ptr = ptr;
     func->signature = signature;
