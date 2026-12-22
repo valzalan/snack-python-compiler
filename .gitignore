@@ -12,10 +12,9 @@ riderModule.iml
 *.css
 pyproject.toml
 uv.lock
-PythonCompiler/Build/
 PythonCompiler/Include/Bin/
 PythonCompiler/Runtime/cmake-build-debug/
 docs/
 scripts
-PythonCompiler/Tests/Benchmarks/Build/
-PythonCompiler/Input/Build/
+**/Build/
+snack
