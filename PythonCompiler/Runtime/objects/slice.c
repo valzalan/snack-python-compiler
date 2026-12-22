@@ -9,12 +9,10 @@
 
 PyType* sliceType;
 
-PyType* slice_createType() {
-    PyType* type = type_create("slice", 1, objType);
-    inheritFrom(type, objType);
-    type->_new = slice_new;
-    type->init = slice_init;
-    return type;
+void slice_initType() {
+    type_initFor(sliceType, "slice", 1, objType);
+    sliceType->_new = slice_new;
+    sliceType->init = slice_init;
 }
 
 PySlice* slice_create(int argc, ...) {

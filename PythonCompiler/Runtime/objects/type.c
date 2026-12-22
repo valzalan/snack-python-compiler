@@ -12,16 +12,13 @@
 
 PyType* typeType;
 
-PyType* type_createType() {
-    //NOTE: object gets added as a base later, when object exists.
-    PyType* type = type_create("type", 0);
-    type->base.type = type;
-    type->_new = type_new;
-    type->init = type_init;
-    type->getattr = type_getAttributeOrNull;
-    type->setattr = type_setAttribute;
-    type->str = type_str;
-    return type;
+void type_initType() {
+    type_initFor(typeType, "type", 1, objType);
+    typeType->_new = type_new;
+    typeType->init = type_init;
+    typeType->getattr = type_getAttributeOrNull;
+    typeType->setattr = type_setAttribute;
+    typeType->str = type_str;
 }
 
 PyObject* type_new(PyType* type) {
@@ -40,6 +37,32 @@ PyObject* type_init(PyObject* obj, PyList* args, PyDict* kwargs) {
     checkArgCount(args, 1, 1);
     //TODO: Implement the other variations: https://docs.python.org/3/builtins/functions.html#type
     return args->head[0]->type;
+}
+
+void type_initFor(PyType* type, char* name, int baseCount, ...) {
+    type->base.typeTag = TYPE;
+    type->base.type = typeType;
+    type->base.dict = dict_create(0);
+    type->name = strdup(name);
+    type->hasDict = false;
+    type->bases = tuple_create(0);
+    type->call = type_call;
+
+    type_setAttribute(type, str_create("__name__"), str_create(name));
+    type_setAttribute(type, (PyObject*) str_create("__bases__"), (PyObject*) type->bases);
+
+    va_list baseArgs;
+    va_start(baseArgs, baseCount);
+    for (int i = 0; i < baseCount; i++) {
+        type_inheritFrom(type, va_arg(baseArgs, PyType*));
+    }
+    va_end(baseArgs);
+
+    if (baseCount == 0) {
+        type_setAttribute(type, str_create("__base__"), noneObject);
+        type->mro = type_computeMro(type);
+        type_setAttribute(type, (PyObject*) str_create("__mro__"), (PyObject*) type->mro);
+    }
 }
 
 PyType* type_create(char* name, int baseCount, ...) {
@@ -255,4 +278,32 @@ PyTuple* type_computeMro(PyType* type) {
     }
 
     return result;
+}
+
+void type_inheritFrom(PyType* type, PyType* parent) {
+    tuple_append(type->bases, (PyObject*) parent);
+    type_setAttribute(type, str_create("__bases__"), (PyObject*) type->bases);
+    type_setAttribute(type, str_create("__base__"), type->bases->head[0]);
+    type->mro = type_computeMro(type);
+    type_setAttribute(type, (PyObject*) str_create("__mro__"), (PyObject*) type->mro);
+
+    type->call = parent->call;
+    type->_new = parent->_new;
+    type->init = parent->init;
+    type->getattr = parent->getattr;
+    type->setattr = parent->setattr;
+    type->add = parent->add;
+    type->sub = parent->sub;
+    type->mult = parent->mult;
+    type->div = parent->div;
+    type->floorDiv = parent->floorDiv;
+    type->mod = parent->mod;
+    type->pow = parent->pow;
+    type->bitAnd = parent->bitAnd;
+    type->bitOr = parent->bitOr;
+    type->bitXor = parent->bitXor;
+    type->lshift = parent->lshift;
+    type->rshift = parent->rshift;
+    type->neg = parent->neg;
+    type->invert = parent->invert;
 }

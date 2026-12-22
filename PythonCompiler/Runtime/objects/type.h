@@ -57,9 +57,10 @@ typedef struct PyType {
 
 } PyType;
 
-PyType* type_createType();
+void type_initType();
 PyObject* type_new(PyType* type);
 PyObject* type_init(PyObject* obj, PyList* args, PyDict* kwargs);
+void type_initFor(PyType* type, char* name, int baseCount, ...);
 PyType* type_create(char* name, int baseCount, ...);
 PyType* type_createUserType(char* name, int baseCount, ...);
 void type_setAttribute(PyObject* obj, PyObject* attr, PyObject* value);
@@ -69,5 +70,6 @@ PyObject* type_call(PyType* type, PyList* args, PyDict* kwargs);
 void type_print(PyType* type);
 PyString* type_str(PyObject* obj);
 PyTuple* type_computeMro(PyType* type);
+void type_inheritFrom(PyType* type, PyType* parent);
 
 #endif //CLASS_H

@@ -40,7 +40,7 @@ extern Signature* sig_method_posOnly1;
 extern Signature* sig_method_posOnly2;
 extern Signature* sig_method_posOnly3;
 
-PyType* function_createType();
+void function_initType();
 Function* function_create(PyString* name, void* ptr, Signature* signature, Cell** env);
 Signature* signature_create(PyList* defaultArgs, int posOnlyCount, PyList* standardParams, PyList* kwOnlyParams, PyDict* kwOnlyDefaults, char* vararg, char* kwarg);
 PyObject* function_getAttribute(Function* func, PyObject* attr);

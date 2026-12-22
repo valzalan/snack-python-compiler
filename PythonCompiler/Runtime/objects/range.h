@@ -15,8 +15,8 @@ typedef struct Range {
     int step;
 } Range;
 
+void range_initType();
 Range* range_create(int argc, ...);
-PyType* range_createType();
 PyObject* range_new(PyType* type);
 PyObject* range_init(PyObject* obj, PyList* args, PyDict* kwargs);
 PyObject* range_next(Iterator* iterator);

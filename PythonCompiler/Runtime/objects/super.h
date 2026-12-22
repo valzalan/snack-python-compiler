@@ -11,7 +11,7 @@ typedef struct Super {
     PyObject* self;
 } Super;
 
-PyType* super_createType();
+void super_initType();
 PyObject* super_new(PyType* type);
 PyObject* super_init(PyObject* obj, PyList* args, PyDict* kwargs);
 Super* super_create(PyType* startType, PyObject* self);

@@ -11,7 +11,7 @@ typedef struct PyInt {
     int64_t value;
 } PyInt;
 
-PyType* int_createType();
+void int_initType();
 PyObject* int_new(PyType* type);
 PyInt* int_newFrom(int64_t value);
 PyObject* int_init(PyObject* obj, PyList* args, PyDict* kwargs);

@@ -11,22 +11,19 @@
 
 PyType* dictType;
 
-PyType* dict_createType() {
-    PyType* type = type_create("dict", 1, objType);
-    inheritFrom(type, objType);
-    type->_new = dict_new;
-    type->init = dict_init;
-    type->str = dict_str;
+void dict_initType() {
+    type_initFor(dictType, "dict", 1, objType);
+    dictType->_new = dict_new;
+    dictType->init = dict_init;
+    dictType->str = dict_str;
 
-    registerMethodWithParams(type, "copy", dict_copy, sig_method_posOnly0);
-    registerMethodWithParams(type, "clear", dict_clear, sig_method_posOnly0);
+    registerMethodWithParams(dictType, "copy", dict_copy, sig_method_posOnly0);
+    registerMethodWithParams(dictType, "clear", dict_clear, sig_method_posOnly0);
     Signature* getSig = signature_create(list_create(1, noneObject), 3, 0, 0, 0, 0, 0);
-    registerMethodWithParams(type, "get", dict_get, getSig);
+    registerMethodWithParams(dictType, "get", dict_get, getSig);
     // pop(key, /)
     // pop(key, default, /)
-    registerMethodWithParams(type, "pop", dict_pop, sig_method_posOnly2);
-
-    return type;
+    registerMethodWithParams(dictType, "pop", dict_pop, sig_method_posOnly2);
 }
 
 //TODO: There is a problem with hash collisions here. check later:

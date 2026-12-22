@@ -18,8 +18,8 @@ typedef struct PySet {
     int count;
 } PySet;
 
+void set_initType();
 PySet* set_create(int argc, ...);
-PyType* set_createType();
 PyObject* set_new(PyType* type);
 PyObject* set_init(PyObject* list, PyList* args, PyDict* kwargs);
 PyObject* set_next(Iterator* iterator);

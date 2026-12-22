@@ -13,31 +13,29 @@
 
 PyType* strType;
 
-PyType* str_createType() {
-    PyType* type = type_create("str", 1, objType);
-    inheritFrom(type, objType);
-    type->_new = str_new;
-    type->init = str_init;
-    type->str = str_str;
-    type->add = str_concat;
-    type->mult = str_multiply;
+void str_initType() {
+    type_initFor(strType, "str", 1, objType);
+    strType->_new = str_new;
+    strType->init = str_init;
+    strType->str = str_str;
+    strType->add = str_concat;
+    strType->mult = str_multiply;
 
-    registerMethodWithParams(type, "join", str_join, sig_method_posOnly1);
+    registerMethodWithParams(strType, "join", str_join, sig_method_posOnly1);
 
     Signature* splitSig = signature_create(list_create(2, noneObject, int_newFrom(-1)), 1, list_fromStrings(2, "sep", "maxsplit"), 0, 0, 0, 0);
-    registerMethodWithParams(type, "split", str_split, splitSig);
+    registerMethodWithParams(strType, "split", str_split, splitSig);
 
-    registerMethod(type, "isspace", str_isSpace);
+    registerMethod(strType, "isspace", str_isSpace);
 
     Signature* stripSig = signature_create(list_create(1, noneObject), 2, 0, 0, 0, 0, 0);
-    registerMethodWithParams(type, "strip", str_strip, stripSig);
+    registerMethodWithParams(strType, "strip", str_strip, stripSig);
 
     Signature* replaceSig = signature_create(list_create(1, int_newFrom(-1)), 3, list_fromStrings(1, "count"), 0, 0, 0, 0);
-    registerMethodWithParams(type, "replace", str_replace, replaceSig);
+    registerMethodWithParams(strType, "replace", str_replace, replaceSig);
 
     Signature* startsWithSig = signature_create(list_create(2, noneObject, noneObject), 1, list_fromStrings(3, "prefix", "start", "end"), 0, 0, 0, 0);
-    registerMethodWithParams(type, "startswith", str_startsWith, startsWithSig);
-    return type;
+    registerMethodWithParams(strType, "startswith", str_startsWith, startsWithSig);
 }
 
 // str type docs:

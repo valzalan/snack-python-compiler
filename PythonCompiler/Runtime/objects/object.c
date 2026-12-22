@@ -16,13 +16,12 @@
 
 PyType* objType;
 
-PyType* obj_createType() {
-    PyType* type = type_create("object", 0);
-    type->_new = obj_new;
-    type->getattr = obj_getAttributeOrNull;
-    type->setattr = obj_setAttribute;
-    type->str = obj_str;
-    return type;
+void obj_initType() {
+    type_initFor(objType, "object", 0);
+    objType->_new = obj_new;
+    objType->getattr = obj_getAttributeOrNull;
+    objType->setattr = obj_setAttribute;
+    objType->str = obj_str;
 }
 
 PyObject* obj_new(PyType* type) {
@@ -78,6 +77,12 @@ PyObject* pyObject_add(PyObject* a, PyObject* b) {
     }
 
     //TODO: Dunder support (__add__, __radd__)
+
+    PyString* addStr = str_create("__add__");
+    PyObject* addFunc = type_getAttributeOrNull(a->type, addStr);
+    if (addFunc != NULL) {
+        return callPyObject(addFunc, list_create(2, a, b), dict_create(0));
+    }
 
     error_fmt("addition is not defined for '%s' and '%s'", a->type->name, b->type->name);
 }

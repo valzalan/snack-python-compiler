@@ -11,19 +11,16 @@
 
 PyType* tupleType;
 
-PyType* tuple_createType() {
-    PyType* type = type_create("tuple", 1, objType);
-    inheritFrom(type, objType);
-    type->_new = tuple_new;
-    type->init = tuple_init;
-    type->add = tuple_concat;
-    type->mult = tuple_multiply;
+void tuple_initType() {
+    type_initFor(tupleType, "tuple", 1, objType);
+    tupleType->_new = tuple_new;
+    tupleType->init = tuple_init;
+    tupleType->add = tuple_concat;
+    tupleType->mult = tuple_multiply;
 
-    registerMethodWithParams(type, "count", tuple_count, sig_method_posOnly1);
+    registerMethodWithParams(tupleType, "count", tuple_count, sig_method_posOnly1);
     Signature* indexSig = signature_create(list_create(2, int_newFrom(0), int_newFrom(INT64_MAX)), 4, 0, 0, 0, 0, 0);
-    registerMethodWithParams(type, "index", tuple_index, indexSig);
-
-    return type;
+    registerMethodWithParams(tupleType, "index", tuple_index, indexSig);
 }
 
 //TODO: Can we just reuse the PyList functions here? PyTuple IS just a regular PyList! Think about it sometime.

@@ -23,8 +23,8 @@ typedef struct PySlice {
     PyObject* step;
 } PySlice;
 
+void slice_initType();
 PySlice* slice_create(int argc, ...);
-PyType* slice_createType();
 PyObject* slice_new(PyType* type);
 PyObject* slice_init(PyObject* obj, PyList* args, PyDict* kwargs);
 void slice_normalize(Slice* result, int size, PySlice* slice);

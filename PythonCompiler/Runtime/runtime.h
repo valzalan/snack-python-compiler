@@ -24,6 +24,10 @@ typedef Module* (*ModuleInitFunc)(void);
 
 void startRuntime();
 void stopRuntime();
+void allocSingletons();
+void allocTypes();
+void initSingletons();
+void initTypes();
 
 void setGlobal(char* name, PyObject* obj);
 PyObject* getGlobal(char* name);

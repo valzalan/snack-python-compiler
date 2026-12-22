@@ -11,7 +11,7 @@ typedef struct PyFloat {
     double value;
 } PyFloat;
 
-PyType* float_createType();
+void float_initType();
 PyObject* float_new(PyType* type);
 PyFloat* float_newFrom(double value);
 PyObject* float_init(PyObject* obj, PyList* args, PyDict* kwargs);

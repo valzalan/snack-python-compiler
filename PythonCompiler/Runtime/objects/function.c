@@ -17,11 +17,9 @@ Signature* sig_method_posOnly3;
 
 PyType* funcType;
 
-PyType* function_createType() {
-    PyType* type = type_create("function", 1, objType);
-    inheritFrom(type, objType);
-    type->str = function_str;;
-    return type;
+void function_initType() {
+    type_initFor(funcType, "function", 1, objType);
+    funcType->str = function_str;;
 }
 
 Function* function_create(PyString* name, void* ptr, Signature* signature, Cell** env) {

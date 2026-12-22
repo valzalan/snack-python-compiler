@@ -9,21 +9,19 @@
 
 PyType* floatType;
 
-PyType* float_createType() {
-    PyType* type = type_create("float", 1, objType);
-    inheritFrom(type, objType);
-    type->_new = float_new;
-    type->init = float_init;
-    type->str = float_str;
-    type->add = float_add;
-    type->sub = float_sub;
-    type->mult = float_mult;
-    type->div = float_div;
-    type->floorDiv = float_floorDiv;
-    type->mod = float_mod;
-    type->pow = float_pow;
-    type->neg = float_neg;
-    return type;
+void float_initType() {
+    type_initFor(floatType, "float", 1, objType);
+    floatType->_new = float_new;
+    floatType->init = float_init;
+    floatType->str = float_str;
+    floatType->add = float_add;
+    floatType->sub = float_sub;
+    floatType->mult = float_mult;
+    floatType->div = float_div;
+    floatType->floorDiv = float_floorDiv;
+    floatType->mod = float_mod;
+    floatType->pow = float_pow;
+    floatType->neg = float_neg;
 }
 
 PyObject* float_new(PyType* type) {

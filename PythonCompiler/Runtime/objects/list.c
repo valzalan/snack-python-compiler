@@ -14,28 +14,26 @@
 
 PyType* listType;
 
-PyType* list_createType() {
-    PyType* type = type_create("list", 1, objType);
-    inheritFrom(type, objType);
-    type->_new = list_new;
-    type->init = list_init;
-    type->add = list_concat;
-    type->mult = list_multiply;
-    type->str = list_str;
+void list_initType() {
+    type_initFor(listType, "list", 1, objType);
+    listType->_new = list_new;
+    listType->init = list_init;
+    listType->add = list_concat;
+    listType->mult = list_multiply;
+    listType->str = list_str;
 
-    registerMethodWithParams(type, "append", list_append, sig_method_posOnly1);
-    registerMethodWithParams(type, "extend", list_extend, sig_method_posOnly1);
+    registerMethodWithParams(listType, "append", list_append, sig_method_posOnly1);
+    registerMethodWithParams(listType, "extend", list_extend, sig_method_posOnly1);
     Signature* popSig = signature_create(list_create(1, int_newFrom(-1)), 2, 0, 0, 0, 0, 0);
-    registerMethodWithParams(type, "pop", list_pop, popSig);
-    registerMethodWithParams(type, "remove", list_remove, sig_method_posOnly1);
-    registerMethodWithParams(type, "insert", list_insert, sig_method_posOnly2);
-    registerMethodWithParams(type, "copy", list_copy, sig_method_posOnly0);
-    registerMethodWithParams(type, "clear", list_clear, sig_method_posOnly0);
-    registerMethodWithParams(type, "count", list_count, sig_method_posOnly1);
+    registerMethodWithParams(listType, "pop", list_pop, popSig);
+    registerMethodWithParams(listType, "remove", list_remove, sig_method_posOnly1);
+    registerMethodWithParams(listType, "insert", list_insert, sig_method_posOnly2);
+    registerMethodWithParams(listType, "copy", list_copy, sig_method_posOnly0);
+    registerMethodWithParams(listType, "clear", list_clear, sig_method_posOnly0);
+    registerMethodWithParams(listType, "count", list_count, sig_method_posOnly1);
     Signature* indexSig = signature_create(list_create(2, int_newFrom(0), int_newFrom(INT64_MAX)), 4, 0, 0, 0, 0, 0);
-    registerMethodWithParams(type, "index", list_index, indexSig);
-    registerMethodWithParams(type, "reverse", list_reverse, sig_method_posOnly0);
-    return type;
+    registerMethodWithParams(listType, "index", list_index, indexSig);
+    registerMethodWithParams(listType, "reverse", list_reverse, sig_method_posOnly0);
 }
 
 PyList* list_create(int size, ...) {

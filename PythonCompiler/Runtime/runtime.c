@@ -36,7 +36,7 @@ void startRuntime() {
     // NOTE: This is only needed for running tests!
     setvbuf(stdout, NULL, _IONBF, 0);
 
-    debugPrint("runtime.c:startRuntime\n");
+    debugPrint("---------------- runtime init started ----------------\n");
 
     sig_func_posOnly1 = signature_create(0, 1, 0, 0, 0, 0, 0);
     sig_func_posOnly2 = signature_create(0, 2, 0, 0, 0, 0, 0);
@@ -47,51 +47,10 @@ void startRuntime() {
     sig_method_posOnly2 = signature_create(0, 3, 0, 0, 0, 0, 0);
     sig_method_posOnly3 = signature_create(0, 4, 0, 0, 0, 0, 0);
 
-    noneObject = calloc(1, sizeof(PyObject));
-    noneObject->typeTag = NONE;
-    // TODO: noneType?
-    debugPrint("noneObject: %p\n", noneObject);
-
-    trueObject = calloc(1, sizeof(PyBool));
-    trueObject->base.typeTag = BOOL;
-    trueObject->value = true;
-    debugPrint("trueObject: %p\n", trueObject);
-
-    falseObject = calloc(1, sizeof(PyBool));
-    falseObject->base.typeTag = BOOL;
-    falseObject->value = false;
-    debugPrint("falseObject: %p\n", falseObject);
-
-    typeType = type_createType();
-
-    objType = obj_createType();
-    tuple_append(typeType->bases, objType);
-    tuple_append(typeType->mro, objType);
-    type_setAttribute(typeType, str_create("__base__"), objType);
-    //TODO: This won't work like this because the overrides will get overriden back!
-    // inheritFrom(typeType, objType);
-
-    intType = int_createType();
-    floatType = float_createType();
-    boolType = bool_createType();
-    //TODO: We could actually just allocate every type obj at the beginning, and rename _createTypes to _initTypes, use those to fill in the type objects at a later point.
-    // This approach might be safer a bit, at least every type has a usable address, we don't have to juggle the order here that much like here.
-    trueObject->base.type = boolType;
-    falseObject->base.type = boolType;
-
-    noneType = type_create("NoneType", 1, objType);
-    noneObject->type = noneType;
-
-    dictType = dict_createType();
-    listType = list_createType();
-    setType = set_createType();
-    strType = str_createType();
-    tupleType = tuple_createType();
-    sliceType = slice_createType();
-    rangeType = range_createType();
-    superType = super_createType();
-    zipType = zip_createType();
-    funcType = function_createType();
+    allocSingletons();
+    allocTypes();
+    initSingletons();
+    initTypes();
 
     mainGlobals = dict_create(0);
     dict_setItem(mainGlobals, (PyObject*) str_create("__name__"), (PyObject*) str_create("__main__"));
@@ -101,13 +60,74 @@ void startRuntime() {
     builtins = builtins_initModule();
     dict_setItem(modules, (PyObject*) str_create("builtins"), (PyObject*) builtins);
 
-    debugPrint("runtime init finished\n");
+    debugPrint("---------------- runtime init finished ----------------\n");
 }
 
 void stopRuntime() {
     debugPrint("runtime.c:stopRuntime\n");
     // NOTE: We don't have to free because everything is released on program exit automatically
     // TODO: What to do here? something at some point maybe
+}
+
+void allocSingletons() {
+    noneObject = calloc(1, sizeof(PyObject));
+    debugPrint("noneObject: %p\n", noneObject);
+    trueObject = calloc(1, sizeof(PyBool));
+    debugPrint("trueObject: %p\n", trueObject);
+    falseObject = calloc(1, sizeof(PyBool));
+    debugPrint("falseObject: %p\n", falseObject);
+}
+
+void allocTypes() {
+    objType = calloc(1, sizeof(PyType));
+    typeType = calloc(1, sizeof(PyType));
+    noneType = calloc(1, sizeof(PyType));
+    intType = calloc(1, sizeof(PyType));
+    floatType = calloc(1, sizeof(PyType));
+    boolType = calloc(1, sizeof(PyType));
+    dictType = calloc(1, sizeof(PyType));
+    listType = calloc(1, sizeof(PyType));
+    setType = calloc(1, sizeof(PyType));
+    strType = calloc(1, sizeof(PyType));
+    tupleType = calloc(1, sizeof(PyType));
+    sliceType = calloc(1, sizeof(PyType));
+    rangeType = calloc(1, sizeof(PyType));
+    superType = calloc(1, sizeof(PyType));
+    zipType = calloc(1, sizeof(PyType));
+    funcType = calloc(1, sizeof(PyType));
+}
+
+void initSingletons() {
+    noneObject->typeTag = NONE;
+    noneObject->type = noneType;
+
+    trueObject->base.typeTag = BOOL;
+    trueObject->base.type = boolType;
+    trueObject->value = true;
+
+    falseObject->base.typeTag = BOOL;
+    falseObject->base.type = boolType;
+    falseObject->value = false;
+}
+
+void initTypes() {
+    obj_initType();
+    type_initType();
+    int_initType();
+    float_initType();
+    bool_initType();
+    dict_initType();
+    list_initType();
+    set_initType();
+    str_initType();
+    tuple_initType();
+    slice_initType();
+    range_initType();
+    super_initType();
+    zip_initType();
+    function_initType();
+
+    type_initFor(noneType, "NoneType", 1, objType);
 }
 
 //TODO: We could drop these functions with direct offset access later.

@@ -11,13 +11,11 @@
 
 PyType* superType;
 
-PyType* super_createType() {
-    PyType* type = type_create("super", 1, objType);
-    inheritFrom(type, objType);
-    type->_new = super_new;
-    type->init = super_init;
-    type->getattr = super_getAttributeOrNull;
-    return type;
+void super_initType() {
+    type_initFor(superType, "super", 1, objType);
+    superType->_new = super_new;
+    superType->init = super_init;
+    superType->getattr = super_getAttributeOrNull;
 }
 
 PyObject* super_new(PyType* type) {

@@ -6,13 +6,11 @@
 
 PyType* boolType;
 
-PyType* bool_createType() {
-    PyType* type = type_create("bool", 1, intType);
-    inheritFrom(type, intType);
-    type->_new = bool_new;
-    type->init = bool_init;
-    type->str = bool_str;
-    return type;
+void bool_initType() {
+    type_initFor(boolType, "bool", 1, intType);
+    boolType->_new = bool_new;
+    boolType->init = bool_init;
+    boolType->str = bool_str;
 }
 
 PyObject* bool_new(PyType* type) {

@@ -28,7 +28,7 @@ typedef struct PyObject {
 // PyObject* pyObject_create_int(int64_t value);
 // PyObject* pyObject_create_float(double value);
 // PyObject* pyObject_create_bool(bool value);
-PyType* obj_createType();
+void obj_initType();
 PyObject* obj_new(PyType* type);
 void obj_setAttribute(PyObject* self, PyObject* attr, PyObject* value);
 PyObject* obj_getAttribute(PyObject* self, PyObject* attr);

@@ -11,27 +11,25 @@
 
 PyType* intType;
 
-PyType* int_createType() {
-    PyType* type = type_create("int", 1, objType);
-    inheritFrom(type, objType);
-    type->_new = int_new;
-    type->init = int_init;
-    type->str = int_str;
-    type->add = int_add;
-    type->sub = int_sub;
-    type->mult = int_mult;
-    type->div = int_div;
-    type->floorDiv = int_floorDiv;
-    type->mod = int_mod;
-    type->pow = int_pow;
-    type->bitAnd = int_bitAnd;
-    type->bitOr = int_bitOr;
-    type->bitXor = int_bitXor;
-    type->lshift = int_lshift;
-    type->rshift = int_rshift;
-    type->neg = int_neg;
-    type->invert = int_invert;
-    return type;
+void int_initType() {
+    type_initFor(intType, "int", 1, objType);
+    intType->_new = int_new;
+    intType->init = int_init;
+    intType->str = int_str;
+    intType->add = int_add;
+    intType->sub = int_sub;
+    intType->mult = int_mult;
+    intType->div = int_div;
+    intType->floorDiv = int_floorDiv;
+    intType->mod = int_mod;
+    intType->pow = int_pow;
+    intType->bitAnd = int_bitAnd;
+    intType->bitOr = int_bitOr;
+    intType->bitXor = int_bitXor;
+    intType->lshift = int_lshift;
+    intType->rshift = int_rshift;
+    intType->neg = int_neg;
+    intType->invert = int_invert;
 }
 
 PyObject* int_new(PyType* type) {

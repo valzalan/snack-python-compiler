@@ -8,12 +8,10 @@
 
 PyType* zipType;
 
-PyType* zip_createType() {
-    PyType* type = type_create("zip", 1, objType);
-    inheritFrom(type, objType);
-    type->_new = zip_new;
-    type->init = zip_init;
-    return type;
+void zip_initType() {
+    type_initFor(zipType, "zip", 1, objType);
+    zipType->_new = zip_new;
+    zipType->init = zip_init;
 }
 
 PyObject* zip_new(PyType* type) {

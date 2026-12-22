@@ -16,9 +16,9 @@ typedef struct PyString {
     char* data;
 } PyString;
 
+void str_initType();
 PyString* str_create_len(char* data, int byteLength);
 PyString* str_create(char* data);
-PyType* str_createType();
 PyObject* str_new(PyType* type);
 PyObject* str_init(PyObject* list, PyList* args, PyDict* kwargs);
 PyObject* str_concat(PyObject* a, PyObject* b);

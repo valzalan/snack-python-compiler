@@ -12,7 +12,7 @@ typedef struct Zip {
     bool strict;
 } Zip;
 
-PyType* zip_createType();
+void zip_initType();
 PyObject* zip_new(PyType* type);
 PyObject* zip_init(PyObject* obj, PyList* args, PyDict* kwargs);
 Zip* zip_create(PyTuple* iterables, PyObject* strict);

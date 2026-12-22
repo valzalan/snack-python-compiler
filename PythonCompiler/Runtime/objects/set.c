@@ -11,22 +11,19 @@
 
 PyType* setType;
 
-PyType* set_createType() {
-    PyType* type = type_create("set", 1, objType);
-    inheritFrom(type, objType);
-    type->_new = set_new;
-    type->init = set_init;
+void set_initType() {
+    type_initFor(setType, "set", 1, objType);
+    setType->_new = set_new;
+    setType->init = set_init;
 
-    registerMethodWithParams(type, "add", set_add, sig_method_posOnly1);
-    registerMethodWithParams(type, "remove", set_remove, sig_method_posOnly1);
-    registerMethodWithParams(type, "discard", set_discard, sig_method_posOnly1);
-    registerMethodWithParams(type, "copy", set_copy, sig_method_posOnly0);
-    registerMethodWithParams(type, "clear", set_clear, sig_method_posOnly0);
-    registerMethodWithParams(type, "pop", set_pop, sig_method_posOnly0);
+    registerMethodWithParams(setType, "add", set_add, sig_method_posOnly1);
+    registerMethodWithParams(setType, "remove", set_remove, sig_method_posOnly1);
+    registerMethodWithParams(setType, "discard", set_discard, sig_method_posOnly1);
+    registerMethodWithParams(setType, "copy", set_copy, sig_method_posOnly0);
+    registerMethodWithParams(setType, "clear", set_clear, sig_method_posOnly0);
+    registerMethodWithParams(setType, "pop", set_pop, sig_method_posOnly0);
     Signature* updateSig = signature_create(0, 1, 0, 0, 0, "others", 0);
-    registerMethodWithParams(type, "update", set_update, updateSig);
-
-    return type;
+    registerMethodWithParams(setType, "update", set_update, updateSig);
 }
 
 PySet* set_create(int argc, ...) {

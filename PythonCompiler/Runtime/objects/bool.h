@@ -11,7 +11,7 @@ typedef struct PyBool {
     bool value;
 } PyBool;
 
-PyType* bool_createType();
+void bool_initType();
 PyObject* bool_new(PyType* type);
 PyBool* bool_from(bool value);
 PyObject* bool_init(PyObject* obj, PyList* args, PyDict* kwargs);
