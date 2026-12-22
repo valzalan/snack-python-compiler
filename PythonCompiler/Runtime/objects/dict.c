@@ -229,8 +229,7 @@ bool dict_equals(PyDict* dict, PyDict* other) {
     return true;
 }
 
-//TODO: Maybe these would be faster if we built the string into a buffer and then just call printf once. But then we need a dynamic buffer with realloc. Ehh
-//NOTE: eg.: {1: 1, 2: 2, 3: 3}
+//eg.: {1: 1, 2: 2, 3: 3}
 void dict_print(PyDict* dict) {
     printf("{");
     for(int i = 0; i < dict->size; i++) {
@@ -253,11 +252,11 @@ PyString* dict_str(PyObject* obj) {
         }
         PyObject* key = dict->keys[i];
         //TODO: This will need to be a __repr__ instead of __str__?
-        str_concat(str, key->type->str(key));
+        str = str_concat(str, key->type->str(key));
         str_appendStr(str, ": ");
         PyObject* value = dict->values[i];
         //TODO: This will need to be a __repr__ instead of __str__?
-        str_appendStr(str, value->type->str(value));
+        str = str_concat(str, value->type->str(value));
     }
     str_appendStr(str, "}");
     return str;

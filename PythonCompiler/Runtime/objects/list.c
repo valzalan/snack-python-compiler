@@ -21,6 +21,7 @@ PyType* list_createType() {
     type->init = list_init;
     type->add = list_concat;
     type->mult = list_multiply;
+    type->str = list_str;
 
     registerMethodWithParams(type, "append", list_append, sig_method_posOnly1);
     registerMethodWithParams(type, "extend", list_extend, sig_method_posOnly1);
@@ -332,4 +333,16 @@ void list_print(PyList* list) {
         printPyObject(list->head[i], true);
     }
     printf("]");
+}
+
+PyString* list_str(PyObject* obj) {
+    PyList* list = (PyList*)obj;
+    PyString* str = str_create("[");
+    for(int i = 0; i < list->size; i++) {
+        if (i > 0) str_appendStr(str, ", ");
+        PyObject* item = list->head[i];
+        str = str_concat(str, item->type->str(item));
+    }
+    str_appendStr(str, "]");
+    return str;
 }

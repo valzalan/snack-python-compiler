@@ -45,5 +45,6 @@ PyObject* list_index(PyList* list, PyObject* value, PyObject* start, PyObject* s
 PyObject* list_reverse(PyList* list);
 bool list_equals(PyList* list, PyList* other);
 void list_print(PyList* list);
+PyString* list_str(PyObject* obj);
 
 #endif //LIST_H
