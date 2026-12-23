@@ -15,6 +15,7 @@ void set_initType() {
     type_initFor(setType, "set", 1, objType);
     setType->_new = set_new;
     setType->init = set_init;
+    setType->str = set_str;
 
     registerMethodWithParams(setType, "add", set_add, sig_method_posOnly1);
     registerMethodWithParams(setType, "remove", set_remove, sig_method_posOnly1);
@@ -257,27 +258,31 @@ bool set_equals(PySet* set, PySet* other) {
     return true;
 }
 
-//NOTE: eg.: {1, 2, 3}
 void set_print(PySet* set) {
-    debugPrint("set_print(set: %p)\n", set);
+    printf(set_str(set)->data);
+}
 
-    if(set->count == 0) {
-        printf("set()");
-        return;
+//NOTE: eg.: {1, 2, 3}
+PyString* set_str(PyObject* obj) {
+    PySet* set = (PySet*) obj;
+    if (set->count == 0) {
+        return str_create("set()");
     }
-
     bool first = true;
-    printf("{");
+    PyString* str = str_create("{");
     for(int i = 0; i < set->size; i++) {
         Node* cursor = set->buckets[i];
         while(cursor != NULL) {
             if (!first) {
-                printf(", ");
+                str_appendStr(str, ", ");
             }
-            printPyObject(cursor->data, true);
+            PyObject* item = cursor->data;
+            //TODO: __repr__ instead?
+            str = str_concat(str, item->type->str(item));
             first = false;
             cursor = cursor->next;
         }
     }
-    printf("}");
+    str_appendStr(str, "}");
+    return str;
 }

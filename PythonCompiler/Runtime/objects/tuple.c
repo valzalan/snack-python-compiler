@@ -200,14 +200,7 @@ bool tuple_equals(PyTuple* tuple, PyTuple* other) {
 }
 
 void tuple_print(PyTuple* tuple) {
-    printf("(");
-    for (int i = 0; i < tuple->size; i++) {
-        if (i > 0) printf(", ");
-        printPyObject(tuple->head[i], true);
-    }
-    //NOTE: Tuples with one element are always printed with a trailing comma. eg.: (5,)
-    if (tuple->size == 1) printf(",");
-    printf(")");
+   printf(tuple_str(tuple)->data);
 }
 
 PyString* tuple_str(PyObject* obj) {
