@@ -33,5 +33,6 @@ PyObject* tuple_count(PyTuple* tuple, PyObject* value);
 PyObject* tuple_index(PyTuple* tuple, PyObject* value, PyObject* start, PyObject* stop);
 bool tuple_equals(PyTuple* tuple, PyTuple* other);
 void tuple_print(PyTuple* tuple);
+PyString* tuple_str(PyObject* obj);
 
 #endif //TUPLE_H

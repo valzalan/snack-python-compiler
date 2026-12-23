@@ -17,6 +17,7 @@ void tuple_initType() {
     tupleType->init = tuple_init;
     tupleType->add = tuple_concat;
     tupleType->mult = tuple_multiply;
+    tupleType->str = tuple_str;
 
     registerMethodWithParams(tupleType, "count", tuple_count, sig_method_posOnly1);
     Signature* indexSig = signature_create(list_create(2, int_newFrom(0), int_newFrom(INT64_MAX)), 4, 0, 0, 0, 0, 0);
@@ -207,4 +208,19 @@ void tuple_print(PyTuple* tuple) {
     //NOTE: Tuples with one element are always printed with a trailing comma. eg.: (5,)
     if (tuple->size == 1) printf(",");
     printf(")");
+}
+
+PyString* tuple_str(PyObject* obj) {
+    PyTuple* tuple = (PyTuple*) obj;
+    PyString* str = str_create("(");
+    for (int i = 0; i < tuple->size; i++) {
+        if (i > 0) str_appendStr(str, ", ");
+        PyObject* item = tuple->head[i];
+        //TODO: __repr__ instead?
+        str = str_concat(str, item->type->str(item));
+    }
+    //NOTE: Tuples with one element are always printed with a trailing comma. eg.: (5,)
+    if (tuple->size == 1) str_appendStr(str, ",");
+    str_appendStr(str, ")");
+    return str;
 }
