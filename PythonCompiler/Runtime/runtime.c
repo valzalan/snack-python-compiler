@@ -13,6 +13,7 @@
 #include "objects/iterator.h"
 #include "objects/method.h"
 #include "objects/int.h"
+#include "objects/none.h"
 #include "objects/range.h"
 #include "objects/super.h"
 #include "objects/zip.h"
@@ -113,6 +114,7 @@ void initSingletons() {
 void initTypes() {
     obj_initType();
     type_initType();
+    none_initType();
     int_initType();
     float_initType();
     bool_initType();
@@ -126,8 +128,6 @@ void initTypes() {
     super_initType();
     zip_initType();
     function_initType();
-
-    type_initFor(noneType, "NoneType", 1, objType);
 }
 
 //TODO: We could drop these functions with direct offset access later.
