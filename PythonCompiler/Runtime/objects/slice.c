@@ -13,6 +13,7 @@ void slice_initType() {
     type_initFor(sliceType, "slice", 1, objType);
     sliceType->_new = slice_new;
     sliceType->init = slice_init;
+    sliceType->str = slice_str;
 }
 
 PySlice* slice_create(int argc, ...) {
@@ -119,4 +120,19 @@ void slice_print(PySlice* slice) {
     printf(", ");
     printPyObject(slice->step, false);
     printf(")");
+}
+
+PyString* slice_str(PyObject* obj) {
+    PySlice* slice = (PySlice*) obj;
+    PyString* str = str_create("slice(");
+    PyObject* start = slice->start;
+    str = str_concat(str , start->type->str(start));
+    str_appendStr(str, ", ");
+    PyObject* stop = slice->stop;
+    str = str_concat(str, stop->type->str(stop));
+    str_appendStr(str, ", ");
+    PyObject* step = slice->step;
+    str = str_concat(str, step->type->str(step));
+    str_appendStr(str, ")");
+    return str;
 }
