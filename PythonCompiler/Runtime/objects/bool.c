@@ -10,7 +10,7 @@ void bool_initType() {
     type_initFor(boolType, "bool", 1, intType);
     boolType->_new = bool_new;
     boolType->init = bool_init;
-    boolType->str = bool_str;
+    boolType->repr = bool_repr;
 }
 
 PyObject* bool_new(PyType* type) {
@@ -34,7 +34,7 @@ void bool_print(PyBool* obj) {
     printf("%s", obj->value ? "True" : "False");
 }
 
-PyString* bool_str(PyObject* obj) {
+PyString* bool_repr(PyObject* obj) {
     PyBool* boolObj = (PyBool*) obj;
     return str_create(boolObj->value ? "True" : "False");
 }

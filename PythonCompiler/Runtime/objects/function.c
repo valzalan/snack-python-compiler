@@ -19,7 +19,7 @@ PyType* funcType;
 
 void function_initType() {
     type_initFor(funcType, "function", 1, objType);
-    funcType->str = function_str;;
+    funcType->repr = function_repr;
 }
 
 Function* function_create(PyString* name, void* ptr, Signature* signature, Cell** env) {
@@ -75,10 +75,10 @@ void function_setAttribute(Function* func, PyObject* attr, PyObject* value) {
 }
 
 void function_print(Function* func) {
-    printf(function_str(func)->data);
+    printf(function_repr(func)->data);
 }
 
-PyString* function_str(PyObject* obj) {
+PyString* function_repr(PyObject* obj) {
     //eg.: <function myfunc at 0x1050dfd30>
     //if its from a different module: <function myfunc at 0x1050dfd30>
     Function* func = (Function*) obj;

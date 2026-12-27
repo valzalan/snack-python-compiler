@@ -18,6 +18,7 @@ void str_initType() {
     strType->_new = str_new;
     strType->init = str_init;
     strType->str = str_str;
+    strType->repr = str_repr;
     strType->add = str_concat;
     strType->mult = str_multiply;
 
@@ -523,13 +524,22 @@ PyObject* str_startsWith(PyString* self, PyObject* prefix, PyObject* start, PyOb
 }
 
 void str_print(PyString* str, bool quote) {
-    if (quote) putchar('\'');
-    fwrite(str->data, 1, str->byteLength, stdout);
-    if (quote) putchar('\'');
+    if (quote) {
+        printf(str_repr(str)->data);
+    } else {
+        printf(str_str(str)->data);
+    }
 }
 
 PyString* str_str(PyObject* obj) {
     return (PyString*) obj;
+}
+
+PyString* str_repr(PyObject* obj) {
+    PyString* result = str_create("'");
+    result = str_concat(result, obj);
+    str_appendStr(result, "'");
+    return result;
 }
 
 void str_appendStr(PyString* strObj, char* str) {

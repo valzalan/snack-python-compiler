@@ -39,6 +39,7 @@ bool str_containsSubstr(PyString* str, PyString* substr);
 // int str_find(PyString* self, Slice* slice);
 void str_print(PyString* str, bool quote);
 PyString* str_str(PyObject* obj);
+PyString* str_repr(PyObject* obj);
 void str_appendStr(PyString* strObj, char* str);
 int utf8_width(unsigned char lead);
 int utf8_count(char* str, int byteLength);

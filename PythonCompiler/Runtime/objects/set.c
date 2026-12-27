@@ -15,7 +15,7 @@ void set_initType() {
     type_initFor(setType, "set", 1, objType);
     setType->_new = set_new;
     setType->init = set_init;
-    setType->str = set_str;
+    setType->repr = set_repr;
 
     registerMethodWithParams(setType, "add", set_add, sig_method_posOnly1);
     registerMethodWithParams(setType, "remove", set_remove, sig_method_posOnly1);
@@ -259,11 +259,11 @@ bool set_equals(PySet* set, PySet* other) {
 }
 
 void set_print(PySet* set) {
-    printf(set_str(set)->data);
+    printf(set_repr(set)->data);
 }
 
 //NOTE: eg.: {1, 2, 3}
-PyString* set_str(PyObject* obj) {
+PyString* set_repr(PyObject* obj) {
     PySet* set = (PySet*) obj;
     if (set->count == 0) {
         return str_create("set()");
@@ -277,8 +277,7 @@ PyString* set_str(PyObject* obj) {
                 str_appendStr(str, ", ");
             }
             PyObject* item = cursor->data;
-            //TODO: __repr__ instead?
-            str = str_concat(str, item->type->str(item));
+            str = str_concat(str, item->type->repr(item));
             first = false;
             cursor = cursor->next;
         }

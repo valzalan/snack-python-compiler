@@ -31,6 +31,6 @@ void slice_normalize(Slice* result, int size, PySlice* slice);
 int slice_size_i(int start, int end, int step);
 int slice_size(Slice* slice);
 void slice_print(PySlice* slice);
-PyString* slice_str(PyObject* obj);
+PyString* slice_repr(PyObject* obj);
 
 #endif //SLICE_H

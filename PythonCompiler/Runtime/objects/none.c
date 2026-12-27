@@ -5,9 +5,9 @@ PyType* noneType;
 
 void none_initType() {
     type_initFor(noneType, "NoneType", 1, objType);
-    noneType->str = none_str;
+    noneType->repr = none_repr;
 }
 
-PyString* none_str(PyObject* obj) {
+PyString* none_repr(PyObject* obj) {
     return str_create("None");
 }

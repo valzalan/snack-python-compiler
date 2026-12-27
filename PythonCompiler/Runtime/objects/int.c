@@ -15,7 +15,7 @@ void int_initType() {
     type_initFor(intType, "int", 1, objType);
     intType->_new = int_new;
     intType->init = int_init;
-    intType->str = int_str;
+    intType->repr = int_repr;
     intType->add = int_add;
     intType->sub = int_sub;
     intType->mult = int_mult;
@@ -296,10 +296,10 @@ PyObject* int_invert(PyObject* obj) {
 }
 
 void int_print(PyInt* obj) {
-    printf("%lld", obj->value);
+    printf(int_repr(obj)->data);
 }
 
-PyString* int_str(PyObject* obj) {
+PyString* int_repr(PyObject* obj) {
     PyInt* intObj = (PyInt*) obj;
     return str_create(format_str("%lld", intObj->value));
 }

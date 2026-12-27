@@ -22,6 +22,7 @@ void obj_initType() {
     objType->getattr = obj_getAttributeOrNull;
     objType->setattr = obj_setAttribute;
     objType->str = obj_str;
+    objType->repr = obj_repr;
 }
 
 PyObject* obj_new(PyType* type) {
@@ -541,5 +542,9 @@ PyObject* obj_copy(PyObject* obj) {
 }
 
 PyString* obj_str(PyObject* obj) {
+    return obj->type->repr(obj);
+}
+
+PyString* obj_repr(PyObject* obj) {
     return str_create(format_str("<%s object at %p>", obj->type->name, obj));
 }

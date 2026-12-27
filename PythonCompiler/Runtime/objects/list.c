@@ -20,7 +20,7 @@ void list_initType() {
     listType->init = list_init;
     listType->add = list_concat;
     listType->mult = list_multiply;
-    listType->str = list_str;
+    listType->repr = list_repr;
 
     registerMethodWithParams(listType, "append", list_append, sig_method_posOnly1);
     registerMethodWithParams(listType, "extend", list_extend, sig_method_posOnly1);
@@ -325,21 +325,16 @@ bool list_equals(PyList* list, PyList* other) {
 }
 
 void list_print(PyList* list) {
-    printf("[");
-    for(int i = 0; i < list->size; i++) {
-        if (i > 0) printf(", ");
-        printPyObject(list->head[i], true);
-    }
-    printf("]");
+    printf(list_repr(list)->data);
 }
 
-PyString* list_str(PyObject* obj) {
+PyString* list_repr(PyObject* obj) {
     PyList* list = (PyList*)obj;
     PyString* str = str_create("[");
     for(int i = 0; i < list->size; i++) {
         if (i > 0) str_appendStr(str, ", ");
         PyObject* item = list->head[i];
-        str = str_concat(str, item->type->str(item));
+        str = str_concat(str, item->type->repr(item));
     }
     str_appendStr(str, "]");
     return str;

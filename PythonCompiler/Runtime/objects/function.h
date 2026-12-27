@@ -46,6 +46,7 @@ Signature* signature_create(PyList* defaultArgs, int posOnlyCount, PyList* stand
 PyObject* function_getAttribute(Function* func, PyObject* attr);
 PyObject* function_getAttributeOrNull(Function* func, PyObject* attr);
 void function_setAttribute(Function* func, PyObject* attr, PyObject* value);
-PyString* function_str(PyObject* obj);
+void function_print(Function* func);
+PyString* function_repr(PyObject* obj);
 
 #endif //FUNCTION_H

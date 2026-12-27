@@ -33,6 +33,6 @@ PyObject* set_pop(PySet* set);
 PyObject* set_update(PySet* set, PyTuple* others);
 bool set_equals(PySet* set, PySet* other);
 void set_print(PySet* set);
-PyString* set_str(PyObject* obj);
+PyString* set_repr(PyObject* obj);
 
 #endif //SET_H

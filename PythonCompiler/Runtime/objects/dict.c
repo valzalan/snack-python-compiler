@@ -15,7 +15,7 @@ void dict_initType() {
     type_initFor(dictType, "dict", 1, objType);
     dictType->_new = dict_new;
     dictType->init = dict_init;
-    dictType->str = dict_str;
+    dictType->repr = dict_repr;
 
     registerMethodWithParams(dictType, "copy", dict_copy, sig_method_posOnly0);
     registerMethodWithParams(dictType, "clear", dict_clear, sig_method_posOnly0);
@@ -226,21 +226,12 @@ bool dict_equals(PyDict* dict, PyDict* other) {
     return true;
 }
 
-//eg.: {1: 1, 2: 2, 3: 3}
 void dict_print(PyDict* dict) {
-    printf("{");
-    for(int i = 0; i < dict->size; i++) {
-        if (i != 0) {
-            printf(", ");
-        }
-        printPyObject(dict->keys[i], true);
-        printf(": ");
-        printPyObject(dict->values[i], true);
-    }
-    printf("}");
+    printf(dict_repr(dict)->data);
 }
 
-PyString* dict_str(PyObject* obj) {
+//eg.: {1: 1, 2: 2, 3: 3}
+PyString* dict_repr(PyObject* obj) {
     PyDict* dict = (PyDict*) obj;
     PyString* str = str_create("{");
     for (int i = 0; i < dict->size; i++) {
@@ -248,12 +239,10 @@ PyString* dict_str(PyObject* obj) {
             str_appendStr(str, ", ");
         }
         PyObject* key = dict->keys[i];
-        //TODO: This will need to be a __repr__ instead of __str__?
-        str = str_concat(str, key->type->str(key));
+        str = str_concat(str, key->type->repr(key));
         str_appendStr(str, ": ");
         PyObject* value = dict->values[i];
-        //TODO: This will need to be a __repr__ instead of __str__?
-        str = str_concat(str, value->type->str(value));
+        str = str_concat(str, value->type->repr(value));
     }
     str_appendStr(str, "}");
     return str;

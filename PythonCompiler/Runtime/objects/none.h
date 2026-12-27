@@ -5,6 +5,6 @@
 extern PyType* noneType;
 
 void none_initType();
-PyString* none_str(PyObject* obj);
+PyString* none_repr(PyObject* obj);
 
 #endif //NONE_H

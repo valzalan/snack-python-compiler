@@ -63,5 +63,6 @@ uint64_t pyObject_hash(PyObject* obj);
 
 PyObject* obj_copy(PyObject* obj);
 PyString* obj_str(PyObject* obj);
+PyString* obj_repr(PyObject* obj);
 
 #endif //OBJECT_H

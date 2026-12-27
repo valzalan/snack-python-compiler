@@ -69,7 +69,7 @@ PyObject* type_getAttribute(PyObject* obj, PyObject* attr);
 PyObject* type_getAttributeOrNull(PyObject* obj, PyObject* attr);
 PyObject* type_call(PyType* type, PyList* args, PyDict* kwargs);
 void type_print(PyType* type);
-PyString* type_str(PyObject* obj);
+PyString* type_repr(PyObject* obj);
 PyTuple* type_computeMro(PyType* type);
 void type_inheritFrom(PyType* type, PyType* parent);
 

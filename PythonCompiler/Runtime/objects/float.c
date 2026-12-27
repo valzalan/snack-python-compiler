@@ -13,7 +13,7 @@ void float_initType() {
     type_initFor(floatType, "float", 1, objType);
     floatType->_new = float_new;
     floatType->init = float_init;
-    floatType->str = float_str;
+    floatType->repr = float_repr;
     floatType->add = float_add;
     floatType->sub = float_sub;
     floatType->mult = float_mult;
@@ -130,11 +130,10 @@ PyObject* float_neg(PyObject* obj) {
 }
 
 void float_print(PyFloat* obj) {
-    //TODO: Could use %g, but it prints with scientific notations...
-    printf("%f", obj->value);
+    printf(float_repr(obj)->data);
 }
 
-PyString* float_str(PyObject* obj) {
+PyString* float_repr(PyObject* obj) {
     PyFloat* f = (PyFloat*) obj;
     //TODO: Could use %g, but it prints with scientific notations...
     return str_create(format_str("%f", f->value));

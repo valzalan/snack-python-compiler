@@ -18,7 +18,7 @@ void type_initType() {
     typeType->init = type_init;
     typeType->getattr = type_getAttributeOrNull;
     typeType->setattr = type_setAttribute;
-    typeType->str = type_str;
+    typeType->repr = type_repr;
 }
 
 PyObject* type_new(PyType* type) {
@@ -204,7 +204,7 @@ PyObject* type_call(PyType* type, PyList* args, PyDict* kwargs) {
 //     }
 // }
 
-PyString* type_str(PyObject* obj) {
+PyString* type_repr(PyObject* obj) {
     //eg.: <class '__main__.A'>
     //TODO: Print module name too (except for builtins)
     PyType* type = (PyType*) obj;
