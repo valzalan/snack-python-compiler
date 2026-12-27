@@ -46,7 +46,7 @@ Module* builtins_initModule() {
     // print(*objects, sep=' ', end='\n', file=None, flush=False)
     Signature* printSig = signature_create(0, 0, 0, 0, 0, "objects", 0);
     registerBuiltinFuncWithParams(builtins, "print", builtins_print, printSig);
-
+    registerBuiltinFuncWithParams(builtins, "repr", builtins_repr, sig_func_posOnly1);
     module_setAttribute(builtins, str_create("range"), rangeType);
     module_setAttribute(builtins, str_create("set"), setType);
     registerBuiltinFuncWithParams(builtins, "setattr", setAttribute, sig_func_posOnly3);
@@ -247,6 +247,8 @@ void builtins_print(PyTuple* objects) {
         PyObject* obj = objects->head[i];
         if (obj->type->str != NULL) {
             printf(obj->type->str(obj)->data);
+        } else if(obj->type->repr != NULL) {
+            printf(obj->type->repr(obj)->data);
         } else {
             // NOTE: For the case where maybe __str__ was nulled? every object inherits this from object btw
             printf(obj_str(obj)->data);
@@ -254,6 +256,11 @@ void builtins_print(PyTuple* objects) {
 
     }
     printf("\n");
+}
+
+PyString* builtins_repr(PyObject* obj) {
+    if (obj->type->repr != NULL) return obj->type->repr(obj);
+    return noneObject;
 }
 
 PyObject* builtins_sum(Iterable* iterable, PyObject* start) {

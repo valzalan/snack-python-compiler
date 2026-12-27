@@ -22,6 +22,7 @@ PyObject* builtins_next(Iterator* iter, PyObject* defaultValue);
 PyObject* builtins_ord(PyObject* character);
 PyObject* builtins_pow(PyObject* base, PyObject* exp, PyObject* mod);
 void builtins_print(PyTuple* objects);
+PyString* builtins_repr(PyObject* obj);
 PyObject* builtins_sum(Iterable* iterable, PyObject* start);
 
 #endif //BUILTINS_H
