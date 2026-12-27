@@ -77,10 +77,14 @@ PyObject* str_new(PyType* type) {
 // class str(object)
 // class str(object, encoding, errors='strict')
 // class str(object, *, errors)
-PyObject* str_init(PyObject* obj, PyList* args, PyDict* kwargs) {
-    debugPrint("str_init(str: %p, args: %p, kwargs: %p)\n", obj, args, kwargs);
-    //TODO: Needs __str__ and __repr__ first.
-    // Need to rework printPyObject then? i think so
+PyObject* str_init(PyObject* str, PyList* args, PyDict* kwargs) {
+    debugPrint("str_init(str: %p, args: %p, kwargs: %p)\n", str, args, kwargs);
+    if (args->size == 0) return str;
+
+    PyObject* obj = args->head[0];
+    if (obj->type->str != NULL) return obj->type->str(obj);
+    if (obj->type->repr != NULL) return obj->type->repr(obj);
+    return obj_str(obj);
 }
 
 PyObject* str_concat(PyObject* a, PyObject* b) {

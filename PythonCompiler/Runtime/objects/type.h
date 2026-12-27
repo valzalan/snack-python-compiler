@@ -36,6 +36,7 @@ typedef struct PyType {
     GetAttrFn getattr;
     SetAttrFn setattr;
     StrFn str;
+    StrFn repr;
 
     BinOpFn add;
     BinOpFn sub;
