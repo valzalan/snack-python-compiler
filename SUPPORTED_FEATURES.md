@@ -28,25 +28,25 @@
 | Implicit line joining inside brackets | ✅ |                                          |
 | Explicit line joining (`\`)        | 🟡 | String literals are not concatenated yet |
 | Comments                           | ✅ |                                          |
-
+2
 ## 2. Types
 
-| Type         | Status | Notes                                                      |
-|--------------| -- |------------------------------------------------------------|
-| `int`        | ✅ | Signed 64-bit only                                         |
-| `float`      | ✅ |                                                            |
-| `complex`    | ⬜ |                                                            |
-| `bool`       | ✅ |                                                            |
-| `str`        | ✅ | UTF-8 unicode<br/>Formatting, escaping not supported (`f""`, `t""`, `%`) |
-| `list`       | ✅ | No capacity tracking, reallocates on every append          |
-| `tuple`      | ✅ |                                                            |
-| `range`      | ✅ |                                                            |
-| `dict`       | ✅ |                                                            |
-| `set`        | ✅ | Binary operator implementations are missing                |
-| `frozenset`  | ⬜ |                                                            |
-| `bytes`      | ⬜ |                                                            |
-| `bytearray`  | ⬜ |                                                            |
-| `memoryview` | ⬜ |                                                            |
+| Type         | Status | Notes                                                                        |
+|--------------| -- |------------------------------------------------------------------------------|
+| `int`        | ✅ | Signed 64-bit only                                                           |
+| `float`      | ✅ |                                                                              |
+| `complex`    | ⬜ |                                                                              |
+| `bool`       | ✅ |                                                                              |
+| `str`        | ✅ | - UTF-8 unicode<br/>- Formatting, escaping not supported (`f""`, `t""`, `%`) |
+| `list`       | ✅ | No capacity tracking, reallocates on every append                            |
+| `tuple`      | ✅ |                                                                              |
+| `range`      | ✅ |                                                                              |
+| `dict`       | ✅ |                                                                              |
+| `set`        | ✅ | Binary operator implementations are missing                                  |
+| `frozenset`  | ⬜ |                                                                              |
+| `bytes`      | ⬜ |                                                                              |
+| `bytearray`  | ⬜ |                                                                              |
+| `memoryview` | ⬜ |                                                                              |
 
 ## 3. Object model
 

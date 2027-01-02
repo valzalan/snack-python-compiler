@@ -65,6 +65,7 @@ void type_initFor(PyType* type, char* name, int baseCount, ...) {
     }
 }
 
+// TODO: Unused currently, maybe delete?
 PyType* type_create(char* name, int baseCount, ...) {
     debugPrint("type_create(name: %p, baseCount: %d)\n", name, baseCount);
     PyType* result = calloc(1, sizeof(PyType));
@@ -95,7 +96,7 @@ PyType* type_create(char* name, int baseCount, ...) {
 }
 
 PyType* type_createUserType(char* name, int baseCount, ...) {
-    debugPrint("type_create(name: %p, baseCount: %d)\n", name, baseCount);
+    debugPrint("type_createUserType(name: %s, baseCount: %d)\n", name, baseCount);
     PyType* result = calloc(1, sizeof(PyType));
     result->base.typeTag = TYPE;
     result->base.type = typeType;
@@ -103,31 +104,21 @@ PyType* type_createUserType(char* name, int baseCount, ...) {
     result->name = strdup(name);
     result->hasDict = true;
     result->bases = tuple_create(0);
-    result->call = type_call;
-
-    // Inherit these from obj
-    //TODO: Maybe this should actually be an mro walk and call inheritFrom for every base?
-    result->_new = obj_new;
-    result->getattr = obj_getAttributeOrNull;
-    result->setattr = obj_setAttribute;
 
     va_list baseArgs;
     va_start(baseArgs, baseCount);
     for (int i = 0; i < baseCount; i++) {
-        tuple_append(result->bases, va_arg(baseArgs, PyObject*));
+        type_inheritFrom(result, va_arg(baseArgs, PyObject*));
     }
     va_end(baseArgs);
 
-    if (baseCount == 0) tuple_append(result->bases, objType);
+    if (baseCount == 0) type_inheritFrom(result, objType);
 
     type_setAttribute(result, str_create("__name__"), str_create(name));
-    type_setAttribute(result, (PyObject*) str_create("__bases__"), (PyObject*) result->bases);
-    //TODO: Wouldn't this always be object this way?? Is that correct?
-    type_setAttribute(result, str_create("__base__"), result->bases->head[0]);
-    result->mro = type_computeMro(result);
-    type_setAttribute(result, (PyObject*) str_create("__mro__"), (PyObject*) result->mro);
 
-    debugPrint("class: %p\n", result);
+    result->call = type_call;
+
+    debugPrint("class %s: %p\n", name, result);
     return result;
 }
 
@@ -287,23 +278,25 @@ void type_inheritFrom(PyType* type, PyType* parent) {
     type->mro = type_computeMro(type);
     type_setAttribute(type, (PyObject*) str_create("__mro__"), (PyObject*) type->mro);
 
-    type->call = parent->call;
-    type->_new = parent->_new;
-    type->init = parent->init;
-    type->getattr = parent->getattr;
-    type->setattr = parent->setattr;
-    type->add = parent->add;
-    type->sub = parent->sub;
-    type->mult = parent->mult;
-    type->div = parent->div;
-    type->floorDiv = parent->floorDiv;
-    type->mod = parent->mod;
-    type->pow = parent->pow;
-    type->bitAnd = parent->bitAnd;
-    type->bitOr = parent->bitOr;
-    type->bitXor = parent->bitXor;
-    type->lshift = parent->lshift;
-    type->rshift = parent->rshift;
-    type->neg = parent->neg;
-    type->invert = parent->invert;
+    if (parent->call != NULL) type->call = parent->call;
+    if (parent->_new != NULL) type->_new = parent->_new;
+    if (parent->init != NULL) type->init = parent->init;
+    if (parent->getattr != NULL) type->getattr = parent->getattr;
+    if (parent->setattr != NULL) type->setattr = parent->setattr;
+    if (parent->str != NULL) type->str = parent->str;
+    if (parent->repr != NULL) type->repr = parent->repr;
+    if (parent->add != NULL) type->add = parent->add;
+    if (parent->sub != NULL) type->sub = parent->sub;
+    if (parent->mult != NULL) type->mult = parent->mult;
+    if (parent->div != NULL) type->div = parent->div;
+    if (parent->floorDiv != NULL) type->floorDiv = parent->floorDiv;
+    if (parent->mod != NULL) type->mod = parent->mod;
+    if (parent->pow != NULL) type->pow = parent->pow;
+    if (parent->bitAnd != NULL) type->bitAnd = parent->bitAnd;
+    if (parent->bitOr != NULL) type->bitOr = parent->bitOr;
+    if (parent->bitXor != NULL) type->bitXor = parent->bitXor;
+    if (parent->lshift != NULL) type->lshift = parent->lshift;
+    if (parent->rshift != NULL) type->rshift = parent->rshift;
+    if (parent->neg != NULL) type->neg = parent->neg;
+    if (parent->invert != NULL) type->invert = parent->invert;
 }

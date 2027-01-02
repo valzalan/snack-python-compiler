@@ -250,8 +250,8 @@ void builtins_print(PyTuple* objects) {
         } else if(obj->type->repr != NULL) {
             printf(obj->type->repr(obj)->data);
         } else {
-            // NOTE: For the case where maybe __str__ was nulled? every object inherits this from object btw
-            printf(obj_str(obj)->data);
+            //NOTE: object's __repr__ gets inherited, so this is just a safety fallback?
+            printf(obj_repr(obj)->data);
         }
 
     }
